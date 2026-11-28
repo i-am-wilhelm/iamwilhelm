@@ -29,5 +29,5 @@ words (the "JM" mark, "Voices of Washington", "Back up to the stage",
 "The campaign version hands this take to the team"). It adds a one-line
 intro and a colophon that points back to the campaign page. Nothing the
 reader loads or records is sent anywhere.
-TODO(owner): no share card yet; `npm run og:scrollies` renders
-public/og/the-pit.jpg (the museum card stands in until then).
+The share card (public/og/the-pit.jpg) is the page's opening frame at
+1200x630, shot as scripts/og-scrollies.mjs does.
