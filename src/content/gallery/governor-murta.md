@@ -9,6 +9,7 @@ medium: "Campaign site for Justin Murta, Libertarian for Governor of Washington;
 verb: "a campaign site · house lights, a 39-county tour, the Pit"
 order: 42
 status: on-view
+sign: virgo
 plate: "#070709"
 date: 2026-11-28T14:00:00-06:00
 tags: [liberty, campaigns, fundraising, music, with-sound, pacific-northwest, fire, for-organizations]
@@ -28,6 +29,5 @@ public/gallery/governor-murta/images/. In no series and unnumbered, so it
 hangs on the "Elsewhere" wall. Its sampler also stands on its own as The
 Pit, Machines No. 2 (/gallery/the-pit/). The plate is the page's black.
 `date` is the day it was hung.
-TODO(owner): the zodiac `sign` is the schema default; choose one.
 TODO(owner): when the live site changes, copy its public/index.html over the
 _incoming file again; the build stops if a FIXES string no longer matches.

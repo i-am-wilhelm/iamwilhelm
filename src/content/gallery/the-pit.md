@@ -9,6 +9,7 @@ medium: "Sampler; hands-on page"
 verb: "hands-on · eight pads, sixteen steps, sound on"
 order: 43
 status: on-view
+sign: sagittarius
 plate: "#070709"
 date: 2026-11-28T14:05:00-06:00
 series: machines
@@ -28,6 +29,5 @@ words (the "JM" mark, "Voices of Washington", "Back up to the stage",
 "The campaign version hands this take to the team"). It adds a one-line
 intro and a colophon that points back to the campaign page. Nothing the
 reader loads or records is sent anywhere.
-TODO(owner): the zodiac `sign` is the schema default; choose one.
 TODO(owner): no share card yet; `npm run og:scrollies` renders
 public/og/the-pit.jpg (the museum card stands in until then).
