@@ -144,6 +144,14 @@ const FACES: Record<string, string[]> = {
     ...['400', '500', '600'].map((w) => face('Zilla Slab', 'normal', w, `zilla-slab-latin-${w}-normal`)),
     face('Zilla Slab', 'italic', '400', 'zilla-slab-latin-400-italic'),
   ],
+  /* Justin Murta for Governor and The Pit: Syncopate 400 and 700, Orbitron
+     500, 700 and 900, Outfit 300 to 600 (the latin files of the Fontsource
+     packages), and JetBrains Mono 400 and 500 from the variable latin file
+     already here. */
+  'Syncopate:wght@400;700': ['400', '700'].map((w) => face('Syncopate', 'normal', w, `syncopate-latin-${w}-normal`)),
+  'Orbitron:wght@500;700;900': ['500', '700', '900'].map((w) => face('Orbitron', 'normal', w, `orbitron-latin-${w}-normal`)),
+  'Outfit:wght@300;400;500;600': ['300', '400', '500', '600'].map((w) => face('Outfit', 'normal', w, `outfit-latin-${w}-normal`)),
+  'JetBrains+Mono:wght@400;500': ['400', '500'].map((w) => face('JetBrains Mono', 'normal', w, 'jetbrains-mono-latin-wght-normal')),
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -420,6 +428,47 @@ const FIXES: Record<string, [string, string, string][]> = {
       '<div class="dayrow" data-twin="Now: 8:30 a.m. to 4:30 p.m."><span>Now</span>',
     ],
   ],
+  /* Justin Murta for Governor, hung from the campaign site's own page
+     (governormurta.com, public/index.html). The site's head names its own
+     address (%SITE_URL%, filled by its build), icons and share card; here
+     the mount supplies all of those, so the site's set goes. Its three
+     photographs sit beside the page, at /gallery/governor-murta/images/.
+     As with LLA Scrolly Homepage, the page is hung as a piece of work, not
+     as a second front door for the campaign: the two live BackGold frames
+     (the crew sign-up and the donation checkout) do not mount, and each
+     says where the real one is; the links that went to the site's own
+     /join/ and /donate pages go to governormurta.com. Everything else,
+     the Pit included, runs as it does there. */
+  'governor-murta': [
+    [
+      "the site's own address, icons and share card",
+      '<link rel="canonical" href="%SITE_URL%/">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n' +
+        '<meta property="og:type" content="website">\n<meta property="og:site_name" content="Murta for Governor">\n' +
+        '<meta property="og:title" content="Justin Murta for Governor · Stoke the Fire.">\n' +
+        '<meta property="og:description" content="Justin Murta, Libertarian for Governor of Washington in 2028. Marine, DJ on stages in 34 countries, and a 25-year benefits executive taking the campaign to all 39 counties.">\n' +
+        '<meta property="og:url" content="%SITE_URL%/">\n<meta property="og:image" content="%SITE_URL%/images/social-card.jpg">\n' +
+        '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' +
+        '<meta property="og:image:alt" content="Justin Murta for Governor, Stoke the Fire.">\n' +
+        '<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:site" content="@justinmurta1">\n',
+      '',
+    ],
+    ['the portrait', '<img src="images/portrait.jpg"', '<img src="/gallery/governor-murta/images/portrait.jpg"'],
+    ['the photo behind the decks', '<img src="images/behind-the-decks.jpg"', '<img src="/gallery/governor-murta/images/behind-the-decks.jpg"'],
+    ['the Marine Corps Ball photo', '<img src="images/marine-corps-ball.jpg"', '<img src="/gallery/governor-murta/images/marine-corps-ball.jpg"'],
+    ['the walk-through link', '<a class="btn ghost" href="/join/">', '<a class="btn ghost" href="https://governormurta.com/join/" rel="noopener">'],
+    [
+      'the crew sign-up frame',
+      '<div class="bg-form" id="crew" data-form-src="https://api.backgold.com/f/4b960f04faa25d9a15411bed0f90188d/FormBlock-7d443271a9bfa5f1723b4779367d4ed7" aria-label="Join the crew sign-up form"></div>\n' +
+        '        <p class="bg-fallback">Form not showing? <a href="https://api.backgold.com/f/4b960f04faa25d9a15411bed0f90188d/FormBlock-7d443271a9bfa5f1723b4779367d4ed7" target="_blank" rel="noopener">Open the sign-up form</a></p>',
+      '<p class="bg-fallback">Design preview: the live sign-up form mounts here. <a href="https://governormurta.com/#join" rel="noopener">Join the crew at governormurta.com</a></p>',
+    ],
+    [
+      'the donation checkout frame',
+      '<div class="bg-donate" id="give" data-donate-src="https://secure.backgold.com/embed/d/a511d5dbe6b63746ceea69d1270768c2?frame=bare&amp;utm_source=governormurta.com&amp;utm_medium=website&amp;utm_campaign=donate-embed" aria-label="Donate to Justin Murta for Governor"></div>\n' +
+        '      <p class="bg-fallback" style="margin-top:12px">Checkout not showing? <a href="/donate?utm_source=governormurta.com&amp;utm_medium=website&amp;utm_campaign=donate-fallback">Open the donate page</a></p>',
+      '<p class="bg-fallback">Design preview: the live checkout mounts here. <a href="https://governormurta.com/#donate" rel="noopener">Give at governormurta.com</a></p>',
+    ],
+  ],
 };
 
 export function seenSource(slug: string): string {
@@ -448,9 +497,13 @@ export async function seenDocument(slug: string): Promise<string> {
   if (!description) throw new Error(`seen: ${slug}: no meta description in the source file or the gallery entry.`);
 
   /* Fonts: the site's copies, under the names the stylesheet already uses. */
-  const fonts = html.match(/<link href="https:\/\/fonts\.googleapis\.com\/css2\?([^"]*)" rel="stylesheet">\n/);
+  /* The link may name its attributes in either order (Justin Murta for
+     Governor writes rel first). */
+  const fonts = html.match(
+    /<link (?:href="https:\/\/fonts\.googleapis\.com\/css2\?([^"]*)" rel="stylesheet"|rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?([^"]*)")>\n/,
+  );
   if (!fonts) throw new Error(`seen: ${slug}: expected the Google Fonts stylesheet link.`);
-  const families = [...fonts[1].matchAll(/family=([^&]+)/g)].map((m) => m[1]);
+  const families = [...(fonts[1] ?? fonts[2]).matchAll(/family=([^&]+)/g)].map((m) => m[1]);
   const faces = families.flatMap((spec) => {
     const f = FACES[spec] ?? FACES[spec.split(':')[0]];
     if (!f) throw new Error(`seen: ${slug}: no self-hosted copy of ${spec.split(':')[0]}.`);

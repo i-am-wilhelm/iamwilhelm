@@ -65,6 +65,14 @@ export const SEEN_SOURCES: Record<string, string> = {
      outside SEEN_CHAIN: its foot names no previous piece and carries no
      making-of line. */
   'the-label-comes-last': '_incoming/elsewhere/the-label-comes-last.html',
+  /* Justin Murta for Governor: the campaign site's own page
+     (governormurta.com), hung on the Elsewhere wall beside BackGold Scrolly
+     and LLA Scrolly Homepage. Outside SEEN_CHAIN; src/lib/seen.ts FIXES
+     lists what changes on the way in. */
+  'governor-murta': '_incoming/elsewhere/governor-murta.html',
+  /* The Pit, Machines No. 2: the sampler from governormurta.com, built as
+     a page of its own. */
+  'the-pit': '_incoming/machines/the-pit.html',
 };
 
 /**
@@ -88,6 +96,8 @@ export const SEEN_CRUMB_EXIT: Record<string, { side?: 'right'; tone?: 'light' } 
   'root-rectangles-in-desmos': { tone: 'light' },
   'backgold-scrolly': 'none',
   'lla-scrolly-homepage': 'none',
+  'governor-murta': 'none',
+  'the-pit': 'none',
   'per-my-last-memo': 'none',
   'the-snowflake-machine': 'none',
 };
