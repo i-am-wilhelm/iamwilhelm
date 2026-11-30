@@ -3,7 +3,7 @@
  * Sticky minimal nav. On the homepage every item is an in-page anchor to its
  * room (museum.ts marks the room in view with aria-current); elsewhere,
  * Gallery and Writings go to their own routes and the rest return to the
- * homepage rooms. An item with `room: false` (Scrollbrief, Futurist, Commissions, Earl) has no room: it goes to
+ * homepage rooms. An item with `room: false` (Horoskopos, Scrollbrief, Futurist, Commissions, Earl) has no room: it goes to
  * its route from every page and stays out of the scroll-spy. At the right
  * end, the way to search (/search/; "/" or Ctrl/⌘ K from any museum page
  * goes there too) and one quiet gilt button that books a call (the BackGold
@@ -228,8 +228,8 @@ const items = NAV.map((item) => {
 
   /* Narrow screens: the brand keeps its monogram; the links ride one row
      that scrolls inside the nav, never the page. */
-  /* Eight items: the name gives way first, then the list scrolls. */
-  @media (max-width: 1120px) {
+  /* Nine items: the name gives way first, then the list scrolls. */
+  @media (max-width: 1240px) {
     /* Visually hidden, still the link's accessible name. */
     .site-nav__name {
       position: absolute;
@@ -240,7 +240,7 @@ const items = NAV.map((item) => {
       white-space: nowrap;
     }
   }
-  @media (max-width: 1000px) {
+  @media (max-width: 1100px) {
     .site-nav__inner {
       gap: 0.75rem;
     }

@@ -56,6 +56,7 @@ export const NEWSLETTER_EMBED_HTML = '';
 export const NAV = [
   { label: 'BackGold', id: 'backgold' },
   { label: 'Gallery', id: 'gallery', page: '/gallery/' },
+  { label: 'Horoskopos', id: 'horoskopos', page: '/gallery/horoskopos/', room: false },
   { label: 'Scrollbrief', id: 'scrollbrief', page: '/scrollbrief/', room: false },
   { label: 'Futurist', id: 'futurist', page: '/writings/futurist/', room: false },
   { label: 'Writings', id: 'writings', page: '/writings/' },
