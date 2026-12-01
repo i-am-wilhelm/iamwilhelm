@@ -1,0 +1,584 @@
+---
+/**
+ * /about: About the designer. The page a client site's footer signature
+ * ("Designed and built by Websites by Wilhelm") links to. One gallery wall:
+ * the framed portrait with its placard on the left, the designer's
+ * statement on the right, then the wall text, what he makes, and selected
+ * work hung in rows. The copy is the owner's, verbatim.
+ *
+ * The portrait is a button: pressing it turns the frame and swaps the
+ * statement between its two faces ("Before me" / "Behind me"), after Janus.
+ * Without script both faces read in order, one under the other.
+ *
+ * Type: headings sit at Cormorant 500 and the small labels at mono 500,
+ * never the 300 the rooms use, so no stroke on this page runs thin.
+ *
+ * JSON-LD: AboutPage whose mainEntity is the site's one Person node.
+ */
+import Museum from '../layouts/Museum.astro';
+import Meander from '../components/museum/Meander.astro';
+import Colophon from '../components/museum/Colophon.astro';
+import { ALM_URL, BACKGOLD_URL, SCROLLBRIEF_URL, SITE_URL } from '../config/site';
+import { trail } from '../lib/crumbs';
+
+const url = `${SITE_URL}/about/`;
+const title = 'About the Designer | Michael Wilhelm, Websites by Wilhelm';
+const description =
+  'Michael Wilhelm designs and builds websites that move: scrollies, sites for campaigns, causes and businesses, and case stories for trial lawyers. Designer and builder, Websites by Wilhelm.';
+
+const roles = [
+  { name: 'BackGold', line: 'CEO and Co-Founder · backgold.com', href: BACKGOLD_URL },
+  { name: 'Advancing Liberty Media', line: 'Co-Founder · web studio', href: `${ALM_URL}/web-design` },
+  { name: 'Scrollbrief', line: 'Founder · scrollbrief.com', href: SCROLLBRIEF_URL },
+];
+
+const makes = [
+  {
+    title: 'Scrollies',
+    body: 'Animated essays, stories and poetry. Commissions are open for original pieces and for adapting writing you already have.',
+  },
+  {
+    title: 'Sites for causes and campaigns',
+    body: 'Candidate, party and organization sites with forms, email and fundraising wired in through BackGold.',
+  },
+  {
+    title: 'Case stories for trial lawyers',
+    body: 'Scrollbrief turns a case into a scroll-driven story, built for the people who have to understand it quickly.',
+  },
+];
+
+const works = [
+  {
+    name: 'Libertarian Party of Washington',
+    note: 'State party site, with store, forms and email on BackGold',
+    label: 'lpwa.org',
+    href: 'https://lpwa.org',
+  },
+  {
+    name: 'Libertarian Toolsuite',
+    note: 'The data-loss manifesto and the BackGold scrolly Run the Whole Thing',
+    label: 'libertariantoolsuite.com',
+    href: 'https://libertariantoolsuite.com',
+  },
+  { name: 'Scrollbrief', note: 'Case-story studio for trial lawyers', label: 'scrollbrief.com', href: SCROLLBRIEF_URL },
+  { name: 'Greasy Porcupines', note: 'Client site', label: 'greasyporcupines.com', href: 'https://greasyporcupines.com' },
+  {
+    name: 'The Gallery',
+    note: 'The Dual Thing, Free Won’t, Due Space, The Label Comes Last, Nine Hundred Lights',
+    label: 'iamwilhelm.com',
+    href: '/gallery/',
+  },
+];
+---
+
+<Museum
+  title={title}
+  description={description}
+  crumbs={trail('About the designer')}
+  schema={[
+    {
+      '@type': 'AboutPage',
+      '@id': `${url}#page`,
+      url,
+      name: 'About the designer',
+      description,
+      mainEntity: { '@id': `${SITE_URL}/#person` },
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      inLanguage: 'en',
+    },
+  ]}
+>
+  <article class="about" aria-labelledby="about-title">
+    <div class="about__inner wrap">
+      <div class="hall">
+        <div class="exhibit" data-reveal>
+          <button
+            class="frame"
+            id="about-frame"
+            type="button"
+            aria-label="Portrait of Michael Wilhelm. Press to turn the portrait."
+          >
+            <img
+              src="/assets/about-portrait.webp"
+              srcset="/assets/about-portrait-480.webp 480w, /assets/about-portrait.webp 960w"
+              sizes="(max-width: 820px) 90vw, 30rem"
+              alt="Black and white portrait of Michael Wilhelm"
+              width="960"
+              height="1200"
+              decoding="async"
+              fetchpriority="high"
+            />
+          </button>
+          <div class="plate">
+            <strong>Michael Wilhelm</strong>
+            <span>Designer and builder, Websites by Wilhelm</span>
+            <span>Medium: code, canvas, long scrolls</span>
+            <span>On view: <a href="/gallery/">the Gallery at iamwilhelm.com</a></span>
+            <span class="plate__touch">Please touch the exhibits.</span>
+          </div>
+          <p class="label">Press the portrait. Janus looks both ways.</p>
+        </div>
+
+        <div class="statement">
+          <p class="label" data-reveal>About the designer</p>
+          <h1 class="statement__title" id="about-title" data-reveal>I build websites that move.</h1>
+          <p class="statement__lede" data-reveal>
+            Pages you walk through like a room in a museum. The story unfolds at your pace, and everything on the wall is
+            there to be touched.
+          </p>
+
+          <div class="faces" data-faces data-reveal>
+            <div class="faces__tabs" role="tablist" aria-label="Two faces">
+              <button class="faces__tab" role="tab" id="t-before" aria-selected="true" aria-controls="p-before" type="button">
+                Before me
+              </button>
+              <button class="faces__tab" role="tab" id="t-behind" aria-selected="false" aria-controls="p-behind" type="button">
+                Behind me
+              </button>
+            </div>
+            <div class="faces__panel prose-museum" id="p-before" role="tabpanel" aria-labelledby="t-before">
+              <p>
+                I make scrollies: essays, stories and poems built as scroll-driven pages, with illustration and motion
+                tied to the reader's hand. I also build sites for campaigns, causes and businesses that want to be
+                remembered after the tab closes.
+              </p>
+              <p>Every new piece has one standing order. It has to outdo the last one.</p>
+            </div>
+            <div class="faces__panel prose-museum" id="p-behind" role="tabpanel" aria-labelledby="t-behind">
+              <p>
+                I picked up design a little over a year ago and have shipped dozens of pages since, including more than a
+                dozen sites for candidates and organizations.
+              </p>
+              <p>
+                Before that came years of knocking doors in sales and working campaigns. That is where I learned to meet
+                people where they are, and it still decides how I build. A site should make sense to the person who just
+                walked in.
+              </p>
+            </div>
+          </div>
+
+          <dl class="roles" data-reveal>
+            {
+              roles.map((r) => (
+                <div class="roles__row">
+                  <dt>{r.name}</dt>
+                  <dd>
+                    <a href={r.href} rel="noopener">
+                      {r.line}
+                    </a>
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+
+          <p class="statement__cta" data-reveal>
+            <a class="door door--solid" href="/services/">Commission a piece</a>
+            <a class="door" href="/gallery/">Walk the Gallery</a>
+          </p>
+        </div>
+      </div>
+
+      <section class="walltext" aria-labelledby="scrolly-title" data-reveal>
+        <p class="label">Wall text</p>
+        <h2 class="walltext__title" id="scrolly-title">What is a scrolly?</h2>
+        <p>
+          A scrolly is an essay, story or poem built as a single scroll-driven web page. The reader sets the pace, and the
+          art, motion and sound respond to where they are in the piece.
+        </p>
+        <p class="walltext__more"><a href="/what-is-a-scrolly/">The full definition &rarr;</a></p>
+      </section>
+
+      <section class="room" aria-labelledby="make-title">
+        <h2 class="room__title" id="make-title" data-reveal>What I make</h2>
+        <ul class="cards">
+          {
+            makes.map((m) => (
+              <li class="card" data-reveal>
+                <h3>{m.title}</h3>
+                <p>{m.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="room" aria-labelledby="work-title">
+        <h2 class="room__title" id="work-title" data-reveal>Selected work</h2>
+        <ul class="works">
+          {
+            works.map((w) => (
+              <li data-reveal>
+                <b>{w.name}</b>
+                <span>{w.note}</span>
+                <a href={w.href} rel={w.href.startsWith('/') ? undefined : 'noopener'}>
+                  {w.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </article>
+  <Meander />
+  <Colophon />
+</Museum>
+
+<script>
+  /* Two faces: the tabs and the portrait both turn the statement over. */
+  const frame = document.getElementById('about-frame');
+  const faces = document.querySelector<HTMLElement>('[data-faces]');
+  if (frame && faces) {
+    faces.classList.add('is-live');
+    let side: 'before' | 'behind' = 'before';
+    const show = (which: 'before' | 'behind') => {
+      side = which;
+      frame.classList.toggle('is-behind', which === 'behind');
+      for (const n of ['before', 'behind'] as const) {
+        document.getElementById(`t-${n}`)?.setAttribute('aria-selected', String(n === which));
+        const panel = document.getElementById(`p-${n}`);
+        if (panel) panel.hidden = n !== which;
+      }
+    };
+    show('before');
+    document.getElementById('t-before')?.addEventListener('click', () => show('before'));
+    document.getElementById('t-behind')?.addEventListener('click', () => show('behind'));
+    frame.addEventListener('click', () => show(side === 'before' ? 'behind' : 'before'));
+  }
+</script>
+
+<style>
+  .about {
+    --room-accent: var(--gilt-ink);
+    padding-block: clamp(2.5rem, 2rem + 4vw, 6rem);
+  }
+  .about__inner {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 3vw, 4.5rem);
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* The wall: exhibit left, statement right. */
+  .hall {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .exhibit {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .frame {
+    display: block;
+    width: 100%;
+    padding: 0.6rem;
+    background: color-mix(in srgb, var(--wall) 82%, white);
+    border: 10px solid var(--ink);
+    outline: 1px solid var(--gilt);
+    outline-offset: -5px;
+    box-shadow: 0 22px 40px -26px rgba(40, 30, 15, 0.7);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .frame:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform var(--beat) var(--ease-settle);
+  }
+  .frame.is-behind img {
+    transform: scaleX(-1);
+  }
+  .plate {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: 1.1rem 1.3rem 1rem;
+    background: color-mix(in srgb, var(--wall) 82%, white);
+    border: 1px solid var(--rule);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 10px 24px -18px rgba(40, 30, 15, 0.45);
+  }
+  .plate::before {
+    content: '';
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gilt), var(--gilt-bright), var(--gilt));
+  }
+  .plate strong {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .plate span {
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .plate a {
+    color: inherit;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .plate .plate__touch {
+    margin-top: 0.3rem;
+    color: var(--gilt-ink);
+    font-weight: 600;
+  }
+
+  .statement {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 0.5rem;
+  }
+  .statement__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.7rem, 1.8rem + 4.4vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .statement__lede {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.35rem, 1.15rem + 0.9vw, 1.8rem);
+    line-height: 1.35;
+    color: var(--ink-soft);
+    max-width: 34rem;
+    text-wrap: pretty;
+  }
+
+  /* Without script the tabs stay hidden and both faces read in order. */
+  .faces {
+    display: grid;
+    gap: 1rem;
+  }
+  .faces__tabs {
+    display: none;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .faces.is-live .faces__tabs {
+    display: flex;
+  }
+  .faces__tab {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 300ms ease,
+      color 300ms ease;
+  }
+  .faces__tab[aria-selected='true'] {
+    background: var(--ink);
+    color: var(--wall);
+  }
+  .faces__panel {
+    color: var(--ink-soft);
+  }
+  .faces__panel[hidden] {
+    display: none;
+  }
+
+  .roles {
+    border-top: 1px solid var(--rule);
+  }
+  .roles__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.25rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .roles dt {
+    font-weight: 600;
+  }
+  .roles a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--ink-soft);
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  .roles a:hover {
+    color: var(--ink);
+  }
+
+  .statement__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .door {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 1.4rem;
+    border: 1px solid var(--gilt-ink);
+    color: var(--gilt-ink);
+    text-decoration: none;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
+    font-size: 1.1rem;
+    font-weight: 500;
+    transition:
+      background-color 400ms var(--ease-settle),
+      color 400ms var(--ease-settle);
+  }
+  .door--solid,
+  .door:hover,
+  .door:focus-visible {
+    background: var(--gilt-ink);
+    color: var(--wall);
+  }
+  .door--solid:hover,
+  .door--solid:focus-visible {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  /* The one dark panel on the wall. */
+  .walltext {
+    display: grid;
+    gap: 0.7rem;
+    padding: clamp(1.5rem, 1rem + 3vw, 2.75rem);
+    background: var(--ink);
+    color: var(--wall);
+  }
+  .walltext .label {
+    color: var(--gilt-bright);
+  }
+  .walltext__title,
+  .room__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.8rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .walltext p {
+    max-width: 44rem;
+    text-wrap: pretty;
+  }
+  .walltext__more a {
+    color: var(--gilt-bright);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.12em;
+    font-size: 1.05rem;
+  }
+
+  .room {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    border-top: 1px solid var(--rule);
+  }
+  .cards {
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  }
+  .card {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    min-width: 0;
+    padding: 1.4rem 1.5rem;
+    background: color-mix(in srgb, var(--wall) 82%, white);
+    border: 1px solid var(--rule);
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+  .card p {
+    color: var(--ink-soft);
+  }
+
+  .works {
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .works li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 15rem;
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .works b {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.4rem;
+    line-height: 1.2;
+  }
+  .works span {
+    color: var(--ink-soft);
+  }
+  .works a {
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--gilt-ink);
+  }
+
+  @media (max-width: 820px) {
+    .hall {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .exhibit {
+      max-width: 26rem;
+    }
+    .works li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+    .works a {
+      justify-self: start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .frame img {
+      transition: none;
+    }
+  }
+</style>
