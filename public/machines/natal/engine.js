@@ -1010,11 +1010,111 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   }
   const badge = (f) => { const s = L.SRC[f.src] || L.SRC.record; return '<span class="bd bd-' + f.src + '" title="' + esc(s[1]) + '">' + s[0] + '</span>'; };
   function nearest(lat, lon) { if (!loadCities()) return null; let best = null, bd = 1e9; for (const c of cities.c) { const dx = (c[4] - lon) * Math.cos(lat * Math.PI / 180), dy = c[3] - lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = c; } } return best ? { name: best[0] + (best[1] ? ', ' + best[1] : '') + ', ' + best[2], km: Math.round(Math.sqrt(bd) * 111) } : null; }
-  /* The city list: inline in the standalone page, fetched once from the site's own files when the page names a source. */
+  /* The city list: inline in the standalone page, fetched once from the site's own files when the page names a source.
+     cities.json is every place of 15,000 people or more. cities-towns.json (1,000 to 14,999 people) is fetched only
+     when a search needs it. Both are in population order, so within either list a lower index is a larger place. */
+  let towns = 0, placeAt = 0; /* towns: 0 not asked for, 1 on its way, 2 merged in, 3 failed */
+  const PK = [], PA = [], PQ = new Map();
   function loadCities() {
     if (cities) return cities; const el = $('#cities'); if (!el) return null;
-    if (el.dataset.src) { if (!el.dataset.req) { el.dataset.req = '1'; fetch(el.dataset.src).then((r) => r.json()).then((j) => { cities = j; renderPanel(); }).catch(() => {}); } return null; }
+    if (el.dataset.src) { if (!el.dataset.req) { el.dataset.req = '1'; fetch(el.dataset.src).then((r) => r.json()).then((j) => { cities = j; renderPanel(); placeSearch(); }).catch(() => {}); } return null; }
     try { cities = JSON.parse(el.textContent); } catch (e) { cities = null; } return cities;
+  }
+  function loadTowns() {
+    const el = $('#cities'), src = el && (el.dataset.towns || (el.dataset.src || '').replace(/cities\.json(?=$|\?)/, 'cities-towns.json'));
+    if (towns || !cities) return; if (!src || src === el.dataset.src) { towns = 3; return; }
+    towns = 1; fetch(src).then((r) => r.json()).then((j) => { addTowns(j); placeSearch(); }).catch(() => { towns = 3; placeSearch(); });
+  }
+  function addTowns(j) { const at = j.tz.map((z) => { let k = cities.tz.indexOf(z); if (k < 0) { k = cities.tz.length; cities.tz.push(z); } return k; }); for (const r of j.c) { r[5] = at[r[5]]; cities.c.push(r); } towns = 2; }
+
+  /* Birthplace search. Names are compared without case, accents or punctuation, with St, Ft and Mt spelled out. */
+  const PSUB = { 'ß': 'ss', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'æ': 'ae', 'œ': 'oe', 'ı': 'i', 'þ': 'th', 'ð': 'd' };
+  function placeKey(s) {
+    s = String(s).toLowerCase();
+    if (/[^\x00-\x7f]/.test(s)) s = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[ßøłđæœıþð]/g, (c) => PSUB[c]);
+    if (/[^a-z ]|  |^ | $/.test(s)) s = s.replace(/[.'‘’`ʻʼ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    return /\b(st|ft|mt)\b/.test(s) ? s.replace(/\bst\b/g, 'saint').replace(/\bft\b/g, 'fort').replace(/\bmt\b/g, 'mount') : s;
+  }
+  /** A typed query as a key. The word still being typed is left alone, so "st" can still become "stockholm". */
+  function queryKey(s) { const k = placeKey(s), m = /(?:^|[\s,])(st|ft|mt)$/i.exec(s); return m ? k.replace(/(saint|fort|mount)$/, m[1].toLowerCase()) : k; }
+  const PALIAS = { US: 'usa|united states of america|america', GB: 'uk|great britain|britain', AE: 'uae', NL: 'holland', MM: 'burma', TR: 'turkey|turkiye', CZ: 'czech republic|czechia', CI: 'ivory coast', KR: 'korea', RU: 'russian federation', CD: 'congo', TL: 'east timor', SZ: 'swaziland', MK: 'macedonia', CV: 'cape verde' };
+  const PABBR = { CA: { 'british columbia': 'bc', alberta: 'ab', saskatchewan: 'sk', manitoba: 'mb', ontario: 'on', quebec: 'qc|que', 'new brunswick': 'nb', 'nova scotia': 'ns', 'prince edward island': 'pe|pei', 'newfoundland and labrador': 'nl|newfoundland|labrador', yukon: 'yt', 'northwest territories': 'nt|nwt', nunavut: 'nu' },
+    AU: { 'new south wales': 'nsw', victoria: 'vic', queensland: 'qld', 'south australia': 'sa', 'western australia': 'wa', tasmania: 'tas', 'northern territory': 'nt', 'australian capital territory': 'act' } };
+  let countryNames = null;
+  function countryName(cc) {
+    if (cities && cities.n && cities.n[cc]) return cities.n[cc];
+    if (countryNames == null) { try { countryNames = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { countryNames = false; } }
+    try { return (countryNames && countryNames.of(cc)) || cc; } catch (e) { return cc; }
+  }
+  /** Everything a place's region and country can be called: "wa", "washington", "us", "united states", "usa". */
+  function placeQuals(c) {
+    const id = c[1] + '|' + c[2]; let q = PQ.get(id); if (q) return q;
+    const reg = placeKey(c[1]), ab = PABBR[c[2]]; q = [c[2].toLowerCase(), placeKey(countryName(c[2]))];
+    if (reg) q.push(reg); if (c[2] === 'US' && cities.us && cities.us[c[1]]) q.push(placeKey(cities.us[c[1]]));
+    if (ab && ab[reg]) q.push(...ab[reg].split('|')); if (PALIAS[c[2]]) q.push(...PALIAS[c[2]].split('|'));
+    PQ.set(id, q); return q;
+  }
+  /** 0 when the place does not answer to the phrase, 2 when it answers exactly, 1 when the phrase is only the start of it. */
+  function qualFit(c, phrase) {
+    const q = placeQuals(c); if (q.includes(phrase)) return 2; if (q.some((s) => s.startsWith(phrase))) return 1;
+    const w = phrase.split(' '); return w.length > 1 && w.every((x) => q.some((s) => s.startsWith(x))) ? 1 : 0;
+  }
+  /** How far a place's name is from a typed name: 0 exact, 2 another name for it, 3 starts with it, 12 another name starts with it, 10 a later word starts with it, 14 it is somewhere inside; -1 no match.
+      placeFind adds the place's rank (log2 of its index) to this, so "rio" leads with Rio de Janeiro and not with a village named Rio. */
+  function nameFit(i, nq) {
+    const k = PK[i], a = PA[i];
+    if (k.startsWith(nq)) return k.length === nq.length ? 0 : (a && a.includes('|' + nq + '|') ? 2 : 3);
+    if (a) { const at = a.indexOf('|' + nq); if (at >= 0) return a.charAt(at + nq.length + 1) === '|' ? 2 : 12; }
+    const at = k.indexOf(nq); if (at < 0) return -1;
+    return k.charAt(at - 1) === ' ' || k.indexOf(' ' + nq) >= 0 ? 10 : (nq.length > 2 ? 14 : -1);
+  }
+  /** The places that answer a typed query, best first: [{ i, also }] where i indexes cities.c. "Tacoma", "tacoma wa", "Tacoma, Washington", "paris, france", "bombay" and "st louis" all work. */
+  function placeFind(text, limit) {
+    if (!cities) return [];
+    for (; placeAt < cities.c.length; placeAt++) { const c = cities.c[placeAt]; PK.push(placeKey(c[0])); PA.push(c[6] ? '|' + c[6].split('|').map(placeKey).join('|') + '|' : ''); }
+    const parts = String(text).split(','), nameQ = queryKey(parts[0] + (parts.length > 1 ? ' ' : '')), tail = parts.slice(1).map((s) => placeKey(s)).filter(Boolean);
+    if (nameQ.length < 2) return [];
+    const reads = [[nameQ, tail]]; /* without a comma, the last one to three words may be the region or the country */
+    if (parts.length === 1) { const w = nameQ.split(' '); for (let k = 1; k <= 3 && k < w.length; k++) reads.push([w.slice(0, -k).join(' '), [w.slice(-k).join(' ')]]); }
+    let found = [], whole = 0;
+    for (let i = 0; i < cities.c.length; i++) {
+      let best = 99;
+      for (let r = 0; r < reads.length; r++) {
+        const nq = reads[r][0], qs = reads[r][1]; if (nq.length < 2) continue;
+        let fit = nameFit(i, nq); if (fit < 0) continue;
+        let ok = true; for (const ph of qs) { const f = qualFit(cities.c[i], ph); if (!f) { ok = false; break; } if (f === 1) fit += 1; }
+        if (ok && fit + r * 0.01 < best) best = fit + r * 0.01;
+      }
+      if (best < 99) { if (best < 14) whole++; found.push([best + Math.log2(i + 1), i, best]); }
+    }
+    if (whole) found = found.filter((f) => f[2] < 14); /* a name that only holds the letters somewhere inside is a last resort */
+    found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    /* `also` is the other name that matched, when the place's own name did not: "bombay" finds Mumbai. */
+    return found.slice(0, limit || 8).map((f) => { const i = f[1], own = reads.some((r) => r[0].length > 1 && PK[i].includes(r[0])), a = !own && PA[i] ? cities.c[i][6].split('|').find((x) => reads.some((r) => r[0].length > 1 && placeKey(x).startsWith(r[0]))) : ''; return { i, also: a || '' }; });
+  }
+  const placeLabel = (c) => c[0] + (c[1] && !placeKey(c[1]).startsWith(placeKey(c[0])) ? ', ' + c[1] : ''); /* not "Tokyo, Tokyo" */
+  const titled = (s) => s.replace(/(^| )([a-z])/g, (m, sp, ch) => sp + ch.toUpperCase());
+  /** Fills the list under the birthplace box from what is typed in it. */
+  function placeSearch() {
+    if (!LIVE) return; const inp = $('#f-place'), box = $('#f-hits'); if (!inp || !box || inp.dataset.tz || $('#self').hidden) return;
+    const text = inp.value, open = (n) => inp.setAttribute('aria-expanded', n ? 'true' : 'false'); inp.removeAttribute('aria-activedescendant');
+    if (text.replace(/[^\p{L}\p{N}]/gu, '').length < 2) { box.innerHTML = ''; open(0); return; }
+    if (!loadCities()) { box.innerHTML = '<p class="fine" role="status">Loading the city list…</p>'; open(0); return; }
+    const out = placeFind(text, 8);
+    /* The smaller towns are a larger file: fetched when the cities come up short, or when asked for. */
+    const saver = typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData;
+    if (!towns && (!out.length || (out.length < 4 && !saver && queryKey(text).length > 3))) loadTowns();
+    const labels = out.map((o) => placeLabel(cities.c[o.i]) + '|' + cities.c[o.i][2]);
+    let h = out.map((o, n) => { const c = cities.c[o.i], twin = labels.indexOf(labels[n]) !== labels.lastIndexOf(labels[n]);
+      return '<button type="button" role="option" id="f-hit' + n + '" aria-selected="false" data-city="' + o.i + '"><span>' + esc(placeLabel(c)) + '</span> <small>' + esc(countryName(c[2])) + (o.also ? ' · also ' + esc(titled(o.also)) : '') + (twin ? ' · ' + Math.abs(c[3]).toFixed(1) + '°' + (c[3] < 0 ? 'S' : 'N') + ' ' + Math.abs(c[4]).toFixed(1) + '°' + (c[4] < 0 ? 'W' : 'E') : '') + '</small></button>'; }).join('');
+    if (towns === 1) h += '<p class="fine" role="status">Looking through smaller towns as well…</p>';
+    else if (!towns && out.length) h += '<button type="button" class="more" data-towns>Not here? Search smaller towns too</button>';
+    else if (!out.length) h += '<p class="fine" role="status">No place by that name. Check the spelling, pick the nearest town, or open “Set it by hand”.</p>';
+    box.innerHTML = h; open(out.length);
+  }
+  function placePick(i) {
+    const c = cities.c[i], inp = $('#f-place'); inp.value = c[0] + (c[1] ? ', ' + c[1] : '') + ', ' + c[2]; $('#f-lat').value = c[3]; $('#f-lon').value = c[4]; inp.dataset.tz = cities.tz[c[5]];
+    $('#f-hits').innerHTML = ''; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); $('#f-err').textContent = ''; suggestOffset();
   }
 
   /* ---------------- the table: which charts are out ---------------- */
@@ -1789,15 +1889,20 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     if (b.dataset.self != null) { $('#lib-body').hidden = true; $('#self').hidden = false; $('#f-name').focus(); return; }
     if (b.dataset.pair != null) { const p = L.PAIRS[+b.dataset.pair]; S.specs = [M.specOf(figById(p[0])), M.specOf(figById(p[1]))]; S.sel = null; S.trail = []; S.at = -1; S.focus = 0; S.view = 'biwheel'; recast(); closeLibrary(); renderAll(); return; }
     if (b.dataset.fig) { const spec = b.dataset.fig === 'now' ? nowSpec() : M.specOf(figById(b.dataset.fig)); closeLibrary(); setSlot(S.pickSlot, spec); return; }
-    if (b.dataset.city != null) { const c = cities.c[+b.dataset.city]; $('#f-place').value = c[0] + (c[1] ? ', ' + c[1] : '') + ', ' + c[2]; $('#f-lat').value = c[3]; $('#f-lon').value = c[4]; $('#f-place').dataset.tz = cities.tz[c[5]]; $('#f-hits').innerHTML = ''; suggestOffset(); }
+    if (b.dataset.city != null) return placePick(+b.dataset.city);
+    if (b.dataset.towns != null) { loadTowns(); placeSearch(); $('#f-place').focus(); }
   });
-  /* place search: the city list lives in the page, so nothing is looked up over the network */
-  $('#f-place').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase(); e.target.dataset.tz = ''; if (q.length < 2) { $('#f-hits').innerHTML = ''; return; }
-    if (!loadCities()) { $('#f-hits').innerHTML = '<p class="fine">Loading the city list. Type another letter in a moment.</p>'; return; }
-    const out = []; for (let i = 0; i < cities.c.length && out.length < 8; i++) { const c = cities.c[i]; if (c[0].toLowerCase().startsWith(q)) out.push(i); }
-    if (out.length < 8) for (let i = 0; i < cities.c.length && out.length < 8; i++) { const c = cities.c[i]; if (!out.includes(i) && c[0].toLowerCase().includes(q)) out.push(i); }
-    $('#f-hits').innerHTML = out.map((i) => { const c = cities.c[i]; return '<button type="button" data-city="' + i + '">' + esc(c[0]) + (c[1] ? ', ' + esc(c[1]) : '') + ' <small>' + c[2] + '</small></button>'; }).join('') || '<p class="fine">Not on the list. Pick the nearest city, or open “Set it by hand”.</p>';
+  /* place search: the city lists are the site's own files, so nothing typed here is sent anywhere */
+  $('#f-place').addEventListener('input', (e) => { e.target.dataset.tz = ''; placeSearch(); });
+  $('#f-place').addEventListener('keydown', (e) => {
+    const hits = Array.from($('#f-hits').querySelectorAll('[data-city]')); if (!hits.length) return;
+    let at = hits.findIndex((b) => b.classList.contains('on'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); at = e.key === 'ArrowDown' ? (at + 1) % hits.length : (at <= 0 ? hits.length : at) - 1;
+      hits.forEach((b, n) => { b.classList.toggle('on', n === at); b.setAttribute('aria-selected', n === at ? 'true' : 'false'); });
+      e.target.setAttribute('aria-activedescendant', hits[at].id); hits[at].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') { e.preventDefault(); placePick(+hits[Math.max(at, 0)].dataset.city); }
+    else if (e.key === 'Escape') { e.preventDefault(); $('#f-hits').innerHTML = ''; e.target.setAttribute('aria-expanded', 'false'); e.target.removeAttribute('aria-activedescendant'); }
   });
   /** Clock offset (hours east) for a wall time in an IANA zone, from the browser's own zone tables. */
   function zoneOffset(tz, y, m, d, h, mi) {
@@ -1912,7 +2017,9 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   }
   /** One god's default line about another across an aspect (the speech's own sentence when it is not in the speech). */
   function says(id, x) { const o = x.a === id ? x.b : x.a; return SAY[x.kind][Math.floor(seed(x.a + x.b + id) * 3) % 3](GOD[o], theme(x.a, x.b)) + (TELL[id] ? ' ' + TELL[id][x.tone][Math.floor(seed(id + x.b + x.a + 't') * 3) % 3] : ''); }
-  self.__natal = { LIVE, S, C, D, M, L, FONT, setSlot, figById, redraw, renderAll, renderPanel, hits: () => hits, charts: () => curCharts, links: () => curLinks, dav: () => dav,
+  /** The birthplace search without the page, for the tests: give it the two lists, then ask. */
+  const places = { key: placeKey, find: placeFind, label: placeLabel, use(j) { cities = j; towns = 0; placeAt = 0; PK.length = 0; PA.length = 0; PQ.clear(); }, addTowns, at: (i) => cities.c[i], zone: (i) => cities.tz[cities.c[i][5]] };
+  self.__natal = { LIVE, places, S, C, D, M, L, FONT, setSlot, figById, redraw, renderAll, renderPanel, hits: () => hits, charts: () => curCharts, links: () => curLinks, dav: () => dav,
     loadShared, withShared, paint, stopFoc, go, goTo, pushStop, syncJourney, shortName, keyOf, sentence, theme, says, gname, termOf, termGo, crumb, keyCond, nowSpec,
     GOD, GODX, OPEN, EXTRA, HNAME, HSAID, HASK, RULER, KVERD, NOTE, INTERVAL, ASYM, MARKNAME, COPY, GL, TERMX, CARDS,
     html: { placements, reading, housesRead, music, daily, energies } };
