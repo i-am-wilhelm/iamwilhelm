@@ -130,3 +130,57 @@ export function drawFaces(S: Scene, girl: number, sister: number) {
   c.restore();
 }
 
+/* ---------------- the marble boy ---------------- */
+/*
+ * Kneeling at the water's edge in profile, sat back on his heels, the trunk
+ * bent out over the pool, head hung, one arm let down to the surface. One
+ * contour, as a relief is cut; unit = his height standing, origin his knee.
+ */
+function boy(x: number, y: number, s: number, k: number) {
+  const X = (u: number) => x + u * s, Y = (v: number) => y + v * s * k;
+  const body = line()
+    .M(X(0.56), Y(-0.015))
+    .Q(X(0.575), Y(-0.07), X(0.5), Y(-0.078))
+    .C(X(0.5), Y(-0.13), X(0.5), Y(-0.23), X(0.42), Y(-0.275))
+    .C(X(0.33), Y(-0.37), X(0.18), Y(-0.5), X(0.0), Y(-0.53))
+    .C(X(-0.08), Y(-0.545), X(-0.14), Y(-0.53), X(-0.19), Y(-0.5))
+    .C(X(-0.22), Y(-0.525), X(-0.28), Y(-0.535), X(-0.33), Y(-0.5))
+    .C(X(-0.385), Y(-0.465), X(-0.4), Y(-0.4), X(-0.365), Y(-0.36))
+    .C(X(-0.345), Y(-0.338), X(-0.315), Y(-0.33), X(-0.29), Y(-0.348))
+    .C(X(-0.265), Y(-0.37), X(-0.235), Y(-0.385), X(-0.21), Y(-0.39))
+    .C(X(-0.25), Y(-0.3), X(-0.3), Y(-0.15), X(-0.315), Y(-0.035))
+    .Q(X(-0.325), Y(0.0), X(-0.275), Y(-0.004))
+    .C(X(-0.262), Y(-0.12), X(-0.2), Y(-0.26), X(-0.125), Y(-0.335))
+    .C(X(-0.07), Y(-0.3), X(0.0), Y(-0.265), X(0.07), Y(-0.245))
+    .C(X(0.02), Y(-0.17), X(-0.03), Y(-0.08), X(0.0), Y(-0.012))
+    .L(X(0.56), Y(-0.015));
+  /* what a chisel adds inside the outline: the fold of thigh on calf, the spine, the far arm */
+  const fold = line().M(X(0.05), Y(-0.075)).Q(X(0.25), Y(-0.12), X(0.44), Y(-0.1));
+  const spine = line().M(X(0.36), Y(-0.29)).Q(X(0.16), Y(-0.45), X(-0.06), Y(-0.49));
+  const arm = line().M(X(-0.09), Y(-0.37)).C(X(-0.13), Y(-0.26), X(-0.19), Y(-0.13), X(-0.215), Y(-0.02));
+  return { body, fold, spine, arm };
+}
+
+export function drawMarble(S: Scene, p: number) {
+  if (p <= 0) return;
+  const { c, t } = S;
+  const s = Math.max(40, Math.min(S.H * 0.34, S.r0 * 6, (S.wy - 8) / 0.56));
+  const x = S.bankX + s * 0.27, y = S.wy;
+  const a = Math.min(0.62, S.cap) * smooth(p);
+  const up = boy(x, y, s, 1);
+  fillOf(c, up.body, MARBLE, a * 0.3 * seg(p, 0.5, 1));
+  stroke(c, up.body, seg(p, 0, 0.8), { rgb: MARBLE, w: 1.3, a, glow: 1.3 });
+  const cut = { rgb: MARBLE, w: 0.9, a: a * 0.6, glow: 0.3 };
+  stroke(c, up.fold, seg(p, 0.5, 0.9), cut);
+  stroke(c, up.spine, seg(p, 0.55, 0.95), cut);
+  stroke(c, up.arm, seg(p, 0.6, 1), cut);
+  /* and the same body in the water: fainter by day, the only one left by the Styx */
+  const dark = lerp(0.45, 1.3, seg(S.depth, 0.7, 1));
+  c.save();
+  c.beginPath(); c.rect(0, S.wy, S.W, S.H - S.wy); c.clip();
+  const wob = t ? Math.sin(t * 0.8) * 2.5 : 0;
+  const dn = boy(x + wob, y, s, -0.9);
+  fillOf(c, dn.body, MARBLE, clamp01(a * 0.22 * dark) * seg(p, 0.5, 1));
+  stroke(c, dn.body, seg(p, 0.2, 1), { rgb: MARBLE, w: 1.1, a: clamp01(a * 0.6 * dark), glow: 1.5 });
+  c.restore();
+}

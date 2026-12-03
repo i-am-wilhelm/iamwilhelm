@@ -448,6 +448,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawBulb } from '../../scripts/scroll-art/pretty-toy/under';
   import { drawFaces } from '../../scripts/scroll-art/pretty-toy/under';
   import { drawFissure } from '../../scripts/scroll-art/pretty-toy/under';
+  import { drawMarble } from '../../scripts/scroll-art/pretty-toy/under';
   import { plateHands } from '../../scripts/scroll-art/pretty-toy/plates';
   import { plateHeads } from '../../scripts/scroll-art/pretty-toy/plates';
   import { plateThespiae } from '../../scripts/scroll-art/pretty-toy/plates';
@@ -505,7 +506,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   };
   // The lines two of the drawings wait for, found in the copy as it stands.
   const openLine = phrase(blocks[1], 'Then the ground opens');
+  const marbleLine = phrase(blocks[6], 'like a statue cut from Parian marble');
   let opened = reduce ? 1 : 0;
+  let stone = reduce ? 1 : 0;
 
   function draw(now: number) {
     // The first frame's timestamp can predate t0: never let time run negative.
@@ -561,6 +564,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // the reflection stops being the flower's in two sections
     const girl = smooth(S.act[1]), sister = smooth(S.act[4]);
     S.faceW = Math.max(girl, sister);
+    // the boy as marble takes the plant's place at the line that names it
+    if (!reduce) stone = Math.max(stone, reach(marbleLine, 0.8, 0.4));
+    S.stone = reduce ? smooth(seg(P.depth, 0.6, 0.68)) : stone * smooth(seg(P.depth, 0.5, 0.66));
 
     // the flower, and its reflection below it
     drawFlower(S);
@@ -578,6 +584,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     }
 
     drawFaces(S, girl, sister);
+    drawMarble(S, S.stone);
   }
   // The next frame is booked before this one is drawn, so a draw that throws cannot end the loop.
   function tick(now: number) {
