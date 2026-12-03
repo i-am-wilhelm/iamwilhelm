@@ -448,7 +448,26 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     cx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
-  addEventListener('resize', size); size();
+  // Where the flower stands: in the free space between the reading column
+  // and the rail. A phone has no such space, so it stands near the right
+  // edge and is held back (see `cap` in draw) once the hero has scrolled away.
+  const bodies = Array.from(document.querySelectorAll<HTMLElement>('.toy .body'));
+  const railEl = document.getElementById('rail')!, heroEl = document.querySelector<HTMLElement>('.toy .hero')!;
+  let fxPos = 0, tight = false, cap = 1;
+  function place() {
+    const R = Math.min(W, H) * 0.045;
+    const edge = W - Math.max(R * 1.8, 30);
+    let colRight = 0;
+    for (const b of bodies) colRight = Math.max(colRight, b.getBoundingClientRect().right);
+    const rail = railEl.getBoundingClientRect();
+    const railLeft = rail.width > 0 ? rail.left : W;
+    const free = railLeft - colRight;
+    if (W <= 820 || colRight <= 0) { tight = true; fxPos = edge; return; }
+    tight = free < R * 2.6;
+    fxPos = free > 0 ? colRight + free / 2 : edge;
+  }
+  addEventListener('resize', () => { size(); place(); }); size(); place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place).catch(() => {});
 
   // flower head: six tepals and a cup, drawn once as a function
   function flower(x: number, y: number, r: number, alpha: number, rot: number) {
@@ -466,8 +485,11 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   }
 
   function draw(now: number) {
-    const t = (now - t0) / 1000;
+    // The first frame's timestamp can predate t0: never let time run negative.
+    const t = Math.max(0, (now - t0) / 1000);
     const k = reduce ? 1 : 0.06;
+    // A draw that threw part-way must not leave its transform or alpha behind.
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.globalAlpha = 1;
     P.depth += (target.depth - P.depth) * k; P.ripple += (target.ripple - P.ripple) * k; P.bloom += (target.bloom - P.bloom) * k;
 
     // water
@@ -484,11 +506,11 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     cx.fillStyle = hg; cx.fillRect(0, horizon - 40, W, 80);
 
     // ripples from the point the flower touches the surface
-    const fx = W * 0.62, fy = horizon + H * 0.16;
+    const fx = fxPos, fy = horizon + H * 0.16;
     const n = 7;
     for (let i = 0; i < n; i++) {
       const ph = ((reduce ? 0.5 : t * 0.11) + i / n) % 1;
-      const r = ph * Math.min(W, H) * 0.42 * (0.6 + P.ripple);
+      const r = Math.max(0, ph * Math.min(W, H) * 0.42 * (0.6 + P.ripple));
       cx.beginPath(); cx.ellipse(fx, fy, r, r * 0.34, 0, 0, Math.PI * 2);
       cx.strokeStyle = 'rgba(233,227,212,' + (1 - ph) * 0.11 * (0.3 + P.ripple) + ')'; cx.lineWidth = 1; cx.stroke();
     }
@@ -496,7 +518,10 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // the flower, and its reflection below it
     const R = Math.min(W, H) * 0.045;
     const bob = reduce ? 0 : Math.sin(t * 0.6) * 2;
-    flower(fx, fy - R * 1.5 + bob, R, 0.9 * P.bloom, 0);
+    // Where it has to share the column, it stands at half strength once the hero is gone.
+    const capT = tight && heroEl.getBoundingClientRect().bottom <= 0 ? 0.5 : 1;
+    cap += (capT - cap) * k;
+    flower(fx, fy - R * 1.5 + bob, R, Math.min(0.9 * P.bloom, cap), 0);
     cx.save();
     cx.translate(fx, fy + R * 1.5 - bob); cx.scale(1, -0.85);
     flower(0, 0, R * (1 + P.ripple * 0.15), 0.32 * P.bloom * (1 - P.depth * 0.5), reduce ? 0 : Math.sin(t * 0.4) * 0.08);
@@ -508,9 +533,13 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // veil deepens with depth
     cx.fillStyle = 'rgba(7,9,13,' + P.depth * 0.55 + ')'; cx.fillRect(0, 0, W, H);
 
-    if (!reduce) requestAnimationFrame(draw);
   }
-  requestAnimationFrame(draw);
+  // The next frame is booked before this one is drawn, so a draw that throws cannot end the loop.
+  function tick(now: number) {
+    if (!reduce) requestAnimationFrame(tick);
+    draw(now);
+  }
+  requestAnimationFrame(tick);
 
   // scroll → nearest section's parameters, plus the rail
   const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-p]'));
