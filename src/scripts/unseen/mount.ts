@@ -24,8 +24,8 @@ import { emit } from '../events';
 import { probeVoice, type VoiceController } from './audio';
 import { COUPLETS, LITANY, LOOK, RETURN, SIXTH, TAKE } from './cues';
 import { buildGates, type Gate } from './gates';
-import { mountNarcissus } from './canvases';
 import { mountHall } from '../scroll-art/unseen/hall';
+import { mountNarcissus } from '../scroll-art/unseen/band';
 import { runMetamorphosis } from './metamorphosis';
 import { mountMirror } from './mirror';
 
@@ -90,7 +90,8 @@ export async function mountUnseen(): Promise<void> {
     cap.className = 'eyebrow eyebrow--faint';
     cap.textContent = 'Narcissus, pressed. The rumor of her. Left at the door.';
     front.appendChild(cap);
-    const onScroll = () => narcissus.setFade(Math.min(1, window.scrollY / (window.innerHeight * 1.2)));
+    /* standing while it is in the lower half of the window; pressed as it climbs out of the top */
+    const onScroll = () => narcissus.setFade((window.innerHeight * 0.4 - narcissus.canvas.getBoundingClientRect().top) / (window.innerHeight * 0.45));
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
