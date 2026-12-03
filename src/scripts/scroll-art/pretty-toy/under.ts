@@ -47,3 +47,48 @@ export function drawBulb(S: Scene) {
   }
 }
 
+/* ---------------- the faces in the water ---------------- */
+function face(c: CanvasRenderingContext2D, x: number, y: number, r: number, p: number, a: number, sister: boolean) {
+  if (p <= 0 || a <= 0.003) return;
+  const ink = { rgb: PETAL, w: Math.max(0.9, r / 30), a, glow: 0.8 };
+  const L = (ax: number, ay: number) => [x + ax * r, y + ay * r] as const;
+  /* cheek and jaw, one stroke round from temple to temple */
+  const jaw = line().M(...L(-0.6, -0.3)).C(...L(-0.66, 0.42), ...L(-0.34, 0.98), ...L(0, 1.0)).C(...L(0.34, 0.98), ...L(0.66, 0.42), ...L(0.6, -0.3));
+  stroke(c, jaw, seg(p, 0, 0.4), ink);
+  /* brow running into the nose, the way a vase painter makes it one line */
+  stroke(c, line().M(...L(-0.42, -0.1)).Q(...L(-0.2, -0.24), ...L(-0.05, -0.1)).L(...L(-0.07, 0.36)).Q(...L(0, 0.46), ...L(0.1, 0.38)), seg(p, 0.3, 0.6), ink);
+  stroke(c, line().M(...L(0.1, -0.12)).Q(...L(0.26, -0.24), ...L(0.44, -0.1)), seg(p, 0.4, 0.62), ink);
+  /* eyes lowered: two lids */
+  stroke(c, line().M(...L(-0.38, 0.06)).Q(...L(-0.26, 0.15), ...L(-0.14, 0.06)), seg(p, 0.5, 0.7), ink);
+  stroke(c, line().M(...L(0.14, 0.06)).Q(...L(0.27, 0.15), ...L(0.4, 0.06)), seg(p, 0.55, 0.74), ink);
+  /* the mouth, closed */
+  stroke(c, line().M(...L(-0.14, 0.64)).Q(...L(0, 0.7), ...L(0.15, 0.63)), seg(p, 0.62, 0.8), ink);
+  const hp = seg(p, 0.5, 1), hair = { ...ink, a: a * 0.85 };
+  if (!sister) {
+    /* the girl: hair parted and drawn back under a band, a knot behind */
+    stroke(c, line().M(...L(-0.62, -0.26)).C(...L(-0.7, -0.9), ...L(-0.1, -1.08), ...L(0, -0.72)).C(...L(0.1, -1.08), ...L(0.7, -0.9), ...L(0.62, -0.26)), hp, hair);
+    stroke(c, line().M(...L(-0.6, -0.5)).Q(...L(0, -0.74), ...L(0.6, -0.5)), seg(hp, 0.3, 1), hair);
+    stroke(c, line().A(x + 0.78 * r, y - 0.52 * r, 0.2 * r, 0.24 * r, 0, Math.PI * 2), seg(hp, 0.5, 1), hair);
+  } else {
+    /* the sister: the same face, hair loose to the jaw under a hunter's fillet */
+    stroke(c, line().M(...L(-0.6, 0.5)).C(...L(-0.86, 0.1), ...L(-0.8, -1.0), ...L(0, -1.0)).C(...L(0.8, -1.0), ...L(0.86, 0.1), ...L(0.6, 0.5)), hp, hair);
+    stroke(c, line().M(...L(-0.66, -0.42)).Q(...L(0, -0.6), ...L(0.66, -0.42)), seg(hp, 0.3, 1), hair);
+    stroke(c, line().M(...L(-0.64, -0.34)).Q(...L(0, -0.52), ...L(0.64, -0.34)), seg(hp, 0.4, 1), hair);
+    stroke(c, line().M(...L(-0.7, -0.1)).Q(...L(-0.78, 0.2), ...L(-0.66, 0.46)).M(...L(0.7, -0.1)).Q(...L(0.78, 0.2), ...L(0.66, 0.46)), seg(hp, 0.55, 1), hair);
+  }
+}
+
+/** `girl` and `sister` are 0..1: how far each face has come up in the water. */
+export function drawFaces(S: Scene, girl: number, sister: number) {
+  if (girl <= 0.01 && sister <= 0.01) return;
+  const { c, t } = S;
+  const fx = S.head.x + (t ? Math.sin(t * 0.9) * (1.5 + S.ripple * 3) : 0), fy = mirrorY(S, S.head.y);
+  const r = S.r * 0.6, a = Math.min(0.85, S.cap) * S.bloom;
+  c.save();
+  c.beginPath(); c.rect(0, S.wy, S.bankX + S.r * 0.2, S.H - S.wy); c.clip();
+  halo(c, fx, fy, r * 2.2, PETAL, 0.07 * a * Math.max(girl, sister));
+  face(c, fx, fy - r * 0.2, r, girl, a * smooth(girl), false);
+  face(c, fx, fy - r * 0.2, r, sister, a * smooth(sister), true);
+  c.restore();
+}
+

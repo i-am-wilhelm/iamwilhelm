@@ -439,6 +439,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawFlower } from '../../scripts/scroll-art/pretty-toy/flower';
   import { drawPool } from '../../scripts/scroll-art/pretty-toy/pool';
   import { drawBulb } from '../../scripts/scroll-art/pretty-toy/under';
+  import { drawFaces } from '../../scripts/scroll-art/pretty-toy/under';
 
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
@@ -540,6 +541,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // the bulb and its roots, under the line
     drawBulb(S);
 
+    // the reflection stops being the flower's in two sections
+    const girl = smooth(S.act[1]), sister = smooth(S.act[4]);
+    S.faceW = Math.max(girl, sister);
 
     // the flower, and its reflection below it
     drawFlower(S);
@@ -556,6 +560,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       cx.restore();
     }
 
+    drawFaces(S, girl, sister);
   }
   // The next frame is booked before this one is drawn, so a draw that throws cannot end the loop.
   function tick(now: number) {
