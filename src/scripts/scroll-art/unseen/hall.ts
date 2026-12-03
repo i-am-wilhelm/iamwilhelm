@@ -12,6 +12,7 @@
  * breathing, the dead walking.
  */
 import { guardLoop } from '../kit';
+import { throne, throneLight } from './throne';
 
 /** mulberry32: a tiny seeded PRNG, so the hall is the same hall every visit. */
 function mulberry(seed: number): () => number {
@@ -105,6 +106,7 @@ export function mountHall(host: HTMLElement, reduced: boolean): Hall | null {
       c.beginPath(); c.ellipse(w * 0.3 + Math.cos(a) * 5 * unit, ry + h * 0.018 + Math.sin(a) * 3 * unit, 4 * unit, 1.6 * unit, a, 0, Math.PI * 2); c.fill();
     }
 
+    throneLight(c, vx, vy, throneU());
 
     /* asphodel: pale heads, denser and smaller toward the throne */
     breathers = [];
@@ -134,26 +136,11 @@ export function mountHall(host: HTMLElement, reduced: boolean): Hall | null {
     wall.addColorStop(0.82, 'rgba(0,0,0,0)'); wall.addColorStop(1, 'rgba(0,0,0,.85)');
     c.fillStyle = wall; c.fillRect(0, 0, w, h);
 
-    oldThrone(c);
+    throne(c, vx, vy, throneU());
   }
 
+  const throneU = () => Math.max(14, Math.min(h * 0.052, w * 0.11));
 
-  function oldThrone(c: CanvasRenderingContext2D) {
-    const k = unit;
-    const g = c.createRadialGradient(vx, vy - 10 * k, 0, vx, vy - 10 * k, 170 * k);
-    g.addColorStop(0, 'rgba(217,210,199,.16)'); g.addColorStop(0.35, 'rgba(217,210,199,.05)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.fillRect(vx - 200 * k, vy - 200 * k, 400 * k, 400 * k);
-    c.fillStyle = '#000'; c.strokeStyle = 'rgba(217,210,199,.55)'; c.lineWidth = 1.2;
-    const bw = 34 * k, bh = 74 * k, sw = 46 * k, sh = 14 * k;
-    c.beginPath(); c.rect(vx - bw / 2, vy - bh, bw, bh + 6 * k); c.fill(); c.stroke();
-    c.beginPath(); c.rect(vx - sw / 2, vy + 6 * k, sw, sh); c.fill(); c.stroke();
-    c.beginPath();
-    c.moveTo(vx - sw / 2, vy + 20 * k); c.lineTo(vx - sw / 2, vy + 42 * k);
-    c.moveTo(vx + sw / 2, vy + 20 * k); c.lineTo(vx + sw / 2, vy + 42 * k); c.stroke();
-    c.fillStyle = '#000'; c.fillRect(vx - sw / 2 + 6 * k, vy + 9 * k, sw - 12 * k, sh - 6 * k);
-    c.strokeStyle = 'rgba(217,210,199,.9)';
-    c.beginPath(); c.moveTo(vx - sw / 2 + 6 * k, vy + 9 * k); c.lineTo(vx + sw / 2 - 6 * k, vy + 9 * k); c.stroke();
-  }
 
   function paint(t: number) {
     const c = ctx!;
@@ -165,6 +152,11 @@ export function mountHall(host: HTMLElement, reduced: boolean): Hall | null {
       const fl = 0.5 + 0.5 * Math.sin(t * 0.9 + p.ph);
       c.beginPath(); c.arc(p.x, p.y, Math.max(0.5, p.s * 1.3), 0, Math.PI * 2);
       c.fillStyle = 'rgba(185,180,166,' + (0.16 * fl).toFixed(3) + ')'; c.fill();
+    }
+    /* the light behind the seat breathes too, slower; the throne stays black against it */
+    if (t) {
+      throneLight(c, vx, vy, throneU(), 0.16 * (0.5 + 0.5 * Math.sin(t * 0.35)));
+      throne(c, vx, vy, throneU());
     }
   }
 
