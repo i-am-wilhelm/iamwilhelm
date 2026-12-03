@@ -156,8 +156,8 @@ const PICKS = {
   'the-unseen-one': { at: [1.49, 1.99], only: true },
   /* The title, the three-storey psyche set as type, and the lyre and the sea; the rest is copy and the ledger. */
   'where-it-was': { at: [0, 4.5, 10.24], only: true },
-  /* The title over the field of points. */
-  'the-dual-thing': { at: [0] },
+  /* The plasma sky, a layer at a time: the title in the dipole field, the pinch, the auroral curtain over its mirror, the bolt and the sprite, the bottle, the sheath, and the torus with the one particle leaving. */
+  'the-dual-thing': { at: [0, 2.6, 4.06, 5.65, 7.26, 10.55, 14.91], only: true },
   /* The field of glyphs that resolves into the vase and the faces. */
   'the-double-image': { at: [4.5] },
   /* The flower only bobs and the ripples are faint, so nothing reads as moving: the title at the surface, then the pool sinking, at the toy, the twin, the one gesture over narke, and know yourself. */

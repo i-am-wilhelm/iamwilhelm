@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Dual Thing</title>
+<meta name="description" content="Orphic genesis, the Titan ash, and how a soul comes to wear a body.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow essay column stepped left and right by section, set over a
+   fixed plasma sky that runs the whole Orphic sequence on scroll. Every layer is
+   a piece of plasma physics wearing the myth: the dipole field around the egg,
+   the streamer crack, the pinch when Zeus swallows, the auroral curtain in the
+   mirror, the bolt and the red sprite, the magnetic bottle, the field-aligned
+   breath, the sheath, the torus and the one particle that leaves the loss cone. */
+:root{
+  --night:#07070d;
+  --stone:#12131b;
+  --bone:#e9e3d5;
+  --dim:#8f94a3;
+  --gold:#e3b85a;
+  --ash:#9aa0ad;
+  --wine:#9b3a5a;
+  --cypress:#b9c7d8;
+  --serif:"Cormorant Garamond",Garamond,"Times New Roman",serif;
+  --greek:"EB Garamond","Cormorant Garamond",Garamond,serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  background:var(--night);
+  color:var(--bone);
+  font-family:var(--serif);
+  font-size:clamp(1.28rem,2.3vw,1.72rem);
+  line-height:1.46;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.page{position:relative;z-index:1}
+.wrap{
+  max-width:1120px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+
+/* ---- type ---- */
+h1{
+  font-weight:400;margin:0;
+  font-size:clamp(3rem,10.5vw,6.4rem);
+  line-height:.92;letter-spacing:-.015em;text-wrap:balance;
+}
+h1 em{font-style:italic;color:var(--gold)}
+.deck{
+  margin:1.1rem 0 0;max-width:30ch;color:var(--bone);
+  font-size:clamp(1.15rem,2.1vw,1.5rem);font-style:italic;opacity:.86;
+}
+.log{
+  font-family:var(--mono);font-size:.78rem;font-weight:400;
+  letter-spacing:.17em;text-transform:uppercase;color:#b4b9c5;
+  margin:0;display:flex;flex-wrap:wrap;gap:.55rem 1.7rem;
+}
+.log span{white-space:nowrap}
+.log b{font-weight:500;color:var(--gold)}
+.log .gk{text-transform:none;letter-spacing:.04em;color:var(--gold);font-weight:500}
+
+.eyebrow{
+  font-family:var(--mono);font-size:.76rem;letter-spacing:.14em;
+  color:var(--dim);margin:0 0 1.5rem;display:flex;flex-wrap:wrap;
+  align-items:baseline;gap:.2rem .85rem;
+}
+.eyebrow .gk{color:var(--gold);font-size:1rem;letter-spacing:.06em}
+.eyebrow .tr{font-style:italic;font-family:var(--serif);font-size:1rem;color:#b9bdc8}
+.eyebrow .gl{color:#bcc0cb}
+/* the law: the physics each section is drawn with, set like a lemma */
+.eyebrow .law{
+  margin-left:auto;letter-spacing:.04em;text-transform:none;color:#6d7384;
+  font-size:.72rem;white-space:nowrap;
+}
+@media (max-width:760px){ .eyebrow .law{margin-left:0;flex-basis:100%} }
+
+p.t{margin:0 0 .95em;max-width:44ch;text-wrap:pretty}
+p.t:last-child{margin-bottom:0}
+.lede{font-size:1.14em}
+.gold{color:var(--gold)}
+.ash{color:var(--ash)}
+.wine{color:#c9637f}
+.gk{font-family:var(--greek);font-feature-settings:"liga" 0}
+p.t .gk{color:var(--gold)}
+.q{font-style:italic}
+
+.epi{margin:2.6rem 0 0;max-width:40ch;border-left:1px solid #2a2c3a;padding-left:1.2rem}
+.epi p{margin:0;font-size:.98em;font-style:italic;color:#cfc9bb;text-wrap:pretty}
+.epi cite{display:block;margin-top:.8rem;font-style:normal;font-family:var(--mono);
+  font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+/* ---- rhythm ---- */
+.hero{padding-block:clamp(3.4rem,13vh,7rem) clamp(4rem,14vh,8rem)}
+.hero .log{margin-bottom:2.2rem}
+.hero .sig{margin-top:2.6rem;color:var(--dim)}
+section{padding-block:clamp(3.6rem,11vh,7.5rem)}
+section .body{margin-left:var(--ml,0)}
+@media (max-width:760px){ section .body{margin-left:0} }
+
+.note{
+  margin-top:1.6rem;padding-top:1rem;border-top:1px solid #23263a;
+  max-width:46ch;font-size:.86em;color:#c3bdb0;
+}
+.note b{font-family:var(--mono);font-weight:500;font-size:.7rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--dim);display:block;margin-bottom:.4rem}
+
+.held p.t{font-size:1.22em;max-width:26ch}
+.held .big{
+  font-size:clamp(1.9rem,5.4vw,3.1rem);line-height:1.12;font-style:italic;
+  color:var(--gold);max-width:18ch;margin:0 0 .5em;
+}
+
+.springs{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:clamp(1.2rem,3vw,2.6rem);margin:2rem 0 0;
+}
+.spring{
+  min-width:0;text-align:left;cursor:pointer;
+  background:transparent;color:var(--bone);font:inherit;
+  border:1px solid #262a3a;border-radius:0;padding:1.1rem 1.2rem 1.2rem;
+  transition:border-color .5s,background .5s;
+}
+.spring h3{
+  font-family:var(--mono);font-size:.72rem;font-weight:500;letter-spacing:.17em;
+  text-transform:uppercase;margin:0 0 .7rem;display:flex;gap:.8rem;align-items:baseline;
+}
+.spring h3 .gk{font-size:1rem;letter-spacing:.04em;text-transform:none}
+.spring p{margin:0;font-size:.92em;max-width:34ch;color:#d6d0c3}
+.spring.left h3{color:var(--cypress)}
+.spring.right h3{color:var(--gold)}
+.spring[aria-pressed="true"].left{border-color:var(--cypress);background:rgba(185,199,216,.06)}
+.spring[aria-pressed="true"].right{border-color:var(--gold);background:rgba(227,184,90,.07)}
+.spring:hover{border-color:#3a3f55}
+.drank{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--dim);
+  margin:1.4rem 0 0;min-height:1.4em;transition:color .6s;
+}
+.drank.on{color:var(--gold)}
+
+.page p.t, .page .big, .page .deck, .page .epi p, .page .note, .page .ending p, .page .close{
+  transition:color 1.3s ease, text-shadow 1.3s ease;
+}
+body.lethe .page p.t, body.lethe .page .big, body.lethe .page .deck, body.lethe .page .epi p,
+body.lethe .page .note, body.lethe .page .ending p, body.lethe .page .close{
+  color:transparent;text-shadow:0 0 9px rgba(233,227,213,.42);
+}
+body.lethe .page .big{text-shadow:0 0 14px rgba(227,184,90,.5)}
+body.lethe .page .t .gk, body.lethe .page .note .gk{color:var(--gold);text-shadow:none}
+body.lethe .page .t .gold{color:transparent}
+
+.endings{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:clamp(1.6rem,4vw,3.2rem);margin-top:2.2rem;
+}
+.ending{min-width:0;border-top:1px solid #272c38;padding-top:1.1rem}
+.ending h3{
+  font-family:var(--mono);font-size:.74rem;font-weight:500;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--gold);margin:0 0 .9rem;
+}
+.ending p{margin:0;max-width:38ch;font-size:.94em}
+.ending p + p{margin-top:.7em}
+
+.tablet{
+  margin:2.4rem 0 0;max-width:40ch;
+  border:1px solid rgba(227,184,90,.35);
+  background:linear-gradient(135deg,rgba(227,184,90,.10),rgba(227,184,90,.02) 55%,rgba(227,184,90,.08));
+  padding:1.3rem 1.4rem 1.2rem;position:relative;
+}
+.tablet::before{content:"";position:absolute;inset:6px;border:1px solid rgba(227,184,90,.14);pointer-events:none}
+.tablet .gk{
+  display:block;color:var(--gold);font-size:1.02em;line-height:1.5;
+  text-shadow:0 0 1px rgba(227,184,90,.6),0 0 18px rgba(227,184,90,.18);
+}
+.tablet .en{display:block;margin-top:.9rem;font-size:.9em;font-style:italic;color:#d2ccbf;max-width:36ch}
+.tablet .en[hidden]{display:none}
+.tablet button{
+  margin-top:1rem;background:transparent;border:0;padding:0;cursor:pointer;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);border-bottom:1px solid rgba(143,148,163,.4);
+}
+.tablet button:hover{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ---- rail: the wheel ---- */
+#rail{
+  position:fixed;z-index:2;
+  left:max(18px,env(safe-area-inset-left,0px));
+  top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:.9rem;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);
+}
+#rail .gk{font-size:.95rem;letter-spacing:.04em;text-transform:none;color:var(--gold)}
+#rail svg{width:54px;height:54px;overflow:visible}
+#rail .ring{fill:none;stroke:#242838;stroke-width:1.2}
+#rail .arc{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round}
+#rail .dot{fill:var(--gold)}
+#rail .state{writing-mode:vertical-rl;letter-spacing:.22em}
+@media (max-width:1320px){ #rail{display:none} }
+
+footer{padding-block:clamp(3.5rem,11vh,7rem) clamp(4rem,12vh,7rem)}
+footer .close{font-size:clamp(1.5rem,3.6vw,2.2rem);max-width:24ch;margin:0 0 1.8rem}
+footer a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(227,184,90,.38)}
+footer a:hover{border-bottom-color:var(--gold)}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.apparatus{
+  font-family:var(--mono);font-size:.68rem;line-height:2;letter-spacing:.06em;
+  color:#767c89;margin:2.6rem 0 0;max-width:66ch;
+}
+.apparatus b{font-weight:400;color:#9aa0ad}
+hr{border:0;border-top:1px solid #1c212b;margin:0}
+
+.rise{transition:opacity .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1)}
+body.anim .rise.pre{opacity:.22;transform:translateY(16px)}
+@media (prefers-reduced-motion:reduce){
+  .rise{transition:none}
+  body.anim .rise.pre{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<aside id="rail" aria-hidden="true">
+  <span class="gk">κύκλος</span>
+  <svg viewBox="0 0 54 54">
+    <circle class="ring" cx="27" cy="27" r="22"></circle>
+    <path class="arc" id="arc" d=""></path>
+    <circle class="dot" id="dot" cx="27" cy="5" r="2.6"></circle>
+  </svg>
+  <span class="state" id="state">unborn</span>
+</aside>
+
+<div class="page">
+<div class="wrap">
+
+  <header class="hero" data-s="unborn" data-p='{"egg":1,"scale":1,"field":1,"crack":0.1,"gold":0.85,"veil":0.25}'>
+    <p class="log">
+      <span>Word <b class="gk">γένεσις</b></span>
+      <span>Wheel <b class="gk">κύκλος γενέσεως</b></span>
+      <span>Charge <b class="gk">Τιτανικὴ φύσις</b></span>
+    </p>
+    <h1>The Dual<br><em>Thing</em></h1>
+    <p class="deck">Orphic genesis, the Titan ash, and how a soul comes to wear a body.</p>
+    <blockquote class="epi">
+      <p>Before we had our becoming here, we existed There, men other than now; we were pure souls. Intelligence inbound with the entire of reality, not fenced off, integral to that All. [&hellip;] Then it was as if One voice sounded. One word was uttered and from every side an ear attended and received and there was an effective hearing; now we are become a dual thing, no longer that which we were at first, dormant, and in a sense no longer present.</p>
+      <cite>Plotinus, Enneads VI.4.14</cite>
+    </blockquote>
+    <p class="log sig"><span>an essay · Michael Wilhelm</span><span>in the original</span></p>
+  </header>
+
+  <hr>
+
+  <section data-s="unborn" data-p='{"egg":1,"scale":1,"field":0.8,"crack":0.85,"gold":0.95,"veil":0.3}'>
+    <div class="body" style="--ml:0">
+      <p class="eyebrow"><span class="gk">ΝΥΞ</span><span class="tr">Nyx</span><span class="gl">Night, before the egg</span><span class="law">∇ · B = 0</span></p>
+      <p class="t lede rise pre">Aristotle files the Orphics under the theologians who generate everything from Night. Before anything had an edge there was Night, and Time with her, and out of them an egg. Nothing in the egg had a name yet. The egg held every distinction that would ever be made, with none of them made.</p>
+      <p class="t rise pre">Then it cracked. The one who came out is called Phanes, the Shower, and Protogonos, the Firstborn. The hymns call him <span class="gk">διφυής</span>, two-natured: male and female, light and the thing light falls on. The first event in the cosmos is the appearance of a difference.</p>
+    </div>
+  </section>
+
+  <section data-s="spoken" data-p='{"egg":0.55,"scale":0.4,"field":0.25,"pinch":1,"wave":1,"crack":0,"gold":0.7,"veil":0.4}'>
+    <div class="body" style="--ml:7%">
+      <p class="eyebrow"><span class="gk">ΖΕΥΣ ΚΕΦΑΛΗ</span><span class="tr">Zeus kephalē</span><span class="gl">the swallowing</span><span class="law">μ₀ I² = 8π N k T</span></p>
+      <p class="t lede rise pre">The Rhapsodies then do something strange. Zeus, generations down the line, swallows Phanes whole. Everything that had been made goes back inside one body. The Derveni papyrus, the oldest Orphic text we have, keeps the hymn that follows: <span class="gk">Ζεὺς κεφαλή, Ζεὺς μέσσα, Διὸς δ&rsquo; ἐκ πάντα τέτυκται</span>. Zeus the head, Zeus the middle, out of Zeus all things are fashioned. He speaks the world out again from inside himself.</p>
+      <p class="t rise pre">Hold that next to the epigraph. Plotinus says we existed There as pure souls, integral to the All, until one voice sounded and from every side an ear attended. The Orphic cosmos turns on the same hinge. Everything gathered into one, then uttered. <span class="gold">Hearing begins the moment there is something outside you to hear.</span></p>
+    </div>
+  </section>
+
+  <section data-s="mirrored" data-p='{"egg":0,"mirror":1,"aurora":1,"gold":0.5,"veil":0.3}'>
+    <div class="body" style="--ml:2%">
+      <p class="eyebrow"><span class="gk">ΖΑΓΡΕΥΣ</span><span class="tr">Zagreus</span><span class="gl">the child at the mirror</span><span class="law">O 557.7 · O 630.0 · N₂⁺ 427.8 nm</span></p>
+      <p class="t lede rise pre">The human part of the story arrives through a child. Zeus seats the infant Dionysus on the throne, and the Titans, faces whitened with gypsum, come at him with toys. Clement lists them: a top, a bull-roarer, jointed dolls, apples, a tuft of wool, and a mirror. The child looks into the mirror. While he is studying himself divided in the glass, they take him apart, boil him, roast him, and eat him.</p>
+      <p class="t rise pre">The Platonists read the mirror as the whole mechanism of descent. Plotinus says souls catch sight of themselves <span class="gk">ἐν τῷ Διονύσου κατόπτρῳ</span>, in the mirror of Dionysus, and go down toward the image. Proclus says that when the god looked into the mirror Hephaestus made him, he proceeded into the entire division of the universe. <span class="gold">A soul becomes a body by watching itself become one.</span></p>
+    </div>
+  </section>
+
+  <section data-s="torn" data-p='{"flash":1,"sprite":1,"ash":1,"gold":0.08,"veil":0.2}'>
+    <div class="body" style="--ml:9%">
+      <p class="eyebrow"><span class="gk">ΑΙΘΑΛΗ</span><span class="tr">aithalē</span><span class="gl">soot</span><span class="law">p ∝ |∇φ|<sup>η</sup></span></p>
+      <p class="t lede rise pre">Zeus burns the Titans with lightning. Olympiodorus finishes the account: from the soot of their smoke humankind arose. So we are made of the thing that ate the god, with the god still in us, undigested. Both at once. Plato in the <em>Laws</em> calls the first part <span class="gk">ἡ παλαιὰ Τιτανικὴ φύσις</span>, the old Titanic nature. Olympiodorus calls the second part our Dionysiac share.</p>
+      <p class="t rise pre">Pindar knew the bill. Persephone, he says, accepts from certain souls the requital for an ancient grief, <span class="gk">ποινὰν παλαιοῦ πένθεος</span>, and in the ninth year sends those souls back up as kings and sages and athletes. The grief is hers. The crime happened before you were born. You pay it anyway, because <span class="ash">you are what the crime was done with</span>.</p>
+      <p class="note rise pre"><b>On the record</b>The complete telling survives only in Olympiodorus, a Platonist writing in the sixth century of our era, and some scholars doubt the ancient pieces were ever one story. Against that stand the pieces themselves: Pindar in the fifth century BCE; the bone tablets scratched at Olbia in that same century with <span class="gk">βίος θάνατος βίος ἀλήθεια Διό(νυσος) Ὀρφικοί</span>, life death life truth Dionysus Orphics; Plato&rsquo;s Titanic nature; Xenocrates glossing the Phaedo&rsquo;s guard post as the Titans&rsquo;. The tiles are old even where the mosaic is late.</p>
+    </div>
+  </section>
+
+  <section data-s="kept" data-p='{"ash":0.15,"bottle":1,"gold":0.25,"veil":0.35}'>
+    <div class="body" style="--ml:3%">
+      <p class="eyebrow"><span class="gk">ΣΩΜΑ ΣΗΜΑ</span><span class="tr">sōma sēma</span><span class="gl">the body, a tomb and a sign</span><span class="law">sin²α₀ / B₀ = 1 / B<sub>m</sub></span></p>
+      <p class="t lede rise pre">In the <em>Cratylus</em>, Socrates turns the word for body over in his hands. Some say <span class="gk">σῶμα</span> is <span class="gk">σῆμα</span>, the tomb, because the soul is buried in it for the present. He credits the circle of Orpheus with the sharper reading. The soul is paying a penalty, and the body is an enclosure that keeps it, <span class="gk">ἵνα σῴζηται</span>, the way a prison keeps a prisoner. The word for body comes out of the word for keeping safe.</p>
+      <p class="t rise pre"><span class="gk">Σῆμα</span> also means sign. The same syllables say grave and say marker. The body is where the sentence is served, and the body is the inscription that says what was buried there. In the <em>Phaedo</em> the secret doctrine calls it a <span class="gk">φρουρά</span>, a guard post, and a page later Socrates quotes the Orphic line: <span class="gk">ναρθηκοφόροι μὲν πολλοί, βάκχοι δέ τε παῦροι</span>. Many carry the wand. Few are the bacchoi.</p>
+    </div>
+  </section>
+
+  <section data-s="breathed" data-p='{"ash":0.4,"breath":1,"gold":0.45,"veil":0.3}'>
+    <div class="body" style="--ml:6%">
+      <p class="eyebrow"><span class="gk">ΓΕΝΕΣΙΣ</span><span class="tr">genesis</span><span class="gl">the shared word</span><span class="law">F = q (E + v × B)</span></p>
+      <p class="t lede rise pre">The wheel the Orphics wanted off is the <span class="gk">κύκλος γενέσεως</span>, the circle of becoming. When the Alexandrian translators put the Hebrew <em>Bereshit</em> into Greek, the title they gave it was that word. Genesis. Then, at the hinge of the second chapter: <span class="gk">Αὕτη ἡ βίβλος γενέσεως οὐρανοῦ καὶ γῆς</span>. This is the book of the genesis of heaven and earth. The problem and the book carry one name.</p>
+      <p class="t rise pre">Read the next verses in the Septuagint with Orphic eyes and the anatomy matches. God forms the human <span class="gk">χοῦν ἀπὸ τῆς γῆς</span>, dust from the earth, breathes into his face <span class="gk">πνοὴν ζωῆς</span>, a breath of life, and the man <span class="gk">ἐγένετο</span>, became, a living soul. Dust first. Breath second, and from outside. An earth part and a heaven part, in that order, joined by the verb of becoming.</p>
+      <p class="t rise pre">The gold tablets buried with initiates in Italy and Crete give the soul one sentence to say at the gate: <span class="gk">Γῆς παῖς εἰμι καὶ Οὐρανοῦ ἀστερόεντος, αὐτὰρ ἐμοὶ γένος οὐράνιον</span>. I am a child of Earth and starry Heaven, but my race is of Heaven. Dust from the earth and a breath from somewhere else. Two books, two tongues, one anatomy. I make no claim about who read whom. I point out that when a Greek reader of either book reached the word for a human being, the word underneath it was the same.</p>
+    </div>
+  </section>
+
+  <section data-s="clothed" data-p='{"ash":0.45,"breath":0.25,"sheath":1,"gold":0.3,"veil":0.5}'>
+    <div class="body" style="--ml:0">
+      <p class="eyebrow"><span class="gk">ΧΙΤΩΝ</span><span class="tr">chitōn</span><span class="gl">the tunic</span><span class="law">λ<sub>D</sub> = √(ε₀ k T / n e²)</span></p>
+      <p class="t lede rise pre">After the fruit and before the exile, the Septuagint has the Lord make the pair <span class="gk">χιτῶνας δερματίνους</span>, tunics of skin, and dress them in it. Philo, Origen, and Gregory of Nyssa each read the tunic as the body itself, put on after the fall. They had a Greek precedent. Empedocles, two centuries before Plato, describes the power that wraps the fallen daimon <span class="gk">σαρκῶν ἀλλογνῶτι χιτῶνι</span>, in an alien tunic of flesh.</p>
+      <p class="t rise pre">His daimons are exiles: thirty thousand seasons away from the blessed, born through every shape of mortal life, for bloodshed and a broken oath. Then the line he wrote for himself: <span class="gk">τῶν καὶ ἐγὼ νῦν εἰμι, φυγὰς θεόθεν καὶ ἀλήτης</span>. Of these I too am now one, a fugitive from god and a wanderer. <span class="gold">In both books, incarnation is dressed. The skin is a garment and the garment is the sentence.</span></p>
+    </div>
+  </section>
+
+  <section class="held" data-s="dual" data-p='{"ash":0.3,"breath":0.45,"field":0.55,"scale":0.7,"gold":0.65,"veil":0.2,"still":1}'>
+    <div class="body" style="--ml:0">
+      <p class="eyebrow" style="margin-bottom:2rem"><span class="law" style="margin-left:0">β = p / (B² / 2μ₀)</span></p>
+      <p class="big rise pre">Now we are become a dual thing.</p>
+      <p class="t rise pre">That is Plotinus, and it is the whole Orphic account of a person. Ash and god. Dust and breath. Tomb and sign. The tunic and what it was wrapped around.</p>
+      <p class="t rise pre">One of the two parts remembers the other. That is why the condition hurts.</p>
+    </div>
+  </section>
+
+  <section data-s="forgetting" data-p='{"springs":1,"gold":0.4,"veil":0.3}' id="springs">
+    <div class="body" style="--ml:8%">
+      <p class="eyebrow"><span class="gk">ΛΗΘΗ · ΜΝΗΜΟΣΥΝΗ</span><span class="tr">lēthē, mnēmosynē</span><span class="gl">the two springs</span></p>
+      <p class="t lede rise pre">The tablets are a map for what to do with that memory. In the house of Hades, on the left, beside a white cypress, there is a spring. Do not go near it. The dead crowd around it, because it is Forgetting, and forgetting is how a soul gets sent back around.</p>
+      <p class="t rise pre">On the right is the lake of Memory, cold water flowing out of it, guards standing in front. You tell the guards: <span class="gk">δίψᾳ δ&rsquo; εἰμ&rsquo; αὖος καὶ ἀπόλλυμαι</span>. I am parched with thirst and perishing. Give me, quickly, the cold water flowing from the lake of Memory. Then you say what you are. The whole machine of rebirth runs on a drink. <span class="gold">Incarnation is a forgetting, release is a remembering, and the password is the anatomy.</span></p>
+      <div class="springs rise pre">
+        <button class="spring left" id="lethe" type="button" aria-pressed="false">
+          <h3><span class="gk">Λήθη</span><span>the spring on the left</span></h3>
+          <p>Beside the white cypress. Drink here and the page goes the way the dead go.</p>
+        </button>
+        <button class="spring right" id="mnemo" type="button" aria-pressed="false">
+          <h3><span class="gk">Μνημοσύνη</span><span>the lake on the right</span></h3>
+          <p>Cold water, guarded. Say the sentence and the page comes back.</p>
+        </button>
+      </div>
+      <p class="drank" id="drank" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section data-s="released" data-p='{"wheel":1,"exit":0.65,"gold":0.9,"veil":0.2}'>
+    <div class="body" style="--ml:0">
+      <p class="eyebrow"><span class="gk">ΛΥΣΙΣ</span><span class="tr">lysis</span><span class="gl">a loosing</span><span class="law">r = L cos²λ</span></p>
+      <p class="t lede rise pre">The tradition keeps two exits, and they cost different things.</p>
+      <div class="endings rise pre">
+        <div class="ending">
+          <h3>Thurii and Pelinna</h3>
+          <p>The soul reports in: <span class="gk">κύκλου δ&rsquo; ἐξέπταν βαρυπενθέος ἀργαλέοιο</span>. I have flown out of the heavy, grievous circle. I have stepped with quick feet onto the longed-for crown. I have sunk beneath the lap of the Mistress, the queen under the earth. The answer comes back: happy and blessed one, you shall be a god instead of a mortal.</p>
+          <p>At Pelinna the tablet is shaped like an ivy leaf and says it plainer: <span class="gk">νῦν ἔθανες καὶ νῦν ἐγένου</span>. Now you died and now you came to be, thrice blessed, on this day. Tell Persephone that Bacchios himself released you. A kid, I fell into milk. Death is filed under the same verb as birth.</p>
+        </div>
+        <div class="ending">
+          <h3>Plotinus</h3>
+          <p>No gate, no guard, no drink. The dual thing stops attending to the voice outside and turns toward the part of itself that never left. The integral soul, he insists, was never cut away; we only stopped looking at it. The ascent is an act of attention, and the last line of the <em>Enneads</em> names its destination: <span class="gk">φυγὴ μόνου πρὸς μόνον</span>. The flight of the alone to the Alone.</p>
+        </div>
+      </div>
+      <p class="t rise pre" style="margin-top:2rem">One exit is paid in initiations. The other is paid in attention. Both are paid in memory.</p>
+      <div class="tablet rise pre" id="tablet">
+        <span class="gk">Γῆς παῖς εἰμι καὶ Οὐρανοῦ ἀστερόεντος,<br>αὐτὰρ ἐμοὶ γένος οὐράνιον.</span>
+        <span class="en" id="tablet-en" hidden>I am a child of Earth and starry Heaven, but my race is of Heaven. The sentence at the gate, from the gold leaf found at Petelia, folded into an amulet and buried with its reader.</span>
+        <button type="button" id="tablet-btn" aria-expanded="false">read the leaf</button>
+      </div>
+    </div>
+  </section>
+
+  <footer data-s="released" data-p='{"wheel":0.45,"exit":1,"aurora":0.35,"gold":1,"veil":0.2}'>
+    <hr style="margin-bottom:clamp(2.6rem,7vh,4.4rem)">
+    <p class="close">Dust from the earth, breath from elsewhere, and a leaf of gold buried with the body so the body can be read.</p>
+    <p class="log">
+      <span>Word <b class="gk">γένεσις</b></span>
+      <span>Password <b class="gk">Γῆς παῖς εἰμι</b></span>
+      <span>Station <b>the lake on the right</b></span>
+    </p>
+    <p class="log" style="margin-top:1.6rem"><span><a href="https://iamwilhelm.com">iamwilhelm.com</a></span></p>
+    <p class="apparatus">
+      <b>Sources.</b> Aristotle, <i>Metaphysics</i> Λ 1071b27 · Derveni papyrus col. XVII · Orphic fragments 54–60, 167, 240–241 (Kern), 303–315 (Bernabé) · Clement, <i>Protrepticus</i> 2.17–18 · Olympiodorus, <i>In Phaedonem</i> 1.3 · Plato, <i>Cratylus</i> 400b–c, <i>Phaedo</i> 62b and 69c, <i>Laws</i> 701c, <i>Meno</i> 81b · Pindar fr. 133 · Olbia bone tablets (SEG 28.659–661) · Empedocles B115 and B126 · Plotinus, <i>Enneads</i> IV.3.12, VI.4.14, VI.9.11 · Proclus, <i>In Timaeum</i> on 33b · Gold leaves: Petelia (OF 476), Hipponion (OF 474), Thurii (OF 487–490), Pelinna (OF 485–486) · Septuagint, Genesis 2:4, 2:7, 3:21 · Philo, <i>Quaestiones in Genesim</i> 1.53 · Origen, <i>Contra Celsum</i> 4.40 · Gregory of Nyssa, <i>De anima et resurrectione</i>
+      <br><b>Sky.</b> Drawn with the physics of plasma: a dipole field (r = L cos²λ) and gyration around the egg; a streamer for the crack; a z-pinch with beads and kink for the swallowing; an auroral curtain in emission colours (N₂⁺ 427.8, O 557.7, O 630.0 nm) in the mirror; a branched bolt and a red sprite for the soot; a magnetic bottle for the guard post; a field-aligned current for the breath; a sheath for the tunic; a torus with an irrational winding for the wheel, and one particle leaving the loss cone.
+    </p>
+  </footer>
+
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var TAU = Math.PI*2;
+
+  /* ---------- scroll-driven parameters ---------- */
+  var marks = [].slice.call(document.querySelectorAll("[data-p]")).map(function(el){
+    var p; try { p = JSON.parse(el.getAttribute("data-p")); } catch(e){ p = {}; }
+    return { el: el, p: p, s: el.getAttribute("data-s") || "" };
+  });
+  var DEF = { egg:0, scale:1, field:0, crack:0, pinch:0, wave:0, mirror:0, aurora:0, flash:0, sprite:0, ash:0,
+              bottle:0, breath:0, sheath:0, springs:0, wheel:0, exit:0, gold:0.5, veil:0.3, still:0 };
+  var KEYS = Object.keys(DEF);
+  function fill(p){ var o={}; KEYS.forEach(function(k){ o[k] = (typeof p[k]==="number") ? p[k] : DEF[k]; }); return o; }
+  marks.forEach(function(m){ m.p = fill(m.p); });
+
+  var centers = [];
+  function measure(){
+    var sy = window.pageYOffset;
+    centers = marks.map(function(m){ var r = m.el.getBoundingClientRect(); return sy + r.top + r.height/2; });
+  }
+  function smooth(t){ return t*t*(3-2*t); }
+  var stateIdx = 0;
+  function params(){
+    if(!centers.length) return marks[0].p;
+    var y = window.pageYOffset + window.innerHeight/2;
+    if(y <= centers[0]){ stateIdx = 0; return marks[0].p; }
+    if(y >= centers[centers.length-1]){ stateIdx = marks.length-1; return marks[marks.length-1].p; }
+    var i = 0; while(i < centers.length-1 && y > centers[i+1]) i++;
+    var a = marks[i].p, b = marks[i+1].p;
+    var t = smooth((y - centers[i]) / (centers[i+1] - centers[i]));
+    stateIdx = t < 0.5 ? i : i+1;
+    var o = {}; KEYS.forEach(function(k){ o[k] = a[k] + (b[k]-a[k])*t; }); return o;
+  }
+
+  /* ---------- canvas ---------- */
+  var cv = document.getElementById("sky"), c = cv.getContext("2d");
+  var W=0, H=0, DPR=1, isSmall = window.innerWidth < 760;
+  var N = isSmall ? 460 : 900;
+  var parts = [], crackSegs = [], torus = [];
+  function rnd(){ return Math.random(); }
+  function gauss(){ return (rnd()+rnd()+rnd()-1.5)/1.5; }
+  function mix(a,b,t){ return a+(b-a)*t; }
+  function clamp01(v){ return v<0?0:v>1?1:v; }
+  /* cheap 1D value noise, smooth */
+  var NZ = []; for(var z=0;z<256;z++) NZ.push(rnd());
+  function noise1(x){ var i=Math.floor(x), f=x-i, a=NZ[i&255], b=NZ[(i+1)&255]; f=f*f*(3-2*f); return a+(b-a)*f; }
+  function fbm(x){ return 0.55*noise1(x)+0.3*noise1(x*2.3+7)+0.15*noise1(x*5.1+31); }
+
+  function seed(){
+    parts = [];
+    for(var i=0;i<N;i++){
+      var u = rnd(), v = rnd();
+      parts.push({
+        th: Math.acos(1-2*u), ph: TAU*v,                /* on the egg */
+        L: 1.25 + rnd()*1.75, lam: (rnd()*2-1)*1.3, lv: (0.25+rnd()*0.5)*(rnd()<0.5?-1:1), fphi: TAU*rnd(), gy: TAU*rnd(), gr: 2+rnd()*5, gw: 3+rnd()*5, /* on a field line */
+        sx: rnd(), sy: rnd(), sz: rnd(),                 /* stars */
+        ax: rnd(), ay: Math.pow(rnd(),2.2), ad: rnd(),  /* ash */
+        bx: gauss(), by: rnd(), bs: 0.4+rnd()*0.8, bph: TAU*rnd(), /* breath */
+        bk: (rnd()*2-1), bph2: TAU*rnd(), bw: 0.5+rnd()*0.6, /* bottle */
+        sh: TAU*rnd(), shr: 0.9+rnd()*0.25, shv: (rnd()-0.5)*0.4, /* sheath */
+        wa: TAU*rnd(), ws: 0.7+rnd()*0.6,               /* wheel */
+        r: 0.6+rnd()*1.4, a: 0.35+rnd()*0.65, tw: rnd()*TAU, twv: 0.6+rnd()*1.6,
+        x:0, y:0
+      });
+    }
+  }
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio||1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.floor(W*DPR); cv.height = Math.floor(H*DPR);
+    cv.style.width = W+"px"; cv.style.height = H+"px";
+    c.setTransform(DPR,0,0,DPR,0,0);
+    measure(); buildCrack(); buildTorus();
+  }
+  seed(); resize();
+  window.addEventListener("resize", resize, {passive:true});
+  window.addEventListener("load", measure);
+  setTimeout(measure, 600);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(measure); }
+
+  /* pointer: a breath across the mirror */
+  var px=-1e4, py=-1e4, pact=0;
+  function onMove(e){ var t = e.touches ? e.touches[0] : e; px = t.clientX; py = t.clientY; pact = 1; }
+  window.addEventListener("mousemove", onMove, {passive:true});
+  window.addEventListener("touchmove", onMove, {passive:true});
+  window.addEventListener("touchstart", onMove, {passive:true});
+  window.addEventListener("mouseleave", function(){ pact=0; });
+  window.addEventListener("touchend", function(){ pact=0; });
+
+  /* ---------- Laplacian branching (an L-system stand-in for the breakdown model) ---------- */
+  /* returns segments [x0,y0,x1,y1, order(0..1), depth] growing from (x,y) with heading ang */
+  function grow(x, y, ang, len, depth, spread, decay, branchP, out, order, total){
+    var segs = 0, cx = x, cy = y, a = ang;
+    var n = 5 + Math.floor(rnd()*4);
+    for(var i=0;i<n;i++){
+      a += gauss()*spread;
+      var l = len*(0.6+rnd()*0.6);
+      var nx = cx + Math.cos(a)*l, ny = cy + Math.sin(a)*l;
+      out.push([cx,cy,nx,ny, order + (i/n)*(1/total), depth]);
+      cx = nx; cy = ny;
+      if(depth < 4 && rnd() < branchP){
+        var side = rnd()<0.5?-1:1;
+        grow(cx, cy, a + side*(0.35+rnd()*0.5), len*decay, depth+1, spread*1.15, decay, branchP*0.7, out, order + (i/n)*(1/total), total*1.6);
+      }
+    }
+    return out;
+  }
+
+  /* the crack: a streamer running down the seam of the egg */
+  function buildCrack(){
+    crackSegs = [];
+    var R = Math.min(W,H)*0.26;
+    grow(W*0.5, H*0.5 - R*1.05, Math.PI/2, R*0.3, 0, 0.2, 0.62, 0.7, crackSegs, 0, 1);
+  }
+
+  /* the bolt */
+  var boltSegs = [], flashAt = -1e9, flashArmed = false, nextStrike = 0, beads = [];
+  function makeBolt(){
+    boltSegs = [];
+    var x = (W > 900 ? W*0.72 : W*0.5) + (rnd()-0.5)*W*0.16;
+    grow(x, -10, Math.PI/2 + gauss()*0.08, H*0.07, 0, 0.3, 0.55, 0.5, boltSegs, 0, 1);
+    /* the sprite above it: body and downward tendrils */
+    spriteX = x + gauss()*W*0.08; spriteSegs = []; beads = [];
+    var top = H*0.08, bodyH = H*0.26;
+    spriteTop = top; spriteH = bodyH;
+    var nT = isSmall ? 4 : 6;
+    for(var k=0;k<nT;k++){
+      var sx = spriteX + (k-(nT-1)/2)*W*0.035 + gauss()*W*0.012;
+      grow(sx, top + bodyH*0.75, Math.PI/2 + gauss()*0.25, H*0.045, 0, 0.35, 0.6, 0.55, spriteSegs, 0, 1);
+    }
+    for(var b=0;b<spriteSegs.length;b+=9){ var s = spriteSegs[b]; beads.push([s[2],s[3]]); }
+  }
+  var spriteSegs = [], spriteX = 0, spriteTop = 0, spriteH = 0;
+
+  /* the torus: a field line winding on nested flux surfaces with an irrational q */
+  function buildTorus(){
+    torus = [];
+    var Rm = Math.min(W,H)*0.3, rm = Rm*0.38, q = 1.6180339;
+    var steps = isSmall ? 1400 : 2600;
+    for(var i=0;i<steps;i++){
+      var phi = i/steps*TAU*9, th = phi*q;
+      var rr = Rm + rm*Math.cos(th);
+      torus.push([rr*Math.cos(phi), rm*Math.sin(th), rr*Math.sin(phi)]); /* x, y(up), z(depth) */
+    }
+  }
+
+  var goldPulse = 0, letheBias = 0;
+  var last = performance.now(), T = 0;
+
+  /* field line of a dipole: r = L cos^2(lam), in units of the egg radius */
+  function dipolePoint(L, lam, phi, R, cx, cy){
+    var r = L*Math.cos(lam)*Math.cos(lam);
+    var h = r*Math.cos(lam), v = r*Math.sin(lam);
+    var x = h*Math.cos(phi), z = h*Math.sin(phi);
+    return [cx + x*R*0.78, cy - v*R*0.95, z];
+  }
+
+  function frame(now){
+    var dt = Math.min(0.05, (now-last)/1000); last = now;
+    if(!reduce) T += dt;
+    var P = params();
+
+    /* lightning scheduling */
+    if(!reduce){
+      if(P.flash > 0.5 && !flashArmed){ flashArmed = true; flashAt = now; makeBolt(); nextStrike = now + 5200 + rnd()*4000; }
+      if(P.flash <= 0.5) flashArmed = false;
+      if(flashArmed && now > nextStrike){ flashAt = now; makeBolt(); nextStrike = now + 6500 + rnd()*5000; }
+    }
+    var since = now - flashAt;
+    var fl = Math.exp(-since/420) * P.flash;
+    var sp = since > 60 ? Math.exp(-(since-60)/1100) * (1-Math.exp(-(since-60)/90)) * P.sprite : 0;  /* the sprite lags the stroke */
+    var bd = since > 200 ? Math.exp(-(since-200)/2600) * P.sprite : 0; /* beads linger */
+    goldPulse *= Math.pow(0.35, dt);
+    letheBias *= Math.pow(0.5, dt);
+
+    /* ground */
+    var gold = P.gold;
+    var g = c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, "rgb("+Math.round(mix(7,14,gold*0.4))+","+Math.round(mix(7,10,gold*0.3))+","+Math.round(mix(13,12,gold))+")");
+    g.addColorStop(1, "rgb("+Math.round(mix(9,22,gold*0.6+goldPulse))+","+Math.round(mix(9,17,gold*0.5+goldPulse))+","+Math.round(mix(16,10,gold))+")");
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+
+    var ecx = W*0.5, ecy = H*0.5, R = Math.min(W,H)*0.26*P.scale;
+    var SX = W > 900 ? W*0.72 : W*0.5;  /* the stage: sharp features stand clear of the column on wide screens */
+    var horizon = H*0.62;
+    var rot = T*0.11;
+
+    c.globalCompositeOperation = "lighter";
+
+    /* ===== the egg's glow ===== */
+    if(P.egg > 0.02){
+      var rg = c.createRadialGradient(ecx,ecy, R*0.2, ecx,ecy, R*2.2);
+      rg.addColorStop(0, "rgba(227,184,90,"+(0.14*P.egg)+")");
+      rg.addColorStop(0.5, "rgba(227,184,90,"+(0.035*P.egg)+")");
+      rg.addColorStop(1, "rgba(227,184,90,0)");
+      c.fillStyle = rg; c.fillRect(0,0,W,H);
+    }
+
+    /* ===== the dipole field: lines closing on themselves, no beginning, no end ===== */
+    if(P.field > 0.02){
+      var Ls = [1.35, 1.75, 2.25, 2.9];
+      var nPhi = isSmall ? 4 : 6;
+      c.lineWidth = 0.8;
+      for(var li=0; li<Ls.length; li++){
+        for(var pi=0; pi<nPhi; pi++){
+          var phi = rot*0.6 + pi*Math.PI/nPhi;
+          c.beginPath();
+          var first = true, zsum = 0, cnt = 0;
+          for(var lam=-1.45; lam<=1.45; lam+=0.06){
+            var pt = dipolePoint(Ls[li], lam, phi, R, ecx, ecy);
+            var rr = Ls[li]*Math.cos(lam)*Math.cos(lam);
+            if(rr < 0.55){ if(!first){ c.stroke(); c.beginPath(); first = true; } continue; }
+            if(first){ c.moveTo(pt[0],pt[1]); first=false; } else c.lineTo(pt[0],pt[1]);
+            zsum += pt[2]; cnt++;
+          }
+          var depth = cnt ? 0.5 + 0.5*(zsum/cnt) : 0.5;
+          c.strokeStyle = "rgba(227,184,90,"+(0.27*P.field*(0.35+0.65*depth)/(1+li*0.3)).toFixed(3)+")";
+          c.stroke();
+        }
+      }
+    }
+
+    /* ===== the crack: breakdown along the seam ===== */
+    if(P.crack > 0.02 && P.egg > 0.02 && crackSegs.length){
+      c.save();
+      c.lineCap = "round";
+      for(var pass=0; pass<2; pass++){
+        c.lineWidth = pass===0 ? 9 : 1.3;
+        var col = pass===0 ? "rgba(255,226,160,"+(0.10*P.crack*P.egg)+")" : "rgba(255,246,214,"+(0.9*P.crack*P.egg)+")";
+        c.strokeStyle = col;
+        c.beginPath();
+        for(var s=0;s<crackSegs.length;s++){
+          var sg = crackSegs[s];
+          if(sg[4] > P.crack) continue;
+          if(sg[5] > 1 && pass===0) continue;
+          c.moveTo(sg[0],sg[1]); c.lineTo(sg[2],sg[3]);
+        }
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    /* ===== the pinch: everything made goes back into one filament ===== */
+    if(P.pinch > 0.02){
+      var top = H*0.02, bot = H*0.98;
+      var A = W*0.012, kk = TAU/(H*0.55);
+      for(var pass2=0; pass2<3; pass2++){
+        c.beginPath();
+        for(var yy=top; yy<=bot; yy+=6){
+          var xx = SX + A*Math.sin(kk*yy + T*0.9) + A*0.4*Math.sin(kk*2.7*yy - T*1.7);
+          if(yy===top) c.moveTo(xx,yy); else c.lineTo(xx,yy);
+        }
+        c.lineWidth = pass2===0 ? 22 : pass2===1 ? 5 : 1.2;
+        var pk = P.pinch*(isSmall?0.55:1);
+        c.strokeStyle = pass2===0 ? "rgba(227,184,90,"+(0.05*pk)+")" : pass2===1 ? "rgba(236,196,112,"+(0.14*pk)+")" : "rgba(255,244,214,"+(0.8*pk)+")";
+        c.stroke();
+      }
+      /* beads: the sausage mode */
+      for(var bb=0; bb<9; bb++){
+        var byy = ((bb/9 + T*0.05) % 1)*(bot-top) + top;
+        var bxx = SX + A*Math.sin(kk*byy + T*0.9) + A*0.4*Math.sin(kk*2.7*byy - T*1.7);
+        var bgd = c.createRadialGradient(bxx,byy,0,bxx,byy,16);
+        bgd.addColorStop(0,"rgba(255,240,200,"+(0.35*P.pinch)+")"); bgd.addColorStop(1,"rgba(255,240,200,0)");
+        c.fillStyle = bgd; c.fillRect(bxx-16,byy-16,32,32);
+      }
+    }
+    /* ===== the utterance: Alfvén rings leaving the column ===== */
+    if(P.wave > 0.02){
+      c.lineWidth = 1;
+      for(var wv=0; wv<4; wv++){
+        var ph2 = (T*0.16 + wv/4) % 1;
+        var rad = ph2*W*0.62;
+        c.strokeStyle = "rgba(227,184,90,"+(0.34*P.wave*Math.pow(1-ph2,2)).toFixed(3)+")";
+        c.beginPath(); c.ellipse(SX, ecy, rad, rad*0.42, 0, 0, TAU); c.stroke();
+      }
+    }
+
+    /* ===== the aurora: a sheet of precipitation along tilted field lines, and its reflection ===== */
+    if(P.aurora > 0.02){
+      var M = isSmall ? 56 : 110;
+      var base = horizon*0.78, tall = H*0.36, tilt = 0.18;
+      var fold = function(u){ return Math.sin(u*3.1 + T*0.35)*H*0.035 + Math.sin(u*7.3 - T*0.6)*H*0.016 + Math.sin(u*13 + T*1.1)*H*0.006; };
+      var sw = W*1.3/M*2.4;
+      c.lineCap = "butt";
+      for(var m=0; m<=M; m++){
+        var u = m/M;
+        var x0 = u*W*1.3 - W*0.15;
+        var yb = base + fold(u*TAU);
+        var ray = fbm(u*22 + T*0.9); ray = 0.35 + 0.65*Math.pow(ray,1.6);
+        var hgt = tall*(0.7+0.5*fbm(u*9 - T*0.3));
+        var x1 = x0 + hgt*tilt, y1 = yb - hgt;
+        var a0 = P.aurora*ray;
+        var grd = c.createLinearGradient(x0,yb,x1,y1);
+        grd.addColorStop(0,   "rgba(122,108,255,0)");
+        grd.addColorStop(0.03,"rgba(122,108,255,"+(0.20*a0).toFixed(3)+")");   /* N2+ 427.8 at the foot */
+        grd.addColorStop(0.12,"rgba(110,170,220,"+(0.16*a0).toFixed(3)+")");
+        grd.addColorStop(0.24,"rgba(93,242,160,"+(0.19*a0).toFixed(3)+")");    /* O 557.7, the body */
+        grd.addColorStop(0.55,"rgba(93,242,160,"+(0.07*a0).toFixed(3)+")");
+        grd.addColorStop(0.82,"rgba(255,80,96,"+(0.09*a0).toFixed(3)+")");     /* O 630.0 up top, slow and faint */
+        grd.addColorStop(1,   "rgba(255,80,96,0)");
+        c.strokeStyle = grd;
+        c.lineWidth = sw*1.8; c.globalAlpha = 0.35;                             /* the sheet */
+        c.beginPath(); c.moveTo(x0,yb); c.lineTo(x1,y1); c.stroke();
+        c.lineWidth = sw*0.55; c.globalAlpha = 1;                               /* the rays */
+        c.beginPath(); c.moveTo(x0,yb); c.lineTo(x1,y1); c.stroke();
+        /* the mirror of Dionysus */
+        if(P.mirror > 0.02){
+          var my0 = horizon + (horizon - yb)*0.55, my1 = horizon + (horizon - y1)*0.55;
+          var wob = Math.sin(T*1.3 + u*30)*2;
+          var g2 = c.createLinearGradient(x0,my0,x1,my1);
+          g2.addColorStop(0,"rgba(122,108,255,"+(0.08*a0*P.mirror).toFixed(3)+")");
+          g2.addColorStop(0.3,"rgba(93,242,160,"+(0.09*a0*P.mirror).toFixed(3)+")");
+          g2.addColorStop(1,"rgba(93,242,160,0)");
+          c.strokeStyle = g2; c.lineWidth = sw*1.2;
+          c.beginPath(); c.moveTo(x0+wob,my0); c.lineTo(x1+wob,my1); c.stroke();
+        }
+      }
+    }
+
+    /* ===== the springs ===== */
+    if(P.springs > 0.02){
+      var ly = H*0.86, lx = W*0.16, rx = W*0.84;
+      /* left: pulsating patches, incoherent */
+      for(var pp=0; pp<5; pp++){
+        var per = 3+pp*1.3, ph3 = 0.5+0.5*Math.sin(T*TAU/per + pp*1.9);
+        var pxx = lx + Math.cos(pp*2.1)*W*0.09, pyy = ly - Math.sin(pp*1.3)*H*0.08;
+        var lg = c.createRadialGradient(pxx,pyy,0,pxx,pyy,Math.min(W,H)*0.11);
+        var la = (0.05 + 0.10*ph3 + 0.2*letheBias) * P.springs;
+        lg.addColorStop(0,"rgba(185,199,216,"+la.toFixed(3)+")"); lg.addColorStop(1,"rgba(185,199,216,0)");
+        c.fillStyle = lg; c.fillRect(0,0,W,H);
+      }
+      /* right: one steady lake */
+      var rgg = c.createRadialGradient(rx,ly,0,rx,ly,Math.min(W,H)*0.32);
+      var ra = (0.10 + 0.26*goldPulse) * P.springs;
+      rgg.addColorStop(0,"rgba(227,184,90,"+ra.toFixed(3)+")"); rgg.addColorStop(1,"rgba(227,184,90,0)");
+      c.fillStyle = rgg; c.fillRect(0,0,W,H);
+    }
+
+    /* ===== the bottle: two mirror throats, the field bulging between ===== */
+    var bx1 = W*0.14, bx2 = W*0.86, bcy = H*0.5;
+    function bottleY(x, k){ var t = (x-bx1)/(bx2-bx1); return bcy + k*H*0.2*(0.22 + 0.78*Math.sin(Math.PI*clamp01(t))); }
+    if(P.bottle > 0.02){
+      c.lineWidth = 0.8;
+      for(var kq=-1; kq<=1; kq+=0.25){
+        if(Math.abs(kq)<0.01) continue;
+        c.strokeStyle = "rgba(185,199,216,"+(0.34*P.bottle).toFixed(3)+")";
+        c.beginPath();
+        for(var xq=bx1; xq<=bx2; xq+=10){ var yq = bottleY(xq,kq); if(xq===bx1) c.moveTo(xq,yq); else c.lineTo(xq,yq); }
+        c.stroke();
+      }
+      /* the throats glow where B is strongest */
+      [bx1,bx2].forEach(function(tx){
+        var tg = c.createRadialGradient(tx,bcy,0,tx,bcy,H*0.09);
+        tg.addColorStop(0,"rgba(185,199,216,"+(0.3*P.bottle)+")"); tg.addColorStop(1,"rgba(185,199,216,0)");
+        c.fillStyle = tg; c.fillRect(tx-H*0.09,bcy-H*0.09,H*0.18,H*0.18);
+      });
+    }
+
+    /* ===== the breath: a field-aligned current rising ===== */
+    if(P.breath > 0.02){
+      c.lineWidth = 1;
+      c.strokeStyle = "rgba(233,227,213,"+(0.22*P.breath).toFixed(3)+")";
+      c.beginPath(); c.moveTo(SX, H); c.lineTo(SX, 0); c.stroke();
+    }
+
+    /* ===== the sheath: a boundary forming around the body ===== */
+    var shR = Math.min(W,H)*0.2, shX = SX;
+    if(P.sheath > 0.02){
+      var sgd = c.createRadialGradient(shX,ecy,shR*0.86,shX,ecy,shR*1.18);
+      sgd.addColorStop(0,"rgba(201,99,127,0)");
+      sgd.addColorStop(0.5,"rgba(201,99,127,"+(0.16*P.sheath).toFixed(3)+")");
+      sgd.addColorStop(1,"rgba(201,99,127,0)");
+      c.fillStyle = sgd; c.beginPath(); c.ellipse(shX,ecy,shR*1.2,shR*1.45,0,0,TAU); c.fill();
+      c.lineWidth = 0.9; c.strokeStyle = "rgba(233,227,213,"+(0.35*P.sheath).toFixed(3)+")";
+      c.beginPath(); c.ellipse(shX,ecy,shR,shR*1.22,0,0,TAU); c.stroke();
+    }
+
+    /* ===== the wheel: a torus and the line that winds it ===== */
+    var wcx = W*0.5, wcy = H*0.52;
+    if(P.wheel > 0.02 && torus.length){
+      c.lineWidth = 0.9;
+      var ca = Math.cos(T*0.07), sa = Math.sin(T*0.07);
+      var prevZ = 0;
+      c.beginPath();
+      for(var ti=0; ti<torus.length; ti+=1){
+        var tp = torus[ti];
+        var txr = tp[0]*ca - tp[2]*sa, tzr = tp[0]*sa + tp[2]*ca;
+        var sxp = wcx + txr, syp = wcy + tp[1]*0.9 + tzr*0.36;
+        if(ti%40===0){
+          c.stroke(); c.beginPath(); c.moveTo(sxp,syp);
+          var dz = 0.5+0.5*(tzr/(Math.min(W,H)*0.3));
+          c.strokeStyle = "rgba(227,184,90,"+(0.34*P.wheel*(0.25+0.75*dz)).toFixed(3)+")";
+        } else c.lineTo(sxp,syp);
+      }
+      c.stroke();
+    }
+
+    /* ===== particles ===== */
+    var wE = P.egg*(1-P.field*0.5), wF = P.field*0.5*(P.egg>0.02?1:1), wA = P.ash, wB = P.breath, wW = P.wheel, wBo = P.bottle, wSh = P.sheath;
+    var sum = wE+wF+wA+wB+wW+wBo+wSh;
+    var wS = Math.max(0, 1-sum);
+    if(sum > 1){ wE/=sum; wF/=sum; wA/=sum; wB/=sum; wW/=sum; wBo/=sum; wSh/=sum; }
+    var prad = 110, pstr = pact ? 14 : 0;
+    var ca2 = Math.cos(T*0.07), sa2 = Math.sin(T*0.07);
+    var WR = Math.min(W,H)*0.3;
+
+    for(var i=0;i<N;i++){
+      var p = parts[i];
+      /* egg surface */
+      var st = Math.sin(p.th), ct = Math.cos(p.th);
+      var ex = ecx + R*0.78*st*Math.cos(p.ph+rot), ey = ecy + R*ct*1.02, ez = st*Math.sin(p.ph+rot);
+      /* gyration along a dipole line: the helix is the ornament, the line is the skeleton */
+      var lam = reduce ? p.lam : Math.sin(T*0.25*p.lv + p.fphi)*1.25;   /* bounce between mirror points */
+      var fp = dipolePoint(p.L, lam, p.fphi + rot*0.6, R, ecx, ecy);
+      var gph = T*p.gw + p.gy;
+      var fx = fp[0] + Math.cos(gph)*p.gr, fy = fp[1] + Math.sin(gph)*p.gr*0.5, fz = fp[2];
+      /* stars */
+      var sx = (p.sx*W + T*2*p.sz) % (W+40) - 20, sy = p.sy*H;
+      /* ash, settled low, sifting */
+      var ax = p.ax*W + Math.sin(T*0.3+p.ad*9)*8, ay = H - p.ay*H*0.42;
+      /* breath: helical, up a field line */
+      var brise = reduce ? p.by : ((p.by + T*0.06*p.bs) % 1);
+      var bth = brise*TAU*2.6 + p.bph;
+      var bamp = Math.min(W,H)*0.09*(0.35+brise);
+      var bxp = SX + Math.cos(bth)*bamp + p.bx*W*0.012, byp = H*(0.97 - brise*0.9), bz = Math.sin(bth);
+      /* bottle: harmonic bounce between the throats, riding a line */
+      var bt = Math.sin(T*0.5*p.bw + p.bph2);
+      var bxx2 = (bx1+bx2)/2 + bt*(bx2-bx1)*0.42;
+      var byy2 = bottleY(bxx2, p.bk) + Math.cos(T*4+p.bph2)*3;
+      /* sheath: on the boundary */
+      var sa3 = p.sh + T*0.12*p.shv;
+      var sxp2 = shX + Math.cos(sa3)*shR*p.shr, syp2 = ecy + Math.sin(sa3)*shR*1.22*p.shr;
+      /* wheel: riding the torus */
+      var wa = p.wa + T*0.28*p.ws;
+      var tq = wa*1.618;
+      var trr = WR + WR*0.38*Math.cos(tq);
+      var tx0 = trr*Math.cos(wa), tz0 = trr*Math.sin(wa), ty0 = WR*0.38*Math.sin(tq);
+      var txr2 = tx0*ca2 - tz0*sa2, tzr2 = tx0*sa2 + tz0*ca2;
+      var wx = wcx + txr2, wy = wcy + ty0*0.9 + tzr2*0.36, wz = tzr2/WR;
+
+      var x = wE*ex + wF*fx + wS*sx + wA*ax + wB*bxp + wW*wx + wBo*bxx2 + wSh*sxp2;
+      var y = wE*ey + wF*fy + wS*sy + wA*ay + wB*byp + wW*wy + wBo*byy2 + wSh*syp2;
+
+      /* the exit: particle 0 leaves the loss cone, up a line */
+      var isExit = (i===0 && P.exit > 0.02 && P.wheel > 0.02);
+      if(isExit){
+        var e = P.exit;
+        var exA = 0.2;
+        x = wcx + WR*Math.cos(exA) + e*W*0.12 + Math.cos(T*6)*4*e;
+        y = wcy + WR*0.36*Math.sin(exA) - e*H*0.62;
+      }
+
+      if(pstr){
+        var dx = x-px, dy = y-py, d2 = dx*dx+dy*dy;
+        if(d2 < prad*prad && d2 > 1){ var d = Math.sqrt(d2), k = (1-d/prad)*pstr; x += dx/d*k; y += dy/d*k; }
+      }
+
+      var tw = reduce ? 1 : (0.72 + 0.28*Math.sin(T*p.twv + p.tw));
+      var depth = wE*(0.55+0.45*ez) + wF*(0.55+0.45*fz) + wW*(0.55+0.45*wz) + wB*(0.6+0.4*bz) + (1-wE-wF-wW-wB);
+      var a = p.a * tw * depth * (1 - P.veil*0.35);
+      if(wA > 0.01) a *= (1 - wA*0.45);
+      var cr = Math.round(wE*236 + wF*236 + wS*205 + wA*120 + wB*233 + wW*236 + wBo*154 + wSh*201);
+      var cg = Math.round(wE*196 + wF*196 + wS*212 + wA*124 + wB*227 + wW*196 + wBo*160 + wSh*99);
+      var cb = Math.round(wE*112 + wF*112 + wS*232 + wA*134 + wB*213 + wW*112 + wBo*173 + wSh*127);
+      if(gold > 0 && wS > 0){ cr = Math.round(mix(cr,236,gold*wS*0.5)); cg = Math.round(mix(cg,196,gold*wS*0.5)); cb = Math.round(mix(cb,112,gold*wS*0.5)); }
+      var rad = p.r * (1 + wE*ez*0.5 + wW*wz*0.4 + wF*fz*0.4) * (isExit ? 3.2 : 1);
+      if(fl > 0.01){ cr = Math.round(mix(cr,255,fl)); cg = Math.round(mix(cg,255,fl)); cb = Math.round(mix(cb,255,fl)); a = Math.min(1, a + fl*0.6); }
+      c.fillStyle = "rgba("+cr+","+cg+","+cb+","+clamp01(a).toFixed(3)+")";
+      c.beginPath(); c.arc(x,y,rad,0,TAU); c.fill();
+      if(isExit){
+        c.strokeStyle = "rgba(236,196,112,"+(0.6*P.exit)+")"; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(x,y);
+        for(var hh=1; hh<=12; hh++){ var hy = y + P.exit*H*0.22*hh/12, hx = x - P.exit*W*0.05*hh/12 + Math.cos(T*6 - hh*0.9)*4*P.exit; c.lineTo(hx,hy); }
+        c.stroke();
+      }
+      /* the mirror of Dionysus */
+      if(P.mirror > 0.02 && y < horizon){
+        var my = horizon + (horizon - y)*0.55;
+        if(my < H){
+          c.fillStyle = "rgba("+cr+","+cg+","+cb+","+(a*0.42*P.mirror).toFixed(3)+")";
+          c.beginPath(); c.arc(x+Math.sin(T*1.3+p.tw)*1.5, my, rad*0.9, 0, TAU); c.fill();
+        }
+      }
+      p.x=x; p.y=y;
+    }
+
+    /* mirror horizon */
+    if(P.mirror > 0.02){
+      var hg = c.createLinearGradient(0,horizon-1,0,H);
+      hg.addColorStop(0,"rgba(185,199,216,"+(0.14*P.mirror)+")");
+      hg.addColorStop(0.08,"rgba(185,199,216,"+(0.02*P.mirror)+")");
+      hg.addColorStop(1,"rgba(7,7,13,0)");
+      c.fillStyle = hg; c.fillRect(0,horizon-1,W,H-horizon+1);
+    }
+
+    /* ===== the bolt ===== */
+    if(fl > 0.02 && boltSegs.length){
+      c.save(); c.lineCap = "round";
+      for(var bp=0; bp<2; bp++){
+        c.lineWidth = bp===0 ? 7 : 1.4;
+        c.strokeStyle = bp===0 ? "rgba(255,240,200,"+(0.18*fl).toFixed(3)+")" : "rgba(255,250,235,"+(0.95*fl).toFixed(3)+")";
+        c.beginPath();
+        for(var bs=0; bs<boltSegs.length; bs++){ var sgb = boltSegs[bs]; if(bp===0 && sgb[5]>1) continue; if(sgb[5]>3) continue; c.moveTo(sgb[0],sgb[1]); c.lineTo(sgb[2],sgb[3]); }
+        c.stroke();
+      }
+      c.restore();
+      c.fillStyle = "rgba(255,246,222,"+(0.2*fl).toFixed(3)+")"; c.fillRect(0,0,W,H);
+    }
+    /* ===== the sprite: the soot, lit ===== */
+    if(sp > 0.01 || bd > 0.01){
+      if(sp > 0.01){
+        /* halo, then body */
+        var hgd = c.createRadialGradient(spriteX, spriteTop+spriteH*0.15, 0, spriteX, spriteTop+spriteH*0.15, W*0.3);
+        hgd.addColorStop(0,"rgba(255,70,60,"+(0.07*sp).toFixed(3)+")"); hgd.addColorStop(1,"rgba(255,70,60,0)");
+        c.fillStyle = hgd; c.fillRect(0,0,W,H);
+        var bgd2 = c.createRadialGradient(spriteX, spriteTop+spriteH*0.55, 0, spriteX, spriteTop+spriteH*0.55, spriteH*0.75);
+        bgd2.addColorStop(0,"rgba(255,80,70,"+(0.62*sp).toFixed(3)+")");
+        bgd2.addColorStop(0.45,"rgba(255,60,60,"+(0.24*sp).toFixed(3)+")");
+        bgd2.addColorStop(1,"rgba(255,60,60,0)");
+        c.save(); c.translate(spriteX, spriteTop+spriteH*0.55); c.scale(0.55,1); c.translate(-spriteX,-(spriteTop+spriteH*0.55));
+        c.fillStyle = bgd2; c.fillRect(0,0,W*3,H); c.restore();
+        /* tendrils: red at the shoulder, blue at the tips */
+        c.lineCap = "round"; c.lineWidth = 1.1;
+        for(var ts=0; ts<spriteSegs.length; ts++){
+          var sgs = spriteSegs[ts];
+          var dep = sgs[5];
+          if(sgs[4] > sp*1.6) continue; /* the tendril grows downward over the first ms */
+          var tcol = dep<2 ? "rgba(255,90,80," : "rgba(140,120,255,";
+          c.strokeStyle = tcol + (0.55*sp*(1-dep*0.15)).toFixed(3)+")";
+          c.beginPath(); c.moveTo(sgs[0],sgs[1]); c.lineTo(sgs[2],sgs[3]); c.stroke();
+        }
+      }
+      if(bd > 0.01){
+        for(var bi=0; bi<beads.length; bi++){
+          var bdp = beads[bi];
+          var bgd3 = c.createRadialGradient(bdp[0],bdp[1],0,bdp[0],bdp[1],6);
+          bgd3.addColorStop(0,"rgba(255,120,100,"+(0.5*bd).toFixed(3)+")"); bgd3.addColorStop(1,"rgba(255,120,100,0)");
+          c.fillStyle = bgd3; c.fillRect(bdp[0]-6,bdp[1]-6,12,12);
+        }
+      }
+    }
+
+    c.globalCompositeOperation = "source-over";
+
+    /* veil toward the column */
+    if(P.veil > 0.02){ c.fillStyle = "rgba(7,7,13,"+(P.veil*0.5)+")"; c.fillRect(0,0,W,H); }
+
+    updateRail(P);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- rail ---------- */
+  var arc = document.getElementById("arc"), dot = document.getElementById("dot"), stateEl = document.getElementById("state");
+  var lastState = "";
+  function updateRail(P){
+    if(!arc) return;
+    var prog = stateIdx / Math.max(1, marks.length-1);
+    var ang = -Math.PI/2 + prog*TAU;
+    var cx=27, cy=27, r=22;
+    var x = cx + r*Math.cos(ang), y = cy + r*Math.sin(ang);
+    var large = prog > 0.5 ? 1 : 0;
+    arc.setAttribute("d", "M "+cx+" "+(cy-r)+" A "+r+" "+r+" 0 "+large+" 1 "+x.toFixed(2)+" "+y.toFixed(2));
+    var out = P.exit;
+    dot.setAttribute("cx", (x + out*10*Math.cos(ang)).toFixed(2));
+    dot.setAttribute("cy", (y + out*10*Math.sin(ang)).toFixed(2));
+    var s = marks[stateIdx].s;
+    if(document.body.classList.contains("lethe")) s = "forgetting";
+    if(s !== lastState){ stateEl.textContent = s; lastState = s; }
+  }
+
+  /* ---------- reveal ---------- */
+  if(!reduce && "IntersectionObserver" in window){
+    document.body.classList.add("anim");
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) e.target.classList.remove("pre"); }); }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+    [].slice.call(document.querySelectorAll(".rise")).forEach(function(el){ io.observe(el); });
+  } else {
+    [].slice.call(document.querySelectorAll(".rise")).forEach(function(el){ el.classList.remove("pre"); });
+  }
+
+  /* ---------- the drink ---------- */
+  var lethe = document.getElementById("lethe"), mnemo = document.getElementById("mnemo"), drank = document.getElementById("drank");
+  lethe.addEventListener("click", function(){
+    document.body.classList.add("lethe");
+    lethe.setAttribute("aria-pressed","true"); mnemo.setAttribute("aria-pressed","false");
+    letheBias = 1;
+    drank.textContent = "You drank on the left. Only the Greek still reads. Find the lake.";
+    drank.classList.remove("on");
+  });
+  mnemo.addEventListener("click", function(){
+    var was = document.body.classList.contains("lethe");
+    document.body.classList.remove("lethe");
+    mnemo.setAttribute("aria-pressed","true"); lethe.setAttribute("aria-pressed","false");
+    goldPulse = 1;
+    drank.textContent = was ? "Γῆς παῖς εἰμι καὶ Οὐρανοῦ ἀστερόεντος. The page remembers." : "You went straight to the lake. The guards let you through.";
+    drank.classList.add("on");
+  });
+
+  /* ---------- the leaf ---------- */
+  var tb = document.getElementById("tablet-btn"), ten = document.getElementById("tablet-en");
+  tb.addEventListener("click", function(){
+    var open = ten.hidden; ten.hidden = !open;
+    tb.setAttribute("aria-expanded", open ? "true" : "false");
+    tb.textContent = open ? "fold it back" : "read the leaf";
+    measure();
+  });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
