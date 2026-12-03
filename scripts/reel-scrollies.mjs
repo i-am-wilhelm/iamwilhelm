@@ -160,6 +160,8 @@ const PICKS = {
   'the-dual-thing': { at: [0] },
   /* The field of glyphs that resolves into the vase and the faces. */
   'the-double-image': { at: [4.5] },
+  /* The flower only bobs and the ripples are faint, so nothing reads as moving: the title at the surface, then the pool sinking, at the toy, the twin, the one gesture over narke, and know yourself. */
+  'the-pretty-toy': { at: [0, 1.55, 3.6, 5.0, 7.7], only: true },
 };
 
 /* ---- which pages --------------------------------------------------------- */
