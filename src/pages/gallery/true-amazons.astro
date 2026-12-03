@@ -705,6 +705,13 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
   .amazons .step .blade.plate{display:block;width:auto;height:130px;aspect-ratio:1/1.3;margin:0 0 14px -18px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5))}
 }
 
+
+/* ---- the illustration pass: drawings in the page's own bronze, tyrian and verdigris ---- */
+/* the arrowhead: wet, and a bead that hangs on the barb before the drip falls */
+.amazons .sheen{opacity:0;transition:opacity .6s}
+.amazons .blade[data-state="venom"] .sheen{opacity:1}
+.amazons .bead{opacity:0;transition:opacity .5s}
+.amazons .blade[data-state="venom"] .bead{opacity:1}
 </style>
 
 <script>
