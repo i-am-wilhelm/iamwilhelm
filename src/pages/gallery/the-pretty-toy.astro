@@ -438,6 +438,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import type { Scene } from '../../scripts/scroll-art/pretty-toy/scene';
   import { drawFlower } from '../../scripts/scroll-art/pretty-toy/flower';
   import { drawPool } from '../../scripts/scroll-art/pretty-toy/pool';
+  import { drawBulb } from '../../scripts/scroll-art/pretty-toy/under';
 
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
@@ -536,6 +537,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // the veil deepens with depth; what is drawn after it glows through the dark
     cx.fillStyle = 'rgba(7,9,13,' + P.depth * 0.42 + ')'; cx.fillRect(0, 0, W, H);
 
+    // the bulb and its roots, under the line
+    drawBulb(S);
 
 
     // the flower, and its reflection below it
