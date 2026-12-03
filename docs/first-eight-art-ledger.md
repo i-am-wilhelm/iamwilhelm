@@ -17,17 +17,17 @@ before. One PR and one preview per page.
 
 ## 1. The Pretty Toy (`art/01-pretty-toy`)
 
-- [ ] Replace the six-petal daisy and its flipped copy with the kit narcissus.
-- [ ] Scale: let the flower grow through the first sections until it holds the page.
-- [ ] Pool: a bank with grasses and a reflected sky, so the surface reads as water. As the depth rail drops, show what lies under the surface.
-- [ ] The bulb and roots below the waterline, revealed as the page sinks ("a body that lives underground and sends up one bright surface").
-- [ ] Reflection diverges from the flower: a girl's face in the kalykōpis section ("a flower for a face"), the twin sister's in the didymē section.
-- [ ] Two reaching gestures, at the line that calls the kore's reach and the kouros's reach one gesture: a girl's hands reaching down to the flower above the waterline, a boy's reaching to the reflection below it, mirrored.
-- [ ] A hundred heads from one root: the bloom multiplying into a cluster in the athyrma section.
-- [ ] The ground opening: a fissure spreading from the stem at "Then the ground opens".
-- [ ] Thespiae: a sword at a doorway, and the flower rising from a drop of blood in the water.
-- [ ] The garland of the Two Goddesses, and Arcturus low on the horizon, in the narkē section.
-- [ ] The marble boy: a pale statue figure bent over the pool at "like a statue cut from Parian marble", still there in the dark water at the bottom of the page for the Styx.
+- [x] Replace the six-petal daisy and its flipped copy with the kit narcissus. (`0cf07f7`)
+- [x] Scale: let the flower grow through the first sections until it holds the page. (`e4ddcf4`)
+- [x] Pool: a bank with grasses and a reflected sky, so the surface reads as water. As the depth rail drops, show what lies under the surface. (`4aabe2f`)
+- [x] The bulb and roots below the waterline, revealed as the page sinks ("a body that lives underground and sends up one bright surface"). (`4c35510`)
+- [x] Reflection diverges from the flower: a girl's face in the kalykōpis section ("a flower for a face"), the twin sister's in the didymē section. (`73afe03`)
+- [x] Two reaching gestures, at the line that calls the kore's reach and the kouros's reach one gesture: a girl's hands reaching down to the flower above the waterline, a boy's reaching to the reflection below it, mirrored. (`34218a8`)
+- [x] A hundred heads from one root: the bloom multiplying into a cluster in the athyrma section. (`43651b2`)
+- [x] The ground opening: a fissure spreading from the stem at "Then the ground opens". (`e361959`)
+- [x] Thespiae: a sword at a doorway, and the flower rising from a drop of blood in the water. (`242b8a5`)
+- [x] The garland of the Two Goddesses, and Arcturus low on the horizon, in the narkē section. (`e4751cd`)
+- [x] The marble boy: a pale statue figure bent over the pool at "like a statue cut from Parian marble", still there in the dark water at the bottom of the page for the Styx. (`95d9487`)
 
 ## 2. The Unseen One Pleads His Case (`art/02-unseen-one`)
 
