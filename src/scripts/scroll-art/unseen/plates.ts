@@ -111,3 +111,109 @@ export function mountGlassLights(host: HTMLElement) {
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(cv);
 }
 
+/* ---------------- the stem going down ---------------- */
+/**
+ * Beside the metamorphosis, a line that grows downward as the lines arrive:
+ * a stem at first, a root after the splitting, with rootlets; and where the
+ * poem says the throne arrived, the root turns in and ends in its outline.
+ */
+export function mountStem(lines: HTMLElement | null, throneDraw: (c: CanvasRenderingContext2D, x: number, y: number, u: number, p: number) => void) {
+  if (!lines) return;
+  const cv = plate('unseen-plate--stem');
+  lines.classList.add('has-stem');
+  lines.prepend(cv);
+  const c = cv.getContext('2d');
+  if (!c) return;
+  const ps = Array.from(lines.querySelectorAll<HTMLElement>('p'));
+  const split = lines.querySelector<HTMLElement>('p.split');
+  const arrive = ps.find((p) => (p.textContent || '').includes('That was the throne arriving')) || null;
+  let w = 0, h = 0, dpr = 1, g = 24, cur = 0, goal = 0, ySplit = 0, yArr = 0, raf = 0, thr = 0, last = 0;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const measure = () => {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    const nw = Math.round(r.width), nh = Math.round(r.height);
+    g = Math.max(18, r.width - lines.getBoundingClientRect().width);
+    const rel = (el: HTMLElement | null, f: number) => (el ? el.getBoundingClientRect().top + el.getBoundingClientRect().height * f - r.top : 0);
+    ySplit = rel(split, 0.5); yArr = rel(arrive, 1);
+    let low = 0;
+    for (const p of ps) if (p.classList.contains('on') && !p.classList.contains('gap')) low = Math.max(low, p.getBoundingClientRect().bottom - r.top);
+    goal = arrive && arrive.classList.contains('on') ? yArr + 6 : Math.min(low, yArr || low);
+    if (nw !== w || nh !== h) {
+      w = nw; h = nh;
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
+      if (w * h * dpr * dpr > 3e6) dpr = 1;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    return true;
+  };
+
+  const sx = (y: number) => g * 0.46 + Math.sin(y * 0.011) * g * 0.16 + Math.sin(y * 0.031 + 1) * g * 0.05;
+
+  const draw = () => {
+    if (!w) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const end = Math.max(0, cur);
+    if (end < 2) return;
+    /* stem above the splitting, root below it */
+    const part = (y0: number, y1: number, rgb: string, a: number, lw: number) => {
+      if (y1 <= y0) return;
+      c.beginPath(); c.moveTo(sx(y0), y0);
+      for (let y = y0 + 6; y < y1; y += 6) c.lineTo(sx(y), y);
+      c.lineTo(sx(y1), y1);
+      c.strokeStyle = 'rgba(' + rgb + ',' + (a * 0.16).toFixed(3) + ')'; c.lineWidth = lw + 5; c.stroke();
+      c.strokeStyle = 'rgba(' + rgb + ',' + a.toFixed(3) + ')'; c.lineWidth = lw; c.stroke();
+    };
+    const sy = ySplit || h * 0.25;
+    part(0, Math.min(end, sy), '138,150,110', 0.5, 1.3);
+    part(sy, end, BONE, 0.45, 1.2);
+    /* two leaves on the stem, near the top */
+    for (const [ly, dir] of [[sy * 0.3, 1], [sy * 0.62, -1]] as const) {
+      const lp = clamp01((end - ly) / 60);
+      if (lp <= 0) continue;
+      c.beginPath(); c.moveTo(sx(ly), ly); c.quadraticCurveTo(sx(ly) + dir * g * 0.2, ly - 14 * lp, sx(ly) + dir * g * 0.36 * lp, ly - 26 * lp);
+      c.strokeStyle = 'rgba(138,150,110,.45)'; c.lineWidth = 1; c.stroke();
+    }
+    /* rootlets: short hairs off the root, alternate sides, longer as it goes down */
+    for (let i = 0, y = sy + 26; y < end; i++, y += 44 + hash(i * 3.1) * 30) {
+      const rp = clamp01((end - y) / 70), dir = i % 2 ? 1 : -1, len = (10 + hash(i * 7.7) * 16) * Math.min(1, g / 40 + 0.5) * rp;
+      c.beginPath(); c.moveTo(sx(y), y); c.quadraticCurveTo(sx(y) + dir * len * 0.6, y + len * 0.2, sx(y) + dir * len, y + len * 0.9);
+      c.strokeStyle = 'rgba(' + BONE + ',' + (0.3 * rp).toFixed(3) + ')'; c.lineWidth = 0.9; c.stroke();
+    }
+    /* the throne arriving: the root turns in under the line and ends in the seat */
+    if (thr > 0 && yArr) {
+      const u = Math.max(13, Math.min(22, w * 0.04)), tx = w - u * 2.2, base = yArr + 6 + u * 3.9;
+      const tp = smooth(thr);
+      c.beginPath(); c.moveTo(sx(yArr + 6), yArr + 6);
+      c.bezierCurveTo(sx(yArr) , base - u, g + (tx - g) * 0.3, base + u * 0.5, g + (tx - u * 1.6 - g) * Math.min(1, tp * 1.6) + 0, base);
+      c.strokeStyle = 'rgba(' + BONE + ',' + (0.4 * Math.min(1, tp * 2)).toFixed(3) + ')'; c.lineWidth = 1.1; c.stroke();
+      throneDraw(c, tx, base - u * 1.25, u, clamp01((tp - 0.4) / 0.6));
+    }
+  };
+
+  const tick = (now: number) => {
+    raf = 0;
+    try {
+      /* by the clock, not the frame: the line grows at one speed on any machine */
+      const dt = Math.max(0, Math.min(0.1, (now - (last || now)) / 1000));
+      last = now;
+      const d = goal - cur;
+      cur = Math.abs(d) < 1 ? goal : cur + Math.max(-2400 * dt, Math.min(520 * dt, d));
+      const arrived = !!arrive && arrive.classList.contains('on') && cur >= yArr;
+      thr = arrived ? Math.min(1, thr + dt / 1.5) : 0;
+      draw();
+      if (cur !== goal || (arrived && thr < 1)) raf = requestAnimationFrame(tick);
+    } catch { /* a bad frame is not the end of the line */ }
+  };
+  const wake = () => {
+    if (!measure()) return;
+    if (still) { cur = goal; thr = arrive && arrive.classList.contains('on') ? 1 : 0; draw(); return; }
+    if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+  };
+  new MutationObserver(wake).observe(lines, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  if ('ResizeObserver' in window) new ResizeObserver(wake).observe(lines);
+  window.addEventListener('iw:layout', wake);
+  wake();
+}

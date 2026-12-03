@@ -27,6 +27,8 @@ import { buildGates, type Gate } from './gates';
 import { mountHall } from '../scroll-art/unseen/hall';
 import { mountNarcissus } from '../scroll-art/unseen/band';
 import { mountPomegranate } from '../scroll-art/unseen/plates';
+import { mountStem } from '../scroll-art/unseen/plates';
+import { throne } from '../scroll-art/unseen/throne';
 import { runMetamorphosis } from './metamorphosis';
 import { mountMirror } from './mirror';
 
@@ -87,6 +89,7 @@ export async function mountUnseen(): Promise<void> {
   const lineWith = (scope: HTMLElement | null, words: string) =>
     Array.from(scope?.querySelectorAll<HTMLElement>('.couplet') ?? []).find((p) => (p.textContent || '').includes(words)) ?? null;
   const fruit = front ? mountPomegranate(front) : null;
+  mountStem(metaLines, (c, x, y, u, p) => throne(c, x, y, u, { mass: false, mirror: false, p, a: 0.8 }));
 
   // ---- Narcissus at the door ------------------------------------------
   const narcissus = front ? mountNarcissus(front) : null;
