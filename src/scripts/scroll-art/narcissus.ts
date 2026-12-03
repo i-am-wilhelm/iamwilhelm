@@ -101,6 +101,8 @@ export type NarcissusOpts = HeadOpts & {
   leaves?: number;
   /** Sway, in radians, from outside. */
   sway?: number;
+  /** Draw the plant without its head (the caller draws the head itself). */
+  noHead?: boolean;
 };
 
 /** The paths of one plant, in a frame where the base is the origin and up is -y. */
@@ -148,6 +150,6 @@ export function narcissus(c: CanvasRenderingContext2D, x: number, y: number, r: 
   stroke(c, pl.neck, seg(p, 0.45, 0.62), { rgb: ink.green, w: w * 1.15, a: a * 0.95, glow: 0.8 });
   stroke(c, pl.sp, seg(p, 0.5, 0.7), { rgb: ink.tepal, w: w * 0.7, a: a * 0.5, glow: 0.3 });
   c.restore();
-  narcissusHead(c, head.x, head.y, r, { ...o, a, p: seg(p, 0.5, 1), face: o.face ?? head.face, turn: o.turn ?? 0.2 + nod * 0.35, ink, w });
+  if (!o.noHead) narcissusHead(c, head.x, head.y, r, { ...o, a, p: seg(p, 0.5, 1), face: o.face ?? head.face, turn: o.turn ?? 0.2 + nod * 0.35, ink, w });
   return head;
 }
