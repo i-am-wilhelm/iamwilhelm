@@ -132,3 +132,38 @@ export const plateThespiae: PlateDraw = (c, w, h, p, t) => {
   }
 };
 
+/* ---------------- the garland and Arcturus ---------------- */
+export const plateGarland: PlateDraw = (c, w, h, p, t) => {
+  /* the horizon, low, and the star just risen over it */
+  const hy = h * 0.84;
+  stroke(c, line().M(w * 0.03, hy).Q(w * 0.5, hy - h * 0.02, w * 0.97, hy), seg(p, 0, 0.3), { rgb: WATER, w: 1, a: 0.35, glow: 1 });
+  const ap = seg(p, 0.55, 0.85);
+  const ax = w * 0.86, ay = hy - h * 0.13;
+  halo(c, ax, hy, h * 0.3, '255,196,120', 0.1 * ap);
+  star(c, ax, ay, Math.max(1.8, h * 0.011), '255,196,120', ap, t);
+  /* two garlands, one through the other: the Two */
+  const R = Math.min(h * 0.3, w * 0.17), n = 10;
+  const ring = (cx: number, cy: number, from: number, seed: number) => {
+    const rp = seg(p, from, from + 0.5);
+    if (rp <= 0) return;
+    /* the twined band the flowers are tied to */
+    stroke(c, line().A(cx, cy, R, R * 0.94, -Math.PI / 2, Math.PI * 1.5), rp, { rgb: GREEN, w: 1.1, a: 0.6, glow: 0.6 });
+    stroke(c, line().A(cx, cy, R * 0.93, R * 0.88, -Math.PI / 2 + 0.3, Math.PI * 1.5 + 0.3), rp, { rgb: GREEN, w: 0.8, a: 0.35, glow: 0 });
+    for (let i = 0; i < n; i++) {
+      const hp = seg(rp, (i / n) * 0.8, (i / n) * 0.8 + 0.25);
+      if (hp <= 0) continue;
+      const th = -Math.PI / 2 + ((i + 0.5) / n) * TAU;
+      const x = cx + Math.cos(th) * R, y = cy + Math.sin(th) * R * 0.94;
+      /* a pair of leaves between each flower and the next */
+      const lt = th + TAU / n / 2;
+      const lx = cx + Math.cos(lt) * R, ly = cy + Math.sin(lt) * R * 0.94;
+      for (const side of [-1, 1]) {
+        stroke(c, line().M(lx, ly).Q(lx + Math.cos(lt + side * 0.9) * R * 0.2, ly + Math.sin(lt + side * 0.9) * R * 0.2, lx + Math.cos(lt + side * 0.5) * R * 0.36, ly + Math.sin(lt + side * 0.5) * R * 0.36), hp, { rgb: GREEN, w: 0.9, a: 0.5, glow: 0 });
+      }
+      narcissusHead(c, x, y, R * 0.2, { face: th, turn: 0.1, p: hp, seed: seed + i, w: 0.9 });
+    }
+  };
+  const cy = h * 0.42;
+  ring(w * 0.34 - R * 0.55, cy, 0.05, 1);
+  ring(w * 0.34 + R * 0.55, cy + R * 0.08, 0.25, 30);
+};

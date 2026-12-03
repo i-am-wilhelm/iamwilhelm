@@ -92,6 +92,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
       <section data-p='{"depth":0.68,"ripple":0.6,"bloom":0.55}'>
         <div class="body rise pre" style="--ml:3%">
+          <canvas class="plate" data-plate="garland" aria-hidden="true"></canvas>
           <p class="eyebrow"><span class="gk" lang="grc">ΝΑΡΚΗ</span><span class="tr">narkē</span><span class="gl">numbness, torpor</span></p>
           <p class="t lede">The plant itself belongs to the dead, and every ancient botanist says so.</p>
           <p class="t">Sophocles sets the narcissus blooming in the grove of the Eumenides at Colonus as the ancient garland of the Great Goddesses, the Two, Demeter and the Maiden; the scholiast adds that the Erinyes wear it. Plutarch explains the garland: the flower dulls the nerves and brings on a heavy torpor, which is why it is given to the goddesses below, and its name comes from <em>narkē</em>. Pliny makes the same derivation and rejects the boy as the source outright. Dioscorides lists the bulb as an emetic. Artemidorus says a dream of narcissus garlands is bad for everyone and worst for anyone about to travel by water. Theophrastus notes a narcissus that flowers after the rising of Arcturus, around the autumn equinox, which is the season of the Maiden's descent, the Thesmophoria, and the first rains.</p>
@@ -450,6 +451,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { plateHands } from '../../scripts/scroll-art/pretty-toy/plates';
   import { plateHeads } from '../../scripts/scroll-art/pretty-toy/plates';
   import { plateThespiae } from '../../scripts/scroll-art/pretty-toy/plates';
+  import { plateGarland } from '../../scripts/scroll-art/pretty-toy/plates';
 
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
@@ -589,6 +591,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   plates.hands = plateHands;
   plates.heads = plateHeads;
   plates.thespiae = plateThespiae;
+  plates.garland = plateGarland;
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-plate]').forEach((el) => {
     const fn = plates[el.dataset.plate || ''];
     if (fn) mountPlate(el, fn, { still: el.dataset.plate === 'heads' });
