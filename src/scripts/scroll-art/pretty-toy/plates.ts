@@ -90,3 +90,45 @@ export const plateHeads: PlateDraw = (c, w, h, p) => {
   }
 };
 
+/* ---------------- Thespiae ---------------- */
+export const plateThespiae: PlateDraw = (c, w, h, p, t) => {
+  const ground = h * 0.86;
+  /* the door: threshold, two jambs leaning in a little, a lintel that oversails them */
+  const dx = w * 0.25, dw = Math.min(w * 0.3, h * 0.5), dh = h * 0.66;
+  const dp = seg(p, 0, 0.4);
+  const ink = { rgb: STONE, w: 1.3, a: 0.85, glow: 0.9 };
+  stroke(c, line().M(dx - dw * 0.9, ground).L(dx + dw * 0.9, ground).M(dx - dw * 0.7, ground - h * 0.035).L(dx + dw * 0.7, ground - h * 0.035), dp, ink);
+  stroke(c, line().M(dx - dw * 0.5, ground - h * 0.035).L(dx - dw * 0.44, ground - dh).M(dx + dw * 0.5, ground - h * 0.035).L(dx + dw * 0.44, ground - dh), seg(p, 0.1, 0.45), ink);
+  stroke(c, line().M(dx - dw * 0.62, ground - dh).L(dx + dw * 0.62, ground - dh).L(dx + dw * 0.58, ground - dh - h * 0.05).L(dx - dw * 0.58, ground - dh - h * 0.05).Z(), seg(p, 0.2, 0.5), ink);
+  c.fillStyle = 'rgba(0,0,0,' + (0.3 * seg(p, 0.3, 0.5)).toFixed(3) + ')';
+  c.fillRect(dx - dw * 0.46, ground - dh, dw * 0.92, dh - h * 0.035);
+  /* the sword left at it: a leaf blade, point down on the step */
+  const sp = seg(p, 0.3, 0.65), sl = dh * 0.62;
+  c.save(); c.translate(dx + dw * 0.2, ground - h * 0.04); c.rotate(-0.16);
+  const blade = line().M(0, 0).C(-sl * 0.09, -sl * 0.2, -sl * 0.03, -sl * 0.5, -sl * 0.055, -sl * 0.7).L(sl * 0.055, -sl * 0.7).C(sl * 0.03, -sl * 0.5, sl * 0.09, -sl * 0.2, 0, 0);
+  stroke(c, blade, sp, { rgb: WATER, w: 1.2, a: 0.95, glow: 1.2 });
+  stroke(c, line().M(0, -sl * 0.04).L(0, -sl * 0.7), seg(sp, 0.4, 1), { rgb: WATER, w: 0.7, a: 0.5, glow: 0 });
+  stroke(c, line().M(-sl * 0.13, -sl * 0.7).L(sl * 0.13, -sl * 0.7).M(0, -sl * 0.7).L(0, -sl * 0.9).A(0, -sl * 0.94, sl * 0.04, sl * 0.04, Math.PI / 2, Math.PI * 2.5, true), seg(sp, 0.5, 1), { rgb: CUP, w: 1.3, a: 0.9, glow: 0.8 });
+  c.restore();
+  /* the spring: a drop of blood falling, the ring where it lands, and the flower coming up out of the ring */
+  const wx = w * 0.72, wy = h * 0.8;
+  stroke(c, line().M(w * 0.5, wy).L(w * 0.97, wy), seg(p, 0.35, 0.6), { rgb: WATER, w: 1, a: 0.4, glow: 1.2 });
+  const fall = seg(p, 0.5, 0.68);
+  if (fall > 0 && fall < 1) {
+    const y = wy - h * 0.5 * (1 - fall * fall), dr = Math.max(2.5, h * 0.016);
+    halo(c, wx, y, dr * 5, BLOOD, 0.3);
+    c.beginPath(); c.moveTo(wx, y - dr * 2.4); c.quadraticCurveTo(wx + dr * 1.3, y, wx, y + dr); c.quadraticCurveTo(wx - dr * 1.3, y, wx, y - dr * 2.4);
+    c.fillStyle = 'rgba(' + BLOOD + ',0.95)'; c.fill();
+  }
+  const landed = seg(p, 0.68, 1);
+  if (landed > 0) {
+    halo(c, wx, wy, h * 0.16, BLOOD, 0.22 * (1 - landed * 0.5));
+    for (let i = 0; i < 3; i++) {
+      const ph = t ? ((t * 0.16 + i / 3) % 1) : (i + 1) / 4, rr = rpos((0.15 + ph * 0.85) * w * 0.2 * smooth(landed));
+      c.beginPath(); c.ellipse(wx, wy + 1, rr, rr * 0.2, 0, 0, TAU);
+      c.strokeStyle = 'rgba(' + BLOOD + ',' + ((1 - ph) * 0.5).toFixed(3) + ')'; c.lineWidth = 1; c.stroke();
+    }
+    narcissus(c, wx, wy, Math.min(w * 0.05, h * 0.085), { p: landed, stem: h * 0.3 * smooth(landed), nod: 0.5, side: -1, leaves: 2 });
+  }
+};
+

@@ -68,6 +68,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
       <section data-p='{"depth":0.32,"ripple":0.45,"bloom":0.9}'>
         <div class="body rise pre" style="--ml:1%">
+          <canvas class="plate" data-plate="thespiae" aria-hidden="true"></canvas>
           <p class="eyebrow"><span class="gk" lang="grc">ΘΕΣΠΙΑΙ</span><span class="tr">Thespiai</span><span class="gl">the town that honored Eros</span></p>
           <p class="t lede">Now the boy, and the version older and harder than Ovid's.</p>
           <p class="t">The first Narcissus text to survive is a scrap of Parthenius on papyrus, first century before Christ, and in it he kills himself and the flower comes up from his blood. Conon, a generation later, ties the story to the cult of Eros at Thespiae. Narcissus hands a spurned lover, Ameinias, a sword. Ameinias dies on it at the boy's door, praying to Eros. Narcissus goes to the spring, sees himself, understands, and opens his own veins. From then on the Thespians honor Eros. The story exists to explain a cult, and the lesson is simple: refuse Eros and Eros will find a way in.</p>
@@ -448,6 +449,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawFissure } from '../../scripts/scroll-art/pretty-toy/under';
   import { plateHands } from '../../scripts/scroll-art/pretty-toy/plates';
   import { plateHeads } from '../../scripts/scroll-art/pretty-toy/plates';
+  import { plateThespiae } from '../../scripts/scroll-art/pretty-toy/plates';
 
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
@@ -586,6 +588,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   const plates: Record<string, PlateDraw> = {};
   plates.hands = plateHands;
   plates.heads = plateHeads;
+  plates.thespiae = plateThespiae;
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-plate]').forEach((el) => {
     const fn = plates[el.dataset.plate || ''];
     if (fn) mountPlate(el, fn, { still: el.dataset.plate === 'heads' });
