@@ -26,6 +26,7 @@ import { COUPLETS, LITANY, LOOK, RETURN, SIXTH, TAKE } from './cues';
 import { buildGates, type Gate } from './gates';
 import { mountHall } from '../scroll-art/unseen/hall';
 import { mountNarcissus } from '../scroll-art/unseen/band';
+import { mountPomegranate } from '../scroll-art/unseen/plates';
 import { runMetamorphosis } from './metamorphosis';
 import { mountMirror } from './mirror';
 
@@ -82,6 +83,10 @@ export async function mountUnseen(): Promise<void> {
   if (elysium) elysium.hidden = true;
   if (ret) ret.hidden = true;
 
+  // ---- The drawings set into the poem's gaps ----------------------------
+  const lineWith = (scope: HTMLElement | null, words: string) =>
+    Array.from(scope?.querySelectorAll<HTMLElement>('.couplet') ?? []).find((p) => (p.textContent || '').includes(words)) ?? null;
+  const fruit = front ? mountPomegranate(front) : null;
 
   // ---- Narcissus at the door ------------------------------------------
   const narcissus = front ? mountNarcissus(front) : null;
@@ -143,6 +148,7 @@ export async function mountUnseen(): Promise<void> {
   const gateFor = (n: number) => gates.find((g) => g.n === n) ?? null;
 
   function take(n: number) {
+    fruit?.take(n);
     if (n < 6) {
       const p = partFor(n);
       show(p);
@@ -224,6 +230,7 @@ export async function mountUnseen(): Promise<void> {
       g.markTaken();
     }
     for (const p of parts) show(p);
+    for (let n = 1; n <= 6; n++) fruit?.take(n);
     void runMeta(true);
     if (straight) straight.hidden = true;
   }
