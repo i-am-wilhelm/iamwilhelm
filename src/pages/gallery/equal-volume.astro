@@ -331,6 +331,9 @@ body.locked #keys{display:none}
 #hold{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;flex-direction:column;align-items:center;gap:.9rem;
   padding-bottom:calc(10vh + env(safe-area-inset-bottom,0px));pointer-events:none}
 #hold.on{display:flex}
+#hold{transition:opacity .5s ease}
+#hold.away{opacity:0}
+#hold.away .ring,#hold.away .skip{pointer-events:none}
 #hold .ring{width:104px;height:104px;border-radius:50%;border:1px solid #4a4640;position:relative;display:grid;place-items:center;
   background:none;padding:0;cursor:pointer;pointer-events:auto;color:inherit;font:inherit;
   animation:breathe 3.2s ease-in-out infinite}
@@ -372,6 +375,7 @@ footer a:focus-visible,button:focus-visible,input:focus-visible{outline:1px soli
   #lantern{display:none}
   #black{transition:none}
   #hold .ring{animation:none}
+  #hold{transition:none}
 }
 
 /* The Poem layout's shared line mechanics (flex sections, wider column,
@@ -405,6 +409,8 @@ const S = {
   el: {x: 1.15, y: .9, h: 72, a: 0},   elT: {x: 1.15, y: .9, h: 72, a: 0},
   panels: [], threads: [], motes: [],
   vy: .8, vyT: .8, vs: 1, vsT: 1,
+  va: 1, vaT: 1,           // the bowl stands back while a line of the verse lies over it (narrow frames)
+  fa: 1, faT: 1,           // and further back while the footer is on screen
   focus: -1,               // panel index drawing the "tap me" ring
   t: 0
 };
@@ -429,7 +435,7 @@ function resize() {
   cv.width = W * DPR; cv.height = H * DPR;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
-addEventListener('resize', resize, {passive: true}); resize();
+addEventListener('resize', () => { resize(); measureKeys(); }, {passive: true}); resize();
 
 function panelRects() {
   const pw = Math.max(36, W * .08), ph = H * .3, gap = H * .05;
@@ -457,6 +463,13 @@ function bowl(cx, y0, w, h) {
   }
   return pts;
 }
+/* On a narrow frame the bowl sits under the verse, so the pieces need a floor
+   of their own: a strip that ends 20px above the keyboard cluster. */
+const narrow = () => !(W / H > 1.4);
+const keysEl = document.getElementById('keys');
+let keysTop = 0;
+function measureKeys() { const r = keysEl.getBoundingClientRect(); keysTop = r.height > 0 ? r.top : 0; }
+const shardFloor = () => (narrow() && keysTop > 0 ? keysTop - 20 : H * .82);
 const SCAT = [[-.9, .18, -.9], [-.55, .3, .6], [-.2, .22, 1.9], [.15, .32, -1.4], [.5, .2, .4], [.85, .28, -2.4]];
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = (a, b, k) => a + (b - a) * k;
@@ -608,7 +621,7 @@ function drawVessel() {
   const sc = S.scatter, clay = [168, 103, 74], clayDk = [96, 58, 42];
   ctx.save();
   if (sc < .999) {
-    ctx.globalAlpha = 1 - sc;
+    ctx.globalAlpha = (1 - sc) * S.va * S.fa;
     ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
     ctx.fillStyle = rgb(clayDk, .78); ctx.fill();
     ctx.save(); ctx.clip();
@@ -637,13 +650,16 @@ function drawVessel() {
     }
   }
   if (sc > .001) {
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = S.fa;
+    const slim = narrow(), floorY = shardFloor();
     for (let k = 0; k < 6; k++) {
       const a = Math.round(k / 6 * N), b = Math.round((k + 1) / 6 * N);
       const seg = pts.slice(a, b + 1), segIn = inner.slice(a, b + 1).reverse();
       const [dx, dy, rot] = SCAT[k];
-      const ox = lerp(0, dx * w * .9, sc), oy = lerp(0, (H * .82 - cy) + dy * h * .5, sc), rr = lerp(0, rot, sc);
       const mx = (seg[0][0] + seg[seg.length - 1][0]) / 2, my = (seg[0][1] + seg[seg.length - 1][1]) / 2;
+      // wide: each piece falls from where it broke. narrow: they come to rest in one strip, 24px deep, on the floor
+      const fall = slim ? floorY - w * .15 - 24 * (.32 - dy) / .14 - my : (H * .82 - cy) + dy * h * .5;
+      const ox = lerp(0, dx * w * .9, sc), oy = lerp(0, fall, sc), rr = lerp(0, rot, sc);
       ctx.save(); ctx.translate(mx + ox, my + oy); ctx.rotate(rr); ctx.translate(-mx, -my);
       ctx.beginPath(); seg.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); segIn.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
       ctx.fillStyle = rgb(clayDk, .85 * sc); ctx.fill(); ctx.strokeStyle = rgb(clay, .9 * sc); ctx.lineWidth = 1; ctx.stroke();
@@ -669,6 +685,8 @@ function frame(now) {
   S.level = ease(S.level, S.levelT, k * .6); S.scatter = ease(S.scatter, S.scatterT, k * .5);
   S.gold = ease(S.gold, S.goldT, k * .4); S.floor = ease(S.floor, S.floorT, k * .6);
   S.vy = ease(S.vy, S.vyT, k * .5); S.vs = ease(S.vs, S.vsT, k * .5);
+  S.faT = footIn ? (S.ripple > .01 ? 1 : .25) : 1;
+  S.va = ease(S.va, S.vaT, k * .5); S.fa = ease(S.fa, S.faT, k * .5);
   S.lo.x = ease(S.lo.x, S.xT, k * .35); S.lo.y = ease(S.lo.y, S.yT, k * .35); S.lo.h = ease(S.lo.h, S.hT, k * .35); S.lo.a = ease(S.lo.a, S.aT, k * .5);
   ['x', 'y', 'h', 'a'].forEach(q => S.el[q] = ease(S.el[q], S.elT[q], k * .35));
   S.panels.forEach(p => { p.beam = ease(p.beam, p.beamT, k * .4); p.face = ease(p.face, p.faceT, k * .5); p.sky = ease(p.sky, p.skyT, k * .25); p.off = ease(p.off, p.offT, k * .4); p.flare = Math.max(0, p.flare - dt * 1.6); });
@@ -693,7 +711,7 @@ function frame(now) {
   drawBeams(m, rects);
   drawMotes(m);
   drawPanels(m, rects);
-  if (S.floor > .01) { ctx.strokeStyle = `rgba(212,168,75,${.55 * S.floor})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H * .84); ctx.lineTo(W * S.floor, H * .84); ctx.stroke(); }
+  if (S.floor > .01) { ctx.strokeStyle = `rgba(212,168,75,${.55 * S.floor})`; ctx.lineWidth = 1; const fy = narrow() && keysTop > 0 ? shardFloor() : H * .84; ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W * S.floor, fy); ctx.stroke(); }
   drawVessel();
   drawThreads();
   drawFigure(S.lo.x * W, S.lo.y * H, S.lo.h, S.lo.a, true);
@@ -748,6 +766,36 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (fx && !fired.has(e.target)) { fired.add(e.target); trigger(fx); }
 }), {rootMargin: '0px 0px -18% 0px', threshold: .2});
 lines.forEach(l => io.observe(l));
+
+/* ---------- the bowl and the verse (narrow frames) ---------- */
+// While a line of the poem lies over the bowl, the bowl stands back to 0.4;
+// in the gaps it comes forward again. It keeps its full strength for the
+// hold, the ring, and while the gold is going in.
+const rng = document.createRange();
+function vesselClear() {
+  let t = 1;
+  if (narrow() && S.scatterT < .5 && !holdOpen && S.ripple <= .01 && Math.abs(S.goldT - S.gold) <= .02) {
+    const {w, h, cx, y0} = vesselGeom();
+    const bx0 = cx - w / 2, bx1 = cx + w / 2, by0 = y0 - w * .07, by1 = y0 + h;
+    scan: for (const el of lines) {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < by0 || r.top > by1) continue;
+      rng.selectNodeContents(el.querySelector('.t') || el);
+      for (const q of rng.getClientRects()) if (q.right > bx0 && q.left < bx1 && q.bottom > by0 && q.top < by1) { t = .4; break scan; }
+    }
+  }
+  S.vaT = t;
+}
+let clearQueued = false;
+addEventListener('scroll', () => { if (!clearQueued) { clearQueued = true; requestAnimationFrame(() => { clearQueued = false; vesselClear(); }); } }, {passive: true});
+setInterval(() => { measureKeys(); vesselClear(); }, 250);
+
+/* ---------- the footer ---------- */
+// While the footer is on screen the hold control fades out (and takes no
+// pointer) and the vessel stands back to 0.25, so the ledger reads clean.
+let footIn = false;
+const footEl = document.querySelector('footer');
+if (footEl) new IntersectionObserver(es => es.forEach(e => { footIn = e.isIntersecting; holdEl.classList.toggle('away', footIn); })).observe(footEl);
 
 let tappable = false, drains = 0, windows = 0, vesselLive = false;
 function trigger(fx) {
