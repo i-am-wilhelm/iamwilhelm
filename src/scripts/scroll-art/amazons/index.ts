@@ -4,5 +4,6 @@
  */
 import { drawIn } from './draw';
 import './kurgan';
+import './pot';
 
 drawIn('.amazons .plateart, .amazons .bowsvg');
