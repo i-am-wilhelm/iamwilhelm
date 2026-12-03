@@ -6,5 +6,6 @@ import { drawIn } from './draw';
 import './kurgan';
 import './pot';
 import './bowplay';
+import './hair';
 
 drawIn('.amazons .plateart, .amazons .bowsvg');
