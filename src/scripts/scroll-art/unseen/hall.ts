@@ -12,6 +12,7 @@
  * breathing, the dead walking.
  */
 import { guardLoop } from '../kit';
+import { asphodel } from './asphodel';
 import { throne, throneLight } from './throne';
 
 /** mulberry32: a tiny seeded PRNG, so the hall is the same hall every visit. */
@@ -121,13 +122,19 @@ export function mountHall(host: HTMLElement, reduced: boolean): Hall | null {
       /* keep the aisle clearer */
       if (Math.abs(xx - vx) < (1 - t) * w * 0.09 + 6 && t > 0.08 && keep > 0.35) continue;
       const hd = { x: xx, y: yy, s: ((1 - t) * 2.4 + 0.4) * unit, a: 0.12 + (1 - t) * 0.5 + ja * 0.15, ph };
+      if (t < 0.5 && hd.s > 1.55 * unit) { near.push(hd); continue; }
       c.beginPath(); c.arc(hd.x, hd.y, hd.s, 0, Math.PI * 2);
       c.fillStyle = 'rgba(185,180,166,' + hd.a.toFixed(3) + ')'; c.fill();
       if (hd.s > 1.6 * unit) {
         c.beginPath(); c.moveTo(hd.x, hd.y + hd.s); c.lineTo(hd.x, hd.y + hd.s * 4);
         c.strokeStyle = 'rgba(120,118,105,' + (hd.a * 0.5).toFixed(3) + ')'; c.lineWidth = 0.8; c.stroke();
-        breathers.push(hd);
       }
+    }
+    /* the near rows are plants: far ones first, so the nearest stand in front */
+    near.sort((p, q) => p.y - q.y);
+    for (const p of near) {
+      asphodel(c, p.x, p.y + p.s * 5, p.s, Math.min(0.9, p.a), p.ph * 31);
+      if (breathers.length < 90) breathers.push({ ...p, y: p.y - p.s * 6 });
     }
 
     /* walls: two dim columns of darkness converging */
