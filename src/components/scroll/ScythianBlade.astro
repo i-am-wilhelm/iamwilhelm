@@ -1,0 +1,48 @@
+---
+/**
+ * The Scythian point of True Amazons: a bronze arrowhead whose state
+ * (arrow, venom, rust) and verdigris stain are set from outside. The page
+ * pins one beside the steps and, on phones, hangs a small plate of it above
+ * each step's heading in that step's own state.
+ *
+ * The three states are CSS on `.blade[data-state]` in the page's stylesheet,
+ * which is why each plate is its own svg and not a <use> clone: a clone's
+ * shadow tree would not take those rules. Every instance needs its own
+ * `prefix`, so its gradient, clip and filter ids stay unique in the document.
+ * Decoration only: always aria-hidden.
+ */
+interface Props {
+  /** Unique per instance: prefixes the gradient, clip and filter ids. */
+  prefix: string;
+  state?: 'arrow' | 'venom' | 'rust';
+  /** The top of the verdigris stain in viewBox units: 390 is clean bronze, 0 is fully stained. */
+  stain?: number;
+  /** Ids for the instance the page's script drives. */
+  id?: string;
+  stainId?: string;
+  class?: string;
+}
+const { prefix: p, state = 'arrow', stain = 390, id, stainId, class: cls } = Astro.props;
+const shape = 'M150 10 C 170 70, 215 150, 222 240 L 185 262 L 165 250 L 165 330 L 135 330 L 135 250 L 115 262 L 78 240 C 85 150, 130 70, 150 10 Z';
+---
+<svg class:list={['blade', cls]} id={id} data-state={state} viewBox="0 0 300 390" aria-hidden="true">
+  <defs>
+    <linearGradient id={`${p}bronzeG`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a455"/><stop offset=".55" stop-color="#9c6a2a"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
+    <linearGradient id={`${p}stainG`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4ea88a"/><stop offset=".6" stop-color="#2f7a66"/><stop offset="1" stop-color="#4ea88a" stop-opacity="0"/></linearGradient>
+    <linearGradient id={`${p}glintG`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff5d6" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id={`${p}bladeClip`}><path d={shape}/></clipPath>
+    <filter id={`${p}grain`}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .18"/></feComponentTransfer></filter>
+  </defs>
+  <path d={shape} fill={`url(#${p}bronzeG)`} stroke="#e4ddc8" stroke-opacity=".25" stroke-width="1"/>
+  <path d="M150 10 L150 250" stroke="#2a1a08" stroke-width="2" opacity=".6"/>
+  <path d="M150 10 C 165 90, 190 170, 196 236" stroke="#f0cf8a" stroke-opacity=".35" stroke-width="1" fill="none"/>
+  <g clip-path={`url(#${p}bladeClip)`}>
+    <rect class="venomtint" width="300" height="390" fill="#6b1f4a"/>
+    <rect class="stain" id={stainId} x="0" y={stain} width="300" height="390" fill={`url(#${p}stainG)`} opacity=".92"/>
+    <rect class="glint" x="0" y="0" width="300" height="60" fill={`url(#${p}glintG)`}/>
+    <rect width="300" height="390" filter={`url(#${p}grain)`}/>
+  </g>
+  <circle class="drip" cx="150" cy="14" r="5" fill="#6b1f4a"/>
+  <rect x="140" y="330" width="20" height="60" fill="#3b2a12"/>
+  <path d="M140 338 l10 6 l10 -6 M140 352 l10 6 l10 -6 M140 366 l10 6 l10 -6" stroke="#b7843a" stroke-width="2" fill="none"/>
+</svg>
