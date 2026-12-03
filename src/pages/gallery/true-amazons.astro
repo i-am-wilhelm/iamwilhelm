@@ -27,6 +27,7 @@ import Kurgan from '../../components/scroll/amazons/Kurgan.astro';
 import Pot from '../../components/scroll/amazons/Pot.astro';
 import Bow from '../../components/scroll/amazons/Bow.astro';
 import Echidna from '../../components/scroll/amazons/Echidna.astro';
+import Hearth from '../../components/scroll/amazons/Hearth.astro';
 
 /* Phones: each step carries a plate of the blade above its heading, in that
    step's state and at that step's stain (the level the pinned blade reaches there). */
@@ -213,13 +214,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p>Now the Eleusinian text. <span class="tag text" data-tip="Homeric Hymn to Demeter 231–262">text</span> Demeter, nursing the infant Demophoon, feeds him neither grain nor breast; she anoints him with ambrosia by day and at night hides him in the fire like a brand, to burn the mortal part out of him. The mother walks in, screams, and the goddess drops the child and curses her ignorance. Thetis does the same to Achilles. The word ambrosia is <span class="grc">ἀ-μβροτος</span>: not-mortal. You are the goddess. The mother is in the next room.</p>
 
       <div class="play" data-label="The rite · Hymn to Demeter 235–249" id="fireplay" data-twin="The rite, Hymn to Demeter 235–249: a hearth with the child in it. The reader anoints him with ambrosia by day and puts him in the fire by night while a bar of mortality drains, until the mother looks in and the rite breaks.">
-        <svg class="hearth day" id="hearth" viewBox="0 0 600 170" aria-hidden="true">
-          <rect width="600" height="170" fill="#0b0c0a"/>
-          <rect x="200" y="120" width="200" height="40" fill="#1c1f16" stroke="#b7843a" stroke-width="1"/>
-          <g class="flame"><path d="M300 125 C 250 90, 270 60, 300 30 C 330 60, 350 90, 300 125 Z" fill="#b7843a" opacity=".8"/><path d="M300 125 C 275 100, 285 80, 300 60 C 315 80, 325 100, 300 125 Z" fill="#e2b76a"/></g>
-          <ellipse class="glow" cx="300" cy="95" rx="70" ry="40" fill="#4ea88a" opacity=".12"/>
-          <g id="child"><ellipse cx="300" cy="104" rx="30" ry="16" fill="#e4ddc8"/><circle cx="268" cy="100" r="10" fill="#e4ddc8"/></g>
-        </svg>
+        <Hearth />
         <div class="out">Mortality remaining</div>
         <div class="mort" aria-hidden="true"><i id="mort" style="width:100%"></i></div>
         <div class="row">
@@ -785,6 +780,26 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
 .amazons .echidna .speckle .dk{fill:var(--tyrian-hi)}
 .amazons .echidna .nymph path{fill:var(--bone)}
 .amazons .echidna .nymph path.incise{fill:none;stroke:#0b0c0a;stroke-width:1.1;stroke-linecap:round}
+/* VI: the hearth by day, by night, and when she looks in */
+.amazons .hearth .doorway{fill:none;stroke:var(--bronze);stroke-width:2;opacity:.5}
+.amazons .hearth .doornight{fill:#12140e;transition:fill .5s}
+.amazons .hearth:not(.day):not(.night) .doornight{fill:#3a1f30}
+.amazons .hearth .watcher{fill:var(--bone);opacity:0;transition:opacity .5s}
+.amazons .hearth:not(.day):not(.night) .watcher{opacity:1}
+.amazons .hearth .curb{fill:#1c1f16}
+.amazons .hearth .curbline{fill:none;stroke:var(--bronze);stroke-width:1}
+.amazons .hearth .embers circle{fill:var(--bronze);opacity:.6;transition:fill .5s,opacity .5s}
+.amazons .hearth.night .embers circle{fill:var(--bronze-hi);opacity:1;animation:ember 1.3s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.21s)}
+@keyframes ember{from{opacity:.45}to{opacity:1}}
+.amazons .hearth .tongue{fill:#b7843a;opacity:.85}
+.amazons .hearth .t1,.amazons .hearth .t3{fill:#e2b76a}
+.amazons .hearth .flame--near{mix-blend-mode:screen}
+.amazons .hearth #child{fill:var(--bone)}
+.amazons .hearth #child .swaddle{fill:none;stroke:#0b0c0a;stroke-width:1}
+.amazons .hearth .hand{opacity:0;transform:translate(-26px,-22px);transition:opacity .5s,transform .7s}
+.amazons .hearth.day .hand{opacity:1;transform:none}
+.amazons .hearth .hand .oil{fill:var(--verdigris-hi)}
+.amazons .hearth .hand .limb{fill:none;stroke:var(--bone);stroke-linecap:round}
 /* still for those who ask for stillness */
 @media (prefers-reduced-motion:reduce){.amazons .medusa .run{display:none}.amazons .pot.working .seethe circle,.amazons .hearth.night .embers circle{animation:none}}
 </style>
