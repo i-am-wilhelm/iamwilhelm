@@ -605,13 +605,26 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       ctx.closePath(); ctx.fill();
     }
 
-    // Forty miles: the beam's reflection lies on the water where it points.
+    // Forty miles: the beam's reflection lies on the water where it points,
+    // a glitter path: short dashes packed close at the horizon, widening and
+    // fading toward the viewer, each shimmering on its own phase. It is not
+    // drawn where it would fall off the frame or on the headland.
     if (cur.water > 0.02) {
       const rx = L.x + Math.cos(theta) * (W * 0.6);
-      const rg = ctx.createLinearGradient(rx, horizon, rx, H);
-      rg.addColorStop(0, rgb(flameCol, 0.22 * cur.water * (1 - d))); rg.addColorStop(1, rgb(flameCol, 0));
-      ctx.fillStyle = rg;
-      ctx.fillRect(rx - W * 0.03, horizon, W * 0.06, H - horizon);
+      const shore = L.x - W * 0.22; // where the headland meets the waterline
+      const edge = Math.min(1, rx / (W * 0.05), (shore - rx) / (W * 0.05));
+      if (edge > 0) {
+        const N = 36, span = H - horizon, lit = cur.water * (1 - d) * edge;
+        for (let i = 0; i < N; i++) {
+          const f = i / (N - 1);
+          const y = horizon + 1 + span * f ** 1.8;
+          const hw = W * lerp(0.004, 0.055, f);
+          const sh = reduce ? 1 : 0.6 + 0.4 * Math.sin(t / (230 + ((i * 53) % 170)) + i * 2.399);
+          const jx = reduce ? 0 : Math.sin(t / 640 + i * 1.7) * hw * 0.22;
+          ctx.fillStyle = rgb(flameCol, 0.5 * lit * (1 - f) ** 1.3 * sh);
+          ctx.fillRect(rx + jx - hw * (0.7 + 0.3 * sh), y, hw * 2 * (0.7 + 0.3 * sh), 1 + 1.5 * f);
+        }
+      }
     }
 
     // the tower
