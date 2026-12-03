@@ -1,0 +1,64 @@
+---
+/**
+ * True Amazons, step V: Echidna in her cave. Half a nymph, bright-eyed and
+ * fair-cheeked in Hesiod, so the upper body is a vase painter's woman in
+ * profile; half a speckled snake, which comes out of her waist and lies in
+ * coils along the cave floor, thinning to the tail. One stroke for the
+ * eye, one for the mouth.
+ */
+type P = [number, number];
+const segs: [P, P, P, P][] = [
+  [[196, 140], [196, 176], [220, 204], [270, 206]],
+  [[270, 206], [326, 208], [344, 170], [366, 152]],
+  [[366, 152], [390, 132], [422, 140], [440, 166]],
+  [[440, 166], [456, 190], [486, 200], [510, 188]],
+  [[510, 188], [534, 176], [546, 156], [566, 146]],
+];
+const at = (s: [P, P, P, P], t: number): P => {
+  const u = 1 - t;
+  return [u * u * u * s[0][0] + 3 * u * u * t * s[1][0] + 3 * u * t * t * s[2][0] + t * t * t * s[3][0], u * u * u * s[0][1] + 3 * u * u * t * s[1][1] + 3 * u * t * t * s[2][1] + t * t * t * s[3][1]];
+};
+/* the spine, sampled; then a body of falling width either side of it */
+const spine: P[] = [];
+for (const s of segs) for (let i = 0; i < 14; i++) spine.push(at(s, i / 14));
+spine.push(at(segs[4], 1));
+const n = spine.length;
+const left: P[] = [], right: P[] = [], dots: [number, number, number, number][] = [];
+spine.forEach(([x, y], i) => {
+  const a = spine[Math.max(0, i - 1)], b = spine[Math.min(n - 1, i + 1)];
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+  const nx = -dy / l, ny = dx / l, u = i / (n - 1);
+  const w = 1.2 + 9.5 * Math.pow(1 - u, 0.7);
+  left.push([x + nx * w, y + ny * w]); right.push([x - nx * w, y - ny * w]);
+  /* speckles: two staggered rows down the back */
+  if (i > 3 && i < n - 4 && i % 2 === 0) { const side = i % 4 === 0 ? 0.42 : -0.42; dots.push([x + nx * w * side, y + ny * w * side, Math.max(0.9, w * 0.24), i]); }
+});
+const f = (p: P) => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+const body = 'M' + left.map(f).join(' L') + ' L' + right.reverse().map(f).join(' L') + ' Z';
+const back = 'M' + spine.map(f).join(' L');
+---
+<svg class="plateart echidna" viewBox="0 0 600 230" aria-hidden="true">
+  <!-- the cave: a mouth in the rock, darker inside, teeth of stone from the roof -->
+  <path class="cavedark mass" d="M40 226 C30 120 110 26 300 22 C490 26 570 120 560 226 Z"/>
+  <path class="ink rock" pathLength="1" d="M40 226 C30 120 110 26 300 22 C490 26 570 120 560 226"/>
+  <path class="ink rock2" pathLength="1" d="M8 226 C4 96 96 4 300 2 C504 4 596 96 592 226 M150 60 l6 22 l7 -18 M420 46 l5 26 l8 -22 M494 96 l4 16 l6 -13"/>
+  <path class="ink floor" pathLength="1" d="M40 214 C140 208 240 220 330 214 C420 208 500 218 560 212"/>
+  <!-- the snake half: out from her waist, down, and away in coils to the tail -->
+  <g class="mass">
+    <path class="coil" d={body}/>
+    <path class="coilback" d={back}/>
+    <g class="speckle">{dots.map(([x, y, r, i]) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} class={i % 3 === 0 ? 'dk' : undefined}/>)}</g>
+  </g>
+  <!-- the nymph half: upright, one hand lifted, hair bound up -->
+  <g class="nymph mass">
+    <path d="M178 150 C174 128 176 106 184 90 L206 90 C214 108 216 130 214 150 C204 156 188 156 178 150 Z"/>
+    <path d="M186 92 L190 80 L200 80 L204 92 Z"/>
+    <path d="M182 70 C182 58 190 52 198 52 C206 52 211 58 211 67 C211 72 214 74 215 76 L210 78 C210 84 204 86 198 84 C190 84 182 80 182 70 Z"/>
+    <path d="M182 68 C174 60 176 48 186 46 C196 42 208 46 212 56 C204 52 194 52 188 58 C186 62 186 66 182 68 Z M176 56 C168 56 166 66 172 70 C174 64 176 60 180 58 Z"/>
+    <path d="M206 96 C222 96 236 88 244 74 L250 77 C244 96 226 108 208 108 Z M244 74 l2 -10 l4 1 l-1 9 l5 -6 l3 3 l-7 9 Z"/>
+    <path d="M182 98 C168 106 160 122 162 138 L170 138 C170 124 176 114 186 108 Z"/>
+    <path class="incise" d="M204 66 l4 0 M206 76 l4 -1 M180 118 C192 124 204 124 214 118 M184 132 C194 136 204 136 212 132"/>
+    <!-- where the two halves meet: scales beginning under the girdle -->
+    <path class="incise" d="M180 144 C190 150 204 150 214 144"/>
+  </g>
+</svg>

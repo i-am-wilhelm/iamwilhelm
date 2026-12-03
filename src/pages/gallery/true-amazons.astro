@@ -26,6 +26,7 @@ import DriftMap from '../../components/scroll/amazons/DriftMap.astro';
 import Kurgan from '../../components/scroll/amazons/Kurgan.astro';
 import Pot from '../../components/scroll/amazons/Pot.astro';
 import Bow from '../../components/scroll/amazons/Bow.astro';
+import Echidna from '../../components/scroll/amazons/Echidna.astro';
 
 /* Phones: each step carries a plate of the blade above its heading, in that
    step's state and at that step's stain (the level the pinned blade reaches there). */
@@ -185,6 +186,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <ScythianBlade class="plate" prefix="plate5-" state="venom" stain={plateStain(5)} />
       <h2><span>V.</span> The mother is a viper</h2>
       <p class="lede">Hesiod gives the Amazons' country an ancestress long before Herodotus does. She lives in a cave, she is half a nymph with glancing eyes and fair cheeks, half a huge speckled snake, she eats raw flesh, and she dies not nor grows old all her days.</p>
+      <Echidna />
       <p><span class="tag text" data-tip="Hesiod, Theogony 295–305; Herodotus 4.8–10">text</span> <em>Theogony</em> 295–305. The Pontic Greeks told Herodotus a local version. Heracles, driving Geryon's cattle, naps in what will become Scythia; his mares vanish; he finds in a cave a creature woman above the buttocks and serpent below, who will return the horses only if he sleeps with her. Three sons. Heracles leaves a bow and a belt: the boy who can string the bow and wear the belt stays and rules. Only Scythes can. <em>Histories</em> 4.8–10.</p>
 
       <div class="play" data-label="The test · Herodotus 4.10" id="bowplay" data-twin="The test, Herodotus 4.10: a bow the reader holds to draw and must release in the green band. Agathyrsus and Gelonus fail the pull; Scythes strings it.">
@@ -772,6 +774,17 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
 .amazons .belt .plaques{stroke:var(--bronze);stroke-width:1.1}
 .amazons .belt .clasp{fill:var(--bronze-hi)}
 .amazons .belt .cup{fill:var(--bronze);stroke:var(--bronze-hi);stroke-width:1}
+/* V: Echidna */
+.amazons .echidna .cavedark{fill:#050604}
+.amazons .echidna .rock{stroke:var(--bronze);stroke-width:1.6}
+.amazons .echidna .rock2{stroke:var(--bronze);stroke-width:1;opacity:.45}
+.amazons .echidna .floor{stroke:var(--bronze);stroke-width:1;opacity:.6}
+.amazons .echidna .coil{fill:#1f5a4a;stroke:var(--verdigris-hi);stroke-width:1.3;stroke-linejoin:round}
+.amazons .echidna .coilback{fill:none;stroke:var(--verdigris-hi);stroke-width:.7;opacity:.5}
+.amazons .echidna .speckle circle{fill:var(--bone)}
+.amazons .echidna .speckle .dk{fill:var(--tyrian-hi)}
+.amazons .echidna .nymph path{fill:var(--bone)}
+.amazons .echidna .nymph path.incise{fill:none;stroke:#0b0c0a;stroke-width:1.1;stroke-linecap:round}
 /* still for those who ask for stillness */
 @media (prefers-reduced-motion:reduce){.amazons .medusa .run{display:none}.amazons .pot.working .seethe circle,.amazons .hearth.night .embers circle{animation:none}}
 </style>
