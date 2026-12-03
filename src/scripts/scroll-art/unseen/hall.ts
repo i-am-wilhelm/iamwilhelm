@@ -13,6 +13,7 @@
  */
 import { guardLoop } from '../kit';
 import { asphodel } from './asphodel';
+import { procession } from './procession';
 import { throne, throneLight } from './throne';
 
 /** mulberry32: a tiny seeded PRNG, so the hall is the same hall every visit. */
@@ -100,12 +101,6 @@ export function mountHall(host: HTMLElement, reduced: boolean): Hall | null {
     c.fillStyle = grad; c.fillRect(0, ry - band * 0.8, w, band * 2);
     c.strokeStyle = 'rgba(185,180,166,.14)'; c.beginPath(); c.moveTo(0, ry + 2); c.lineTo(w, ry + 2); c.stroke();
 
-    /* a pressed flower set down at the bank, unable to float */
-    c.fillStyle = 'rgba(232,220,156,.35)';
-    for (let k = 0; k < 6; k++) {
-      const a = (k * Math.PI) / 3;
-      c.beginPath(); c.ellipse(w * 0.3 + Math.cos(a) * 5 * unit, ry + h * 0.018 + Math.sin(a) * 3 * unit, 4 * unit, 1.6 * unit, a, 0, Math.PI * 2); c.fill();
-    }
 
     throneLight(c, vx, vy, throneU());
 
@@ -165,6 +160,7 @@ export function mountHall(host: HTMLElement, reduced: boolean): Hall | null {
       throneLight(c, vx, vy, throneU(), 0.16 * (0.5 + 0.5 * Math.sin(t * 0.35)));
       throne(c, vx, vy, throneU());
     }
+    procession(c, { w, h, vx, ry, yAt, near: Math.max(26, h * 0.1) }, reduced ? 21 : 21 + t);
   }
 
   const loop = guardLoop((t) => {
