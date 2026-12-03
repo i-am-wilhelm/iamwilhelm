@@ -3,5 +3,6 @@
  * script still runs every game; these only draw what it decides.
  */
 import { drawIn } from './draw';
+import './kurgan';
 
 drawIn('.amazons .plateart, .amazons .bowsvg');

@@ -23,6 +23,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 import ScythianBlade from '../../components/scroll/ScythianBlade.astro';
 import LawField from '../../components/scroll/amazons/LawField.astro';
 import DriftMap from '../../components/scroll/amazons/DriftMap.astro';
+import Kurgan from '../../components/scroll/amazons/Kurgan.astro';
 
 /* Phones: each step carries a plate of the blade above its heading, in that
    step's state and at that step's stain (the level the pinned blade reaches there). */
@@ -115,6 +116,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p class="lede">For a century the Amazons were filed under propaganda: monstrous women invented to be killed by heroes. Then the kurgans were sexed properly, by bone instead of by grave goods.</p>
 
       <div class="play" data-label="Sex the cemetery · Mayor 2014" id="guessplay" data-twin="Sex the cemetery, Mayor 2014: the reader guesses what share of the armed burials in the richest steppe cemeteries are women, then opens the mounds against the figures: 37% in some cemeteries, 20% east of the Don in the fifth and fourth centuries, 20% of Sargat female graves with bows.">
+        <Kurgan />
         <div class="gauge">
           <label for="guess" class="out">Of the armed burials in the richest steppe cemeteries, what share are women? Your guess: <b id="guessval">10%</b></label>
           <input type="range" id="guess" min="0" max="100" value="10" step="1">
@@ -732,6 +734,20 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
 .amazons .map .mark--end{fill:var(--verdigris-hi)}
 .amazons .map .reed{stroke:var(--verdigris-hi);stroke-width:1.1}
 .amazons .map .shallows{stroke:var(--verdigris);stroke-width:.9}
+/* III: the kurgan, closed until the button cuts it */
+.amazons .kurgan .mound{fill:#191c13;transition:fill 1s}
+.amazons .kurgan.open .mound{fill:#101209}
+.amazons .kurgan .grass path{fill:none;stroke:var(--verdigris);stroke-width:1;stroke-linecap:round}
+.amazons .kurgan .cut{fill:none;stroke:var(--bronze-hi);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.03;transition:stroke-dashoffset 1.4s ease}
+.amazons .kurgan.open .cut{stroke-dashoffset:0}
+.amazons .kurgan .strata,.amazons .kurgan .stones{stroke:var(--bronze);opacity:.75}
+.amazons .kurgan .bowg{stroke-width:2.2}
+.amazons .kurgan .pit{fill:#0b0c0a;opacity:0;transition:opacity .8s}
+.amazons .kurgan .bones{fill:none;stroke:var(--bone);stroke-width:1.6;stroke-linecap:round;opacity:0;transition:opacity .9s ease .9s}
+.amazons .kurgan .bones ellipse{fill:var(--bone);stroke:none}
+.amazons .kurgan .quiver,.amazons .kurgan .mirror{fill:var(--bronze);stroke:var(--bronze-hi);stroke-width:1;opacity:0;transition:opacity .9s ease 1.3s}
+.amazons .kurgan .mirror circle{fill:var(--verdigris)}
+.amazons .kurgan.open .pit,.amazons .kurgan.open .bones,.amazons .kurgan.open .quiver,.amazons .kurgan.open .mirror{opacity:1}
 /* still for those who ask for stillness */
 @media (prefers-reduced-motion:reduce){.amazons .medusa .run{display:none}.amazons .pot.working .seethe circle,.amazons .hearth.night .embers circle{animation:none}}
 </style>

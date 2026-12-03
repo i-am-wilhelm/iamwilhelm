@@ -1,0 +1,43 @@
+---
+/**
+ * True Amazons, step III: a kurgan in section. Closed, it is a mound with
+ * grass on it. "Open the mounds" cuts it: the heaped earth in its layers,
+ * the shaft, the timber chamber, and the woman laid in it with her bow, her
+ * quiver of arrows and her mirror. Bones as a few strokes; no face.
+ */
+const grass = Array.from({ length: 26 }, (_, i) => {
+  const u = (i + 0.5) / 26, x = 70 + u * 460, y = 150 - Math.sin(u * Math.PI) * 108;
+  return [x, y, (i % 3) - 1];
+});
+---
+<svg class="plateart kurgan" id="kurgan" viewBox="0 0 600 262" aria-hidden="true">
+  <!-- the steppe, and the mound standing on it -->
+  <path class="ink ground" pathLength="1" d="M0 152 L70 150 M530 150 L600 152"/>
+  <path class="mound" d="M70 150 C150 150 190 42 300 42 C410 42 450 150 530 150 Z"/>
+  <path class="ink moundline" pathLength="1" d="M70 150 C150 150 190 42 300 42 C410 42 450 150 530 150"/>
+  <g class="grass mass">{grass.map(([x, y, l]) => <path d={`M${x.toFixed(1)} ${y.toFixed(1)} q${l * 2} -6 ${l * 4} -11 M${(x + 3).toFixed(1)} ${(y + 1).toFixed(1)} q${l + 1} -5 ${l * 2 + 3} -8`}/>)}</g>
+  <!-- cut open -->
+  <g class="inside">
+    <!-- the heaped layers: sod, earth, a ring of stones at the foot -->
+    <path class="cut strata" pathLength="1" d="M112 136 C170 126 214 70 300 68 C386 70 430 126 488 136"/>
+    <path class="cut strata" pathLength="1" d="M150 142 C200 132 236 96 300 94 C364 96 400 132 450 142"/>
+    <path class="cut stones" pathLength="1" d="M84 150 q5 -8 11 0 q5 -8 11 0 q5 -8 11 0 M483 150 q5 -8 11 0 q5 -8 11 0 q5 -8 11 0"/>
+    <g transform="translate(300 150) scale(1.5) translate(-300 -150)">
+    <!-- the shaft down from the old surface, and the chamber roofed in timber -->
+    <path class="pit" d="M214 150 L214 214 L386 214 L386 150 Z"/>
+    <path class="cut chamber" pathLength="1" d="M214 150 L214 214 L386 214 L386 150"/>
+    <path class="cut timber" pathLength="1" d="M204 150 L396 150 M204 156 L396 156 M224 150 l0 6 M252 150 l0 6 M280 150 l0 6 M308 150 l0 6 M336 150 l0 6 M364 150 l0 6"/>
+    <!-- the burial: head to the left, on her back -->
+    <g class="bones">
+      <ellipse cx="240" cy="198" rx="8" ry="7"/>
+      <path d="M249 199 L318 200 M256 193 q4 6 0 12 M263 193 q4 6 0 12 M270 193 q4 6 0 12 M277 194 q4 6 0 11 M284 194 q4 5 0 11"/>
+      <path d="M254 192 L280 188 L300 191 M254 206 L282 209 L302 207"/>
+      <path d="M312 194 q10 6 0 13 M318 196 L346 193 L372 195 M318 204 L346 207 L372 205 M372 195 l6 -3 M372 205 l6 3"/>
+    </g>
+    <!-- her bow beside her, unstrung; the quiver with its bronze points; the mirror by her head -->
+    <path class="cut bowg" pathLength="1" d="M252 180 C262 174 274 176 282 182 C290 176 304 174 314 180"/>
+    <g class="quiver"><path d="M330 176 L372 172 L374 182 L332 186 Z"/><path d="M372 172 l9 -4 M373 176 l10 -2 M374 180 l9 0 M381 168 l4 -1 l-3 3 Z M383 174 l4 -1 l-3 3 Z M383 180 l4 0 l-3 2 Z"/></g>
+    <g class="mirror"><circle cx="226" cy="178" r="7"/><path d="M226 185 L226 194"/></g>
+    </g>
+  </g>
+</svg>
