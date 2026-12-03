@@ -712,6 +712,7 @@ const { id, title, dateLabel, dedication } = Astro.props;
   .descent .meta-lines.has-stem { position: relative; isolation: isolate; }
   .descent .unseen-plate--stem { --stem-g: 24px; position: absolute; top: 0; left: calc(-1 * var(--stem-g)); width: calc(100% + var(--stem-g)); height: 100%; z-index: -1; }
   @media (min-width: 900px) { .descent .unseen-plate--stem { --stem-g: 4.5rem; } }
+  .descent .unseen-plate--ring { width: 100%; height: clamp(120px, 20vh, 170px); margin: 0 0 1.4rem; }
 
   /* No script: everything is on the page, nothing is gated. */
   html.no-js .descent .reveal,

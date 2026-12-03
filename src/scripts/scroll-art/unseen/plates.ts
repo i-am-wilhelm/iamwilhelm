@@ -118,6 +118,30 @@ export function mountLedger(couplet: HTMLElement | null) {
   }, { anchor: couplet, from: 0.9, to: 0.5, still: true });
 }
 
+/* ---------------- the half year ---------------- */
+/** A ring in twelve parts, six lit: the half she is asked for. */
+export function mountHalfYear(before: Element | null) {
+  if (!before || !before.parentElement) return;
+  const cv = plate('unseen-plate--ring');
+  before.parentElement.insertBefore(cv, before);
+  mountPlate(cv, (c, w, h, p, t) => {
+    const R = Math.min(h * 0.4, w * 0.3), cx = w / 2, cy = h / 2, gap = 0.07;
+    for (let k = 0; k < 12; k++) {
+      const a0 = Math.PI * 0 + (k / 12) * TAU + gap, a1 = ((k + 1) / 12) * TAU - gap;
+      const lit = k < 6; /* the lower half: the months below */
+      const kp = seg(p, k * 0.04, k * 0.04 + 0.35);
+      const arc = line().A(cx, cy, R, R, a0, a1);
+      if (lit) {
+        const on = seg(p, 0.45 + k * 0.07, 0.7 + k * 0.07), beat = t ? 0.9 + 0.1 * Math.sin(t * 0.8 + k) : 1;
+        stroke(c, arc, kp, { rgb: BONE, w: 1.2 + 4.2 * on, a: 0.35 + 0.6 * on * beat, glow: 0.6 + 1.4 * on });
+        stroke(c, line().A(cx, cy, R * 0.8, R * 0.8, a0, a1), kp * on, { rgb: BONE, w: 0.8, a: 0.3, glow: 0 });
+      } else stroke(c, arc, kp, { rgb: DIM, w: 1.2, a: 0.55, glow: 0.3 });
+    }
+    /* the ground line through the ring: above it the thaw, below it the house */
+    stroke(c, line().M(cx - R * 1.9, cy).L(cx + R * 1.9, cy), seg(p, 0.1, 0.5), { rgb: DIM, w: 0.9, a: 0.45, glow: 0.3 });
+  }, { from: 0.95, to: 0.5 });
+}
+
 /* ---------------- the mirror's lights ---------------- */
 /** In the black glass, dim: the hall behind whoever looks, its lights converging on a bloom that has no source. */
 export function mountGlassLights(host: HTMLElement) {
