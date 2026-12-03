@@ -25,6 +25,7 @@ import LawField from '../../components/scroll/amazons/LawField.astro';
 import DriftMap from '../../components/scroll/amazons/DriftMap.astro';
 import Kurgan from '../../components/scroll/amazons/Kurgan.astro';
 import Pot from '../../components/scroll/amazons/Pot.astro';
+import Bow from '../../components/scroll/amazons/Bow.astro';
 
 /* Phones: each step carries a plate of the blade above its heading, in that
    step's state and at that step's stain (the level the pinned blade reaches there). */
@@ -187,11 +188,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p><span class="tag text" data-tip="Hesiod, Theogony 295–305; Herodotus 4.8–10">text</span> <em>Theogony</em> 295–305. The Pontic Greeks told Herodotus a local version. Heracles, driving Geryon's cattle, naps in what will become Scythia; his mares vanish; he finds in a cave a creature woman above the buttocks and serpent below, who will return the horses only if he sleeps with her. Three sons. Heracles leaves a bow and a belt: the boy who can string the bow and wear the belt stays and rules. Only Scythes can. <em>Histories</em> 4.8–10.</p>
 
       <div class="play" data-label="The test · Herodotus 4.10" id="bowplay" data-twin="The test, Herodotus 4.10: a bow the reader holds to draw and must release in the green band. Agathyrsus and Gelonus fail the pull; Scythes strings it.">
-        <svg class="bowsvg" viewBox="0 0 600 120" aria-hidden="true">
-          <path d="M60 60 Q 300 -40 540 60" stroke="#b7843a" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <path id="bowstring" d="M60 60 L300 60 L540 60" stroke="#e4ddc8" stroke-width="1.5" fill="none"/>
-          <g id="bowarrow"><line x1="300" y1="60" x2="520" y2="60" stroke="#e2b76a" stroke-width="3"/><path d="M520 60 l-12 -6 l0 12 z" fill="#4ea88a"/></g>
-        </svg>
+        <Bow />
         <div class="meter" aria-hidden="true"><div class="band" id="band"></div><div class="fill" id="bowfill"></div></div>
         <div class="row">
           <button class="btn hold" id="draw">Hold to draw &middot; release in the green</button>
@@ -770,6 +767,11 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
 @keyframes seethe{from{transform:translateY(14px);opacity:0}30%{opacity:.8}to{transform:translateY(-20px);opacity:0}}
 .amazons .pot .fumes{opacity:var(--fume,0);transition:opacity .6s}
 .amazons .pot .fumes path{fill:none;stroke:var(--verdigris-hi);stroke-width:1.4;stroke-linecap:round}
+/* V: the belt beside the bow */
+.amazons .bowsvg{filter:drop-shadow(0 0 5px rgba(226,183,106,.25))}
+.amazons .belt .plaques{stroke:var(--bronze);stroke-width:1.1}
+.amazons .belt .clasp{fill:var(--bronze-hi)}
+.amazons .belt .cup{fill:var(--bronze);stroke:var(--bronze-hi);stroke-width:1}
 /* still for those who ask for stillness */
 @media (prefers-reduced-motion:reduce){.amazons .medusa .run{display:none}.amazons .pot.working .seethe circle,.amazons .hearth.night .embers circle{animation:none}}
 </style>
