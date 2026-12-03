@@ -10,10 +10,10 @@ before. One PR and one preview per page.
 
 ## Shared kit (`src/scripts/scroll-art/`)
 
-- [ ] A stroke helper that reveals a path by progress, with underglow.
-- [ ] A flame routine: a tongue shape with flicker, a wick, a halo. Used by PHARMAKON, The Keeper, The Only Sighted One and True Amazons.
-- [ ] A narcissus: trumpet corona, six tepals with a midrib, a nodding neck, strap leaves. Used by The Pretty Toy and The Unseen One.
-- [ ] Constellation helper: real star positions joined by fine lines. Used for Pisces, Virgo and Aries.
+- [x] A stroke helper that reveals a path by progress, with underglow. (`18a35d0`)
+- [x] A flame routine: a tongue shape with flicker, a wick, a halo. Used by PHARMAKON, The Keeper, The Only Sighted One and True Amazons. (`64949d0`)
+- [x] A narcissus: trumpet corona, six tepals with a midrib, a nodding neck, strap leaves. Used by The Pretty Toy and The Unseen One. (`639af6b`)
+- [x] Constellation helper: real star positions joined by fine lines. Used for Pisces, Virgo and Aries. (`6ac87e8`)
 
 ## 1. The Pretty Toy (`art/01-pretty-toy`)
 
