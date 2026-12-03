@@ -686,13 +686,16 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
 .amazons .ta-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:48px;padding-top:18px;border-top:1px solid rgba(183,132,58,.35);font-family:var(--font-mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bone-dim)}
 .amazons .ta-foot a{color:inherit;text-underline-offset:.3em}
 .amazons .ta-foot a:hover{color:var(--bone)}
-/* The gallery exit sits top-left; on phones the sticky strip shares its line:
-   the blade just right of the placard (the nearest thing to "on the left" the
-   phone has), then the step numeral over the Greek word. The strip is 72px
-   tall so its three states (glint, drip and tint, verdigris stain) read at a
-   glance without covering the text below it. */
+/* The gallery exit sits top-left, and it is wider than any gap a phone could
+   leave beside it (about 200px compact, the whole trail when it opens), so
+   on phones the sticky strip takes its own row under the exit: the blade at
+   the left edge, then the step numeral over the Greek word, with the full
+   width to itself so the word is never cut short. --exit-b is the exit's
+   bottom edge, measured in the script below (the fallback is its CSS height).
+   The blade is 52px tall so its three states (glint, drip and tint,
+   verdigris stain) read at a glance. */
 @media (max-width:899px){
-  .amazons .sticky{justify-content:flex-start;min-height:72px;padding:max(8px, env(safe-area-inset-top, 0px)) 12px 8px 150px;gap:12px}
+  .amazons .sticky{justify-content:flex-start;min-height:56px;padding:calc(var(--exit-b, calc(max(14px, env(safe-area-inset-top, 0px)) + 2.2rem)) + 6px) 0 12px 0;gap:12px;background:linear-gradient(var(--ink) calc(100% - 10px),transparent)}
   .amazons .sticky .blade{width:40px;flex:none}
   .amazons .sticky .stripe{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
   .amazons .sticky .num{order:0;font-size:.62rem;letter-spacing:.16em;line-height:1.2;white-space:nowrap}
@@ -747,6 +750,14 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
   setActive(0);
   function onScroll(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;prog.style.width=(max>0?(h.scrollTop/max)*100:0)+'%';}
   addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* ---------- the exit's bottom edge, for the phone strip ---------- */
+  (function(){
+    var chip=document.querySelector('nav.crumb-exit');
+    if(!chip||!('ResizeObserver' in window))return;
+    function measure(){var r=chip.getBoundingClientRect();if(r.height>0)document.documentElement.style.setProperty('--exit-b',Math.round(r.bottom)+'px');}
+    new ResizeObserver(measure).observe(chip);addEventListener('resize',measure);measure();
+  })();
 
   /* ---------- hero triad ---------- */
   var tl=$('#triadline');
