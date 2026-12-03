@@ -142,6 +142,41 @@ export function mountHalfYear(before: Element | null) {
   }, { from: 0.95, to: 0.5 });
 }
 
+/* ---------------- Elysium ---------------- */
+/** One house beside a river, one window lit. Nobody outside it, nothing falling on it. */
+export function mountHouse(before: Element | null) {
+  if (!before || !before.parentElement) return;
+  const cv = plate('unseen-plate--house');
+  before.parentElement.insertBefore(cv, before);
+  mountPlate(cv, (c, w, h, p, t) => {
+    const gy = h * 0.7, s = Math.min(h * 0.5, w * 0.2), hx = w * 0.3;
+    const ink = { rgb: BONE, w: 1.2, a: 0.8, glow: 0.8 };
+    /* the ground it stands on, falling away to the water */
+    stroke(c, line().M(w * 0.04, gy).L(w * 0.52, gy).Q(w * 0.6, gy + h * 0.01, w * 0.64, gy + h * 0.08), seg(p, 0, 0.35), { rgb: DIM, w: 1, a: 0.7, glow: 0.4 });
+    /* walls, a low pitched roof with its eaves, a door */
+    stroke(c, line().M(hx - s * 0.5, gy).L(hx - s * 0.5, gy - s * 0.52).L(hx + s * 0.5, gy - s * 0.52).L(hx + s * 0.5, gy), seg(p, 0.1, 0.5), ink);
+    stroke(c, line().M(hx - s * 0.62, gy - s * 0.5).L(hx, gy - s * 0.86).L(hx + s * 0.62, gy - s * 0.5), seg(p, 0.3, 0.6), ink);
+    stroke(c, line().M(hx - s * 0.62, gy - s * 0.5).L(hx + s * 0.62, gy - s * 0.5), seg(p, 0.35, 0.6), { ...ink, a: 0.5 });
+    stroke(c, line().M(hx - s * 0.34, gy).L(hx - s * 0.34, gy - s * 0.36).L(hx - s * 0.12, gy - s * 0.36).L(hx - s * 0.12, gy), seg(p, 0.45, 0.7), { ...ink, a: 0.6 });
+    /* the window: the one warm thing */
+    const wp = seg(p, 0.65, 1), wx = hx + s * 0.14, wy = gy - s * 0.38, ww = s * 0.2, wh = s * 0.2;
+    const glow = (t ? 0.88 + 0.12 * Math.sin(t * 1.7) * Math.sin(t * 0.63) : 1) * wp;
+    halo(c, wx + ww / 2, wy + wh / 2, s * 0.7, WARM, 0.22 * glow);
+    c.fillStyle = 'rgba(' + WARM + ',' + (0.8 * glow).toFixed(3) + ')'; c.fillRect(wx, wy, ww, wh);
+    stroke(c, line().M(wx, wy).L(wx + ww, wy).L(wx + ww, wy + wh).L(wx, wy + wh).Z(), seg(p, 0.55, 0.8), { ...ink, a: 0.7, w: 1 });
+    /* the river: long level strokes, and the window lying in it */
+    for (let i = 0; i < 6; i++) {
+      const y = gy + h * 0.1 + i * h * 0.032, drift = t ? Math.sin(t * 0.5 + i * 1.3) * 6 : 0;
+      const x0 = w * (0.5 + hash(i * 3.1) * 0.08) + drift - i * w * 0.02, x1 = w * (0.9 + hash(i * 1.9) * 0.07) + drift;
+      stroke(c, line().M(x0, y).Q((x0 + x1) / 2, y + (i % 2 ? 2 : -2), x1, y), seg(p, 0.3 + i * 0.05, 0.7 + i * 0.05), { rgb: BONE, w: 0.9, a: 0.4 - i * 0.04, glow: 0.3 });
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = gy + h * 0.12 + i * h * 0.04, wob = t ? Math.sin(t * 1.1 + i) * 3 : 0;
+      stroke(c, line().M(w * 0.56 + wob, y).L(w * 0.56 + s * 0.2 - i * 3 + wob, y), wp, { rgb: WARM, w: 1.6, a: clamp01(0.5 * glow - i * 0.12), glow: 1.2 });
+    }
+  }, { from: 0.95, to: 0.5 });
+}
+
 /* ---------------- the mirror's lights ---------------- */
 /** In the black glass, dim: the hall behind whoever looks, its lights converging on a bloom that has no source. */
 export function mountGlassLights(host: HTMLElement) {
