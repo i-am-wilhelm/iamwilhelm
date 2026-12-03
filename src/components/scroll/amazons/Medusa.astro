@@ -1,0 +1,41 @@
+---
+/**
+ * True Amazons, step VII: the Gorgon's head, and the two veins. Front on,
+ * as every gorgoneion is: the round face, the fixed eyes, the snakes for
+ * hair, a few strokes each. From the cut neck two veins run down and out,
+ * the left one to the vial that kills and the right one to the vial that
+ * saves.
+ */
+const snakes = [
+  'M262 62 C240 56 232 36 246 24 C254 18 262 26 256 32',
+  'M272 46 C258 30 266 10 284 10 C292 10 294 20 286 22',
+  'M290 40 C286 22 298 6 312 12 C318 16 314 24 308 22',
+  'M328 46 C342 30 334 10 316 10',
+  'M338 62 C360 56 368 36 354 24 C346 18 338 26 344 32',
+  'M256 80 C236 82 222 68 228 52 C232 44 242 48 240 56',
+  'M344 80 C364 82 378 68 372 52 C368 44 358 48 360 56',
+  'M256 100 C238 108 222 100 222 86',
+  'M344 100 C362 108 378 100 378 86',
+];
+const veinL = 'M290 148 C286 172 250 160 216 168 C176 176 150 172 132 192';
+const veinR = 'M310 148 C314 172 350 160 384 168 C424 176 450 172 468 192';
+---
+<svg class="plateart medusa" viewBox="0 0 600 194" aria-hidden="true">
+  <g class="snakes">{snakes.map((d, i) => <path class="ink" pathLength="1" style={`--i:${i}`} d={d}/>)}</g>
+  <!-- the face -->
+  <path class="face mass" d="M300 38 C328 38 346 58 346 84 C346 112 326 132 300 132 C274 132 254 112 254 84 C254 58 272 38 300 38 Z"/>
+  <path class="ink facel" pathLength="1" d="M300 38 C328 38 346 58 346 84 C346 112 326 132 300 132 C274 132 254 112 254 84 C254 58 272 38 300 38 Z"/>
+  <!-- the eyes that do it; the nose; the mouth -->
+  <g class="mass">
+    <path class="feat" d="M270 78 C276 72 286 72 292 78 C286 83 276 83 270 78 Z M308 78 C314 72 324 72 330 78 C324 83 314 83 308 78 Z"/>
+    <circle class="pupil" cx="281" cy="78" r="2.6"/><circle class="pupil" cx="319" cy="78" r="2.6"/>
+  </g>
+  <path class="ink featl" pathLength="1" d="M300 82 L296 100 L304 100 M282 112 C292 120 308 120 318 112"/>
+  <!-- the cut neck -->
+  <path class="ink neck" pathLength="1" d="M284 130 L282 146 C292 152 308 152 318 146 L316 130"/>
+  <!-- the two veins, down and out to the vials -->
+  <path class="dr vein vein--l" pathLength="1" style="--i:8" d={veinL}/>
+  <path class="dr vein vein--r" pathLength="1" style="--i:8" d={veinR}/>
+  <path class="run run--l" pathLength="1" d={veinL}/>
+  <path class="run run--r" pathLength="1" d={veinR}/>
+</svg>

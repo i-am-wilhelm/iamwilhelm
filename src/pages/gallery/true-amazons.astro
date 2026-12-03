@@ -28,6 +28,7 @@ import Pot from '../../components/scroll/amazons/Pot.astro';
 import Bow from '../../components/scroll/amazons/Bow.astro';
 import Echidna from '../../components/scroll/amazons/Echidna.astro';
 import Hearth from '../../components/scroll/amazons/Hearth.astro';
+import Medusa from '../../components/scroll/amazons/Medusa.astro';
 
 /* Phones: each step carries a plate of the blade above its heading, in that
    step's state and at that step's stain (the level the pinned blade reaches there). */
@@ -237,6 +238,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p class="lede">Of the three Gorgons only Medusa could die, which is why Perseus went for her head. Pindar calls the head "stony death." Her blood dropped on Libya and became its snakes. Athena drained the rest into two vials and handed them to a physician.</p>
 
       <div class="play" data-label="Asclepius' choice · Apollodorus 3.10.3" id="vialplay" data-twin="Asclepius' choice, Apollodorus 3.10.3: two vials from the Gorgon over a patient on the table, left vein ἰός, right vein ἀντίδοτος. The reader gives one side; the patient turns to stone or rises.">
+        <Medusa />
         <div class="vials">
           <button class="vial lv" id="vialL"><div class="h">left vein · ἰός</div><svg viewBox="0 0 60 90" style="width:48px" aria-hidden="true"><rect x="22" y="4" width="16" height="12" fill="#9a9480"/><path d="M18 16 L42 16 L50 80 Q 30 92 10 80 Z" fill="#6b1f4a" stroke="#c98aa8" stroke-width="1.5"/></svg><div class="out">bane</div></button>
           <div class="mid"><svg viewBox="0 0 120 150" style="width:110px" aria-hidden="true"><g class="patient" id="patient"><circle cx="60" cy="30" r="16" fill="#e4ddc8"/><path d="M60 46 L60 100 M60 60 L36 84 M60 60 L84 84 M60 100 L44 140 M60 100 L76 140" stroke="#e4ddc8" stroke-width="6" stroke-linecap="round" fill="none"/><g class="cracks"><path d="M52 22 l6 10 l-4 8 M66 34 l5 9 M58 70 l4 12 l-6 8" stroke="#0b0c0a" stroke-width="1.5" fill="none"/></g></g></svg></div>
@@ -800,6 +802,21 @@ body.amazons{margin:0;background:var(--ink);color:var(--bone);font-family:var(--
 .amazons .hearth.day .hand{opacity:1;transform:none}
 .amazons .hearth .hand .oil{fill:var(--verdigris-hi)}
 .amazons .hearth .hand .limb{fill:none;stroke:var(--bone);stroke-linecap:round}
+/* VII: the Gorgon and her two veins */
+.amazons .medusa .face{fill:#14160f}
+.amazons .medusa .snakes .ink{stroke:var(--verdigris-hi);stroke-width:2.2}
+.amazons .medusa .feat{fill:var(--bone)}
+.amazons .medusa .pupil{fill:#0b0c0a}
+.amazons .medusa .featl{stroke:var(--bone);stroke-width:1.5}
+.amazons .medusa .vein{fill:none;stroke-width:2.2;stroke-linecap:round}
+.amazons .medusa .vein--l{stroke:var(--tyrian-hi)}
+.amazons .medusa .vein--r{stroke:var(--verdigris-hi)}
+.amazons .medusa .run{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:.04 .96;animation:veinrun 3.4s linear infinite}
+.amazons .medusa .run--l{stroke:#f0bcd6}
+.amazons .medusa .run--r{stroke:#c4f3e0;animation-delay:-1.4s}
+.amazons .medusa.will-draw:not(.drawn) .run{opacity:0}
+@keyframes veinrun{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (max-width:899px){.amazons .vials .mid{order:1}}
 /* still for those who ask for stillness */
 @media (prefers-reduced-motion:reduce){.amazons .medusa .run{display:none}.amazons .pot.working .seethe circle,.amazons .hearth.night .embers circle{animation:none}}
 </style>
