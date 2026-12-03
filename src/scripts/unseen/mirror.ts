@@ -5,6 +5,7 @@
  * itself over the CSS transition.
  */
 
+import { mountGlassLights } from '../scroll-art/unseen/plates';
 
 export interface Mirror {
   root: HTMLElement;
@@ -22,6 +23,7 @@ export function mountMirror(host: HTMLElement): Mirror {
   const edge = document.createElement('div');
   edge.className = 'edge';
   host.prepend(sheen);
+  mountGlassLights(host);
   host.append(edge);
 
   host.addEventListener('pointermove', (e) => {
