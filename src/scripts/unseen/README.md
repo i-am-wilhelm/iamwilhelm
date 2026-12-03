@@ -10,7 +10,10 @@ rendered with `treatment: descent` (see `src/components/writings/Descent.astro`)
   2.6 s for the sixth (pointer events, pointer capture, touch-safe, context
   menu suppressed, keyboard: hold Space or Enter).
 - `metamorphosis.ts`: timed line reveal (prototype cadence) or cue-driven.
-- `canvases.ts`: narcissus band and the hall of asphodel, Canvas 2D.
+- The drawings live in `src/scripts/scroll-art/unseen/`: `band.ts` (the narcissus
+  band), `hall.ts` with `throne.ts`, `asphodel.ts` and `procession.ts` (the hall
+  of asphodel, full-bleed), and `plates.ts` (the pomegranate, the gate and the
+  ledger, the stem going down, the half year, Elysium, the mirror's lights).
 - `mirror.ts`: the seat-mirror panel: pointer sheen, reversed-then-righted word.
 - `audio.ts` + `cues.ts`: the voice controller and the cue sheet.
 
