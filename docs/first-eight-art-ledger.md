@@ -31,18 +31,18 @@ before. One PR and one preview per page.
 
 ## 2. The Unseen One Pleads His Case (`art/02-unseen-one`)
 
-- [ ] The hall of asphodel runs full-bleed and taller. It is 576px wide on a 1440 screen today (`.descent .hall-of-asphodel`).
-- [ ] The narcissus band under the title: kit flowers at readable contrast, then the press and fade the page already intends.
-- [ ] Throne: mass in place of outlined boxes. A tall back, arms, a stepped dais, a larger bloom of sourceless light behind it.
-- [ ] Asphodel: near rows drawn as spikes with star flowers, dots kept for the distance.
-- [ ] Seeds: a wet highlight and a translucent aril around the stone. A stain stays where each taken seed sat.
-- [ ] Mirror: a silvered edge and a dim reflection of the hall's lights behind the word.
-- [ ] The pomegranate at the title: a split fruit with its chambers, six seeds lit. Each seed taken leaves an empty socket.
-- [ ] The procession: shades walking the aisle, each setting a pressed flower down at the river ("with the hillside still in their hands").
-- [ ] The metamorphosis, part III: a stem and root line growing downward beside the lines, ending in the throne's outline at "That was the throne arriving".
-- [ ] The gate and the ledger, faint, behind "I keep the ledger where the whole world's losing goes".
-- [ ] The half year: a twelve-part ring with six parts lit at "Six seeds. Six months."
-- [ ] Elysium: one house with a lit window beside a river at "one house, no audience, no rain".
+- [x] The hall of asphodel runs full-bleed and taller. It is 576px wide on a 1440 screen today (`.descent .hall-of-asphodel`). (`b37f48e`)
+- [x] The narcissus band under the title: kit flowers at readable contrast, then the press and fade the page already intends. (`c5478dd`)
+- [x] Throne: mass in place of outlined boxes. A tall back, arms, a stepped dais, a larger bloom of sourceless light behind it. (`940e0be`)
+- [x] Asphodel: near rows drawn as spikes with star flowers, dots kept for the distance. (`6d8a38a`)
+- [x] Seeds: a wet highlight and a translucent aril around the stone. A stain stays where each taken seed sat. (`f686459`)
+- [x] Mirror: a silvered edge and a dim reflection of the hall's lights behind the word. (`83c5099`)
+- [x] The pomegranate at the title: a split fruit with its chambers, six seeds lit. Each seed taken leaves an empty socket. (`a450c15`)
+- [x] The procession: shades walking the aisle, each setting a pressed flower down at the river ("with the hillside still in their hands"). (`694fb4b`)
+- [x] The metamorphosis, part III: a stem and root line growing downward beside the lines, ending in the throne's outline at "That was the throne arriving". (`867bbc6`)
+- [x] The gate and the ledger, faint, behind "I keep the ledger where the whole world's losing goes". (`34ac13f`)
+- [x] The half year: a twelve-part ring with six parts lit at "Six seeds. Six months." (`4f21fb8`)
+- [x] Elysium: one house with a lit window beside a river at "one house, no audience, no rain". (`47dd776`)
 
 ## 3. True Amazons (`art/03-true-amazons`)
 
