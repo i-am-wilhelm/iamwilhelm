@@ -152,8 +152,8 @@ const PICKS = {
   'quantum-banking': { at: [0] },
   /* Janus over the title, and the face the elements settle into; the door moves only at the edge of pages of copy. */
   'before-and-behind': { at: [0, 2.47], only: true },
-  /* The stage is too dark to read as moving: the title, and the seed. */
-  'the-unseen-one': { at: [1.49, 1.99], only: true },
+  /* The stage is too dark to read as moving, and the rest waits behind the seeds: the split fruit over the title and the narcissus band, the gate and the ledger behind their couplet, and the first seed. */
+  'the-unseen-one': { at: [2.2, 3.5, 4.1], only: true },
   /* The title, the three-storey psyche set as type, and the lyre and the sea; the rest is copy and the ledger. */
   'where-it-was': { at: [0, 4.5, 10.24], only: true },
   /* The plasma sky, a layer at a time: the title in the dipole field, the pinch, the auroral curtain over its mirror, the bolt and the sprite, the bottle, the sheath, and the torus with the one particle leaving. */
