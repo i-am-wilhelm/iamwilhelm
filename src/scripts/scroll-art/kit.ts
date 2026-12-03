@@ -229,7 +229,8 @@ export function mountPlate(cv: HTMLCanvasElement | null, draw: PlateDraw, opts: 
   let w = 0, h = 0, dpr = 1, p = reduce ? 1 : 0, seen = false;
   const fit = () => {
     const r = cv.getBoundingClientRect();
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    /* a phone's plate is drawn a little under its full density: the lines are soft already, and it halves the fill */
+    dpr = Math.min(r.width < 520 ? 1.5 : 2, window.devicePixelRatio || 1);
     w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   };
@@ -249,7 +250,8 @@ export function mountPlate(cv: HTMLCanvasElement | null, draw: PlateDraw, opts: 
     c.clearRect(0, 0, w, h);
     draw(c, w, h, p, reduce ? 0 : t);
     if (opts.still && p >= 1 && !reduce) { loop.stop(); return; }
-    skip = p >= 1 ? 5 : Math.max(0, Math.min(5, Math.floor((performance.now() - t0) / 5)));
+    const owe = Math.floor((performance.now() - t0) / 3.5);
+    skip = p >= 1 ? Math.max(5, Math.min(14, owe)) : Math.max(0, Math.min(6, owe));
   });
   fit();
   if ('ResizeObserver' in window) new ResizeObserver(() => { fit(); if (reduce || !seen) loop.once(); }).observe(cv);
