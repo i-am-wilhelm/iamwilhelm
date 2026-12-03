@@ -437,6 +437,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { groundY } from '../../scripts/scroll-art/pretty-toy/scene';
   import type { Scene } from '../../scripts/scroll-art/pretty-toy/scene';
   import { drawFlower } from '../../scripts/scroll-art/pretty-toy/flower';
+  import { drawPool } from '../../scripts/scroll-art/pretty-toy/pool';
 
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
@@ -529,6 +530,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     hg.addColorStop(0, 'rgba(241,232,194,0)'); hg.addColorStop(0.5, 'rgba(241,232,194,' + 0.09 * (1 - P.depth) * cap + ')'); hg.addColorStop(1, 'rgba(241,232,194,0)');
     cx.fillStyle = hg; cx.fillRect(0, S.wy - 40, W, 80);
 
+    // the bank, the grasses, the sky and the sky in the water
+    drawPool(S);
 
     // the veil deepens with depth; what is drawn after it glows through the dark
     cx.fillStyle = 'rgba(7,9,13,' + P.depth * 0.42 + ')'; cx.fillRect(0, 0, W, H);
