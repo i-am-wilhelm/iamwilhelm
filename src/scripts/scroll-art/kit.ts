@@ -233,16 +233,23 @@ export function mountPlate(cv: HTMLCanvasElement | null, draw: PlateDraw, opts: 
     w = Math.max(1, Math.round(r.width)); h = Math.max(1, Math.round(r.height));
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   };
+  /* a plate must never cost the page its frame rate: a costly drawing sits out frames in proportion, and a finished one repaints slowly */
+  let skip = 0, owed = 0;
   const loop = guardLoop((t, dt) => {
     if (!w || !h) return;
+    owed += dt;
+    if (skip > 0) { skip--; return; }
     if (!reduce) {
       const goal = reach(opts.anchor || cv, opts.from ?? 0.95, opts.to ?? 0.42);
-      if (goal > p) p = Math.min(goal, p + Math.max(dt, 0.016) * 0.9); /* the hand has a speed: it never jumps */
+      if (goal > p) p = Math.min(goal, p + Math.max(owed, 0.016) * 0.9); /* the hand has a speed: it never jumps */
     }
+    owed = 0;
+    const t0 = performance.now();
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.clearRect(0, 0, w, h);
     draw(c, w, h, p, reduce ? 0 : t);
-    if (opts.still && p >= 1 && !reduce) loop.stop();
+    if (opts.still && p >= 1 && !reduce) { loop.stop(); return; }
+    skip = p >= 1 ? 5 : Math.max(0, Math.min(5, Math.floor((performance.now() - t0) / 5)));
   });
   fit();
   if ('ResizeObserver' in window) new ResizeObserver(() => { fit(); if (reduce || !seen) loop.once(); }).observe(cv);
