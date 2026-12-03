@@ -11,12 +11,23 @@ import { HOLD_MS } from './cues';
 
 const SEED_SVG =
   '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
-  '<defs><radialGradient id="unseen-aril" cx="38%" cy="32%" r="70%">' +
-  '<stop offset="0" stop-color="#ee5a6c"/><stop offset=".45" stop-color="#c0243a"/>' +
-  '<stop offset="1" stop-color="#4a0a12"/></radialGradient></defs>' +
+  '<defs><radialGradient id="unseen-aril" cx="38%" cy="32%" r="72%">' +
+  '<stop offset="0" stop-color="#ff8f9c" stop-opacity=".62"/><stop offset=".5" stop-color="#c0243a" stop-opacity=".7"/>' +
+  '<stop offset="1" stop-color="#4a0a12" stop-opacity=".92"/></radialGradient>' +
+  '<radialGradient id="unseen-stone" cx="42%" cy="34%" r="70%">' +
+  '<stop offset="0" stop-color="#f6dccd" stop-opacity=".95"/><stop offset=".6" stop-color="#c47a68" stop-opacity=".8"/>' +
+  '<stop offset="1" stop-color="#6e2a2a" stop-opacity=".55"/></radialGradient>' +
+  '<radialGradient id="unseen-stain" cx="50%" cy="50%" r="50%">' +
+  '<stop offset="0" stop-color="#6e0f1c" stop-opacity=".7"/><stop offset=".55" stop-color="#6e0f1c" stop-opacity=".32"/>' +
+  '<stop offset="1" stop-color="#6e0f1c" stop-opacity="0"/></radialGradient></defs>' +
+  '<path class="stain" fill="url(#unseen-stain)" d="M50 14 C 70 12, 90 30, 86 52 C 92 70, 74 90, 54 86 C 36 94, 12 76, 16 54 C 8 34, 30 14, 50 14 Z"/>' +
   '<circle class="ring" cx="50" cy="50" r="46"/>' +
   '<path class="aril" fill="url(#unseen-aril)" d="M50 10 C 72 18, 86 42, 76 66 C 68 84, 52 92, 42 88 C 24 80, 14 56, 24 34 C 30 20, 40 12, 50 10 Z"/>' +
-  '<ellipse class="shine" cx="40" cy="32" rx="9" ry="14" fill="rgba(255,255,255,.28)" transform="rotate(-25 40 32)"/>' +
+  '<path class="stone" fill="url(#unseen-stone)" d="M53 33 C 63 40, 65 58, 56 70 C 51 77, 43 75, 41 66 C 38 54, 43 38, 53 33 Z"/>' +
+  '<path class="rim" fill="none" stroke="rgba(255,196,204,.42)" stroke-width="1.1" d="M50 10 C 72 18, 86 42, 76 66 C 68 84, 52 92, 42 88 C 24 80, 14 56, 24 34 C 30 20, 40 12, 50 10 Z"/>' +
+  '<ellipse class="shine" cx="40" cy="32" rx="9" ry="14" fill="rgba(255,255,255,.2)" transform="rotate(-25 40 32)"/>' +
+  '<path class="wet" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2.6" stroke-linecap="round" d="M31 33 C 34 24, 41 18, 49 16"/>' +
+  '<circle class="wet" cx="28.5" cy="43" r="1.9" fill="rgba(255,255,255,.8)"/>' +
   '</svg>';
 
 const TAKEN_LABEL = [

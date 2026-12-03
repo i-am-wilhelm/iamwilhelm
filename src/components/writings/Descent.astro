@@ -533,8 +533,13 @@ const { id, title, dateLabel, dedication } = Astro.props;
   .descent .seed.taken {
     pointer-events: none;
     cursor: default;
-    transform: scale(0.6);
+    transform: scale(0.84);
   }
+  /* a taken seed leaves the page; its stain stays where it sat */
+  .descent .seed .stain { opacity: 0; transition: opacity 1400ms ease 200ms; }
+  .descent .seed .aril, .descent .seed .stone, .descent .seed .rim, .descent .seed .wet, .descent .seed .shine { transition: opacity 600ms ease; }
+  .descent .seed.taken .aril, .descent .seed.taken .stone, .descent .seed.taken .rim, .descent .seed.taken .wet { opacity: 0; }
+  .descent .seed.taken .stain { opacity: 1; }
   .descent .seed.taken .aril {
     fill: var(--seed-deep);
   }
