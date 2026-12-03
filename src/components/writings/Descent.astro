@@ -707,6 +707,8 @@ const { id, title, dateLabel, dedication } = Astro.props;
   /* ---- Drawings set into the gaps (src/scripts/scroll-art/unseen) ------ */
   .descent .unseen-plate { display: block; pointer-events: none; }
   .descent .unseen-plate--fruit { width: 100%; height: clamp(150px, 26vh, 230px); margin: 0 0 1.2rem; }
+  .descent .couplet.has-art { position: relative; isolation: isolate; }
+  .descent .unseen-plate--ledger { position: absolute; left: -0.6rem; top: -1.7rem; width: calc(100% + 1.2rem); height: calc(100% + 3.4rem); z-index: -1; }
   .descent .meta-lines.has-stem { position: relative; isolation: isolate; }
   .descent .unseen-plate--stem { --stem-g: 24px; position: absolute; top: 0; left: calc(-1 * var(--stem-g)); width: calc(100% + var(--stem-g)); height: 100%; z-index: -1; }
   @media (min-width: 900px) { .descent .unseen-plate--stem { --stem-g: 4.5rem; } }

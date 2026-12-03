@@ -83,6 +83,41 @@ export function mountPomegranate(front: HTMLElement): { take(n: number): void } 
   return { take(n) { gone.add(n); pl?.redraw(); } };
 }
 
+/* ---------------- the gate and the ledger ---------------- */
+/** Behind one couplet, faint: the gate nothing comes back through, and the ruled book with its tallies. */
+export function mountLedger(couplet: HTMLElement | null) {
+  if (!couplet) return;
+  const cv = plate('unseen-plate--ledger');
+  couplet.classList.add('has-art');
+  couplet.prepend(cv);
+  mountPlate(cv, (c, w, h, p) => {
+    const A = 0.46;
+    /* the gate, at the left: two posts, a lintel, the leaves standing a little open */
+    const gh = h * 0.86, gw = Math.min(w * 0.24, gh * 0.62), gx = w * 0.04, gy = h * 0.95;
+    const ink = { rgb: BONE, w: 1, a: A, glow: 0.4 };
+    stroke(c, line().M(gx, gy).L(gx, gy - gh).L(gx + gw, gy - gh).L(gx + gw, gy), seg(p, 0, 0.5), ink);
+    stroke(c, line().M(gx - gw * 0.07, gy - gh * 0.9).L(gx + gw * 1.07, gy - gh * 0.9), seg(p, 0.2, 0.5), ink);
+    stroke(c, line().M(gx + gw * 0.1, gy).L(gx + gw * 0.1, gy - gh * 0.84).L(gx + gw * 0.44, gy - gh * 0.8).L(gx + gw * 0.44, gy - gh * 0.03).Z(), seg(p, 0.3, 0.7), { ...ink, a: A * 0.8 });
+    stroke(c, line().M(gx + gw * 0.9, gy).L(gx + gw * 0.9, gy - gh * 0.84).L(gx + gw * 0.58, gy - gh * 0.8).L(gx + gw * 0.58, gy - gh * 0.03).Z(), seg(p, 0.35, 0.75), { ...ink, a: A * 0.8 });
+    /* the ledger: ruled lines, two column rules, and the tallies, struck through in fives */
+    const lx = gx + gw * 1.35, lw = w * 0.96 - lx, rows = Math.max(4, Math.min(8, Math.floor(h / 22)));
+    for (let i = 0; i < rows; i++) {
+      const y = h * 0.12 + (i / (rows - 1)) * h * 0.78, rp = seg(p, 0.3 + i * 0.05, 0.6 + i * 0.05);
+      stroke(c, line().M(lx, y).L(lx + lw, y), rp, { rgb: BONE, w: 0.8, a: A * 0.8, glow: 0 });
+      const n = 3 + Math.floor(hash(i * 5.3) * 11), tp = seg(p, 0.5 + i * 0.04, 0.85 + i * 0.02);
+      for (let j = 0; j < n; j++) {
+        if (j / n > tp) break;
+        const x = lx + lw * 0.2 + j * Math.min(9, lw * 0.045) + Math.floor(j / 5) * 7, th = h * 0.065;
+        if (x > lx + lw * 0.86) break;
+        c.beginPath();
+        if (j % 5 === 4) { c.moveTo(x - 30, y - th * 0.25); c.lineTo(x - 1, y - th * 0.85); } else { c.moveTo(x, y - 2); c.lineTo(x + 1, y - th); }
+        c.strokeStyle = 'rgba(' + BONE + ',' + (A * 0.8).toFixed(3) + ')'; c.lineWidth = 0.9; c.stroke();
+      }
+    }
+    for (const u of [0.14, 0.9]) stroke(c, line().M(lx + lw * u, h * 0.06).L(lx + lw * u, h * 0.96), seg(p, 0.4, 0.8), { rgb: BONE, w: 0.8, a: A * 0.45, glow: 0 });
+  }, { anchor: couplet, from: 0.9, to: 0.5, still: true });
+}
+
 /* ---------------- the mirror's lights ---------------- */
 /** In the black glass, dim: the hall behind whoever looks, its lights converging on a bloom that has no source. */
 export function mountGlassLights(host: HTMLElement) {
