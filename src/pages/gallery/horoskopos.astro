@@ -100,7 +100,8 @@ import '../../styles/horoskopos-share.css';
     <p><b>The name.</b> <span lang="grc">Ὡροσκόπος</span>, hōroskopos, “hour-marker”, was the Greek astrologers’ word for the degree of the zodiac rising in the east at the moment of birth: the point the whole chart is counted from, and the word “horoscope” comes from.</p>
     <p>The North Node and the Black Moon are mean values. The lots follow the Hellenistic rule and flip by day and night: Fortune from Sun to Moon, Spirit from Moon to Sun, Eros from Spirit to Venus, each cast from the Ascendant.</p>
     <p>Library birth data comes from Astrotheme, whose reliability notes follow the Rodden scale. Every chart carries a tag saying how its birth time is known. Jutes is the one exception: Astrotheme does not list him, so his birth date comes from public biographies and his chart is cast for noon. Two charts (Fitzgerald and Freud) use a different clock standard for the birthplace than the source does, so their angles sit three to four degrees from the published ones.</p>
-    <p>What you enter stays in this tab. The city list travels with the page, so even the place lookup happens here. Nothing is sent and nothing is saved.</p>
+    <p>Birthplaces come from <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> (CC BY 4.0): about 139,000 cities and towns of 1,000 people or more, each with its coordinates and time zone. Search by name, add a state or a country to narrow it (“Tacoma, WA”, “Paris, France”), or use an older name such as Bombay or Leningrad. A place smaller than that can borrow its nearest town, or be set by hand.</p>
+    <p>What you enter stays in this tab. The place lists travel with the page, so even the place lookup happens here. Nothing is sent and nothing is saved.</p>
   </div>
   <div>
     <MethodLink />
@@ -120,8 +121,8 @@ import '../../styles/horoskopos-share.css';
       <label>Name <input id="f-name" autocomplete="off" placeholder="Optional"></label>
       <div class="two"><label>Birth date <input id="f-date" type="date" min="0100-01-01" max="2100-12-31"></label><label>Birth time <input id="f-time" type="time"></label></div>
       <label class="check"><input id="f-unknown" type="checkbox"> I do not know the time</label>
-      <label>Birthplace <input id="f-place" autocomplete="off" placeholder="Start typing a city"></label>
-      <div id="f-hits" class="hits"></div>
+      <label>Birthplace <input id="f-place" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="City or town: Tacoma, WA" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="f-hits"></label>
+      <div id="f-hits" class="hits" role="listbox" aria-label="Matching places"></div>
       <details class="hand"><summary>Set it by hand</summary>
         <div class="three"><label>Latitude <input id="f-lat" inputmode="text" placeholder="32.83"></label><label>Longitude <input id="f-lon" inputmode="text" placeholder="-109.71"></label><label>UTC offset <input id="f-off" inputmode="text" placeholder="-7"></label></div>
         <p class="fine">North and east are positive. The offset is hours ahead of UTC on the clock at the birth.</p>
@@ -170,7 +171,7 @@ import '../../styles/horoskopos-share.css';
   </div>
 </dialog>
 
-  <div id="cities" data-src="/machines/natal/cities.json" hidden></div>
+  <div id="cities" data-src="/machines/natal/cities.json" data-towns="/machines/natal/cities-towns.json" hidden></div>
   <script is:inline src="/machines/natal/astronomy.min.js"></script>
   <script is:inline src="/machines/natal/engine.js"></script>
   <script>
@@ -396,9 +397,9 @@ body.natal .back{justify-self:start;font-family:var(--mono);font-weight:500;font
 body.natal .priv{margin:0;padding:10px 12px;border:1px solid #5d8f7f;border-radius:10px;font-size:.72rem;line-height:1.55;color:#9fe0cd}
 body.natal .lib label{display:grid;gap:5px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 body.natal .lib label input{background:var(--night);border:1px solid var(--rule);border-radius:9px;padding:11px 12px;min-height:46px;font-family:var(--display);font-size:1.02rem;letter-spacing:0;text-transform:none;color:var(--ink);width:100%}
-body.natal .check{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:.78rem;color:var(--ink)}body.natal .check input{width:20px;height:20px;min-height:0;accent-color:var(--ichor)}
+body.natal .lib label.check{display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:.78rem;color:var(--ink)}body.natal .lib label.check input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--ichor)}
 body.natal .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.natal .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-body.natal .hits{display:grid;gap:4px}body.natal .hits button{text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--night);min-height:44px}body.natal .hits small{font-family:var(--mono);color:var(--mute);margin-left:6px}
+body.natal .hits{display:grid;gap:4px}body.natal .hits button{text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--night);min-height:44px}body.natal .hits small{font-family:var(--mono);color:var(--mute);margin-left:6px}body.natal .hits button.on,body.natal .hits button:hover{border-color:var(--ichor);background:rgba(242,197,107,.08)}body.natal .hits .more{border-style:dashed;font-family:var(--mono);font-weight:500;font-size:.74rem;color:var(--ichor)}body.natal .hits .fine{margin:4px 0 0}
 body.natal .hand summary{font-family:var(--mono);font-weight:500;font-size:.74rem;color:var(--mute);padding:8px 0;cursor:pointer}
 body.natal .err{color:var(--grind);font-size:.78rem;margin:0;min-height:1em}
 body.natal .go{background:var(--ichor);color:#0b0a10;font-weight:700;border-radius:10px;padding:13px;font-size:1.05rem;min-height:50px}
