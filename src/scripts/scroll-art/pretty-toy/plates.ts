@@ -60,3 +60,33 @@ export const plateHands: PlateDraw = (c, w, h, p, t) => {
   two(false, COOL, 0.7);
 };
 
+/* ---------------- a hundred heads from one root ---------------- */
+export const plateHeads: PlateDraw = (c, w, h, p) => {
+  const cx = w * 0.5, base = h * 0.95;
+  const R = Math.min(w * 0.46, h * 0.86);
+  const small = w < 520;
+  const total = small ? 56 : 100, hr = Math.max(4.5, R * (small ? 0.05 : 0.04));
+  /* the one root */
+  const bp = seg(p, 0, 0.2);
+  stroke(c, line().M(cx - hr * 1.4, base).C(cx - hr * 2.4, base - hr * 2.6, cx - hr * 0.5, base - hr * 3.2, cx, base - hr * 4.4).C(cx + hr * 0.5, base - hr * 3.2, cx + hr * 2.4, base - hr * 2.6, cx + hr * 1.4, base).Z(), bp, { rgb: '214,178,120', w: 1.2, a: 0.9 });
+  halo(c, cx, base - hr * 2, hr * 6, CUP, 0.12 * bp);
+  /* the bloom, multiplying: one head, then a few, then the dome */
+  const shown = Math.max(1, Math.floor(1 + smooth(seg(p, 0.15, 0.95)) * (total - 1)));
+  const heads: { x: number; y: number; k: number; i: number }[] = [];
+  for (let i = 0; i < total; i++) {
+    const k = Math.sqrt((i + 0.5) / total), th = i * 2.39996;
+    /* a fan above the root: only the upper half of the spiral */
+    const ax = Math.cos(th) * k, ay = Math.abs(Math.sin(th)) * k;
+    heads.push({ x: cx + ax * R * 0.98, y: base - hr * 5 - ay * R * 0.9 - (1 - k) * hr * 2, k, i });
+  }
+  heads.sort((m, n) => n.y - m.y); /* far heads first */
+  for (const hd of heads) {
+    if (hd.i >= shown) continue;
+    const hp = seg(p, 0.15 + (hd.i / total) * 0.7, 0.3 + (hd.i / total) * 0.7);
+    if (hp <= 0) continue;
+    const bend = (hd.x - cx) * 0.25;
+    stroke(c, line().M(cx, base - hr * 4.2).Q(cx + bend, hd.y + (base - hd.y) * 0.45, hd.x, hd.y + hr * 0.6), hp, { rgb: GREEN, w: 0.8, a: 0.4, glow: 0 });
+    narcissusHead(c, hd.x, hd.y, hr * (0.8 + hash(hd.i) * 0.5), { face: -Math.PI / 2 + ((hd.x - cx) / R) * 1.1, turn: 0.2 + hash(hd.i * 3) * 0.5, p: hp, seed: hd.i, a: 0.6 + hd.k * 0.4, w: 0.8 });
+  }
+};
+

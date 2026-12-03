@@ -58,6 +58,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
       <section data-p='{"depth":0.2,"ripple":0.3,"bloom":0.95}'>
         <div class="body rise pre" style="--ml:6%">
+          <canvas class="plate" data-plate="heads" aria-hidden="true"></canvas>
           <p class="eyebrow"><span class="gk" lang="grc">ΑΘΥΡΜΑ</span><span class="tr">athyrma</span><span class="gl">a toy, a plaything</span></p>
           <p class="t lede">The hymn is blunt about who built the device.</p>
           <p class="t">Earth grows it by the will of Zeus, as a favor to the Host of Many. It is a thing of awe to gods and mortals, a hundred heads from one root, and its scent makes the wide sky laugh, and the earth, and the salt swell of the sea. The cosmos laughs at a trap. Persephone, in her own account of it afterward, calls the flower a <span class="gr" lang="grc">καλὸν ἄθυρμα</span>: a pretty toy.</p>
@@ -445,6 +446,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawBulb } from '../../scripts/scroll-art/pretty-toy/under';
   import { drawFaces } from '../../scripts/scroll-art/pretty-toy/under';
   import { plateHands } from '../../scripts/scroll-art/pretty-toy/plates';
+  import { plateHeads } from '../../scripts/scroll-art/pretty-toy/plates';
 
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
@@ -577,6 +579,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   // the plates: drawings set in the gaps of the essay
   const plates: Record<string, PlateDraw> = {};
   plates.hands = plateHands;
+  plates.heads = plateHeads;
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-plate]').forEach((el) => {
     const fn = plates[el.dataset.plate || ''];
     if (fn) mountPlate(el, fn, { still: el.dataset.plate === 'heads' });
