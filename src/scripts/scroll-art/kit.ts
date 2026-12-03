@@ -223,9 +223,9 @@ export type PlateDraw = (c: CanvasRenderingContext2D, w: number, h: number, p: n
  * once, and holds still.
  */
 export function mountPlate(cv: HTMLCanvasElement | null, draw: PlateDraw, opts: { anchor?: Element | Range | null; from?: number; to?: number; still?: boolean } = {}) {
-  if (!cv) return;
+  if (!cv) return null;
   const c = cv.getContext('2d');
-  if (!c) return;
+  if (!c) return null;
   let w = 0, h = 0, dpr = 1, p = reduce ? 1 : 0, seen = false;
   const fit = () => {
     const r = cv.getBoundingClientRect();
@@ -261,4 +261,6 @@ export function mountPlate(cv: HTMLCanvasElement | null, draw: PlateDraw, opts: 
     }, { rootMargin: '10% 0px 10% 0px' }).observe(cv);
   } else loop.start();
   if (reduce) loop.once();
+  /* for a plate whose picture changes after it has finished (a seed taken): paint it again */
+  return { redraw() { skip = 0; if (seen || reduce) loop.once(); } };
 }

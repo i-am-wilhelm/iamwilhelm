@@ -5,6 +5,7 @@
  * itself over the CSS transition.
  */
 
+
 export interface Mirror {
   root: HTMLElement;
   /** Light the word: reversed first, then righted. */

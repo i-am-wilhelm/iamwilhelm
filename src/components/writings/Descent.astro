@@ -612,16 +612,15 @@ const { id, title, dateLabel, dedication } = Astro.props;
     text-align: center;
   }
   .descent .hall-of-asphodel {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: 2px;
+    /* full-bleed: the island measures the window and sets these two */
+    width: var(--hall-w, 100%);
+    margin-left: var(--hall-x, 0px);
+    max-width: none;
+    flex: none;
+    height: clamp(520px, 92vh, 1100px);
+    height: clamp(520px, 92svh, 1100px);
     background: #000;
     overflow: hidden;
-  }
-  @media (min-width: 600px) {
-    .descent .hall-of-asphodel {
-      aspect-ratio: 4 / 5;
-    }
   }
   .descent .hall-of-asphodel canvas {
     display: block;
@@ -692,6 +691,8 @@ const { id, title, dateLabel, dedication } = Astro.props;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.6));
     pointer-events: none;
   }
+
+
 
   /* No script: everything is on the page, nothing is gated. */
   html.no-js .descent .reveal,

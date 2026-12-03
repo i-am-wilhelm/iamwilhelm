@@ -24,7 +24,8 @@ import { emit } from '../events';
 import { probeVoice, type VoiceController } from './audio';
 import { COUPLETS, LITANY, LOOK, RETURN, SIXTH, TAKE } from './cues';
 import { buildGates, type Gate } from './gates';
-import { mountHall, mountNarcissus } from './canvases';
+import { mountNarcissus } from './canvases';
+import { mountHall } from '../scroll-art/unseen/hall';
 import { runMetamorphosis } from './metamorphosis';
 import { mountMirror } from './mirror';
 
@@ -80,6 +81,7 @@ export async function mountUnseen(): Promise<void> {
   if (metaSection) metaSection.hidden = true;
   if (elysium) elysium.hidden = true;
   if (ret) ret.hidden = true;
+
 
   // ---- Narcissus at the door ------------------------------------------
   const narcissus = front ? mountNarcissus(front) : null;
