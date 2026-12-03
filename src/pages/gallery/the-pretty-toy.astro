@@ -445,6 +445,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawPool } from '../../scripts/scroll-art/pretty-toy/pool';
   import { drawBulb } from '../../scripts/scroll-art/pretty-toy/under';
   import { drawFaces } from '../../scripts/scroll-art/pretty-toy/under';
+  import { drawFissure } from '../../scripts/scroll-art/pretty-toy/under';
   import { plateHands } from '../../scripts/scroll-art/pretty-toy/plates';
   import { plateHeads } from '../../scripts/scroll-art/pretty-toy/plates';
 
@@ -499,6 +500,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     act: blocks.map(() => 0), head: { x: 0, y: 0, face: 0 }, faceW: 0, stone: 0,
   };
   // The lines two of the drawings wait for, found in the copy as it stands.
+  const openLine = phrase(blocks[1], 'Then the ground opens');
+  let opened = reduce ? 1 : 0;
 
   function draw(now: number) {
     // The first frame's timestamp can predate t0: never let time run negative.
@@ -545,6 +548,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // the veil deepens with depth; what is drawn after it glows through the dark
     cx.fillStyle = 'rgba(7,9,13,' + P.depth * 0.42 + ')'; cx.fillRect(0, 0, W, H);
 
+    // the ground opening from the foot of the stem
+    if (!reduce) opened = Math.max(opened, reach(openLine, 0.8, 0.4));
+    drawFissure(S, opened * (1 - seg(P.depth, 0.5, 0.75) * 0.6));
     // the bulb and its roots, under the line
     drawBulb(S);
 

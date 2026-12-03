@@ -47,6 +47,44 @@ export function drawBulb(S: Scene) {
   }
 }
 
+/* ---------------- the ground opening ---------------- */
+export function drawFissure(S: Scene, p: number) {
+  if (p <= 0) return;
+  const { c, t } = S;
+  const a = S.cap * (0.5 + 0.5 * (1 - seg(S.depth, 0.3, 0.6)));
+  const x = S.bx - S.r0 * 0.3, y = S.by + 1;
+  const reachDown = Math.max(70, S.H * 0.3), run = Math.max(50, S.r * 1.4);
+  /* one main break down through the soil, and cracks running off along the ground and off the break */
+  const breaks: { ln: ReturnType<typeof line>; from: number; w: number }[] = [];
+  const jag = (x0: number, y0: number, dx: number, dy: number, steps: number, seed: number) => {
+    const ln = line().M(x0, y0);
+    let px = x0, py = y0;
+    for (let i = 1; i <= steps; i++) {
+      px += dx / steps + (hash(seed + i * 3.1) - 0.5) * Math.abs(dy + dx) * 0.16;
+      py += dy / steps + (hash(seed + i * 7.7) - 0.5) * Math.abs(dx) * 0.12;
+      ln.L(px, py);
+    }
+    return ln;
+  };
+  breaks.push({ ln: jag(x, y, -reachDown * 0.22, reachDown, 9, 1), from: 0, w: 1.6 });
+  breaks.push({ ln: jag(x, y, -run, 3, 6, 20), from: 0.05, w: 1.1 });
+  breaks.push({ ln: jag(x, y, run * 0.9, -2, 6, 40), from: 0.1, w: 1.1 });
+  const main = breaks[0].ln;
+  for (let i = 0; i < 4; i++) {
+    const [mx, my] = main.at(0.2 + i * 0.2);
+    breaks.push({ ln: jag(mx, my, (i % 2 ? 1 : -1) * run * (0.5 + hash(i) * 0.4), reachDown * 0.12, 4, 60 + i * 9), from: 0.3 + i * 0.12, w: 0.9 });
+  }
+  /* light from below, in the break */
+  const glowP = seg(p, 0.3, 1), pulse = t ? 0.8 + 0.2 * Math.sin(t * 1.4) : 1;
+  const [gx, gy] = main.at(0.5);
+  halo(c, gx, gy, reachDown * 0.7, CUP, 0.1 * a * glowP * pulse);
+  for (const b of breaks) {
+    const bp = seg(p, b.from, b.from + 0.5);
+    stroke(c, b.ln, bp, { rgb: '7,9,13', w: b.w * 3.4, a: 0.85 * a, glow: 0 });
+    stroke(c, b.ln, bp, { rgb: CUP, w: b.w * 0.7, a: 0.75 * a, glow: 1.3 });
+  }
+}
+
 /* ---------------- the faces in the water ---------------- */
 function face(c: CanvasRenderingContext2D, x: number, y: number, r: number, p: number, a: number, sister: boolean) {
   if (p <= 0 || a <= 0.003) return;
