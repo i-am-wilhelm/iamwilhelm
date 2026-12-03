@@ -724,17 +724,20 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     }
 
     // The full moon, split down the spine.
-    const R = Math.min(W, H) * 0.11, mx = W * 0.72, my = H * 0.3;
+    // On a phone it stands small in the top corner, its disc at half strength, so it clears the verse.
+    const slim = W < 600;
+    const R = Math.min(W, H) * (slim ? 0.075 : 0.11), mx = W * (slim ? 0.84 : 0.72), my = H * (slim ? 0.13 : 0.3);
+    const da = slim ? 0.5 : 1;
     const mcol = mix(MOON, GOLD, cur.gold * 0.45);
     const halo = ctx.createRadialGradient(mx, my, R * 0.6, mx, my, R * 5.5);
     halo.addColorStop(0, rgb(mcol, 0.28 * cur.moon)); halo.addColorStop(0.3, rgb(mix(mcol, VENOM, cur.venom * 0.5), 0.09 * cur.moon)); halo.addColorStop(1, rgb(mcol, 0));
     ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, R * 5.5, 0, 6.28); ctx.fill();
     const disc = ctx.createLinearGradient(mx - R, my, mx + R, my);
-    disc.addColorStop(0, rgb(mix(mcol, [190, 205, 230], 0.35), Math.min(1, cur.moon)));
-    disc.addColorStop(0.5, rgb(mcol, Math.min(1, cur.moon)));
-    disc.addColorStop(1, rgb(mix(mcol, [240, 200, 150], 0.35), Math.min(1, cur.moon)));
+    disc.addColorStop(0, rgb(mix(mcol, [190, 205, 230], 0.35), Math.min(1, cur.moon) * da));
+    disc.addColorStop(0.5, rgb(mcol, Math.min(1, cur.moon) * da));
+    disc.addColorStop(1, rgb(mix(mcol, [240, 200, 150], 0.35), Math.min(1, cur.moon) * da));
     ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(mx, my, R, 0, 6.28); ctx.fill();
-    ctx.fillStyle = rgb([7, 5, 14], 0.55); ctx.fillRect(mx - 0.6, my - R, 1.2, R * 2); // the spine of the psalter
+    ctx.fillStyle = rgb([7, 5, 14], 0.55 * da); ctx.fillRect(mx - 0.6, my - R, 1.2, R * 2); // the spine of the psalter
 
     // The pool: the same heat the vials dissolve in.
     const py = poolY();
