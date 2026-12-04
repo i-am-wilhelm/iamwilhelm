@@ -427,6 +427,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 <script>
   import { scene } from '../../scripts/scroll-art/keeper/scene';
   import { drawSea } from '../../scripts/scroll-art/keeper/sea';
+  import { drawGlazing, drawTower } from '../../scripts/scroll-art/keeper/tower';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -641,14 +642,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     const tw = Math.max(10, W * 0.028);
     const towerCol = mix([3, 4, 7], [52, 46, 42], d);
     ctx.fillStyle = rgb(towerCol);
-    ctx.beginPath();
-    ctx.moveTo(L.x - tw * 0.7, horizon + 6);
-    ctx.lineTo(L.x + tw * 0.7, horizon + 6);
-    ctx.lineTo(L.x + tw * 0.45, L.y + 10);
-    ctx.lineTo(L.x - tw * 0.45, L.y + 10);
-    ctx.closePath(); ctx.fill();
-    ctx.fillRect(L.x - tw * 0.6, L.y - 8, tw * 1.2, 18); // gallery
-    ctx.fillRect(L.x - tw * 0.3, L.y - 20, tw * 0.6, 12); // lantern room cap
+    drawTower(K);
     // headland: a slope from the sea floor up to the tower's foot
     ctx.beginPath(); ctx.moveTo(L.x - W * 0.55, H); ctx.quadraticCurveTo(L.x - W * 0.3, H * 0.86, L.x - W * 0.22, horizon + 14); ctx.quadraticCurveTo(L.x - W * 0.1, horizon - 12, L.x + W * 0.08, horizon - 6); ctx.lineTo(W, horizon - 6); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
 
@@ -661,6 +655,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     fg.addColorStop(1, rgb(flameCol, 0));
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(L.x, L.y - 3, fr * 3, 0, 6.28); ctx.fill();
     ctx.fillStyle = rgb(mix(flameCol, [255, 255, 255], 0.6)); ctx.beginPath(); ctx.arc(L.x, L.y - 3, 2.2 * beat, 0, 6.28); ctx.fill();
+    drawGlazing(K);
 
     // Morning: the sun where the beam used to be.
     if (d > 0.01) {
