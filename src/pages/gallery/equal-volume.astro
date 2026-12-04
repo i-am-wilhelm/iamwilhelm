@@ -390,6 +390,7 @@ body.ev section{min-height:0;display:block;gap:normal;padding-block:18vh 10vh}
 <script>
 import { drawClay, drawRim, handBuilt } from '../../scripts/scroll-art/volume/vessel';
 import { drawCracks } from '../../scripts/scroll-art/volume/cracks';
+import { drawShards } from '../../scripts/scroll-art/volume/shards';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -620,7 +621,7 @@ function drawVessel() {
   const G = vesselGeom(), {w, h, cx, cy, y0} = G;
   const pts = handBuilt(bowl(cx, y0, w, h), w), N = pts.length - 1;
   const inner = pts.map(([x, y]) => [lerp(x, cx, .14), lerp(y, y0 + h * .3, .14)]);
-  const sc = S.scatter, clay = [168, 103, 74], clayDk = [96, 58, 42];
+  const sc = S.scatter;
   ctx.save();
   if (sc < .999) {
     ctx.globalAlpha = (1 - sc) * S.va * S.fa;
@@ -650,19 +651,7 @@ function drawVessel() {
   if (sc > .001) {
     ctx.globalAlpha = S.fa;
     const slim = narrow(), floorY = shardFloor();
-    for (let k = 0; k < 6; k++) {
-      const a = Math.round(k / 6 * N), b = Math.round((k + 1) / 6 * N);
-      const seg = pts.slice(a, b + 1), segIn = inner.slice(a, b + 1).reverse();
-      const [dx, dy, rot] = SCAT[k];
-      const mx = (seg[0][0] + seg[seg.length - 1][0]) / 2, my = (seg[0][1] + seg[seg.length - 1][1]) / 2;
-      // wide: each piece falls from where it broke. narrow: they come to rest in one strip, 24px deep, on the floor
-      const fall = slim ? floorY - w * .15 - 24 * (.32 - dy) / .14 - my : (H * .82 - cy) + dy * h * .5;
-      const ox = lerp(0, dx * w * .9, sc), oy = lerp(0, fall, sc), rr = lerp(0, rot, sc);
-      ctx.save(); ctx.translate(mx + ox, my + oy); ctx.rotate(rr); ctx.translate(-mx, -my);
-      ctx.beginPath(); seg.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); segIn.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
-      ctx.fillStyle = rgb(clayDk, .85 * sc); ctx.fill(); ctx.strokeStyle = rgb(clay, .9 * sc); ctx.lineWidth = 1; ctx.stroke();
-      ctx.restore();
-    }
+    drawShards(ctx, pts, inner, G, sc, {slim, floorY, H, scat: SCAT});
   }
   ctx.restore();
 }
