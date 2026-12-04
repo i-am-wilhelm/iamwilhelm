@@ -36,6 +36,14 @@ export const SKY: Record<string, Figure> = {
     ],
     lines: [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [3, 7], [7, 8], [8, 9], [7, 10], [10, 11]],
   },
+  /* the Sea-Goat: Algedi, Dabih, psi, omega, zeta, epsilon, Deneb Algedi, Nashira, iota, theta */
+  capricornus: {
+    stars: [
+      [20.301, -12.54, 3.6], [20.35, -14.78, 3.1], [20.768, -25.27, 4.1], [20.864, -26.92, 4.1], [21.444, -22.41, 3.7],
+      [21.618, -19.47, 4.5], [21.784, -16.13, 2.9], [21.668, -16.66, 3.7], [21.371, -16.83, 4.3], [21.099, -17.23, 4.1],
+    ],
+    lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 1]],
+  },
 };
 /** Arcturus, for a page that only needs the one star. */
 export const ARCTURUS: Star = [14.261, 19.18, -0.05];
