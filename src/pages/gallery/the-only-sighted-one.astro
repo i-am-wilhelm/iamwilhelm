@@ -447,6 +447,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawFigure } from '../../scripts/scroll-art/sighted/figure';
   import { drawChains } from '../../scripts/scroll-art/sighted/chains';
   import { drawLiver, liverAt } from '../../scripts/scroll-art/sighted/liver';
+  import { drawMecone } from '../../scripts/scroll-art/sighted/mecone';
 
   type RGB = [number, number, number];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -584,6 +585,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     sc.addColorStop(0.55, `rgba(6,7,11,${(0.17 + 0.24 * d).toFixed(3)})`);
     sc.addColorStop(1, `rgba(6,7,11,${(0.32 + 0.26 * d).toFixed(3)})`);
     ctx.fillStyle = sc; ctx.fillRect(0, 0, W, H);
+
+    // what happens below him: the hearths, the fire coming down, the portions at Mecone
+    drawMecone(S);
 
     // the bound figure, on the shoulder of the massif
     const fx = S.fx, fy = S.fy;
