@@ -11,7 +11,7 @@
  */
 import { env } from './env';
 import type { RGB } from './env';
-import { Layer, clamp, hash, lerp, mix, noise, rgb } from './pen';
+import { Layer, TAU, clamp, hash, lerp, mix, noise, rgb, ss } from './pen';
 import type { Pt } from './pen';
 
 type Pal = { f3: RGB; f2: RGB; f1: RGB; rockT: RGB; rockL: RGB; forest: RGB; forestL: RGB; snow: RGB; snowSh: RGB; shade: RGB; lit: RGB; haze: RGB; scree: RGB; trail: RGB };
@@ -311,6 +311,7 @@ export function ridges(s: number, dusk: number, dawn: number, morning: number, d
   }
   LA.draw(c, 1); if (t > 0.004) LB.draw(c, t);
   if (dawnComp) return;
+  cornice(c, s, dusk);
 
   /* the pyramid's five levels, staked out on the trail */
   const ca = bell5(s, 1.05, 1.3, 1.9, 2.1); if (ca < 0.01) return;
@@ -339,3 +340,37 @@ export function ridges(s: number, dusk: number, dawn: number, morning: number, d
   }
 }
 function bell5(x: number, a: number, b: number, c: number, d: number) { const u = clamp((x - a) / (b - a)), v = clamp((x - c) / (d - c)); return u * u * (3 - 2 * u) * (1 - v * v * (3 - 2 * v)); }
+
+/**
+ * The cornice: a lip of wind-packed snow hanging over the lee side of the
+ * summit. It holds until he stands on it. Then it cracks at the root and
+ * goes, in blocks and powder, and he goes with it.
+ */
+function cornice(c: CanvasRenderingContext2D, s: number, dusk: number) {
+  if (s > 3) return;
+  const e = env(), g = geo('day'), u = g.span, x = g.sumX, y = g.sumY;
+  const crack = ss(1.9, 1.98, s), go = e.reduce ? (s > 2 ? 1 : 0) : ss(1.98, 2.75, s);
+  const snow = mix([252, 253, 255], [255, 200, 180], dusk), under = mix([150, 178, 222], [150, 96, 140], dusk);
+  const lip: number[][] = [[0, 0], [0.03, -0.006], [0.062, 0.004], [0.082, 0.022], [0.07, 0.036], [0.05, 0.03], [0.034, 0.044], [0.012, 0.05]];
+  if (go < 0.02) {
+    c.beginPath(); lip.forEach((q, i) => (i ? c.lineTo(x + q[0] * u, y + q[1] * u) : c.moveTo(x + q[0] * u, y + q[1] * u))); c.closePath(); c.fillStyle = rgb(snow); c.fill();
+    c.beginPath(); c.moveTo(x + 0.082 * u, y + 0.022 * u); c.lineTo(x + 0.07 * u, y + 0.036 * u); c.lineTo(x + 0.05 * u, y + 0.03 * u); c.lineTo(x + 0.034 * u, y + 0.044 * u); c.lineTo(x + 0.012 * u, y + 0.05 * u); c.lineTo(x + 0.03 * u, y + 0.024 * u); c.closePath(); c.fillStyle = rgb(under, 0.85); c.fill();
+    if (crack > 0.01) { c.beginPath(); c.moveTo(x + 0.016 * u, y - 0.004 * u); c.lineTo(x + 0.024 * u, y + 0.012 * u * crack); c.lineTo(x + 0.014 * u, y + 0.03 * u * crack); c.lineTo(x + 0.02 * u, y + 0.048 * u * crack); c.strokeStyle = rgb([30, 24, 50], 0.9); c.lineWidth = Math.max(1, u * 0.004); c.stroke(); }
+    return;
+  }
+  /* blocks, each with its own throw and spin, and the powder they raise */
+  const t = go * 1.5;
+  for (let i = 0; i < 16; i++) {
+    const vx = (hash(i * 3.3) - 0.25) * 0.5, vy = -hash(i * 5.1) * 0.12, sz = u * (0.008 + 0.024 * hash(i * 7.7) * (i < 4 ? 1.6 : 1));
+    const px = x + (0.01 + 0.06 * hash(i * 2.1)) * u + vx * t * u, py = y + 0.02 * u + (vy * t + 0.62 * t * t) * u, rot = hash(i) * 6 + t * (3 + 6 * hash(i * 9));
+    c.save(); c.translate(px, py); c.rotate(rot);
+    c.beginPath(); c.moveTo(-sz, -sz * 0.6); c.lineTo(sz * 0.8, -sz * 0.8); c.lineTo(sz, sz * 0.5); c.lineTo(-sz * 0.3, sz * 0.8); c.closePath(); c.fillStyle = rgb(snow, 1 - go * 0.5); c.fill();
+    c.beginPath(); c.moveTo(-sz, -sz * 0.6); c.lineTo(-sz * 0.3, sz * 0.8); c.lineTo(sz, sz * 0.5); c.lineTo(0, 0); c.closePath(); c.fillStyle = rgb(under, 0.7 * (1 - go * 0.5)); c.fill();
+    c.restore();
+  }
+  for (let i = 0; i < 10; i++) {
+    const a = 0.34 * Math.sin(Math.min(1, go * 1.4) * Math.PI) * (0.5 + 0.5 * hash(i * 4.4)); if (a < 0.01) continue;
+    const px = x + (0.02 + 0.1 * hash(i * 6.1) + go * 0.25 * (hash(i) - 0.3)) * u, py = y + (0.03 + go * (0.2 + 0.5 * hash(i * 8.3))) * u, r = u * (0.03 + 0.09 * go) * (0.6 + hash(i * 2.9));
+    c.fillStyle = rgb(snow, a); c.beginPath(); c.ellipse(px, py, r, r * 0.72, 0, 0, TAU); c.fill();
+  }
+}
