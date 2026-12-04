@@ -17,13 +17,14 @@ import { lintel } from './lintel';
 import { masksBack, masksFront } from './masks';
 import { ribs, shadowFront, whaleHoles } from './whale';
 import { gapFront } from './gap';
+import { othersHoles, wanderersBack, wanderersFront } from './others';
 
 const art: Record<string, unknown> = {
-  ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront,
+  ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, wanderersBack, wanderersFront,
   tick(s: number, dt: number) { tickMassif(s, dt); },
   back(s: number) { caveBack(s); },
   front(s: number, fogA: number) { caveFront(s, fogA); psyche(s, fogA); },
-  holes(s: number, holes: Hole[]) { lampHoles(s, holes); whaleHoles(s, holes); },
+  holes(s: number, holes: Hole[]) { lampHoles(s, holes); whaleHoles(s, holes); othersHoles(s, holes); },
 };
 (window as unknown as { __teeth: unknown }).__teeth = art;
 env().repaint();

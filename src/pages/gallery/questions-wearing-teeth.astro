@@ -970,7 +970,7 @@ function lampR(s) {
 /* ---------- positions in the rooms ---------- */
 function blackSun() { const x = wide ? .74 * W : .64 * W, r = M * (wide ? .075 : .1); return { x, y: floorAt(x, S.s, 1) + r * .25, r }; }
 function dogPos() { const x = wide ? .84 * W : .72 * W, D = wide ? H * .44 : Math.min(H * .34, W * .74); return { x, y: floorAt(x, S.s, 1), D }; }
-function wandererPos(i) { const fx = wide ? [.47, .8, .9][i] : [.14, .86, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) }; }
+function wandererPos(i) { const fx = wide ? [.47, .775, .93][i] : [.24, .78, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) - (!wide && i === 2 ? Math.min(H * .16, M * .21) * 1.5 : 0) }; }
 function figureX(s) {
   let x = stageX;
   x = lerp(x, wide ? stageX - .1 * W : .2 * W, bell(s, 7.85, 8.15, 8.95, 9.2));
@@ -1026,35 +1026,6 @@ function carvings(s) {
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     ctx.textAlign = 'start';
   }
-}
-function wanderersBack(s) {
-  const a = bell(s, 6.85, 7.1, 7.85, 8.1); if (a < .01) return;
-  const h = Math.min(H * .16, M * .21) * .82;
-  for (let i = 0; i < 3; i++) {
-    const p = wandererPos(i), lit = ap(S.lights[i], 1.2), col = rgba([14, 10, 14], a);
-    if (i === 0) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(p.x - h * .2, p.y - h * .44, h * .2, h * .25, -.3, 0, TAU); ctx.fill(); }
-    fig(p.x, p.y, h, { sit: 1, col, pack: false, headDown: 1 - lit });
-    if (i === 1) { ctx.strokeStyle = rgba([110, 140, 160], .5 * a); ctx.lineWidth = Math.max(1, h * .02); for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let x = -h * .7; x <= h * .9; x += 4) { const yy = p.y - h * .02 + k * h * .06 + Math.sin(x * .08 + T * 1.5 + k) * h * .02; if (x === -h * .7) ctx.moveTo(p.x + x, yy); else ctx.lineTo(p.x + x, yy); } ctx.stroke(); } }
-    if (i === 2) { ctx.strokeStyle = rgba([92, 72, 60], .8 * a); ctx.lineWidth = Math.max(1.5, h * .035); const lx = p.x + h * .42; ctx.beginPath(); ctx.moveTo(lx, p.y); ctx.lineTo(lx, p.y - h * .8); ctx.moveTo(lx + h * .4, p.y); ctx.lineTo(lx + h * .4, p.y - h * .8); ctx.moveTo(lx - h * .04, p.y - h * .78); ctx.lineTo(lx + h * .44, p.y - h * .78); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = rgba([160, 130, 100], .45 * a); for (let k = 1; k < 8; k++) { ctx.beginPath(); ctx.moveTo(lx + k * h * .05, p.y - h * .76); ctx.lineTo(lx + k * h * .05, p.y - h * .1); ctx.stroke(); } }
-  }
-}
-function wanderersFront(s) {
-  const a = bell(s, 6.85, 7.1, 7.85, 8.1); if (a < .01) return;
-  const h = Math.min(H * .16, M * .21) * .82;
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
-    const p = wandererPos(i), lit = ap(S.lights[i], 1.2);
-    glow(p.x + h * .16, p.y - h * .3, h * .5, [255, 170, 90], a * (.18 + .3 * lit));
-    if (lit > .01) {
-      const cx = p.x + (i === 2 ? -h * .25 : h * .34), cy = p.y - h * .05, fl = 1 + .12 * Math.sin(T * 13 + i) + .08 * Math.sin(T * 7.3 + i * 2);
-      glow(cx, cy - h * .12, h * .9 * fl, [255, 180, 90], .35 * a * lit);
-      ctx.fillStyle = rgba([255, 236, 190], a * lit); ctx.beginPath(); ctx.ellipse(cx, cy - h * .12, h * .025 * fl, h * .055 * fl, 0, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = rgba([220, 206, 180], a * lit); ctx.fillRect(cx - h * .018, cy - h * .07, h * .036, h * .07);
-      ctx.globalCompositeOperation = 'lighter';
-    }
-  }
-  ctx.globalCompositeOperation = 'source-over';
 }
 function dogHead(x, y, r, kind, sp) {
   const tilt = sp * .5 + (kind === 0 ? .28 : 0);
@@ -1257,13 +1228,13 @@ function draw() {
   A.caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
   const caveOn = wallA > .02;
-  if (caveOn) { A.ribs(s); A.lintel(s, false); A.masksBack(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
+  if (caveOn) { A.ribs(s); A.lintel(s, false); A.masksBack(s); lightPools(s); A.wanderersBack(s); if (A.back) A.back(s); }
   if (A.under) A.under(s, dawn, morning);
   figureAll(s, closeF);
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
   (A.goldSun || goldSun)(s, morning);

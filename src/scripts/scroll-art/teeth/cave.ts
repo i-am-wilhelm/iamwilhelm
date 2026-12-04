@@ -78,7 +78,7 @@ export function caveShell(s: number, cC: number, cF: number, X0: number, X1: num
     c.beginPath(); c.moveTo(X0, Y0); for (let x = X0; x <= X1 + step; x += step) c.lineTo(x, cy(x)); c.lineTo(X1 + step, Y0); c.closePath();
     const gc = c.createLinearGradient(0, -lift, 0, H * 0.36 - lift); gc.addColorStop(0, 'rgb(5,4,6)'); gc.addColorStop(1, 'rgb(44,31,31)');
     c.fillStyle = gc; c.fill();
-    c.strokeStyle = edge(cC); c.lineWidth = 1.5; c.stroke();
+    c.strokeStyle = edge(cC * 0.45); c.lineWidth = 1.2; c.stroke();
     /* each tooth has a wet side, the one the lamp is on */
     for (let i = 0; i < e.CSP.length; i++) {
       const p = e.CSP[i], xt = (p.c - cam) * U + W / 2; if (xt < -60 || xt > W + 60) continue;
@@ -107,7 +107,7 @@ export function caveShell(s: number, cC: number, cF: number, X0: number, X1: num
     c.beginPath(); c.moveTo(X0, Y1); for (let x = X0; x <= X1 + step; x += step) c.lineTo(x, fy(x)); c.lineTo(X1 + step, Y1); c.closePath();
     const gf = c.createLinearGradient(0, H * 0.7 + drop, 0, H + drop); gf.addColorStop(0, 'rgb(52,36,33)'); gf.addColorStop(1, 'rgb(8,6,8)');
     c.fillStyle = gf; c.fill();
-    c.strokeStyle = edge(cF); c.lineWidth = 1.5; c.stroke();
+    c.strokeStyle = edge(cF * 0.3); c.lineWidth = 1.2; c.stroke();
     for (let i = 0; i < e.FSP.length; i++) {
       const p = e.FSP[i], xt = (p.c - cam) * U + W / 2; if (xt < -60 || xt > W + 60) continue;
       const yt = fy(xt), d = Math.hypot(xt - L.x, yt - L.y), lit = clamp(1.15 - d / (lr * 1.5)); if (lit <= 0.02) continue;
