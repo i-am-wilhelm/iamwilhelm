@@ -1,0 +1,30 @@
+---
+/**
+ * True Amazons, step V: the bow and the belt. A Scythian bow is two curves
+ * with the grip set back between them and the tips turned away; drawn, the
+ * curves close and the tips come round. The art script redraws the bow
+ * from how far the page's own meter has filled. The page's script still
+ * writes to `#bowstring` and `#bowarrow`, which are kept here, unseen, so
+ * it has what it expects. Beside the bow, the belt with the cup at its
+ * clasp, as Herodotus has it.
+ */
+import { bowShape } from '../../../scripts/scroll-art/amazons/bow';
+const b = bowShape(0);
+---
+<svg class="bowsvg" id="bowsvg" viewBox="0 0 600 190" aria-hidden="true">
+  <g style="display:none"><path id="bowstring" d="M60 60 L300 60 L540 60"/><g id="bowarrow"></g></g>
+  <!-- the bow -->
+  <path id="bowlimbs" d={b.limbs} stroke="#b7843a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="bowgrip" d={b.grip} stroke="#5a3a14" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path id="bowcord" d={b.cord} stroke="#e4ddc8" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <g id="bowshaft"><line x1="150" y1="95" x2="266" y2="95" stroke="#e2b76a" stroke-width="3"/><path d="M270 95 l-14 -6 l0 12 z" fill="#4ea88a"/><path d="M150 95 l-8 -5 M150 95 l-8 5 M156 95 l-8 -5 M156 95 l-8 5" stroke="#e4ddc8" stroke-width="1"/></g>
+  <!-- the belt: the strap, its plaques, the clasp, and the small cup hung from it -->
+  <g class="belt">
+    <path class="ink" pathLength="1" d="M400 70 C440 58 520 58 566 72 C574 76 574 88 566 92 C520 106 440 106 400 94 C392 90 392 74 400 70 Z"/>
+    <path class="ink plaques" pathLength="1" d="M424 68 l0 28 M452 64 l0 36 M480 62 l0 40 M508 63 l0 38 M536 66 l0 32"/>
+    <path class="clasp mass" d="M384 72 L404 72 L404 92 L384 92 Z M389 77 L399 77 L399 87 L389 87 Z" fill-rule="evenodd"/>
+    <path class="ink" pathLength="1" d="M394 92 L394 120"/>
+    <path class="cup mass" d="M380 120 L408 120 C408 138 402 146 394 146 C386 146 380 138 380 120 Z"/>
+    <path class="ink" pathLength="1" d="M382 127 L406 127"/>
+  </g>
+</svg>

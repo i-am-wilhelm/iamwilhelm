@@ -1,7 +1,10 @@
 ---
 /**
- * The Scythian point of True Amazons: a bronze arrowhead whose state
- * (arrow, venom, rust) and verdigris stain are set from outside. The page
+ * The Scythian point of True Amazons: a three-bladed socketed bronze
+ * arrowhead, the trilobate point of the steppe, seen with one blade toward
+ * the viewer and one to each side, the socket running up the middle and out
+ * below, lashed to a shaft painted like an adder. Its state (arrow, venom,
+ * rust) and verdigris stain are set from outside. The page
  * pins one beside the steps and, on phones, hangs a small plate of it above
  * each step's heading in that step's own state.
  *
@@ -23,26 +26,72 @@ interface Props {
   class?: string;
 }
 const { prefix: p, state = 'arrow', stain = 390, id, stainId, class: cls } = Astro.props;
-const shape = 'M150 10 C 170 70, 215 150, 222 240 L 185 262 L 165 250 L 165 330 L 135 330 L 135 250 L 115 262 L 78 240 C 85 150, 130 70, 150 10 Z';
+const shape = 'M150 8 C 166 58, 212 146, 219 226 C 221 244, 214 262, 204 270 L 168 240 L 168 300 L 173 318 L 127 318 L 132 300 L 132 240 L 96 270 C 86 262, 79 244, 81 226 C 88 146, 134 58, 150 8 Z';
+/* the two side blades without the socket, for the bevels */
+const wingL = 'M150 8 C 134 58, 88 146, 81 226 C 79 244, 86 262, 96 270 L 132 240 L 138 120 Z';
+const wingR = 'M150 8 C 166 58, 212 146, 219 226 C 221 244, 214 262, 204 270 L 168 240 L 162 120 Z';
+/* the blade that faces the viewer: a narrow leaf standing off the socket */
+const ridge = 'M150 8 C 156 70, 161 170, 160 246 L 150 258 L 140 246 C 139 170, 144 70, 150 8 Z';
+/* where verdigris takes first: the edges, the barbs, the root of each blade, and pits in the faces */
+const crust = [
+  'M150 8 C 166 58, 212 146, 219 226 C 221 244, 214 262, 204 270 L 168 240 L 168 300 L 173 318 L 127 318 L 132 300 L 132 240 L 96 270 C 86 262, 79 244, 81 226 C 88 146, 134 58, 150 8 Z',
+  'M150 52 C 142 86, 112 160, 103 222 C 101 236, 104 244, 108 248 C 114 240, 124 232, 136 228 C 140 180, 143 110, 150 52 Z',
+  'M150 52 C 158 86, 188 160, 197 222 C 199 236, 196 244, 192 248 C 186 240, 176 232, 164 228 C 160 180, 157 110, 150 52 Z',
+].join(' ');
+const pits = [[118, 196, 9], [186, 176, 7], [128, 150, 5], [176, 214, 8], [112, 228, 6], [168, 132, 4], [140, 100, 3.5], [160, 96, 3], [150, 282, 7], [142, 304, 4]];
 ---
 <svg class:list={['blade', cls]} id={id} data-state={state} viewBox="0 0 300 390" aria-hidden="true">
   <defs>
     <linearGradient id={`${p}bronzeG`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a455"/><stop offset=".55" stop-color="#9c6a2a"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
+    <linearGradient id={`${p}faceG`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5320"/><stop offset=".5" stop-color="#e8bd72"/><stop offset="1" stop-color="#8a5e26"/></linearGradient>
+    <linearGradient id={`${p}shadeG`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
     <linearGradient id={`${p}stainG`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4ea88a"/><stop offset=".6" stop-color="#2f7a66"/><stop offset="1" stop-color="#4ea88a" stop-opacity="0"/></linearGradient>
     <linearGradient id={`${p}glintG`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff5d6" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id={`${p}shaftG`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1d0c"/><stop offset=".45" stop-color="#8a6a34"/><stop offset="1" stop-color="#2a1d0c"/></linearGradient>
     <clipPath id={`${p}bladeClip`}><path d={shape}/></clipPath>
+    <clipPath id={`${p}crustClip`}><path d={crust} clip-rule="evenodd"/>{pits.map(([x, y, r]) => <circle cx={x} cy={y} r={r}/>)}</clipPath>
     <filter id={`${p}grain`}><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .18"/></feComponentTransfer></filter>
+    <filter id={`${p}rough`} x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>
   </defs>
+  <!-- the shaft, painted like an adder: a dark zigzag down the back, a spot in each bay -->
+  <rect x="138" y="312" width="24" height="78" fill={`url(#${p}shaftG)`}/>
+  <path d="M150 322 l7 8 l-14 9 l14 9 l-14 9 l14 9 l-14 9 l7 7" stroke="#17120a" stroke-width="5" stroke-linejoin="miter" fill="none"/>
+  <path d="M150 322 l7 8 l-14 9 l14 9 l-14 9 l14 9 l-14 9 l7 7" stroke="#b7843a" stroke-width="1" stroke-linejoin="miter" fill="none" opacity=".7"/>
+  <g fill="#17120a"><circle cx="143" cy="330" r="1.6"/><circle cx="157" cy="339" r="1.6"/><circle cx="143" cy="348" r="1.6"/><circle cx="157" cy="357" r="1.6"/><circle cx="143" cy="366" r="1.6"/><circle cx="157" cy="375" r="1.6"/></g>
+  <!-- the three blades and the socket: one casting -->
   <path d={shape} fill={`url(#${p}bronzeG)`} stroke="#e4ddc8" stroke-opacity=".25" stroke-width="1"/>
-  <path d="M150 10 L150 250" stroke="#2a1a08" stroke-width="2" opacity=".6"/>
-  <path d="M150 10 C 165 90, 190 170, 196 236" stroke="#f0cf8a" stroke-opacity=".35" stroke-width="1" fill="none"/>
+  <path d={wingR} fill={`url(#${p}shadeG)`}/>
+  <path d={wingL} fill="#fff2cf" opacity=".08"/>
+  <!-- the ground bevel along each cutting edge -->
+  <path d="M150 20 C 136 66, 96 148, 90 226 C 89 240, 93 252, 98 258" stroke="#f0cf8a" stroke-opacity=".4" stroke-width="1.2" fill="none"/>
+  <path d="M150 20 C 164 66, 204 148, 210 226 C 211 240, 207 252, 202 258" stroke="#2a1a08" stroke-opacity=".55" stroke-width="1.2" fill="none"/>
+  <!-- the socket below the blades, its mouth, and the sinew that binds it -->
+  <path d="M132 240 L132 300 L127 318 L173 318 L168 300 L168 240 Z" fill={`url(#${p}faceG)`} opacity=".85"/>
+  <ellipse cx="150" cy="318" rx="23" ry="5" fill="#2a1a08" stroke="#d9a455" stroke-opacity=".6" stroke-width="1"/>
+  <path d="M133 286 L167 282 M133 293 L167 289 M132 300 L168 296" stroke="#e4ddc8" stroke-opacity=".5" stroke-width="1.6" fill="none"/>
+  <!-- the blade toward the viewer -->
+  <path d={ridge} fill={`url(#${p}faceG)`}/>
+  <path d="M150 8 L150 258" stroke="#fff2cf" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M150 8 C 156 70, 161 170, 160 246 L 150 258" stroke="#2a1a08" stroke-opacity=".5" stroke-width="1" fill="none"/>
   <g clip-path={`url(#${p}bladeClip)`}>
     <rect class="venomtint" width="300" height="390" fill="#6b1f4a"/>
-    <rect class="stain" id={stainId} x="0" y={stain} width="300" height="390" fill={`url(#${p}stainG)`} opacity=".92"/>
+    <!-- verdigris comes in from the edges, the barbs and the pits; the faces go last -->
+    <g class="crust" clip-path={`url(#${p}crustClip)`} filter={`url(#${p}rough)`}>
+      <rect class="stain" id={stainId} x="0" y={stain} width="300" height="390" fill={`url(#${p}stainG)`} opacity=".95"/>
+    </g>
+    {stainId
+      ? <g class="stain--wash" opacity=".3"><use href={`#${stainId}`}/></g>
+      : <rect class="stain stain--wash" x="0" y={stain} width="300" height="390" fill={`url(#${p}stainG)`} opacity=".3"/>}
     <rect class="glint" x="0" y="0" width="300" height="60" fill={`url(#${p}glintG)`}/>
-    <rect width="300" height="390" filter={`url(#${p}grain)`}/>
+    <!-- wet: a film on the blades that catches the light in two long runs -->
+    <g class="sheen" fill="none" stroke-linecap="round">
+      <path d="M144 40 C 132 90, 108 160, 100 226" stroke="#f7d9ec" stroke-width="5" opacity=".5"/>
+      <path d="M156 60 C 164 110, 182 170, 190 222" stroke="#f7d9ec" stroke-width="3" opacity=".35"/>
+      <path d="M149 30 L149 236" stroke="#fff" stroke-width="1.6" opacity=".6"/>
+    </g>
+    <rect class="grain" width="300" height="390" filter={`url(#${p}grain)`}/>
   </g>
-  <circle class="drip" cx="150" cy="14" r="5" fill="#6b1f4a"/>
-  <rect x="140" y="330" width="20" height="60" fill="#3b2a12"/>
-  <path d="M140 338 l10 6 l10 -6 M140 352 l10 6 l10 -6 M140 366 l10 6 l10 -6" stroke="#b7843a" stroke-width="2" fill="none"/>
+  <!-- the drip: it gathers on the barb, hangs, and falls -->
+  <path class="bead" d="M96 268 c -5 8, -6 14, 0 17 c 6 -3, 5 -9, 0 -17 Z" fill="#8a2b62"/>
+  <path class="drip" d="M96 270 c -5 9, -7 16, 0 20 c 7 -4, 5 -11, 0 -20 Z" fill="#6b1f4a"/>
 </svg>

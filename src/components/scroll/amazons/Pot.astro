@@ -1,0 +1,40 @@
+---
+/**
+ * True Amazons, step IV: the pot. The page's script still fills `#liquid`;
+ * this draws what goes in and what the days do to it. Vipers hang over the
+ * rim, blood runs from a small jug, dung is heaped up the sides; then the
+ * pot seethes, the watery part rises, and fumes stand off it.
+ * States are classes the art script sets on the svg: has-viper, has-blood,
+ * has-dung, and data-day 0..7.
+ */
+---
+<svg class="pot" id="pot" viewBox="0 0 160 150" style="width:150px;flex:none" aria-hidden="true">
+  <defs><clipPath id="potClip"><path d="M30 40 Q 20 120 80 125 Q 140 120 130 40 Z"/></clipPath></defs>
+  <path class="potbody" d="M30 40 Q 20 120 80 125 Q 140 120 130 40 Z" fill="#1c1f16" stroke="#b7843a" stroke-width="2"/>
+  <g clip-path="url(#potClip)">
+    <rect class="liquid" id="liquid" x="0" y="125" width="160" height="0" fill="#6b1f4a"/>
+    <!-- the watery part, risen on the blood -->
+    <rect class="serum" id="serum" x="0" y="50" width="160" height="0"/>
+    <!-- it works: bubbles through the mass -->
+    <g class="seethe"><circle cx="58" cy="96" r="4"/><circle cx="92" cy="84" r="3"/><circle cx="76" cy="106" r="5"/><circle cx="104" cy="100" r="2.5"/><circle cx="66" cy="78" r="2.5"/><circle cx="84" cy="66" r="3.5"/></g>
+  </g>
+  <ellipse cx="80" cy="40" rx="50" ry="10" fill="#0b0c0a" stroke="#b7843a" stroke-width="2"/>
+  <path d="M20 40 L140 40" stroke="#b7843a" stroke-width="2"/>
+  <!-- the vipers, just whelped, going in over the rim -->
+  <g class="in in-viper">
+    <path class="snake" pathLength="1" d="M48 6 C36 14 58 22 46 32 C40 38 52 44 60 52"/>
+    <path class="snake" pathLength="1" d="M104 2 C118 10 96 20 108 30 C114 36 102 44 96 56"/>
+    <path class="snake snake--young" pathLength="1" d="M76 14 C70 22 84 26 78 36 C76 40 80 46 82 50"/>
+    <path class="head" d="M60 50 l-5 2 l2 6 l6 -3 Z M96 54 l5 1 l-2 6 l-6 -3 Z M82 48 l-3 3 l3 5 l3 -5 Z"/>
+  </g>
+  <!-- the blood, from a small jug -->
+  <g class="in in-blood">
+    <path class="jug" d="M124 4 C136 2 146 10 142 20 C140 26 130 26 126 20 L118 16 Z M142 10 c8 -2 8 10 0 9"/>
+    <path class="pour" pathLength="1" d="M120 16 C108 22 96 32 90 60"/>
+    <circle class="drop" cx="90" cy="64" r="2.4"/>
+  </g>
+  <!-- the dung, heaped round it -->
+  <g class="in in-dung"><path d="M2 132 C10 96 30 86 40 100 C46 84 60 92 58 110 C74 100 96 102 104 112 C108 92 126 88 132 102 C144 94 156 110 158 132 Z"/><path class="fleck" d="M18 118 l5 -2 M34 110 l5 2 M52 120 l6 -1 M90 118 l6 2 M118 108 l5 -1 M138 120 l6 1 M70 126 l5 -2"/></g>
+  <!-- what stands off it by the end -->
+  <g class="fumes"><path pathLength="1" d="M60 30 C52 20 68 14 60 2"/><path pathLength="1" d="M82 28 C90 18 74 10 84 -2"/><path pathLength="1" d="M102 30 C110 22 96 14 104 4"/></g>
+</svg>

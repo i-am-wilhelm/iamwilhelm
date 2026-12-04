@@ -46,17 +46,17 @@ before. One PR and one preview per page.
 
 ## 3. True Amazons (`art/03-true-amazons`)
 
-- [ ] Arrowhead: model the three-bladed socketed bronze point in `ScythianBlade.astro`, with layered states: a wet venom sheen with a drip, verdigris creeping in from the edges, adder-pattern paint on the shaft (step VIII describes it).
-- [ ] Step II, the law: the archer mounted, recurve bow, trousers, pointed cap, in vase-painting silhouette. Each enemy falls when struck.
-- [ ] Step II: a map of the Thermodon, the drift across the Black Sea, and the Maeotian marsh.
-- [ ] Step III: a kurgan in section (mound, chamber, burial with bow and quiver), opened by the existing "Open the mounds" button.
-- [ ] Step IV, the recipe: vipers, blood and dung visibly going into the pot, and the contents changing over the days of the counter.
-- [ ] Step V, the test: a double-curved Scythian bow that bends as it is strung, and the belt beside it.
-- [ ] Step V: Echidna, half nymph, half speckled snake, in her cave.
-- [ ] Step VI, the hearth: an infant in the embers with flame tongues by night, an anointing hand by day, a figure in the doorway for the interruption.
-- [ ] Step VII: Medusa's head with the left and right veins running down to the two vials.
-- [ ] Step VII: the patient as a human figure in the step II silhouette style.
-- [ ] Step VIII, the portrait: individual strands that take the dye root to tip as the slider moves, iodine-dark through bruise-purple to rust-green.
+- [x] Arrowhead: model the three-bladed socketed bronze point in `ScythianBlade.astro`, with layered states: a wet venom sheen with a drip, verdigris creeping in from the edges, adder-pattern paint on the shaft (step VIII describes it). (`ad4668a`)
+- [x] Step II, the law: the archer mounted, recurve bow, trousers, pointed cap, in vase-painting silhouette. Each enemy falls when struck. (`3a7ab2b`)
+- [x] Step II: a map of the Thermodon, the drift across the Black Sea, and the Maeotian marsh. (`b542d95`)
+- [x] Step III: a kurgan in section (mound, chamber, burial with bow and quiver), opened by the existing "Open the mounds" button. (`ff482e6`)
+- [x] Step IV, the recipe: vipers, blood and dung visibly going into the pot, and the contents changing over the days of the counter. (`296640d`)
+- [x] Step V, the test: a double-curved Scythian bow that bends as it is strung, and the belt beside it. (`7006c94`)
+- [x] Step V: Echidna, half nymph, half speckled snake, in her cave. (`c351c9f`)
+- [x] Step VI, the hearth: an infant in the embers with flame tongues by night, an anointing hand by day, a figure in the doorway for the interruption. (`43ee225`)
+- [x] Step VII: Medusa's head with the left and right veins running down to the two vials. (`79276f3`)
+- [x] Step VII: the patient as a human figure in the step II silhouette style. (`3e0b561`)
+- [x] Step VIII, the portrait: individual strands that take the dye root to tip as the slider moves, iodine-dark through bruise-purple to rust-green. (`c4c9e8f`)
 
 ## 4. The Only Sighted One (`art/04-only-sighted-one`)
 

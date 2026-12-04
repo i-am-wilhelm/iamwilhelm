@@ -1,0 +1,73 @@
+---
+/**
+ * True Amazons, step II: the figures of the law. A mounted archer in the
+ * manner of vase painting (trousers, pointed cap, the double-curved bow
+ * drawn to the chest, the horse at a flying gallop) and three men of the
+ * enemy on foot behind their shields. Flat silhouettes with a few incised
+ * lines; no faces. The page's script still owns the game: it reads each
+ * enemy's translate and adds `.down` when the arrow lands.
+ */
+const enemies = [
+  { x: 220, label: 'Enemy one' },
+  { x: 345, label: 'Enemy two' },
+  { x: 470, label: 'Enemy three' },
+];
+const bone = '#e4ddc8', ink = '#0b0c0a';
+---
+<!-- archer -->
+<g class="rider" transform="translate(58,104)">
+  <g class="horse" fill={bone}>
+    <!-- far legs, a shade back -->
+    <path d="M18 20 L26 34 L37 40 L35 44 L22 39 L12 24 Z M-28 22 L-36 34 L-50 38 L-52 34 L-41 30 L-36 18 Z" opacity=".6"/>
+    <path d="M-40 2 C-30 -6 -8 -5 6 -4 C13 -8 19 -16 24 -26 C26 -31 30 -35 35 -37 L36 -44 L40 -37 C46 -34 52 -26 56 -18 C57 -14 53 -11 49 -13 C45 -16 41 -18 38 -15 C35 -8 31 2 28 9 C28 14 30 18 34 22 L46 28 L52 34 L49 38 L40 33 L28 28 C22 28 16 27 10 26 C0 28 -12 28 -22 25 L-32 32 L-44 44 L-50 42 L-42 30 L-38 20 C-42 14 -43 8 -40 2 Z"/>
+    <path d="M-40 4 C-52 0 -62 6 -72 0 C-64 12 -54 14 -42 10 Z"/>
+    <!-- mane, cut short and upright, as the Scythians kept it -->
+    <path d="M10 -6 L12 -11 L15 -9 L18 -15 L20 -13 L23 -21 L25 -18 L28 -28" fill="none" stroke={bone} stroke-width="2" stroke-linejoin="round"/>
+    <path d="M48 -24 l2 2 M26 -6 C22 2 20 10 22 18 M-30 2 C-34 10 -34 18 -30 24" fill="none" stroke={ink} stroke-width="1"/>
+  </g>
+  <g class="archer">
+    <!-- the leg in trousers, the pointed boot -->
+    <path d="M-12 -12 C-4 -14 6 -8 10 2 L7 20 L14 23 L13 26 L1 25 L2 6 C-2 0 -10 -2 -14 -4 Z" fill={bone}/>
+    <path d="M-8 -8 l4 4 l-4 3 l5 3 M4 2 l-4 3 l5 3 l-4 3 l4 3" fill="none" stroke={ink} stroke-width="1"/>
+    <!-- the tunic, belted; the quiver and bow case at the hip -->
+    <path d="M-15 -4 C-18 -18 -15 -32 -9 -40 L1 -40 C4 -30 3 -16 -2 -4 Z" fill={bone}/>
+    <path d="M-16 -14 L1 -12" stroke={ink} stroke-width="1.2"/>
+    <path d="M-20 -18 L-12 -16 L-16 2 L-24 0 Z" fill="#b7843a"/>
+    <!-- the head, and the cap with its peak fallen forward -->
+    <circle cx="-3" cy="-46" r="5.5" fill={bone}/>
+    <path d="M-10 -45 C-11 -54 -5 -60 3 -58 C7 -57 9 -54 8 -51 C5 -53 2 -52 2 -49 L-9 -49 C-12 -44 -13 -40 -11 -37 C-14 -39 -13 -43 -10 -45 Z" fill={bone}/>
+    <!-- the bow arm straight out, the string hand back at the chest -->
+    <path d="M-6 -38 L22 -34 L22 -30 L-6 -32 Z" fill={bone}/>
+    <path d="M-8 -37 L-18 -30 L-4 -28 L0 -32 L-10 -33 Z" fill={bone}/>
+    <!-- the Scythian bow: two curves and a set-back grip, the tips turned away -->
+    <path d="M16 -60 C22 -62 24 -56 21 -52 C27 -46 27 -38 22 -32 C27 -26 27 -18 21 -12 C24 -8 22 -2 16 -4" fill="none" stroke="#b7843a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M16 -60 L-2 -31 L16 -4" fill="none" stroke="#9a9480" stroke-width="1"/>
+    <path d="M-2 -31 L30 -32" stroke="#e2b76a" stroke-width="2"/>
+  </g>
+</g>
+<!-- arrow in flight -->
+<g class="arrowfly" id="arrowfly"><line x1="0" y1="0" x2="46" y2="0" stroke="#e2b76a" stroke-width="3"/><path d="M46 0 l-10 -5 l0 10 z" fill="#4ea88a"/><path d="M0 0 l-7 -4 M0 0 l-7 4 M5 0 l-7 -4 M5 0 l-7 4" stroke="#e4ddc8" stroke-width="1"/></g>
+<!-- enemies -->
+{enemies.map((e, i) => (
+  <g class="enemy" data-i={i} transform={`translate(${e.x},150)`} tabindex="0" role="button" aria-label={e.label}>
+    <g class="fall">
+    <!-- the spear, upright -->
+    <path d="M14 20 L14 -82" stroke="#9a9480" stroke-width="2"/>
+    <path class="body" d="M14 -92 L17 -82 L11 -82 Z" fill="#9a9480"/>
+    <!-- greaved legs, the kilt, the corslet -->
+    <path class="body" d="M-8 -10 L-1 -10 L-2 16 L-9 20 L-12 20 L-8 14 Z M2 -10 L9 -10 L9 16 L13 20 L4 20 L3 14 Z" fill="#9a9480"/>
+    <path class="body" d="M-10 -22 L10 -22 L12 -8 L-12 -8 Z" fill="#9a9480"/>
+    <path class="body" d="M-9 -48 L9 -48 L8 -22 L-8 -22 Z" fill="#9a9480"/>
+    <!-- the helmet, with its crest -->
+    <path class="body" d="M-8 -52 C-9 -62 -4 -67 2 -67 C7 -67 10 -62 9 -54 L9 -50 L4 -50 L3 -56 L-2 -56 L-3 -50 Z" fill="#9a9480"/>
+    <path class="body" d="M-10 -66 C-6 -78 8 -80 14 -66 L11 -64 C7 -72 -3 -72 -7 -64 Z" fill="#9a9480"/>
+    <!-- the round shield, held to the front -->
+    <circle class="body" cx="-10" cy="-32" r="15" fill="#9a9480"/>
+    <circle cx="-10" cy="-32" r="15" fill="none" stroke={ink} stroke-width="1.5"/>
+    <circle cx="-10" cy="-32" r="10.5" fill="none" stroke={ink} stroke-width="1"/>
+    <circle cx="-10" cy="-32" r="4" fill="#6b1f4a"/>
+    <!-- the arrow that finds him -->
+    <g class="hit"><path d="M-40 -40 L-12 -36" stroke="#e2b76a" stroke-width="2.5"/><path d="M-40 -40 l-6 -4 M-40 -40 l-7 2 M-36 -39.5 l-6 -4 M-36 -39.5 l-7 2" stroke="#e4ddc8" stroke-width="1"/></g>
+    </g>
+  </g>
+))}
