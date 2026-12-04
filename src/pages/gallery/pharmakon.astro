@@ -562,6 +562,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 <noscript><style is:inline>.veilw { filter: none !important; } .facing .spine { height: 3.2em; }</style></noscript>
 
 <script>
+  import { nave } from '../../scripts/scroll-art/pharmakon/nave';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -694,20 +695,27 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     ctx.fillStyle = rgb(mix(col, [255, 255, 255], 0.55), a); ctx.beginPath(); ctx.arc(x, y - size * 0.3, size * 0.55 * f, 0, 6.28); ctx.fill();
   }
 
-  let running = true;
+  // One loop, one handle: a frame is booked in place of any already booked, never beside it.
+  let running = true, raf = 0;
+  const book = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
-    if (running && engaged) { lastT = 0; requestAnimationFrame(frame); }
+    if (running && engaged) { lastT = 0; book(); }
   });
 
   function frame(t: number) {
     if (!running) return;
-    const dt = lastT ? Math.min(50, t - lastT) : 16; lastT = t;
+    // The next frame is booked before this one is drawn, and a draw call that throws costs one frame, never the loop.
+    if (engaged) book();
+    try {
+    const dt = lastT ? Math.max(0, Math.min(50, t - lastT)) : 16; lastT = t;
     for (const k in target) {
       const key = k as keyof State;
       cur[key] = reduce ? target[key] : lerp(cur[key], target[key], 0.028);
     }
     const sm = reduce ? 0 : 1;
+    // What the drawings beside this page are handed, once a frame.
+    const K = nave(ctx, W, H, t, cur);
 
     // The nave: purple-biased night, darker toward the floor.
     const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -814,8 +822,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       vg.addColorStop(0, rgb([12, 8, 24], 0)); vg.addColorStop(0.5, rgb([12, 8, 24], va * 0.6)); vg.addColorStop(1, rgb([12, 8, 24], va));
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     }
-
-    if (engaged) requestAnimationFrame(frame);
+    } catch (e) { try { ctx.reset(); } catch (e2) {} ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   }
 
   // The scene paints once at load and comes alive on the first sign of a
@@ -827,8 +834,8 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     engaged = true;
     ENGAGE.forEach((ev) => removeEventListener(ev, engage));
     lastT = 0;
-    requestAnimationFrame(frame);
+    book();
   }
   ENGAGE.forEach((ev) => addEventListener(ev, engage, { passive: true }));
-  requestAnimationFrame(frame);
+  book();
 </script>
