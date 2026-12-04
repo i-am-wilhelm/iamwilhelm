@@ -568,6 +568,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawVeil } from '../../scripts/scroll-art/pharmakon/veil';
   import { fire } from '../../scripts/scroll-art/pharmakon/fires';
   import { drawPool } from '../../scripts/scroll-art/pharmakon/pool';
+  import { drawZodiac } from '../../scripts/scroll-art/pharmakon/zodiac';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -727,6 +728,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       ctx.fillStyle = rgb(MOON, 0.25 + 0.6 * tw * sa);
       ctx.fillRect(s.x * W, s.y * H, s.r, s.r);
     }
+    drawZodiac(K);
 
     // The full moon, split down the spine.
     // On a phone it stands small in the top corner, its disc at half strength, so it clears the verse.
