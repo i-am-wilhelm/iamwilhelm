@@ -50,18 +50,19 @@ function walls(S: Stage) {
     const X = (v: number) => (sd < 0 ? v : W - v), pts: Pt[] = [];
     for (let y = -20; y <= H + 20; y += S.phone ? 14 : 10) pts.push([X(edge(y)), y]);
     const p = new Path2D(); p.moveTo(X(-2), -20); for (const q of pts) p.lineTo(q[0], q[1]); p.lineTo(X(-2), H + 20); p.closePath();
-    c.fillStyle = lin(c, X(0), 0, X(far), 0, [[0, 'rgba(10,15,21,.94)'], [1, 'rgba(36,47,60,.94)']]); c.fill(p);
-    c.save(); c.clip(p);
-    /* the beds of the rock, running back into it */
+    /* a flat mass, a paler band just inside its face, the beds running back into it: nothing here is clipped or graded, so a frame of rock is cheap */
+    c.fillStyle = 'rgba(19,26,35,.94)'; c.fill(p);
+    c.strokeStyle = 'rgba(52,66,82,.5)'; c.lineWidth = S.phone ? 8 : 30; c.lineJoin = 'round'; c.beginPath();
+    const inset = S.phone ? 5 : 17;
+    pts.forEach((q, i) => { const e = Math.abs(q[0] - X(0)); if (e > inset * 2.2) { if (i && Math.abs(pts[i - 1][0] - X(0)) > inset * 2.2) c.lineTo(q[0] + sd * inset, q[1]); else c.moveTo(q[0] + sd * inset, q[1]); } });
+    c.stroke();
     c.strokeStyle = col('120,140,160', 0.2); c.lineWidth = 1; c.beginPath();
     const i0 = Math.floor(sy / 44) - 1, i1 = i0 + Math.ceil(H / 44) + 3;
-    for (let i = i0; i <= i1; i++) { const y = i * 44 + hash(i * (sd < 0 ? 1.7 : 2.9)) * 30 - sy, tilt = (hash(i * 3.3) - 0.5) * 30; c.moveTo(X(-2), y + tilt); c.lineTo(X(far), y - tilt * 0.4); }
+    for (let i = i0; i <= i1; i++) { const y = i * 44 + hash(i * (sd < 0 ? 1.7 : 2.9)) * 30 - sy, tilt = (hash(i * 3.3) - 0.5) * 30, e = edge(y) - 6; if (e > 12) { c.moveTo(X(-2), y + tilt); c.lineTo(X(e), y + tilt - (tilt * 1.4 * e) / far); } }
     c.stroke();
-    /* what the lamp and the reader's light fall on */
-    if (S.lamp.a > 0) glow(c, S.lamp.x, S.lamp.y, S.lamp.r * 1.2, '190,220,240', 0.22 * S.lamp.a);
-    for (const tp of S.taps) glow(c, tp.x, tp.y, 300, '150,214,255', 0.2 * Math.max(0, 1 - tp.age / 4.2));
-    c.restore();
-    c.strokeStyle = col('150,172,192', 0.5); c.lineWidth = 1.2; c.lineJoin = 'round'; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke();
+    /* what the reader's light falls on */
+    if (S.taps.length) { c.save(); c.clip(p); for (const tp of S.taps) glow(c, tp.x, tp.y, 300, '150,214,255', 0.2 * Math.max(0, 1 - tp.age / 4.2)); c.restore(); }
+    c.strokeStyle = col('150,172,192', 0.5); c.lineWidth = 1.2; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke();
   }
 }
 
@@ -388,11 +389,15 @@ function trieste(S: Stage) {
   const L = S.phone ? W * 0.9 : Math.min(W * 0.6, 880), floor = b.y + b.h - H * 0.02;
   const drop = (1 - smooth(seg(p, 0.08, 0.9))) * H * 0.8, land = smooth(seg(p, 0.78, 1));
   const cx = W / 2 + L * 0.03 + Math.sin(t * 0.3) * 3, cy = floor - L * 0.215 - drop + Math.sin(t * 0.5) * 2 * (1 - land);
-  /* the floor of the trench: a pale ooze, lit where the lamp falls */
-  c.fillStyle = lin(c, 0, floor - 6, 0, floor + H * 0.22, [[0, col('128,136,130', 0)], [0.1, col('128,136,130', 0.34)], [1, col('128,136,130', 0)]]); c.fillRect(0, floor - 6, W, H * 0.23);
-  c.strokeStyle = col('190,200,196', 0.3); c.lineWidth = 1; c.beginPath();
-  for (let i = 0; i < 26; i++) { const rx = hash(i * 3.7) * W, ry = floor + 8 + hash(i * 5.1) * H * 0.1, rw = 14 + hash(i) * 40; c.moveTo(rx - rw, ry); c.quadraticCurveTo(rx, ry - 3, rx + rw, ry); }
-  c.stroke();
+  /* the floor of the trench: a pale ooze, painted once */
+  c.save(); c.translate(0, Math.round(floor));
+  cache(c, 'sea-ooze', W + 'x' + H, [0, -6, W, H * 0.23 + 6], (k) => {
+    k.fillStyle = lin(k, 0, -6, 0, H * 0.22, [[0, col('128,136,130', 0)], [0.1, col('128,136,130', 0.34)], [1, col('128,136,130', 0)]]); k.fillRect(0, -6, W, H * 0.23);
+    k.strokeStyle = col('190,200,196', 0.3); k.lineWidth = 1; k.beginPath();
+    for (let i = 0; i < 26; i++) { const rx = hash(i * 3.7) * W, ry = 8 + hash(i * 5.1) * H * 0.1, rw = 14 + hash(i) * 40; k.moveTo(rx - rw, ry); k.quadraticCurveTo(rx, ry - 3, rx + rw, ry); }
+    k.stroke();
+  });
+  c.restore();
   const near = clamp01(1 - drop / (H * 0.6)), lx = cx - L * 0.19, ly = cy + L * 0.07, fx = cx - L * 0.36;
   /* the beam, and its pool on the ooze */
   if (floor > ly) { const q = Math.min(1, (L * 0.42) / (floor - ly)), ex = lerp(lx, fx, q), ey = lerp(ly, floor + 4, q); c.fillStyle = lin(c, lx, ly, ex, ey, [[0, col('214,240,255', 0.34)], [1, col('214,240,255', q < 1 ? 0 : 0.05)]]); c.beginPath(); c.moveTo(lx, ly); c.lineTo(ex - L * 0.13 * q, ey); c.lineTo(ex + L * 0.11 * q, ey); c.closePath(); c.fill(); }
@@ -404,7 +409,7 @@ function trieste(S: Stage) {
   glow(c, -L * 0.19, L * 0.066, L * 0.05, '226,246,255', 0.8);
   c.restore();
   /* the silt she raises, which hung there the whole twenty minutes */
-  for (let i = 0; i < (S.phone ? 9 : 16); i++) {
+  for (let i = 0; i < (S.phone ? 6 : 10); i++) {
     const sx = cx - L * 0.04 + (hash(i * 2.3) - 0.5) * L * 0.8, rise = land * (8 + hash(i * 4.1) * L * 0.09) + Math.sin(t * 0.4 + i) * 3;
     glow(c, sx, floor - rise, (0.04 + hash(i * 6.7) * 0.07) * L * (0.4 + 0.6 * land), '176,182,172', 0.2 * land);
   }

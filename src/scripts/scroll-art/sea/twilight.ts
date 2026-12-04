@@ -19,7 +19,7 @@
  * the dark as the first light made down here.
  */
 import { TAU, clamp01, hash, lerp, line, memo, seg, smooth, stroke } from '../kit';
-import { BIO, boxOf, col, curve, glow, hull, lin, mark, markEl, plate, poly, reach, seen, spine, spot, topOf } from './stage';
+import { BIO, boxOf, col, curve, glow, hull, lin, mark, markEl, plate, poly, reach, seen, spine, spot, thin, topOf } from './stage';
 import type { Pt, Stage } from './stage';
 import { bump } from './mount';
 import type { Part } from './mount';
@@ -131,9 +131,10 @@ function migration(S: Stage) {
     const x = hash(i * 1.37) * (W + 60) - 30 + Math.sin(t * 0.5 + i) * 6, y = cy + (hash(i * 4.9) + hash(i * 2.3) - 1) * thick * 0.72 + Math.sin(t * 0.7 + i * 1.3) * 5;
     if (y < -20 || y > H + 20) continue;
     const l = 5 + hash(i * 6.1) * 9, an = pitch + (hash(i * 8.7) - 0.5) * 0.5;
-    c.strokeStyle = col('92,150,176', 0.4 * strength); c.lineWidth = 1.6;
+    const th = thin(S, x);
+    c.strokeStyle = col('92,150,176', 0.4 * strength * th); c.lineWidth = 1.6;
     c.beginPath(); c.moveTo(x - Math.cos(an) * l, y - Math.sin(an) * l * -1); c.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l * -1); c.stroke();
-    if (i % 2) lamp(c, x, y + 2, 1.1, 0.5 * strength * (0.6 + 0.4 * Math.sin(t * 2 + i)));
+    if (i % 2) lamp(c, x, y + 2, 1.1, 0.5 * strength * th * (0.6 + 0.4 * Math.sin(t * 2 + i)));
   }
   /* the near ones, drawn whole */
   const nn = S.phone ? 10 : 24;
@@ -145,7 +146,7 @@ function migration(S: Stage) {
     if (y < -90 || y > H + 90) continue;
     const L = (kind === 1 ? 62 : kind === 2 ? 112 : 112) * (0.62 + 0.6 * depthK) * (S.phone ? 0.62 : 1);
     const left = i % 2 ? 1 : -1;
-    c.save(); c.translate(x, y); c.globalAlpha = strength * (0.55 + 0.45 * depthK);
+    c.save(); c.translate(x, y); c.globalAlpha = strength * thin(S, x) * (0.55 + 0.45 * depthK);
     /* the animal looks along -x: turn that to up, or down, and lean it a little */
     c.scale(left, 1); c.rotate(Math.PI / 2 * (pitch > 0 ? -1 : 1) * Math.min(1, Math.abs(pitch) * 0.86) + (hash(i * 7.3) - 0.5) * 0.5);
     if (kind === 0) lanternfish(c, L, t, i, near); else if (kind === 1) krill(c, L, t, i, near); else { c.rotate(0); squid(c, L, t, i, near); }

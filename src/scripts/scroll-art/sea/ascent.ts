@@ -14,7 +14,7 @@
  * the sea from above again: a level horizon, the sun coming over it, the
  * Twins going out in the light, and the diver's head in the swell.
  */
-import { TAU, clamp01, hash, lerp, noise, seg, smooth } from '../kit';
+import { TAU, cache, clamp01, hash, lerp, noise, seg, smooth } from '../kit';
 import { flame } from '../flame';
 import { constellation } from '../constellation';
 import { boxOf, col, curve, glow, limb, lin, markEl, plate, poly, seen } from './stage';
@@ -166,10 +166,13 @@ function goldWindow(S: Stage, a: number, g: number) {
   const { c, W, H, t } = S;
   const base = Math.min(W * (S.phone ? 0.6 : 0.36), H * 0.66), rx = base * (1 + 3.4 * g * g), ry = rx * lerp(0.4, 0.9, g);
   const cx = W / 2, cy = lerp(H * 0.17, H * 0.4, g);
-  c.save(); c.translate(cx, cy); c.scale(1, ry / rx);
-  const ring = c.createRadialGradient(0, 0, rx * 0.96, 0, 0, rx * 2.2);
-  ring.addColorStop(0, col('30,16,10', 0.6 * a * (1 - g))); ring.addColorStop(0.35, col('30,16,10', 0.24 * a * (1 - g))); ring.addColorStop(1, col('30,16,10', 0));
-  c.fillStyle = ring; c.beginPath(); c.arc(0, 0, rx * 2.2, 0, TAU); c.fill();
+  const paint = (c: CanvasRenderingContext2D, a: number, t: number) => {
+  c.save(); c.scale(1, ry / rx);
+  if (g < 0.5) {
+    const ring = c.createRadialGradient(0, 0, rx * 0.96, 0, 0, rx * 1.7);
+    ring.addColorStop(0, col('30,16,10', 0.6 * a * (1 - 2 * g))); ring.addColorStop(0.4, col('30,16,10', 0.22 * a * (1 - 2 * g))); ring.addColorStop(1, col('30,16,10', 0));
+    c.fillStyle = ring; c.beginPath(); c.arc(0, 0, rx * 1.7, 0, TAU); c.fill();
+  }
   const rim = new Path2D();
   for (let i = 0; i <= 72; i++) { const th = (i / 72) * TAU, r = rx * (1 + 0.022 * Math.sin(th * 7 + t * 1.1) + 0.014 * Math.sin(th * 13 - t * 1.7)); if (i) rim.lineTo(Math.cos(th) * r, Math.sin(th) * r); else rim.moveTo(Math.cos(th) * r, Math.sin(th) * r); }
   rim.closePath();
@@ -177,14 +180,21 @@ function goldWindow(S: Stage, a: number, g: number) {
   const sky = c.createLinearGradient(0, -rx, 0, rx);
   sky.addColorStop(0, col('44,50,92', 0.9 * a)); sky.addColorStop(lerp(0.4, 0.12, g), col('132,104,124', 0.9 * a)); sky.addColorStop(lerp(0.72, 0.3, g), col('240,190,124', 0.94 * a)); sky.addColorStop(1, col('255,238,200', 0.98 * a));
   c.fillStyle = sky; c.fill(rim);
-  c.save(); c.clip(rim);
-  c.strokeStyle = col('255,250,230', 0.3 * a); c.lineWidth = 2;
+  /* the swell from underneath: each seam stops short of the rim, so nothing needs clipping */
+  c.strokeStyle = col('255,250,230', 0.3 * a); c.lineWidth = 2; c.beginPath();
   for (let i = 0; i < 9; i++) {
-    const yy = -rx + (i + 0.5) * rx * 0.24 + Math.sin(t * 0.5 + i) * rx * 0.03;
-    c.beginPath(); for (let k = 0; k <= 48; k++) { const x = -rx + (k / 24) * rx, y2 = yy + Math.sin((k / 48) * 9 + i * 2.1 + t * 0.7) * rx * 0.05; if (k) c.lineTo(x, y2); else c.moveTo(x, y2); } c.stroke();
+    const yy = -rx + (i + 0.5) * rx * 0.22 + Math.sin(t * 0.5 + i) * rx * 0.03, half = rx * 0.95 * Math.sqrt(Math.max(0, 1 - (yy * yy) / (rx * rx)));
+    if (half < rx * 0.2) continue;
+    for (let k = 0; k <= 32; k++) { const x = -half + (k / 16) * half, y2 = yy + Math.sin((k / 32) * 9 + i * 2.1 + t * 0.7) * rx * 0.04 * Math.sin((k / 32) * Math.PI); if (k) c.lineTo(x, y2); else c.moveTo(x, y2); }
   }
+  c.stroke();
+  if (g < 0.98) { c.strokeStyle = col('255,244,214', 0.85 * a * (1 - g)); c.lineWidth = 2.2; c.stroke(rim); }
   c.restore();
-  c.strokeStyle = col('255,244,214', 0.85 * a * (1 - g)); c.lineWidth = 2.2; c.stroke(rim);
+  };
+  /* while it only stands overhead it is one picture, painted once; it is drawn live when it opens */
+  c.save();
+  if (g < 0.003) { c.translate(Math.round(cx), Math.round(cy)); c.globalAlpha = a; cache(c, 'sea-gold', String(Math.round(rx)), [-rx * 1.72, -ry * 1.72, rx * 3.44, ry * 3.44], (k) => paint(k, 1, 0)); }
+  else { c.translate(cx, cy); paint(c, a, t); }
   c.restore();
   /* the Twins, still out, high in the window where the sky is darkest */
   constellation(c, 'gemini', cx - rx * 0.3, cy - ry * 0.86, rx * 0.6, ry * 0.42, 1, { rgb: GEM, a: a * 0.9 * (1 - g), t: S.still ? 0 : t, lines: 0.4 });
@@ -208,23 +218,31 @@ function dawn(S: Stage) {
   const wave = (x: number) => wy + Math.sin(x * 0.021 + t * 2.1) * 7 + Math.sin(x * 0.0063 - t * 1.2) * 13;
   const bottom = b.y + b.h, hz = bottom - H * 0.33, seaH = bottom - hz, top = -20;
   c.save();
-  /* only what is above the waterline, which is going down past the eye */
-  c.beginPath(); c.moveTo(0, top); c.lineTo(W, top);
-  for (let x = W; x >= 0; x -= 12) c.lineTo(x, Math.max(top, wave(x)));
-  c.lineTo(0, Math.max(top, wave(0))); c.closePath(); c.clip();
+  /* only what is above the waterline, which is going down past the eye; once it is off the foot of the screen there is nothing to cut */
+  if (wy < H + 24) {
+    c.beginPath(); c.moveTo(0, top); c.lineTo(W, top);
+    for (let x = W; x >= 0; x -= 12) c.lineTo(x, Math.max(top, wave(x)));
+    c.lineTo(0, Math.max(top, wave(0))); c.closePath(); c.clip();
+  }
 
   /* the sky before sunrise, the Twins going out in it */
-  c.fillStyle = lin(c, 0, hz - H * 0.82, 0, hz, [[0, 'rgb(46,56,96)'], [0.45, 'rgb(128,108,132)'], [0.8, 'rgb(232,176,124)'], [1, 'rgb(255,226,168)']]); c.fillRect(0, top, W, hz - top + 1);
+  const sr = Math.min(H * 0.075, W * 0.12), sx = W * 0.5, hzi = Math.round(hz);
+  if (hzi - H * 0.82 > top) { c.fillStyle = 'rgb(46,56,96)'; c.fillRect(0, top, W, hzi - H * 0.82 - top + 2); }
+  c.save(); c.translate(0, hzi);
+  /* the sky, and the sea from above going off to a level horizon and thinning into the page at the foot: one picture */
+  cache(c, 'sea-dawn-sky', `${W}x${H}`, [0, -H * 0.82, W, H * 0.82 + Math.ceil(seaH)], (k) => {
+    k.fillStyle = lin(k, 0, -H * 0.82, 0, 0, [[0, 'rgb(46,56,96)'], [0.45, 'rgb(128,108,132)'], [0.8, 'rgb(232,176,124)'], [1, 'rgb(255,226,168)']]); k.fillRect(0, -H * 0.82, W, H * 0.82);
+    glow(k, sx, 0, sr * 7, '255,214,150', 0.5);
+    k.fillStyle = lin(k, 0, 0, 0, seaH, [[0, 'rgb(206,150,92)'], [0.3, 'rgb(218,170,108)'], [1, 'rgba(228,196,140,0)']]); k.fillRect(0, 0, W, seaH);
+    k.strokeStyle = 'rgba(96,56,26,.6)'; k.lineWidth = 1; k.beginPath(); k.moveTo(0, 0); k.lineTo(W, 0); k.stroke();
+  });
+  c.restore();
   const gw = S.phone ? W * 0.56 : Math.min(W * 0.26, 380);
   constellation(c, 'gemini', S.phone ? W * 0.06 : W * 0.1, H * 0.05, gw, H * 0.2, 1, { rgb: GEM, a: 0.95 * (1 - smooth(seg(p, 0.7, 0.98))), t: S.still ? 0 : t, lines: 0.45, w: 0.9 });
   /* the sun coming over the edge of the sea */
-  const sr = Math.min(H * 0.075, W * 0.12), sx = W * 0.5, sy = hz + sr * (0.7 - 1.0 * smooth(seg(p, 0.55, 1)));
-  glow(c, sx, hz, sr * 7, '255,214,150', 0.5);
+  const sy = hz + sr * (0.7 - 1.0 * smooth(seg(p, 0.55, 1)));
   c.save(); c.beginPath(); c.rect(0, top, W, hz - top); c.clip(); c.fillStyle = 'rgb(255,248,226)'; c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill(); c.restore();
 
-  /* the sea from above, going off to a level horizon; it thins into the page at the foot */
-  c.fillStyle = lin(c, 0, hz, 0, bottom, [[0, 'rgb(206,150,92)'], [0.3, 'rgb(218,170,108)'], [1, 'rgba(228,196,140,0)']]); c.fillRect(0, hz, W, seaH);
-  c.strokeStyle = 'rgba(96,56,26,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, hz); c.lineTo(W, hz); c.stroke();
   const rows = S.phone ? 13 : 17;
   for (let i = 1; i < rows; i++) {
     const f = i / rows, y = hz + f * f * seaH, amp = 1 + f * 5, fade = 1 - smooth(seg(f, 0.7, 1));
@@ -271,7 +289,8 @@ export const ascent: Part = {
   },
   back(S) {
     const a = windowAlpha(S);
-    if (a > 0.01) goldWindow(S, a * 0.6 * (1 - clear(S)), 0);
+    const k = a * 0.6 * (1 - clear(S));
+    if (k > 0.01) { S.drew = true; goldWindow(S, k, 0); }
   },
   front(S) {
     cave(S);

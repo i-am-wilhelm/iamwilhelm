@@ -4,7 +4,7 @@
  * down the water, and the six meme cards of the feed ride the swell as
  * flotsam, each lying flat on the water with its broken reflection under it.
  */
-import { TAU, clamp01, hash, lerp, memo, noise } from '../kit';
+import { TAU, cache, clamp01, hash, lerp, memo, noise } from '../kit';
 import { INK, boxOf, col, glow, lin, markEl, seen } from './stage';
 import type { Stage } from './stage';
 import type { Part } from './mount';
@@ -52,8 +52,11 @@ function front(S: Stage) {
   const { c, W, t } = S, Hc = b.h, soft = S.phone ? 0.62 : 1;
   const hor = Hc * (S.phone ? 0.058 : 0.105);
   const sunX = S.phone ? W * 0.72 : (S.colR + W) / 2 + 20;
-  c.translate(0, b.y);
+  c.translate(0, Math.round(b.y));
+  const spread = (f: number) => lerp(10, S.phone ? 150 : 250, f);
 
+  /* what does not move is painted once: the sky, the far water, the sun, the band under it */
+  cache(c, 'sea-cover', `${W}x${Math.round(Hc)}`, [0, 0, W, Hc], (c) => {
   /* the sky to the horizon, the far water under it */
   c.fillStyle = lin(c, 0, 0, 0, hor, [[0, 'rgba(150,188,204,.34)'], [1, 'rgba(255,240,214,.5)']]); c.fillRect(0, 0, W, hor);
   c.fillStyle = lin(c, 0, hor, 0, Hc, [[0, 'rgba(46,104,130,.42)'], [0.06, 'rgba(70,128,150,.2)'], [0.35, 'rgba(70,128,150,.1)'], [0.8, 'rgba(60,118,140,.17)'], [1, 'rgba(60,118,140,0)']]);
@@ -62,6 +65,17 @@ function front(S: Stage) {
   glow(c, sunX, hor - Hc * 0.035, Hc * 0.26, '255,226,170', 0.6);
   c.fillStyle = 'rgba(255,252,240,.96)'; c.beginPath(); c.arc(sunX, hor - Hc * 0.035, Math.max(9, Hc * 0.017), 0, TAU); c.fill();
   c.strokeStyle = col(INK, 0.3); c.lineWidth = 1; c.beginPath(); c.moveTo(0, hor); c.lineTo(W, hor); c.stroke();
+  /* the glitter path: a band of water darkened a little under the sun */
+  const bands = 22, bh = (Hc - hor) / bands;
+  for (let j = 0; j < bands; j++) {
+    const f = (j + 0.5) / bands, half = spread(f) * 1.7, y = hor + j * bh;
+    for (const [rgb, a] of [['40,96,120', 0.17 * (1 - f * 0.7)], ['244,170,70', 0.4 * Math.pow(1 - f, 5)]] as [string, number][]) {
+      if (a < 0.01) continue;
+      c.fillStyle = lin(c, sunX - half, 0, sunX + half, 0, [[0, col(rgb, 0)], [0.3, col(rgb, a * 0.55)], [0.5, col(rgb, a)], [0.7, col(rgb, a * 0.55)], [1, col(rgb, 0)]]);
+      c.fillRect(sunX - half, y, half * 2, bh + 0.5);
+    }
+  }
+  });
 
   /* the swell: each line a crest, shaded above and lit below, closer together toward the horizon */
   const N = S.phone ? 24 : 34, step = S.phone ? 13 : 16;
@@ -84,18 +98,7 @@ function front(S: Stage) {
     }
   }
 
-  /* the glitter path: a band of water darkened a little under the sun, and the glints on it */
-  const spread = (f: number) => lerp(10, S.phone ? 150 : 250, f);
-  const bands = 22, bh = (Hc - hor) / bands;
-  for (let j = 0; j < bands; j++) {
-    const f = (j + 0.5) / bands, half = spread(f) * 1.7, y = hor + j * bh;
-    if (b.y + y > S.H || b.y + y + bh < 0) continue;
-    for (const [rgb, a] of [['40,96,120', 0.17 * (1 - f * 0.7)], ['244,170,70', 0.4 * Math.pow(1 - f, 5)]] as [string, number][]) {
-      if (a < 0.01) continue;
-      c.fillStyle = lin(c, sunX - half, 0, sunX + half, 0, [[0, col(rgb, 0)], [0.3, col(rgb, a * 0.55)], [0.5, col(rgb, a)], [0.7, col(rgb, a * 0.55)], [1, col(rgb, 0)]]);
-      c.fillRect(sunX - half, y, half * 2, bh + 0.5);
-    }
-  }
+  /* the glints on the glitter path */
   const G = S.phone ? 120 : 300;
   for (let i = 0; i < G; i++) {
     const f = Math.pow(hash(i * 3.1), 1.9), y = hor + (Hc - hor) * f * 0.97 + 2;

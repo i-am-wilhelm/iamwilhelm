@@ -4,7 +4,7 @@
  * water, marine snow from the twilight on, the small living lights of the
  * dark, and the reader's own light where a tap lands.
  */
-import { TAU, clamp01, hash, memo, noise, reduce } from '../kit';
+import { TAU, cache, clamp01, hash, memo, noise, reduce } from '../kit';
 import { BIO, col, glow, lin } from './stage';
 import type { Stage } from './stage';
 import type { Part } from './mount';
@@ -34,7 +34,7 @@ const GOLD = '242,198,122';
 export function weights(S: Stage) {
   const d = S.depth, up = S.up;
   return {
-    rays: up ? clamp01(1 - d / 320) : d > 0 ? clamp01(1 - d / 230) : 0,
+    rays: up ? clamp01(1 - d / 320) * clamp01(d / 12) : d > 0 ? clamp01(1 - d / 230) : 0,
     plankton: d > 2 ? clamp01(1 - d / 300) : 0,
     snow: clamp01((d - 120) / 900),
     lights: clamp01((d - 800) / 1800),
@@ -45,21 +45,19 @@ function wrap(p: Mote) {
   if (p.y < -0.05) p.y += 1.1; else if (p.y > 1.05) p.y -= 1.1;
   if (p.x < -0.05) p.x += 1.1; else if (p.x > 1.05) p.x -= 1.1;
 }
-
-/** The shafts: wedges from one sun far above, brightest at the top, gone within a screen. */
-export function shafts(S: Stage, w: number, sunX: number, top = 0) {
-  if (w < 0.01) return;
-  const { c, W, H, t } = S, gold = S.up, rgb = gold ? '246,206,138' : '214,240,246';
-  const sx = sunX, sy = top - H * 0.75, n = S.phone ? 6 : 9;
-  /* the light that comes down everywhere, before the shafts */
-  c.fillStyle = lin(c, 0, top, 0, top + H * 0.8, [[0, col(rgb, 0.16 * w)], [0.5, col(rgb, 0.05 * w)], [1, col(rgb, 0)]]);
-  c.fillRect(0, Math.max(0, top), W, H);
+/**
+ * The shafts: wedges from one sun far above, brightest at the top, gone
+ * within a screen. They are painted once, in two sets, and each set is laid
+ * down with its own slow flicker and drift, so a frame costs two pictures
+ * and not a fan of gradients.
+ */
+function paintShafts(c: CanvasRenderingContext2D, W: number, H: number, sunX: number, rgb: string, gold: boolean, set: number, n: number) {
+  const sx = sunX, sy = -H * 0.75;
+  if (!set) { c.fillStyle = lin(c, 0, 0, 0, H * 0.8, [[0, col(rgb, 0.16)], [0.5, col(rgb, 0.05)], [1, col(rgb, 0)]]); c.fillRect(-40, 0, W + 80, H); }
   c.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < n; i++) {
-    const a0 = -0.62 + (1.24 * (i + 0.5)) / n + (noise(t * 0.05 + i * 7.3) - 0.5) * 0.16;
-    const wd = 0.016 + 0.034 * hash(i * 3.7), fl = 0.55 + 0.45 * noise(t * 0.32 + i * 13.1);
-    const len = H * (1.5 + 0.5 * hash(i * 9.1)) * (0.55 + 0.45 * w);
-    const a = w * (gold ? 0.2 : 0.15) * fl;
+  for (let i = set; i < n; i += 2) {
+    const a0 = -0.62 + (1.24 * (i + 0.5)) / n + (hash(i * 7.3) - 0.5) * 0.1;
+    const wd = 0.016 + 0.034 * hash(i * 3.7), len = H * (1.5 + 0.5 * hash(i * 9.1)), a = (gold ? 0.2 : 0.15) * (0.75 + 0.25 * hash(i * 13.1));
     const ax = Math.sin(a0 - wd), ay = Math.cos(a0 - wd), bx = Math.sin(a0 + wd), by = Math.cos(a0 + wd);
     const g = c.createLinearGradient(sx, sy, sx + Math.sin(a0) * len, sy + Math.cos(a0) * len);
     g.addColorStop(0, col(rgb, a)); g.addColorStop(0.45, col(rgb, a)); g.addColorStop(0.62, col(rgb, a * 0.42)); g.addColorStop(0.82, col(rgb, a * 0.1)); g.addColorStop(1, col(rgb, 0));
@@ -68,6 +66,17 @@ export function shafts(S: Stage, w: number, sunX: number, top = 0) {
     c.lineTo(sx + bx * len, sy + by * len); c.lineTo(sx + ax * len, sy + ay * len); c.closePath(); c.fill();
   }
   c.globalCompositeOperation = 'source-over';
+}
+export function shafts(S: Stage, w: number, sunX: number, top = 0) {
+  if (w < 0.01) return;
+  const { c, W, H, t } = S, gold = S.up, rgb = gold ? '246,206,138' : '214,240,246', n = S.phone ? 6 : 9;
+  for (let set = 0; set < 2; set++) {
+    c.save();
+    c.globalAlpha = clamp01(w * (set ? 0.55 + 0.45 * noise(t * 0.32 + 13.1) : 1));
+    c.translate(Math.round((noise(t * 0.05 + set * 7.3) - 0.5) * 60), Math.round(top));
+    cache(c, 'sea-shafts-' + set, (gold ? 'g' : 'p') + Math.round(sunX), [-40, 0, W + 80, H], (k) => paintShafts(k, W, H, sunX, rgb, gold, set, n));
+    c.restore();
+  }
 }
 
 function front(S: Stage) {

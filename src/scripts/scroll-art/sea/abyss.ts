@@ -174,15 +174,16 @@ function whale(S: Stage) {
   const { c, W, t } = S, p = smooth(reach(S, 'line', 1.0, 0.5));
   if (p <= 0.01) return;
   const L = Math.min(W * (S.phone ? 0.96 : 0.84), 1240), x0 = (W - L) / 2, gy = b.h * 0.72;
-  c.save(); c.translate(0, b.y);
+  c.save(); c.translate(0, Math.round(b.y));
   const lit = clamp01(0.62 + light(S, W * 0.5, b.y + gy - L * 0.05) * 0.5) * p;
-  /* the bottom it lies on: a rise of silt that goes off into the dark at both ends */
-  c.fillStyle = lin(c, 0, gy - 4, 0, gy + b.h * 0.3, [[0, col('110,124,130', 0.32 * p)], [1, col('110,124,130', 0)]]);
-  c.beginPath(); c.moveTo(x0 - L * 0.06, gy + b.h * 0.3); c.quadraticCurveTo(x0 + L * 0.1, gy - 4, x0 + L * 0.5, gy - 6); c.quadraticCurveTo(x0 + L * 0.9, gy - 4, x0 + L * 1.06, gy + b.h * 0.3); c.fill();
-  /* the glow of the mat, which is the town's own light */
-  c.save(); c.translate(x0 + L * 0.45, gy); c.scale(1, 0.24); glow(c, 0, 0, L * 0.56, '150,230,214', 0.2 * p * (0.85 + 0.15 * Math.sin(t * 0.7))); c.restore();
   c.globalAlpha = lit;
-  cache(c, 'sea-whale', `${W}x${Math.round(b.h)}`, [0, 0, W, b.h], (k) => skeleton(k, x0, gy, L));
+  /* painted once: the rise of silt it lies on, the glow of the mat, which is the town's own light, and the bones */
+  cache(c, 'sea-whale', `${W}x${Math.round(b.h)}`, [Math.max(0, x0 - L * 0.07), gy - L * 0.16, Math.min(W, L * 1.14), L * 0.16 + b.h * 0.3], (k) => {
+    k.fillStyle = lin(k, 0, gy - 4, 0, gy + b.h * 0.3, [[0, col('110,124,130', 0.4)], [1, col('110,124,130', 0)]]);
+    k.beginPath(); k.moveTo(x0 - L * 0.06, gy + b.h * 0.3); k.quadraticCurveTo(x0 + L * 0.1, gy - 4, x0 + L * 0.5, gy - 6); k.quadraticCurveTo(x0 + L * 0.9, gy - 4, x0 + L * 1.06, gy + b.h * 0.3); k.fill();
+    k.save(); k.translate(x0 + L * 0.45, gy); k.scale(1, 0.24); glow(k, 0, 0, L * 0.56, '150,230,214', 0.26); k.restore();
+    skeleton(k, x0, gy, L);
+  });
   c.globalAlpha = p;
   const X = (v: number) => x0 + v * L, Y = (v: number) => gy + v * L;
   /* mussels in the lee of the ribs */
@@ -234,13 +235,13 @@ function shade(c: CanvasRenderingContext2D, x: number, y: number, h: number, lea
   c.restore();
 }
 
-function crowd(S: Stage, cx: number, gy: number, u: number, a: number, wide: number) {
-  const { c, t } = S, n = S.phone ? 30 : 84;
+/** The shades, standing round the pit at the origin. They are painted once: the dead do not fidget. */
+function crowd(c: CanvasRenderingContext2D, u: number, wide: number, n: number) {
   for (let i = n - 1; i >= 0; i--) {
     const far = hash(i * 2.1), side = hash(i * 5.7) * 2 - 1;
-    const x = cx + side * wide * (0.2 + 0.8 * hash(i * 9.3)) + Math.sin(t * 0.4 + i) * 3, y = gy - u * (0.06 + far * 1.0);
-    if (Math.abs(x - cx) < u * 4 && far < 0.45) continue;
-    shade(c, x, y, u * lerp(1.9, 1.15, far), (cx - x) / wide * 0.16 + Math.sin(t * 0.5 + i * 1.7) * 0.03, a * lerp(1, 0.5, far), far);
+    const x = side * wide * (0.2 + 0.8 * hash(i * 9.3)), y = -u * (0.06 + far * 1.0);
+    if (Math.abs(x) < u * 4 && far < 0.45) continue;
+    shade(c, x, y, u * lerp(1.9, 1.15, far), (-x / wide) * 0.16 + (hash(i * 4.3) - 0.5) * 0.06, lerp(1, 0.5, far), far);
   }
 }
 
@@ -317,7 +318,10 @@ function pitScene(S: Stage) {
   const b = spot(S, 'p-pit', 'pit', 1, 0);
   if (!seen(S, b)) return;
   const u = Math.min(b.w / 10.5, b.h / 4.3, 124), cx = b.x + b.w * 0.5, gy = b.y + b.h * 0.8;
-  crowd(S, cx, gy, u, a, Math.max(b.w * 0.5, u * 5));
+  const wide = Math.max(b.w * 0.5, u * 5), { c } = S;
+  c.save(); c.translate(Math.round(cx), Math.round(gy)); c.globalAlpha = a;
+  cache(c, 'sea-shades', `${Math.round(u)}|${Math.round(wide)}`, [-wide - u * 0.5, -u * 3.1, wide * 2 + u, u * 3.2], (k) => crowd(k, u, wide, S.phone ? 30 : 84));
+  c.restore();
   pit(S, cx, gy, u, a, p);
 }
 

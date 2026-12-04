@@ -17,8 +17,8 @@
  * in a line), a flatfish (every arm swept back into one leaf, gliding over
  * the sand). At the line about the costume it lets them go.
  */
-import { TAU, clamp01, hash, lerp, seg, smooth } from '../kit';
-import { boxOf, col, curve, glow, lin, mark, markEl, plate, reach, seen, spot, topOf } from './stage';
+import { TAU, cache, clamp01, hash, lerp, seg, smooth } from '../kit';
+import { boxOf, col, curve, glow, lin, mark, markEl, plate, reach, seen, spot, thin, topOf } from './stage';
 import type { Pt, Stage } from './stage';
 import { bump } from './mount';
 import type { Part } from './mount';
@@ -35,67 +35,70 @@ function under(S: Stage) {
   const rx = Math.min(W * (S.phone ? 0.62 : 0.4), H * 0.72), ry = rx * 0.4;
   const cx = W / 2, cy = H * 0.19 - gone * H * 0.5 + (1 - smooth(seg(p, 0, 0.5))) * -H * 0.25;
 
-  /* the caustic net on the first metres: two families of wavering lines, added together */
+  /* the caustic net on the first metres: two families of wavering lines, each line fading as it goes down */
   c.save();
-  c.globalCompositeOperation = 'lighter';
-  c.strokeStyle = lin(c, 0, 0, 0, H * 0.62, [[0, col('200,244,250', 0.2 * a)], [1, col('200,244,250', 0)]]);
   c.lineWidth = 1.3;
-  const gap = S.phone ? 46 : 58, n = Math.ceil(W / gap) + 8;
-  for (let fam = 0; fam < 2; fam++) {
-    const lean = fam ? -0.55 : 0.5;
-    c.beginPath();
-    for (let k = -4; k < n; k++) {
-      for (let y = 0; y <= H * 0.62; y += 14) {
-        const x = k * gap + y * lean + Math.sin(y * 0.021 + k * 1.9 + t * (0.9 + fam * 0.3)) * 17 + Math.sin(y * 0.047 - k * 0.7 + t * 1.3) * 7 + (fam ? gap * 0.5 : 0);
-        if (y) c.lineTo(x, y); else c.moveTo(x, y);
+  const gap = S.phone ? 46 : 66, n = Math.ceil(W / gap) + 8, deep = H * 0.62;
+  for (let band = 0; band < 3; band++) {
+    c.strokeStyle = col('214,246,252', [0.26, 0.15, 0.06][band] * a);
+    for (let fam = 0; fam < 2; fam++) {
+      const lean = fam ? -0.55 : 0.5;
+      for (let k = -4; k < n; k++) {
+        c.beginPath();
+        for (let j = 0; j <= 5; j++) {
+          const y = ((band * 5 + j) / 15) * deep;
+          const x = k * gap + y * lean + Math.sin(y * 0.021 + k * 1.9 + t * (0.9 + fam * 0.3)) * 17 + Math.sin(y * 0.047 - k * 0.7 + t * 1.3) * 7 + (fam ? gap * 0.5 : 0);
+          if (j) c.lineTo(x, y); else c.moveTo(x, y);
+        }
+        c.stroke();
       }
     }
-    c.stroke();
   }
   c.restore();
 
-  /* the dark mirror round the window, then the window */
-  c.save(); c.translate(cx, cy); c.scale(1, ry / rx);
-  const ring = c.createRadialGradient(0, 0, rx * 0.96, 0, 0, rx * 2.3);
-  ring.addColorStop(0, col('4,40,56', 0.62 * a)); ring.addColorStop(0.35, col('4,40,56', 0.26 * a)); ring.addColorStop(1, col('4,40,56', 0));
-  c.fillStyle = ring; c.beginPath(); c.arc(0, 0, rx * 2.3, 0, TAU); c.fill();
-  /* its rim wavers with the swell above */
-  const rim = new Path2D();
-  for (let i = 0; i <= 72; i++) {
-    const th = (i / 72) * TAU, r = rx * (1 + 0.022 * Math.sin(th * 7 + t * 1.1) + 0.014 * Math.sin(th * 13 - t * 1.7));
-    if (i) rim.lineTo(Math.cos(th) * r, Math.sin(th) * r); else rim.moveTo(Math.cos(th) * r, Math.sin(th) * r);
-  }
-  rim.closePath();
-  const sky = c.createRadialGradient(rx * 0.28, -rx * 0.1, 0, 0, 0, rx);
-  sky.addColorStop(0, col('250,254,255', 0.98 * a)); sky.addColorStop(0.25, col('214,240,246', 0.86 * a)); sky.addColorStop(0.8, col('150,212,226', 0.62 * a)); sky.addColorStop(1, col('110,190,210', 0.5 * a));
-  c.fillStyle = sky; c.fill(rim);
-  c.save(); c.clip(rim);
-  /* the swell from underneath: bright seams sliding across the disc */
-  c.strokeStyle = col('255,255,255', 0.34 * a); c.lineWidth = 2;
+  /* the dark mirror round the window, the window and the sun in it: painted once and laid down whole */
+  const wob = (th: number, tt: number) => rx * (1 + 0.022 * Math.sin(th * 7 + tt * 1.1) + 0.014 * Math.sin(th * 13 - tt * 1.7));
+  c.save(); c.translate(Math.round(cx), Math.round(cy)); c.globalAlpha = a;
+  cache(c, 'sea-snell', String(Math.round(rx)), [-rx * 1.76, -ry * 1.76, rx * 3.52, ry * 3.52], (k) => {
+    k.save(); k.scale(1, ry / rx);
+    const ring = k.createRadialGradient(0, 0, rx * 0.96, 0, 0, rx * 1.75);
+    ring.addColorStop(0, col('4,40,56', 0.62)); ring.addColorStop(0.45, col('4,40,56', 0.24)); ring.addColorStop(1, col('4,40,56', 0));
+    k.fillStyle = ring; k.beginPath(); k.arc(0, 0, rx * 1.75, 0, TAU); k.fill();
+    const disc = new Path2D(); disc.arc(0, 0, rx * 0.975, 0, TAU);
+    const sky = k.createRadialGradient(rx * 0.28, -rx * 0.1, 0, 0, 0, rx);
+    sky.addColorStop(0, col('250,254,255', 0.98)); sky.addColorStop(0.25, col('214,240,246', 0.86)); sky.addColorStop(0.8, col('150,212,226', 0.62)); sky.addColorStop(1, col('110,190,210', 0.5));
+    k.fillStyle = sky; k.fill(disc);
+    k.restore();
+    glow(k, rx * 0.28, -ry * 0.1, rx * 0.5, '255,250,230', 0.7);
+  });
+  c.scale(1, ry / rx);
+  /* the swell from underneath: bright seams sliding across the disc, each stopping short of the rim, so nothing needs clipping */
+  c.strokeStyle = 'rgba(255,255,255,.34)'; c.lineWidth = 2; c.beginPath();
   for (let i = 0; i < 9; i++) {
-    const yy = -rx + (i + 0.5) * rx * 0.24 + Math.sin(t * 0.5 + i) * rx * 0.03;
-    c.beginPath();
-    for (let x = -rx; x <= rx; x += rx / 14) { const y2 = yy + Math.sin(x * 0.012 + i * 2.1 + t * 0.7) * rx * 0.05; if (x === -rx) c.moveTo(x, y2); else c.lineTo(x, y2); }
-    c.stroke();
+    const yy = -rx + (i + 0.5) * rx * 0.22 + Math.sin(t * 0.5 + i) * rx * 0.03, half = rx * 0.95 * Math.sqrt(Math.max(0, 1 - (yy * yy) / (rx * rx)));
+    if (half < rx * 0.2) continue;
+    for (let k = 0; k <= 28; k++) { const x = -half + (k / 14) * half, y2 = yy + Math.sin(x * 0.012 + i * 2.1 + t * 0.7) * rx * 0.04 * Math.sin((k / 28) * Math.PI); if (k) c.lineTo(x, y2); else c.moveTo(x, y2); }
   }
+  c.stroke();
   /* the feed, from below: six dark tiles and the dent each makes */
   for (let i = 0; i < 6; i++) {
-    const tx = (hash(i * 3.3) - 0.5) * rx * 1.5, ty = (hash(i * 7.1) - 0.5) * rx * 1.1 + Math.sin(t * 0.5 + i) * 4, s = rx * (0.055 + 0.03 * hash(i));
+    const tx = (hash(i * 3.3) - 0.5) * rx * 1.36, ty = (hash(i * 7.1) - 0.5) * rx * 1.0 + Math.sin(t * 0.5 + i) * 4, s = rx * (0.055 + 0.03 * hash(i));
     c.save(); c.translate(tx, ty); c.rotate(hash(i * 5) * 3 + Math.sin(t * 0.3 + i) * 0.1);
-    c.fillStyle = col('20,70,90', 0.5 * a); c.beginPath(); c.roundRect(-s, -s * 0.92, s * 2, s * 1.84, s * 0.24); c.fill();
-    c.strokeStyle = col('255,255,255', 0.5 * a); c.lineWidth = 1.2; c.beginPath(); c.roundRect(-s * 1.14, -s * 1.06, s * 2.28, s * 2.12, s * 0.3); c.stroke();
+    c.fillStyle = 'rgba(20,70,90,.5)'; c.beginPath(); c.roundRect(-s, -s * 0.92, s * 2, s * 1.84, s * 0.24); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-s * 1.14, -s * 1.06, s * 2.28, s * 2.12, s * 0.3); c.stroke();
     c.restore();
   }
+  /* its rim wavers with the swell above */
+  c.beginPath();
+  for (let i = 0; i <= 72; i++) { const th = (i / 72) * TAU, r = wob(th, t); if (i) c.lineTo(Math.cos(th) * r, Math.sin(th) * r); else c.moveTo(Math.cos(th) * r, Math.sin(th) * r); }
+  c.closePath();
+  c.strokeStyle = 'rgba(122,196,214,.55)'; c.lineWidth = rx * 0.07; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.2; c.stroke();
   c.restore();
-  c.strokeStyle = col('255,255,255', 0.85 * a); c.lineWidth = 2.2; c.stroke(rim);
-  c.strokeStyle = col('255,214,160', 0.4 * a); c.lineWidth = 5; c.stroke(rim);
-  c.restore();
-  /* the sun in the window */
-  glow(c, cx + rx * 0.28, cy - ry * 0.1, rx * 0.5, '255,250,230', 0.7 * a);
 
   /* the plume from the entry: bubbles wobbling up toward the window, each with its glint */
   const plume = smooth(seg(p, 0, 0.25)) * (1 - seg(p, 0.75, 1) * 0.7) * (1 - gone);
-  const nb = S.phone ? 30 : 54;
+  const nb = S.phone ? 26 : 40;
   for (let i = 0; i < nb; i++) {
     const sp = 0.05 + hash(i * 1.7) * 0.09, q = (hash(i * 9.3) + t * sp) % 1;
     const y = lerp(H * 1.02, cy + ry * 0.4, q), spread = 20 + q * (S.phone ? 90 : 170);
@@ -119,13 +122,13 @@ function shoal(S: Stage) {
   const { c, W, H } = S, p = smooth(reach(S, 'shoal', 1.2, 0.7));
   if (p <= 0.01) return;
   if (!fishPath) fishPath = curve(FISH, true, 0.14);
-  const n = S.phone ? 60 : 150, rx = S.phone ? 120 : 270, ry = S.phone ? 60 : 110, T = S.t;
+  const n = S.phone ? 60 : 120, rx = S.phone ? 120 : 270, ry = S.phone ? 60 : 110, T = S.t;
   /* where the shoal is, and which way it heads, at a moment */
   const where = (t: number): [number, number, number, number] => {
     const a = t * 0.13;
     return [W * (0.5 + 0.4 * Math.sin(a)), y0 - H * 0.1 + H * 0.17 * Math.sin(a * 2 + 0.6), Math.cos(a), 0.6 * Math.cos(a * 2 + 0.6)];
   };
-  const strength = (S.phone ? 0.5 : 1) * p;
+  const base = (S.phone ? 0.5 : 1) * p;
   for (let i = 0; i < n; i++) {
     /* a fish further back in the shoal does what the lead did a moment ago */
     const along = hash(i * 2.3) * 2 - 1, across = (hash(i * 5.9) + hash(i * 8.3) - 1), back = (along + 1) * 0.5;
@@ -135,6 +138,8 @@ function shoal(S: Stage) {
     const x = cx - dir * along * rx * 0.25 * turn + (hash(i * 7.7) - 0.5) * rx * (1.2 - 0.7 * turn) + Math.sin(T * 1.3 + i) * 3;
     const y = cy + across * ry * Math.sqrt(1 - along * along * 0.6) + Math.cos(T * 1.1 + i * 1.7) * 3;
     if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+    /* behind the words a fish is thinned, so it never costs them their contrast */
+    const strength = base * (S.phone ? 1 : thin(S, x));
     const far = hash(i * 11.3), len = (S.phone ? 16 : 24) * (0.6 + 0.55 * (1 - far));
     const flash = Math.pow(1 - turn, 2) * (0.5 + 0.5 * hash(i)) + 0.12 * Math.max(0, Math.sin(T * 2 + i * 2.2));
     c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, Math.abs(vx) + 0.15) * dir * 0.8);

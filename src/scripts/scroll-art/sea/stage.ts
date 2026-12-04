@@ -29,6 +29,8 @@ export type Stage = {
   ptr: Pt;
   /** The diver's lamp: where its pool of light falls. */
   lamp: { x: number; y: number; r: number; a: number };
+  /** Set by a part that has drawn behind the words this frame, so the mount knows there is something to thin. */
+  drew: boolean;
   /** The reader's own lights. */
   taps: { x: number; y: number; age: number; gold: boolean }[];
 };
@@ -178,4 +180,10 @@ export function hull(at: (s: number, v: number) => Pt, back: Pt[], belly: Pt[]):
   const pts: Pt[] = back.map(([s, v]) => at(s, v));
   for (let i = belly.length - 1; i >= 0; i--) pts.push(at(belly[i][0], belly[i][1]));
   return curve(pts, true);
+}
+
+/** How much of a thing at x shows when it passes behind the words: whole in open water, thinned across the column. */
+export function thin(S: Stage, x: number) {
+  if (S.phone) return 0.28;
+  return 1 - 0.66 * clamp01(Math.min(x - S.colL + 70, S.colR + 70 - x) / 70);
 }

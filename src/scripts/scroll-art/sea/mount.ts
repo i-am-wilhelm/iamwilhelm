@@ -24,7 +24,7 @@ export function mountSea(parts: Part[]) {
   if (!cv || !c) return;
   const S: Stage = {
     c, W: 0, H: 0, t: 0, dt: 0, sy: 0, phone: false, colL: 0, colR: 0, depth: 0, up: false, still: reduce,
-    ptr: [-999, -999], lamp: { x: 0, y: 0, r: 0, a: 0 }, taps: [],
+    ptr: [-999, -999], lamp: { x: 0, y: 0, r: 0, a: 0 }, taps: [], drew: false,
   };
   let dpr = 1;
   const fit = () => {
@@ -53,6 +53,7 @@ export function mountSea(parts: Part[]) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.clearRect(0, 0, S.W, S.H);
+    S.drew = false;
     for (const p of parts) if (p.back) { c.save(); p.back(S); c.restore(); }
     /* thin whatever lies behind the words */
     const key = `${S.W}|${S.phone}`;
@@ -64,16 +65,25 @@ export function mountSea(parts: Part[]) {
       veil.addColorStop(1 - k, `rgba(0,0,0,${a})`); veil.addColorStop(1, 'rgba(0,0,0,0)');
       veilKey = key;
     }
-    c.globalCompositeOperation = 'destination-out';
-    if (S.phone) { c.fillStyle = 'rgba(0,0,0,.72)'; c.fillRect(0, 0, S.W, S.H); }
-    else { c.fillStyle = veil; c.fillRect(S.colL - 70, 0, S.colR - S.colL + 140, S.H); }
-    c.globalCompositeOperation = 'source-over';
+    if (S.drew) {
+      c.globalCompositeOperation = 'destination-out';
+      if (S.phone) { c.fillStyle = 'rgba(0,0,0,.72)'; c.fillRect(0, 0, S.W, S.H); }
+      else { c.fillStyle = veil; c.fillRect(S.colL - 70, 0, S.colR - S.colL + 140, S.H); }
+      c.globalCompositeOperation = 'source-over';
+    }
     for (const p of parts) if (p.front) { c.save(); p.front(S); c.restore(); }
   };
 
   const loop = guardLoop(draw);
   let asked = false;
-  const still = () => { if (!reduce || asked) return; asked = true; requestAnimationFrame(() => { asked = false; loop.once(); }); };
+  /* a still is drawn on the next frame, and once more when the scroll has settled, so it never keeps a depth the page had not yet worked out */
+  let settle = 0;
+  const still = () => {
+    if (!reduce) return;
+    clearTimeout(settle); settle = window.setTimeout(() => loop.once(), 160);
+    if (asked) return;
+    asked = true; requestAnimationFrame(() => { asked = false; loop.once(); });
+  };
 
   for (const p of parts) if (p.setup) p.setup();
   fit();
