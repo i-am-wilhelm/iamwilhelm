@@ -73,26 +73,26 @@ What the first eight and Before and Behind set, and what these must clear:
 Drawing in `src/scripts/scroll-art/sea/`. The fixed `#sea` canvas becomes
 the whole water column, surface to trench and back.
 
-- [ ] The surface from above, for the opening: swell lines running to a horizon, a glitter path under the sun, the meme cards riding the swell as flotsam with their reflections.
-- [ ] Echo and Narcissus at "She repeats. He stares. Neither one ever goes in.": the boy bent to the water with the kit narcissus at the bank and his face lit from below like a screen; Echo on the slope behind him thinning to contour lines until only rings of sound are left.
-- [ ] The puzzle box at the over-imitation paragraph: the clear box, the bolt, the stick, a chimpanzee's hand going straight to the treat and a child's hand tapping the lid first.
-- [ ] Going under at "So go in.": the waterline passes up the screen, the surface is seen from below as Snell's window, a net of caustics on the first metres, the plume of bubbles from the entry.
-- [ ] The sunlight zone: shafts of light with real falloff, plankton, and a shoal that turns as one fish (every fish copying its neighbour).
-- [ ] The mimic octopus (*Thaumoctopus mimicus*) at "This is where the mimic lives": it passes through its three impressions, lionfish, sea snake, flatfish, and at "He made the costume himself" it lets them go and is an octopus.
-- [ ] The twilight zone, the largest migration on Earth: a scattering layer of lanternfish, krill and squid rising past the reader as the paragraph arrives and sinking again before the next, photophores along their bellies.
-- [ ] The swappers at "He hands your reflection back with a few edits": hatchetfish, whose flanks really are mirrors, turning to show the reader's own light back a little wrong.
-- [ ] The midnight zone lit only by its animals: an anglerfish and her lure, a comb jelly with its rows of cilia, an Atolla jelly's alarm ring, a dragonfish with its red lamp, a vampire squid. The reader's tap now throws enough light to show the outline of whatever is near it.
-- [ ] The diver: one small figure on a shot line with a lamp, who goes down the edge of the page with the reader, turns at the bottom and comes back up, and who is in the yo-yo profile figure too.
-- [ ] The men with no close friends: the two dot grids become a shoal, three fish and then fifteen swimming apart from it.
-- [ ] The abyss: the plain itself (sea pens, a tripod fish standing on its fins, brittle stars), and a whale fall for the family line, a great skeleton with a town living on it.
-- [ ] Odysseus at the pit at "She drinks. Then she knows him. Then she speaks.": the trench cut in the ground, the dark pooled in it, the shades crowding, the mother kneeling.
-- [ ] The hadal zone: the trench walls closing in from both edges, a hadal snailfish, amphipods, and the three who went down as three things left on the bottom (a lyre, a lion skin and club, an oar).
-- [ ] Challenger Deep at "The bottom.": the bathyscaphe *Trieste* on the silt with her lamp, the cloud she raised still hanging.
-- [ ] The two mirrors at "The leader and the mimic both carry a mirror": one turned on the reader, one turned on the world.
-- [ ] The ascent, Plato's cave at "watching shadows thrown by things carried along behind them": the chained row, the fire, the parapet, the carried shapes and their shadows; at "we put the cave in your pocket" the wall they face is a lit screen.
-- [ ] The surface from below at dawn, then through it: Snell's window going gold, the head breaking the surface, the sun on the horizon, and the Twins (Gemini, the page's sign, from real positions) going out in the light.
-- [ ] Bumpers: going under, the last of the sun, the bottom, breaking the surface.
-- [ ] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after.
+- [x] The surface from above, for the opening: swell lines running to a horizon, a glitter path under the sun, the meme cards riding the swell as flotsam with their reflections. (304a382)
+- [x] Echo and Narcissus at "She repeats. He stares. Neither one ever goes in.": the boy bent to the water with the kit narcissus at the bank and his face lit from below like a screen; Echo on the slope behind him thinning to contour lines until only rings of sound are left. (edfbae1)
+- [x] The puzzle box at the over-imitation paragraph: the clear box, the bolt, the stick, a chimpanzee's hand going straight to the treat and a child's hand tapping the lid first. (b42ecc0)
+- [x] Going under at "So go in.": the waterline passes up the screen, the surface is seen from below as Snell's window, a net of caustics on the first metres, the plume of bubbles from the entry. (92fef32)
+- [x] The sunlight zone: shafts of light with real falloff, plankton, and a shoal that turns as one fish (every fish copying its neighbour). (cdde4a3)
+- [x] The mimic octopus (*Thaumoctopus mimicus*) at "This is where the mimic lives": it passes through its three impressions, lionfish, sea snake, flatfish, and at "He made the costume himself" it lets them go and is an octopus. (8029de3)
+- [x] The twilight zone, the largest migration on Earth: a scattering layer of lanternfish, krill and squid rising past the reader as the paragraph arrives and sinking again before the next, photophores along their bellies. (516143f)
+- [x] The swappers at "He hands your reflection back with a few edits": hatchetfish, whose flanks really are mirrors, turning to show the reader's own light back a little wrong. (a0453ef)
+- [x] The midnight zone lit only by its animals: an anglerfish and her lure, a comb jelly with its rows of cilia, an Atolla jelly's alarm ring, a dragonfish with its red lamp, a vampire squid. The reader's tap now throws enough light to show the outline of whatever is near it. (8cdd116)
+- [x] The diver: one small figure on a shot line with a lamp, who goes down the edge of the page with the reader, turns at the bottom and comes back up, and who is in the yo-yo profile figure too. (0abf09c)
+- [x] The men with no close friends: the two dot grids become a shoal, three fish and then fifteen swimming apart from it. (bd6f304)
+- [x] The abyss: the plain itself (sea pens, a tripod fish standing on its fins, brittle stars), and a whale fall for the family line, a great skeleton with a town living on it. (b5f14f2)
+- [x] Odysseus at the pit at "She drinks. Then she knows him. Then she speaks.": the trench cut in the ground, the dark pooled in it, the shades crowding, the mother kneeling. (3a2eae4)
+- [x] The hadal zone: the trench walls closing in from both edges, a hadal snailfish, amphipods, and the three who went down as three things left on the bottom (a lyre, a lion skin and club, an oar). (0e80d40)
+- [x] Challenger Deep at "The bottom.": the bathyscaphe *Trieste* on the silt with her lamp, the cloud she raised still hanging. (a375acd)
+- [x] The two mirrors at "The leader and the mimic both carry a mirror": one turned on the reader, one turned on the world. (8a9cba0)
+- [x] The ascent, Plato's cave at "watching shadows thrown by things carried along behind them": the chained row, the fire, the parapet, the carried shapes and their shadows; at "we put the cave in your pocket" the wall they face is a lit screen. (bd2acdd)
+- [x] The surface from below at dawn, then through it: Snell's window going gold, the head breaking the surface, the sun on the horizon, and the Twins (Gemini, the page's sign, from real positions) going out in the light. (83adf21)
+- [x] Bumpers: going under, the last of the sun, the bottom, breaking the surface. (86614fb)
+- [x] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after. (a102d44, 8e9bdf7)
 
 ## 10. Questions Wearing Teeth (`art/10-questions-wearing-teeth`)
 
