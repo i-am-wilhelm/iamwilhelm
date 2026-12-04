@@ -1012,29 +1012,6 @@ function figureAll(s, cF) {
 }
 
 /* ---------- rooms ---------- */
-function gapFront(s) {
-  const a = bell(s, 5.85, 6.1, 6.85, 7.1); if (a < .01) return;
-  const st = S.rooms[2], chewP = ap(st.tc, 1) * (1 - ap(st.ts, 1)), seekP = ap(st.ts, 2.2), conP = ap(st.ts + .9, 1.8);
-  const gx = wide ? .7 * W : .5 * W, gy = H * .5, gR = (wide ? .3 * M : .42 * W) * (1 - .12 * chewP);
-  const beat = Math.pow(Math.max(0, Math.sin(T * TAU / 1.15)), 14) * (1 - seekP);
-  if (chewP > .01) { ctx.fillStyle = rgba([0, 0, 0], .32 * chewP * a); ctx.fillRect(0, 0, W, H); }
-  ctx.fillStyle = rgba([0, 0, 2], .45 * a * (1 - seekP * .6)); ctx.beginPath(); ctx.arc(gx, gy, gR * (1 + .015 * beat), 0, TAU); ctx.fill();
-  ctx.strokeStyle = rgba([150, 120, 255], a * (.22 + .4 * beat) * (1 - seekP * .55)); ctx.lineWidth = Math.max(1, M * .003); ctx.stroke();
-  if (seekP > .01) {
-    ctx.globalCompositeOperation = 'lighter';
-    for (const p of stars) {
-      const tw = .55 + .45 * Math.sin(T * p.sp + p.ph), al = a * seekP * (.35 + .65 * tw);
-      const x = gx + p.x * gR, y = gy + p.y * gR, r = p.sz * (wide ? 1 : .9);
-      if (p.sz > 1.6) glow(x, y, r * 6, [210, 200, 255], al * .35);
-      ctx.fillStyle = rgba([235, 230, 255], al); ctx.fillRect(x - r * .5, y - r * .5, r, r);
-    }
-    if (conP > .01) {
-      ctx.strokeStyle = rgba([242, 210, 140], .55 * a * conP); ctx.lineWidth = 1;
-      for (const c of cons) { ctx.beginPath(); c.forEach((i, k) => { const p = stars[i]; const x = gx + p.x * gR, y = gy + p.y * gR; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-}
 function carvings(s) {
   const L = lampPos(), lr = lampR(s);
   const list = [['NIGREDO', 3.98, 4.2, 4.85, 5.1], ['ALBEDO', 4.85, 5.1, 5.85, 6.1], ['CITRINITAS', 5.85, 6.1, 6.85, 7.1], ['RVBEDO', 8.85, 9.1, 9.9, 10.1]];
@@ -1286,7 +1263,7 @@ function draw() {
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
   (A.goldSun || goldSun)(s, morning);

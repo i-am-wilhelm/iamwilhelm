@@ -16,9 +16,10 @@ import { lamp, lampHoles, psyche } from './lamp';
 import { lintel } from './lintel';
 import { masksBack, masksFront } from './masks';
 import { ribs, shadowFront, whaleHoles } from './whale';
+import { gapFront } from './gap';
 
 const art: Record<string, unknown> = {
-  ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront,
+  ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront,
   tick(s: number, dt: number) { tickMassif(s, dt); },
   back(s: number) { caveBack(s); },
   front(s: number, fogA: number) { caveFront(s, fogA); psyche(s, fogA); },
