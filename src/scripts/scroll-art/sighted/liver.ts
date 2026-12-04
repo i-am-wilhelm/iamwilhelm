@@ -5,7 +5,7 @@
  * margin, bite by bite, and by night it grows back, in step with the
  * gauge at the edge of the page.
  */
-import { TAU, clamp01, lerp, rpos, seg } from '../kit';
+import { TAU, clamp01, hash, lerp, rpos, seg } from '../kit';
 import { rgba } from './scene';
 import type { Scene } from './scene';
 
@@ -29,7 +29,7 @@ const BITES: [number, number, number][] = [
 
 /** Where the organ is and how wide: in his side, or held up large as the mirror. */
 export function liverAt(S: Scene): { x: number; y: number; w: number } {
-  const m = 0;
+  const m = clamp01(S.P.mirror);
   return { x: S.fx - S.u * lerp(0.14, 0.5, m), y: S.fy - S.u * lerp(1.5, 1.6, m), w: S.u * 0.5 * (1 + 2.3 * m) };
 }
 
@@ -39,7 +39,7 @@ export function drawLiver(S: Scene) {
   if (there <= 0.01) return;
   const { x, y, w } = liverAt(S);
   const full = clamp01(P.ember), eaten = 1 - full;
-  const m = 0;
+  const m = clamp01(P.mirror);
   const beat = S.held ? 1 : 0.92 + 0.08 * Math.sin(S.t * 1.1);
   c.save();
   /* on a phone it lies under the text, so it never comes up past half strength */
@@ -75,6 +75,8 @@ export function drawLiver(S: Scene) {
   c.beginPath(); c.moveTo(0.1, -0.31); c.quadraticCurveTo(0.02, -0.1, 0.1, 0.12); c.stroke();
   c.strokeStyle = rgba(255, 236, 214, (0.35 + 0.5 * m) * full); c.lineWidth = 0.03 + 0.02 * m;
   c.beginPath(); c.moveTo(-0.4, -0.12); c.quadraticCurveTo(-0.3, -0.3, -0.04, -0.27); c.stroke();
+  /* the Timaeus: polished and bright, with small images playing across it */
+  if (m > 0.02) images(S, m);
   c.restore();
 
   /* the gall bladder, under the edge of the right lobe, while that edge is still there */
@@ -88,4 +90,34 @@ export function drawLiver(S: Scene) {
   c.strokeStyle = rgba(255, lerp(190, 236, m), lerp(150, 210, m), (0.5 + 0.4 * full) * beat * (S.tight ? 0.8 : 1)); c.lineWidth = 0.026;
   organ(c); c.stroke();
   c.restore();
+}
+/**
+ * The small images the mind throws down onto the liver: what he foresees.
+ * A hearth, a house, a bird, an arrow, a star, drifting slowly across the
+ * polished surface, in the organ's own unit box.
+ */
+function images(S: Scene, m: number) {
+  const { c } = S;
+  c.lineWidth = 0.014; c.lineCap = 'round'; c.lineJoin = 'round';
+  for (let i = 0; i < 7; i++) {
+    const speed = 0.018 + hash(i * 3.1) * 0.02;
+    const u0 = (hash(i * 7.7) + (S.held ? 0 : S.t * speed)) % 1;
+    const x = lerp(-0.56, 0.56, u0), y = lerp(-0.24, 0.2, hash(i * 5.3)) - x * 0.12, s = 0.06 + hash(i * 2.2) * 0.03;
+    c.strokeStyle = rgba(96, 40, 30, 0.75 * m * Math.sin(u0 * Math.PI));
+    c.beginPath();
+    switch (i % 5) {
+      case 0: /* a flame on a hearth */
+        c.moveTo(x - s, y + s); c.lineTo(x + s, y + s);
+        c.moveTo(x, y + s * 0.9); c.quadraticCurveTo(x - s * 0.9, y, x, y - s * 1.1); c.quadraticCurveTo(x + s * 0.9, y, x, y + s * 0.9); break;
+      case 1: /* a house */
+        c.moveTo(x - s, y + s); c.lineTo(x - s, y - s * 0.1); c.lineTo(x, y - s); c.lineTo(x + s, y - s * 0.1); c.lineTo(x + s, y + s); c.closePath(); break;
+      case 2: /* a bird */
+        c.moveTo(x - s * 1.2, y - s * 0.3); c.quadraticCurveTo(x - s * 0.5, y - s * 0.9, x, y); c.quadraticCurveTo(x + s * 0.5, y - s * 0.9, x + s * 1.2, y - s * 0.3); break;
+      case 3: /* an arrow */
+        c.moveTo(x - s * 1.3, y + s * 0.4); c.lineTo(x + s * 1.3, y - s * 0.4); c.moveTo(x + s * 0.7, y - s * 0.6); c.lineTo(x + s * 1.3, y - s * 0.4); c.lineTo(x + s * 0.9, y + s * 0.1); break;
+      default: /* a star */
+        for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; c.moveTo(x - Math.cos(a) * s, y - Math.sin(a) * s); c.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); }
+    }
+    c.stroke();
+  }
 }
