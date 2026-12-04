@@ -426,6 +426,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 
 <script>
   import { scene } from '../../scripts/scroll-art/keeper/scene';
+  import { drawSea } from '../../scripts/scroll-art/keeper/sea';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -592,6 +593,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     g = ctx.createLinearGradient(0, horizon, 0, H);
     g.addColorStop(0, rgb(seaTop)); g.addColorStop(1, rgb(seaBot));
     ctx.fillStyle = g; ctx.fillRect(0, horizon, W, H - horizon);
+    drawSea(K);
 
     const L = lantern();
     const flameCol = mix([246, 231, 178], [255, 58, 28], cur.red);
