@@ -50,7 +50,7 @@ const TINT: Record<string, { top: RGB; base: RGB; rim: RGB }> = {
 };
 const sprites = new Map<string, Layer>();
 function paintCloud(c: C2, w: number, h: number, seed: number, P: { top: RGB; base: RGB; rim: RGB }) {
-  const by = h * 0.8, puffs: number[][] = [];
+  const by = h * 0.86, puffs: number[][] = [];
   /* a dome of big puffs, then small ones along the top for the cauliflower edge */
   for (let i = 0; i < 4; i++) { const t = (i + 0.5) / 4; puffs.push([w * (0.3 + 0.4 * t + (hash(seed + i) - 0.5) * 0.06), by - w * (0.15 + 0.13 * hash(seed + i * 3)), w * (0.11 + 0.06 * hash(seed + i * 7))]); }
   for (let i = 0; i < 9; i++) { const t = i / 8, dome = Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * t)), 0.7), r = w * (0.062 + 0.045 * hash(seed + 20 + i)) * (0.5 + 0.7 * dome); puffs.push([w * (0.12 + 0.76 * t), by - r * 0.32 - dome * w * 0.05 * hash(seed + 40 + i), r]); }
@@ -78,7 +78,7 @@ function paintCloud(c: C2, w: number, h: number, seed: number, P: { top: RGB; ba
 function sprite(i: number, pal: string, w: number) {
   const key = i + pal, wq = Math.round(w / 24) * 24;
   let L = sprites.get(key); if (!L) { L = new Layer(); sprites.set(key, L); }
-  L.ensure(key + wq, [0, 0, wq, wq * 0.5], 1.25, (c) => paintCloud(c, wq, wq * 0.5, CL[i].seed, TINT[pal]));
+  L.ensure(key + wq, [0, 0, wq, wq * 0.64], 1.25, (c) => paintCloud(c, wq, wq * 0.64, CL[i].seed, TINT[pal]));
   return L;
 }
 export function clouds(s: number, dusk: number, morning: number, dawnComp: boolean) {
@@ -87,7 +87,7 @@ export function clouds(s: number, dusk: number, morning: number, dawnComp: boole
   const put = (i: number, pal: string, x: number, y: number, w: number, a: number) => {
     if (a < 0.01) return;
     const L = sprite(i, pal, w); if (!L.cv) return;
-    const g = c.globalAlpha; c.globalAlpha = g * a; c.drawImage(L.cv, x - w / 2, y - w * 0.4, w, w * 0.5); c.globalAlpha = g;
+    const g = c.globalAlpha; c.globalAlpha = g * a; c.drawImage(L.cv, x - w / 2, y - w * 0.5, w, w * 0.64); c.globalAlpha = g;
   };
   if (aDay > 0.01) CL.forEach((cl, i) => {
     const x = ((cl.x + T * cl.sp) % 1.4 - 0.2) * W, y = cl.y * H, w = cl.w * span;

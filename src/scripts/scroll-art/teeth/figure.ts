@@ -65,7 +65,7 @@ export function bodyPath(k: number, J: Joints, d: Dress = {}): Path2D {
 
 /** A standing or walking body. `phase` is the stride, `lean` the forward tilt, `slope` the ground's rise ahead. */
 export function walkPose(k: number, phase: number, amt: number, lean: number, slope: number, hand: Pt, back?: Pt): Joints {
-  const tl = k * 0.25, sl = k * 0.25, ts = Math.tan(slope);
+  const tl = k * 0.242, sl = k * 0.242, ts = Math.tan(slope);
   const hip: Pt = [0, -k * 0.5 + k * 0.012 * Math.cos(phase * 2) * amt + k * 0.02 * Math.abs(ts)];
   const foot = (ph: number): Pt => { const fx = Math.sin(ph) * k * 0.16 * amt; return [fx, -Math.max(0, Math.cos(ph)) * k * 0.07 * amt - fx * ts]; };
   const fA = foot(phase), fB = foot(phase + Math.PI);
@@ -90,7 +90,7 @@ function fallPose(k: number, t: number): Joints {
 export function figure(x: number, y: number, h: number, o: Record<string, any>): FigOut {
   const e = env(), c = e.ctx, { W, H, M } = e, k = h, s = o.s ?? e.S.s, mode = o.mode || 'cave', T = e.reduce ? 0 : e.T;
   const face = o.face === -1 ? -1 : 1;
-  let J: Joints, dark: RGB, L: Light, dress: Dress = { pack: o.pack !== false, skirt: 0.13 }, th = Math.max(1, k * 0.022);
+  let J: Joints, dark: RGB, L: Light, dress: Dress = { pack: o.pack !== false, skirt: 0.13 }, th = Math.max(0.9, k * 0.016);
   const amt = (1 - Math.max(o.kneel || 0, o.arms || 0)) * (o.walkAmt === undefined ? 1 : o.walkAmt);
   if (mode === 'climb') {
     const top = o.top || 0, slope = (o.slope || 0) * (1 - top), lean = lerp(0.3 + slope * 0.55, 0.04, top);
@@ -98,14 +98,14 @@ export function figure(x: number, y: number, h: number, o: Record<string, any>):
     const dusk = ss(1.65, 2.2, s);
     dark = mix([13, 24, 36], [34, 17, 32], dusk);
     L = { x: lerp(0.76, 0.82, dusk) * W, y: lerp(0.16, 0.7, dusk) * H, col: mix([255, 246, 220], [255, 170, 110], dusk), a: 0.95 };
-    th = Math.max(1, k * 0.035);
+    th = Math.max(0.8, k * 0.02);
   } else if (mode === 'fall') {
     J = fallPose(k, o.fall || 0); dark = [22, 13, 22]; L = { x: W * 0.82, y: H * 0.7, col: [255, 160, 110], a: 0.8 };
   } else if (mode === 'summit') {
     const arms = o.arms || 0;
-    J = walkPose(k, o.walk || 0, amt, 0.03, 0, [lerp(k * 0.16, k * 0.15, arms), lerp(-k * 0.5, -k * 1.0, arms)], [lerp(-k * 0.08, -k * 0.13, arms), lerp(-k * 0.44, -k * 0.99, arms)]);
+    J = walkPose(k, o.walk || 0, amt, 0.03, 0, [lerp(k * 0.16, k * 0.21, arms), lerp(-k * 0.5, -k * 1.04, arms)], [lerp(-k * 0.08, -k * 0.2, arms), lerp(-k * 0.44, -k * 1.03, arms)]);
     if (arms > 0.01) { J.eA = ik(J.neck[0], J.neck[1] + k * 0.035, J.hA[0], J.hA[1], k * 0.16, k * 0.15, -1); J.eB = ik(J.neck[0], J.neck[1] + k * 0.035, J.hB[0], J.hB[1], k * 0.16, k * 0.15, 1); J.head = [J.head[0] - k * 0.01 * arms, J.head[1]]; }
-    dark = [24, 12, 22]; L = { x: (e.wide ? 0.74 : 0.7) * W, y: H * (e.wide ? 0.36 : 0.3), col: [255, 214, 130], a: 1 }; th = Math.max(1.2, k * 0.035);
+    dark = [24, 12, 22]; L = { x: (e.wide ? 0.74 : 0.7) * W, y: H * (e.wide ? 0.36 : 0.3), col: [255, 214, 130], a: 1 }; th = Math.max(1, k * 0.018);
   } else {
     const kn = o.kneel || 0, lp = e.lampPos();
     J = walkPose(k, o.walk || 0, amt, 0.07, 0, [k * 0.215, -k * 0.6]);
@@ -145,7 +145,7 @@ export function figure(x: number, y: number, h: number, o: Record<string, any>):
     c.beginPath(); c.moveTo(J.hA[0] - k * 0.03, J.hA[1] - k * 0.12); c.lineTo(tipX, tipY); c.stroke();
   }
   if (o.outline) { c.strokeStyle = o.outline; c.lineWidth = Math.max(2, k * 0.03); c.stroke(body); }
-  lit(c, body, dark, lloc, 0, -k * 0.5, th, mode === 'cave' ? 0.22 : 0.3);
+  lit(c, body, dark, lloc, 0, -k * 0.5, th, mode === 'cave' ? 0.16 : 0.3);
   c.restore();
   /* breath, in the thin air */
   if (mode === 'climb' && k > 12) {

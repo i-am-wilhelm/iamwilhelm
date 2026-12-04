@@ -1002,7 +1002,7 @@ function figureX(s) {
 /* ---------- the figure ---------- */
 const fig = (x, y, h, o) => window.__teeth.figure(x, y, h, o);
 function figureAll(s, cF) {
-  const dayH = M * .042 * (wide ? 1 : 1.15), caveH = Math.min(H * .16, M * .21), dawnH = M * .085;
+  const dayH = M * .05 * (wide ? 1 : 1.4), caveH = Math.min(H * .16, M * .21), dawnH = M * .085;
   const C = COMP.day, D = COMP.dawn;
   let x, y, h, o = { walk: S.walk, col: '#0c1a24', staff: 1 };
   if (s < 2.0) {
