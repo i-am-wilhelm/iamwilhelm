@@ -395,6 +395,7 @@ import { drawGold } from '../../scripts/scroll-art/volume/kintsugi';
 import { drawLittleOne } from '../../scripts/scroll-art/volume/littleone';
 import { drawHands } from '../../scripts/scroll-art/volume/hands';
 import { drawDescent } from '../../scripts/scroll-art/volume/descent';
+import { drawCoats } from '../../scripts/scroll-art/volume/coat';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -675,6 +676,7 @@ function frame(now) {
   drawBeams(m, rects);
   drawMotes(m);
   drawPanels(m, rects);
+  drawCoats(ctx, S.panels, rects);
   if (S.floor > .01) { ctx.strokeStyle = `rgba(212,168,75,${.55 * S.floor})`; ctx.lineWidth = 1; const fy = narrow() && keysTop > 0 ? shardFloor() : H * .84; ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W * S.floor, fy); ctx.stroke(); }
   drawVessel();
   drawHands(ctx, S.threads, rects, vesselGeom(), {H, cap: narrow() ? .5 : 1});
