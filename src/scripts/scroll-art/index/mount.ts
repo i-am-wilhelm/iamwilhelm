@@ -18,6 +18,7 @@ import { genie } from './genie';
 import { archive, fileCover, fileOver, fileUnder } from './file';
 import { quad } from './quad';
 import { dropStones, stones } from './stones';
+import { panopticon } from './panopticon';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -52,10 +53,14 @@ function start() {
     walker.style.transform = `translate(${STAIR.run * (k - 1)}px,${STAIR.rise * (k - 1)}px)`;
     walker.classList.toggle('odd', k % 2 === 0);
   };
+  /* the Panopticon looks one way until the sixth move is read, then both */
+  const pan = put('ix-pan', panopticon());
+  const both = phrase($('.es .moves'), 'Build the mirror both ways');
+  const mirror = () => pan?.classList.toggle('both', (phone.matches ? reach(pan, 0.5, 0.3) : reach(both, 0.62, 0.5)) > 0.5);
   let asked = false;
-  const onScroll = () => { if (asked) return; asked = true; requestAnimationFrame(() => { asked = false; descend(); }); };
+  const onScroll = () => { if (asked) return; asked = true; requestAnimationFrame(() => { asked = false; descend(); mirror(); }); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
-  descend();
+  descend(); mirror();
   put('ix-genie', genie());
   put('ix-archive', archive());
   const folder = $('.es .ex-file .folder');
