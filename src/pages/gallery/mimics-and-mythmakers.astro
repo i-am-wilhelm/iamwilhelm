@@ -146,7 +146,7 @@ import Bumper from '../../components/scroll/Bumper.astro';
     <div class="sea-plate" data-sea="p-atolla" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: Atolla, the crown jelly, deep red: a dome set in a groove, a ring of lappets, stiff tentacles held up round the rim and one far longer than the rest trailing below. A faint wheel of blue light turns round its rim. A tap near it sets the wheel running fast and bright, which is its alarm."></div>
     <p class="lead">This is the work. Look around and feel the world around you. Reach deep and create the meaning in yourself. Test it. Dive deeper. Test it. Repeat.</p>
     <figure class="fig dive">
-      <svg viewBox="0 0 360 232" role="img" aria-label="Dive profile: down to reach, up to test, deeper, up to test, deeper, up to test with others, then back to the dive">
+      <svg viewBox="0 0 360 232" role="img" aria-label="Dive profile: down to reach, up to test, deeper, up to test, deeper, up to test with others, then back to the dive. A small diver with a lamp swims along the line, the same one who goes down the edge of the page">
         <line class="surf" x1="0" y1="28" x2="360" y2="28"/>
         <text class="lbl" x="0" y="18">surface</text>
         <text class="lbl" x="274" y="18" text-anchor="middle">test with others</text>
@@ -164,7 +164,7 @@ import Bumper from '../../components/scroll/Bumper.astro';
         <text class="lbl" x="182" y="64" text-anchor="middle">test</text>
         <text class="lbl" x="236" y="188" text-anchor="middle">deeper</text>
         <text class="lbl" x="352" y="222" text-anchor="end">back to the dive</text>
-        <circle class="diver" r="3.5"><animateMotion dur="10s" repeatCount="indefinite" path="M10,28 L58,98 L94,58 L146,134 L182,76 L236,166 L274,38 L350,198"/></circle>
+        <g class="diver" transform="translate(10,28)"><path d="M-9.5,-2.4 L-5.5,-0.5 L-9.5,2.4 Z"/><rect x="-6" y="-1.1" width="4.4" height="2.2" rx="1"/><rect x="-2.4" y="-1.9" width="6" height="3.8" rx="1.8"/><rect x="-1.8" y="-3.6" width="4.6" height="1.5" rx=".7"/><circle cx="5.3" cy="0" r="2"/><circle class="lamp" cx="7.8" cy="1.7" r="1.1"/></g>
       </svg>
       <figcaption>A dive computer would log this as a yo-yo profile: down, up, down again, deeper each time. Divers get warned off it. Meaning makers don't get a choice.</figcaption>
     </figure>
@@ -473,7 +473,8 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 .mimics .dive .surf{stroke:currentColor;stroke-opacity:.4;stroke-width:1}
 .mimics .dive .path{fill:none;stroke:var(--biolum);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(127,208,255,.6))}
 .mimics .dive .pt{fill:var(--biolum);stroke:#061b26;stroke-width:2}
-.mimics .dive .diver{fill:#fff;filter:drop-shadow(0 0 6px rgba(127,208,255,.9))}
+.mimics .dive .diver{fill:#fff;filter:drop-shadow(0 0 5px rgba(127,208,255,.9))}
+.mimics .dive .diver .lamp{fill:var(--biolum)}
 .mimics .dive .lbl{fill:currentColor;fill-opacity:.85;font:400 10px var(--font-mono)}
 
 /* the bottom, the surfacing, the dawn */
@@ -515,7 +516,6 @@ html[data-ink="day"] body.mimics .gauge b{background:var(--ink-day);box-shadow:n
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .mimics .dive .diver{display:none}
 }
 
 /* The gallery exit, matched to the depth readout: dark glass in the deep,
@@ -649,5 +649,6 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { shallows } from '../../scripts/scroll-art/sea/shallows';
   import { twilight } from '../../scripts/scroll-art/sea/twilight';
   import { midnight } from '../../scripts/scroll-art/sea/midnight';
-  mountSea([cover, mirror, water, shallows, twilight, midnight]);
+  import { diver } from '../../scripts/scroll-art/sea/diver';
+  mountSea([diver, cover, mirror, water, shallows, twilight, midnight]);
 </script>

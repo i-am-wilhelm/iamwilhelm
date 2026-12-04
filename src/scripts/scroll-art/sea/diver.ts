@@ -42,7 +42,10 @@ function front(S: Stage) {
 
   /* the figure, drawn head up; turned over for the way down */
   const flip = smooth(turn), rot = lerp(Math.PI, 0, flip);
-  c.save(); c.translate(xL - u * 0.2, y + Math.sin(t * 0.8) * 2); c.rotate(rot * (1 - 0)); c.globalAlpha = a;
+  c.save(); c.translate(xL - u * 0.2, y + Math.sin(t * 0.8) * 2); c.rotate(-rot);
+  /* he rolls as he turns, so the lamp stays on the side of the page */
+  const roll = lerp(-1, 1, smooth(clamp01((flip - 0.3) / 0.4)));
+  c.scale(Math.abs(roll) < 0.12 ? 0.12 * (roll < 0 ? -1 : 1) : roll, 1); c.globalAlpha = a;
   const kick = Math.sin(t * 2.2) * 0.07;
   const U = (v: number) => v * u;
   const parts: Path2D[] = [];
@@ -61,7 +64,7 @@ function front(S: Stage) {
   L(0.03, -0.27, 0.036, 0.13, -0.38, 0.03); L(0.13, -0.38, 0.03, 0.2, -0.47, 0.026);
   L(-0.03, -0.26, 0.036, -0.13, -0.2, 0.03); L(-0.13, -0.2, 0.03, -0.24, -0.25, 0.026);
   /* a lit edge on the side the light comes from, then the mass */
-  c.fillStyle = col('206,232,240', lerp(0.9, 0.75, dark)); c.save(); c.translate(-1.2, lerp(-1.2, 1.2, flip) * (rot > 1.5 ? -1 : 1)); for (const p of parts) c.fill(p); c.restore();
+  c.strokeStyle = col('206,232,240', lerp(0.9, 0.7, dark)); c.lineWidth = 2.2; c.lineJoin = 'round'; for (const p of parts) c.stroke(p);
   c.fillStyle = 'rgb(5,16,24)'; for (const p of parts) c.fill(p);
   /* the mask's glass, the hose, two bands on the cylinder */
   c.fillStyle = col('170,226,246', 0.95); c.beginPath(); c.roundRect(U(-0.075), U(-0.435), U(0.07), U(0.05), U(0.012)); c.fill();
@@ -73,13 +76,15 @@ function front(S: Stage) {
   if (on > 0.01) {
     const bl = S.phone ? 150 : 330, g = c.createRadialGradient(hx, hy, 0, hx, hy, bl);
     g.addColorStop(0, col('220,244,255', 0.6 * on)); g.addColorStop(0.2, col('190,232,255', 0.2 * on)); g.addColorStop(1, col('190,232,255', 0));
-    c.fillStyle = g; c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, bl, Math.PI + 0.32, Math.PI + 0.86); c.closePath(); c.fill();
+    c.fillStyle = g; c.globalAlpha = a * (S.phone ? 0.22 : 0.42);
+    for (const k of [1, 0.7, 0.42]) { c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, bl, Math.PI + 0.59 - 0.27 * k, Math.PI + 0.59 + 0.27 * k); c.closePath(); c.fill(); }
+    c.globalAlpha = a;
     c.fillStyle = col('255,255,255', 0.95 * on); c.beginPath(); c.arc(hx - U(0.07) * 0.85, hy - U(0.07) * 0.5, 2.2, 0, TAU); c.fill();
   }
   c.restore();
   /* his breath: a string of bubbles every few seconds, always upward */
   if (!S.still) {
-    const mx = xL - u * 0.2 + Math.sin(rot) * 0 - u * 0.05, my = y + (flip > 0.5 ? -1 : 1) * u * 0.38;
+    const mx = xL - u * 0.25, my = y + (flip > 0.5 ? -1 : 1) * u * 0.38;
     for (let i = 0; i < 7; i++) {
       const q = ((t * 0.28 + i * 0.045) % 1), yy = my - q * H * 0.42, r = (1.2 + (i % 3) * 0.9) * (1 + q) * (S.phone ? 0.7 : 1);
       if (q > 0.6 && i % 2) continue;
