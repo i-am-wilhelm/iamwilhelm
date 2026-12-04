@@ -457,46 +457,6 @@ const s = series[piece.series];
   /* ---------- exhibits ---------- */
   var DRAW = {};
 
-  /* I. three traces, a barcode, the ladder */
-  DRAW.sig = function (c, s, t) {
-    var k2 = s.at(2), k3 = s.at(3), k4 = s.at(4), i, dim = 1 - .84 * k4, head = reduce ? 1 : (t * .16) % 1;
-    c.save(); c.globalAlpha = dim;
-    paper(c, 40, 60, 920, 620, 23);
-    tx(c, 'CARDIAC · 72 BPM', 64, 106, 30, C('ink'), { w: 700 });
-    tx(c, '25 mm/s · 10 mm/mV', 936, 106, 22, C('soft'), { a: 'right' });
-    trace(c, ecg, 64, 936, 296, 150, 3.4, head, 4);
-    tx(c, 'y = Σ a·e^−((x−m)/s)²   {0 ≤ x < 1}', 64, 356, 22, C('soft'));
-    if (k2 > .01) {
-      c.globalAlpha = dim * k2;
-      tx(c, 'GAIT · 1.8 Hz', 64, 420, 30, C('ink'), { w: 700 });
-      trace(c, gait, 64, 936, 484, 42, 5, head, 3.5);
-      tx(c, 'RADIO SHADOW · 5 GHz', 64, 576, 30, C('ink'), { w: 700 });
-      trace(c, rf, 64, 936, 632, 34, 3, head, 3.5);
-    }
-    c.restore();
-    if (k3 > .01) {
-      var n = 72, bw = 872 / n, raw = s.k[3], shown = Math.ceil(n * sub(raw, 0, .8)), id = 'ID 7F3A·91C2·0B5E·44D8', u, v;
-      c.save(); c.globalAlpha = dim * k3; c.fillStyle = C('ink');
-      for (i = 0; i < shown; i++) {
-        u = i / n; v = Math.abs(ecg(u * 3.4)) + .4 * Math.abs(gait(u * 5)) + .3 * Math.abs(rf(u * 3));
-        c.fillRect(64 + i * bw, 712, bw * (.22 + .6 * clamp(v)), 118);
-      }
-      tx(c, id.slice(0, Math.ceil(id.length * sub(raw, .25, 1))), 64, 892, 46, C('acc'), { w: 700 });
-      c.restore();
-    }
-    if (k4 > .01) {
-      var names = ['1 · DEMONSTRATED', '2 · STANDARDIZED', '3 · PATENTED', '4 · IMAGINED'], a, x, y;
-      c.save();
-      for (i = 0; i < 4; i++) {
-        a = ease(sub(s.k[4], i * .15, .5 + i * .15)); x = 90 + i * 112; y = 150 + i * 176;
-        c.globalAlpha = a;
-        box(c, x, y, 480, 124, 6); c.fillStyle = i === 3 ? C('acc') : C('ink'); c.fill();
-        tx(c, names[i], x + 28, y + 76, 40, C('bg'), { w: 700 });
-      }
-      c.restore();
-    }
-  };
-
   /* II. a room from above */
   DRAW.wifi = function (c, s, t) {
     var k2 = s.at(2), k3 = s.at(3), k4 = s.at(4), k5 = s.at(5), dim = 1 - .62 * k5, i, x, y, u, r;
@@ -1121,7 +1081,9 @@ const s = series[piece.series];
     sc = cv.width / 1000;
     c.setTransform(sc, 0, 0, sc, 0, 0); c.clearRect(0, 0, 1000, 1000 * cv.height / cv.width);
     c.globalAlpha = 1; c.lineJoin = 'round'; c.lineCap = 'round'; c.setLineDash([]);
-    try { (SER.DRAW[s.name] || DRAW[s.name])(c, s, t); } catch (e) { if (!s.err) { s.err = true; if (window.console) console.error(s.name, e); } }
+    var fn = SER.DRAW[s.name] || DRAW[s.name];
+    if (!fn) return; /* drawn when the module has hung it */
+    try { fn(c, s, t); } catch (e) { if (!s.err) { s.err = true; if (window.console) console.error(s.name, e); } }
   }
   var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene')).map(function (el) { return new Scene(el); });
   var eyes = null; scenes.forEach(function (s) { if (s.name === 'eyes') eyes = s; });

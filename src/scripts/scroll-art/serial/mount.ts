@@ -9,6 +9,8 @@
  */
 import { host } from './pen';
 import { mountHero } from './hero';
+import { sig } from './sig';
 
 mountHero();
+host.DRAW.sig = sig;
 host.redraw();
