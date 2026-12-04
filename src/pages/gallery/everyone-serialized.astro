@@ -26,6 +26,7 @@
 import Poem from '../../layouts/Poem.astro';
 import SeriesMark from '../../components/scroll/SeriesMark.astro';
 import Byline from '../../components/scroll/Byline.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
 import { series } from '../../config/series';
@@ -93,6 +94,7 @@ const s = series[piece.series];
 </header>
 
 <main>
+<canvas class="sounding" id="sounding" aria-hidden="true" data-twin-skip></canvas>
 
 <!-- I -->
 <section class="chapter" id="the-signature" data-chapter data-num="I" data-title="The Signature" data-depth="0">
@@ -110,6 +112,7 @@ const s = series[piece.series];
   </div>
 </section>
 
+<Bumper name="down-1" thread={false} />
 <!-- II -->
 <section class="chapter" id="demonstrated" data-chapter data-num="II" data-title="Demonstrated" data-depth="1" data-level="1">
   <header class="chap"><span class="chap-n">II</span><h2>Demonstrated</h2><p class="chap-of"><span>Chapter II of IX</span><b>Level 1 of 4</b></p></header>
@@ -127,6 +130,7 @@ const s = series[piece.series];
   </div>
 </section>
 
+<Bumper name="down-2" thread={false} />
 <!-- III -->
 <section class="chapter" id="standardized" data-chapter data-num="III" data-title="Standardized" data-depth="2" data-level="2">
   <header class="chap"><span class="chap-n">III</span><h2>Standardized</h2><p class="chap-of"><span>Chapter III of IX</span><b>Level 2 of 4</b></p></header>
@@ -144,6 +148,7 @@ const s = series[piece.series];
   </div>
 </section>
 
+<Bumper big name="down-3" thread={false} />
 <!-- IV -->
 <section class="chapter" id="patented" data-chapter data-num="IV" data-title="Patented" data-depth="3" data-level="3">
   <header class="chap"><span class="chap-n">IV</span><h2>Patented</h2><p class="chap-of"><span>Chapter IV of IX</span><b>Level 3 of 4</b></p></header>
@@ -162,6 +167,7 @@ const s = series[piece.series];
   </div>
 </section>
 
+<Bumper big name="down-4" thread={false} />
 <!-- V -->
 <section class="chapter" id="imagined" data-chapter data-num="V" data-title="Imagined" data-depth="4" data-level="4">
   <header class="chap"><span class="chap-n">V</span><h2>Imagined</h2><p class="chap-of"><span>Chapter V of IX</span><b>Level 4 of 4</b></p></header>
@@ -225,6 +231,7 @@ const s = series[piece.series];
   </div>
 </section>
 
+<Bumper big name="up" thread={false} />
 <!-- VIII -->
 <section class="chapter" id="the-hope" data-chapter data-num="VIII" data-title="Where the Hope Is" data-depth="0">
   <header class="chap"><span class="chap-n">VIII</span><h2>Where the Hope Is</h2><p class="chap-of"><span>Chapter VIII of IX</span><span>Surfacing</span></p></header>
@@ -670,6 +677,9 @@ body.ser[data-depth="5"]{--bg:#14100b;--fg:#f1e9dc;--fg-soft:#b3a895;--acc:#e3a1
   /* The heart plate: above the strip on a phone, in the column the title
      leaves empty from 900px. Its height there is set by the script, down to
      the strip's rule, so the lead runs from one canvas into the other. */
+  /* The sounding: one fixed canvas the bumpers draw on, between the levels. */
+  .ser .sounding{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  @media print{.ser .sounding{display:none}}
   .ser .hero{position:relative}
   .ser .heartplate{display:block;width:100%;height:clamp(250px,70vw,300px);margin-top:clamp(20px,3vh,32px)}
   .ser .heartplate + .pulse{margin-top:0}

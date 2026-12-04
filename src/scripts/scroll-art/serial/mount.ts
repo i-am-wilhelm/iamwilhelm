@@ -21,8 +21,10 @@ import { because } from './because';
 import './charged';
 import { hope } from './hope';
 import { eyes, mountCoda } from './eye';
+import { mountSounding } from './sound';
 
 mountHero();
+mountSounding();
 mountCoda();
 host.DRAW.sig = sig;
 host.DRAW.wifi = room;
