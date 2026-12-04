@@ -178,9 +178,11 @@ export function cache(c: CanvasRenderingContext2D, name: string, key: string, bo
   if (!L) { L = { cv: document.createElement('canvas'), key: '' }; caches.set(name, L); }
   const full = `${w}x${h}@${bx},${by}:${key}`;
   if (L.key !== full) {
-    L.cv.width = w; L.cv.height = h;
     const c2 = L.cv.getContext('2d');
     if (!c2) { paint(c); return; }
+    /* same size as last time: wipe it and keep the canvas, since a new one each repaint is what stalls a frame */
+    if (L.cv.width !== w || L.cv.height !== h) { L.cv.width = w; L.cv.height = h; }
+    else { c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, w, h); }
     c2.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
     paint(c2);
     L.key = full;
