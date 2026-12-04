@@ -20,6 +20,7 @@ import { quad } from './quad';
 import { dropStones, stones } from './stones';
 import { panopticon } from './panopticon';
 import { vessel } from './vessel';
+import { mountFlood } from './flood';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -72,6 +73,7 @@ function start() {
   }
   put('ix-quad', quad());
   put('ix-vessel', vessel());
+  const flood = mountFlood(document.getElementById('coda'));
   const st = put('ix-stones', stones());
   dropStones(st, 0);
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
@@ -80,6 +82,7 @@ function start() {
     if (name === 'curtain') time?.style.setProperty('--k', p.toFixed(3));
     if (name === 'stair') { stairP = p; descend(); }
     if (name === 'stones') dropStones(st, p);
+    if (name === 'flood') flood.bump(p);
   });
   document.documentElement.classList.add('ix-on');
 }

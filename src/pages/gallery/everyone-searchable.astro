@@ -318,7 +318,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="vessel" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-vessel" role="img" aria-label="A robed water-bearer walks with a Greek water jar on the shoulder: a black hydria with three handles and a meander round it. At the second card the constellation Aquarius comes out above in ink, drawn from its real stars, with Sadalmelik, Sadalsuud, Skat and the Water Jar named. At the third the street behind lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth the bearer tips the jar, teal water and small cards pour out of it, and the water rises up the page.">
+        <figure class="exhibit ex-vessel" role="img" data-twin="Behind the whole page from here to the end, the flood: teal water comes up from the bottom of the screen with a bright line along its surface, and index cards and typed sheets ride on it. Further down the reader goes under. The surface leaves by the top of the screen, the cards and sheets sink, and the ink washes off them in threads. Under the closing line the water is deep and still with light coming down through it." aria-label="A robed water-bearer walks with a Greek water jar on the shoulder: a black hydria with three handles and a meander round it. At the second card the constellation Aquarius comes out above in ink, drawn from its real stars, with Sadalmelik, Sadalsuud, Skat and the Water Jar named. At the third the street behind lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth the bearer tips the jar, teal water and small cards pour out of it, and the water rises up the page.">
           <div class="ix-mount" id="ix-vessel"></div>
         </figure>
       </div>
@@ -327,6 +327,7 @@ const s = series[piece.series];
         <div class="step" data-step="2"><div class="card"><p>Total knowledge, paired with total worth. The index will number every hair on your head with all the love of a spreadsheet. The love part was always our job.</p></div></div>
         <div class="step" data-step="3"><div class="card"><p>Meet your neighbors now, before things get cataclysmic.</p></div></div>
         <div class="step" data-step="4"><div class="card"><p>This is the age of Aquarius. The vessel tips, and everything it ever held comes pouring out.</p></div></div>
+        <Bumper big name="flood" height="140vh" thread={false} />
       </div>
     </div>
   </div>
@@ -830,6 +831,10 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .js .es .scene:not(.at-4) .ex-vessel .spill{opacity:0}
 .js .es .scene:not(.at-4) .ex-vessel .vcap{fill:var(--ink-soft)}
 
+/* the flood: one canvas behind the page; it paints the water, so the page and the coda stand clear over it */
+.es .ix-flood{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.ix-on body.es,html.ix-on body.es.flood{background:transparent}
+html.ix-on .es .coda{background:transparent}
 /* coda */
 .es .coda{background:var(--water);color:var(--foam);padding:clamp(80px,16vh,180px) max(24px,4vw) 64px}
 .es .coda-in{max-width:1240px;margin:0 auto}
