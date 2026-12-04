@@ -565,6 +565,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { nave } from '../../scripts/scroll-art/pharmakon/nave';
   import { drawMoon } from '../../scripts/scroll-art/pharmakon/moon';
   import { drawSmoke } from '../../scripts/scroll-art/pharmakon/smoke';
+  import { drawVeil } from '../../scripts/scroll-art/pharmakon/veil';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -815,6 +816,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       const va = 0.42 * cur.veil;
       vg.addColorStop(0, rgb([12, 8, 24], 0)); vg.addColorStop(0.5, rgb([12, 8, 24], va * 0.6)); vg.addColorStop(1, rgb([12, 8, 24], va));
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+      drawVeil(K, cx, cy, hole);
     }
     } catch (e) { try { ctx.reset(); } catch (e2) {} ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   }
