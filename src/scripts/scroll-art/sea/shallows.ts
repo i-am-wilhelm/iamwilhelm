@@ -119,7 +119,7 @@ function shoal(S: Stage) {
   const { c, W, H } = S, p = smooth(reach(S, 'shoal', 1.2, 0.7));
   if (p <= 0.01) return;
   if (!fishPath) fishPath = curve(FISH, true, 0.14);
-  const n = S.phone ? 54 : 120, rx = S.phone ? 120 : 250, ry = S.phone ? 60 : 105, T = S.t;
+  const n = S.phone ? 60 : 150, rx = S.phone ? 120 : 270, ry = S.phone ? 60 : 110, T = S.t;
   /* where the shoal is, and which way it heads, at a moment */
   const where = (t: number): [number, number, number, number] => {
     const a = t * 0.13;
@@ -135,7 +135,7 @@ function shoal(S: Stage) {
     const x = cx - dir * along * rx * 0.25 * turn + (hash(i * 7.7) - 0.5) * rx * (1.2 - 0.7 * turn) + Math.sin(T * 1.3 + i) * 3;
     const y = cy + across * ry * Math.sqrt(1 - along * along * 0.6) + Math.cos(T * 1.1 + i * 1.7) * 3;
     if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
-    const far = hash(i * 11.3), len = (S.phone ? 15 : 21) * (0.62 + 0.5 * (1 - far));
+    const far = hash(i * 11.3), len = (S.phone ? 16 : 24) * (0.6 + 0.55 * (1 - far));
     const flash = Math.pow(1 - turn, 2) * (0.5 + 0.5 * hash(i)) + 0.12 * Math.max(0, Math.sin(T * 2 + i * 2.2));
     c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, Math.abs(vx) + 0.15) * dir * 0.8);
     c.scale(-dir * len * Math.max(0.22, turn), len * (1 + Math.sin(T * 9 + i) * 0.04));
