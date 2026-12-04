@@ -221,9 +221,9 @@ function paint(c: C2, comp: 'day' | 'dawn', P: Pal, box: number[]) {
   for (const r of ribs) {
     const n = r.pts.length - 1;
     for (let k = 1; k < n; k++) {
-      if (hash(r.seed * 7 + k) > (r.major ? 0.5 : 0.2)) continue;
+      if (hash(r.seed * 7 + k) > (r.major ? 0.4 : 0.14)) continue;
       const q = r.pts[k], w = span * (0.008 + 0.022 * hash(r.seed + k * 3)), d = r.pts[k + 1];
-      c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(d[0] + w * 0.2, d[1] + w * 0.6); c.lineTo(q[0] - w * (0.6 + hash(k)), q[1] + w * (1.1 + hash(k + 2))); c.lineTo(q[0] - w * 0.9, q[1] + w * 0.2); c.closePath();
+      c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(d[0], d[1]); c.lineTo(d[0] - w * (0.35 + 0.4 * hash(k)), d[1] + w * (0.9 + hash(k + 2))); c.lineTo(q[0] - w * 0.5, q[1] + w * 0.5); c.closePath();
       c.fillStyle = rgb(mix(P.rockT, P.shade, 0.55), 0.9); c.fill();
     }
   }

@@ -8,9 +8,11 @@
  */
 import { env } from './env';
 import { ridges, tickMassif, trailAt } from './massif';
+import { clouds, daySun, flockDraw } from './sky';
+import { figure } from './figure';
 
 const art: Record<string, unknown> = {
-  ridges, trailAt,
+  ridges, trailAt, daySun, clouds, flockDraw, figure,
   tick(s: number) { tickMassif(s); },
 };
 (window as unknown as { __teeth: unknown }).__teeth = art;

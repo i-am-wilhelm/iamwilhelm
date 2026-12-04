@@ -835,8 +835,6 @@ let masks = [], stars = [], cons = [], eyes = [], dust = [], motes = [], notes =
 const flock = [];
 for (let i = 0; i < 14; i++) flock.push({ a: R(0, TAU), r: R(.04, .11), sp: R(.15, .32) * (Math.random() < .5 ? -1 : 1), ox: R(-.06, .06), oy: R(-.04, .04), x: R(.3, .9), y: R(.1, .3), ph: R(0, TAU), nx: R(0, 100) });
 for (let i = 0; i < 70; i++) dust.push({ x: Math.random(), y: Math.random(), v: R(.004, .018), ph: R(0, TAU), r: R(.5, 1.6) });
-sd = 1212; const CL = [];
-for (let i = 0; i < 6; i++) CL.push({ x: srand(), y: lerp(.07, .3, srand()), w: lerp(.12, .24, srand()), sp: lerp(.004, .012, srand()), puffs: Array.from({ length: 5 }, () => ({ dx: lerp(-.5, .5, srand()), dy: lerp(-.18, .12, srand()), r: lerp(.22, .42, srand()) })) });
 
 function genMasks() {
   sd = 303; masks = []; const n = wide ? 32 : 20, extra = wide ? 18 : 12; let tries = 0;
@@ -899,45 +897,6 @@ function rY(fn, cam, b, sc, x) { const u = cam + (x - W / 2) / (W * ZOOM); retur
 function caveCam(s) { return .5 + Math.max(0, s - 3) * .3; }
 function floorAt(x, s, cF) { const u = caveCam(s) + (x - W / 2) / (W * ZOOM); return H - floorBase(u) * H + (1 - cF) * H * .5; }
 
-/* a person, drawn in a few strokes; returns hand and head positions */
-function figure(x, y, h, o) {
-  const k = h, sit = o.sit || 0, kn = o.kneel || 0, arms = o.arms || 0, lean = o.lean || 0;
-  const walkAmt = (1 - Math.max(sit, kn, arms)) * (o.walkAmt === undefined ? 1 : o.walkAmt);
-  const sw = Math.sin(o.walk || 0) * .5 * walkAmt;
-  const hipY = -k * (.48 - .2 * Math.max(sit, kn * .55));
-  const neckY = hipY - k * .31, hr = k * .088;
-  const headX = k * .03 + lean * k * .07, headY = neckY - hr * 1.2 + (o.headDown || 0) * k * .05;
-  const lw = Math.max(1.3, k * .07);
-  let out = { hx: 0, hy: 0 };
-  ctx.save(); ctx.translate(x, y);
-  if (o.rot) { ctx.translate(0, -k * .5); ctx.rotate(o.rot); ctx.translate(0, k * .5); }
-  const pass = (col, w) => {
-    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = w * 1.12; ctx.beginPath();
-    if (sit > .5) { ctx.moveTo(0, hipY); ctx.lineTo(k * .22, hipY + k * .02); ctx.lineTo(k * .25, 0); ctx.moveTo(0, hipY); ctx.lineTo(k * .18, hipY + k * .06); ctx.lineTo(k * .2, 0); }
-    else if (kn > .01) { ctx.moveTo(0, hipY); ctx.lineTo(k * .2 * kn, hipY + k * .18); ctx.lineTo(k * .22 * kn + k * .01, 0); ctx.moveTo(0, hipY); ctx.lineTo(-k * .06, -k * .03); ctx.lineTo(-k * .3 * kn, 0); }
-    else { const a1 = Math.sin(sw); ctx.moveTo(0, hipY); ctx.lineTo(a1 * k * .16, hipY * .5); ctx.lineTo(a1 * k * .3, 0); ctx.moveTo(0, hipY); ctx.lineTo(-a1 * k * .16, hipY * .5); ctx.lineTo(-a1 * k * .3, 0); }
-    ctx.stroke();
-    const tx = k * .03 + lean * k * .06;
-    ctx.lineWidth = w * .55; ctx.beginPath();
-    ctx.moveTo(-k * .048, hipY + k * .01); ctx.lineTo(k * .048, hipY + k * .01); ctx.lineTo(tx + k * .07, neckY + k * .03); ctx.quadraticCurveTo(tx, neckY - k * .02, tx - k * .07, neckY + k * .03); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    const sy = neckY + k * .05;
-    const hx = k * lerp(.2, .1, arms) + lean * k * .06, hy = lerp(sy + k * .17, sy - k * .34, arms);
-    const ox = k * lerp(-.07, -.13, arms), oy = lerp(sy + k * .2, sy - k * .34, arms);
-    ctx.lineWidth = w * .82; ctx.beginPath();
-    ctx.moveTo(tx + k * .02, sy); ctx.lineTo(hx, hy); ctx.moveTo(tx - k * .02, sy); ctx.lineTo(ox, oy);
-    if (o.staff) { ctx.moveTo(hx, hy - k * .08); ctx.lineTo(hx + k * .1, 0); }
-    ctx.stroke();
-    if (o.pack !== false) { ctx.beginPath(); rr(-k * .17 + lean * k * .04, neckY + k * .03, k * .14, k * .21, k * .035); ctx.fill(); }
-    ctx.beginPath(); ctx.arc(headX, headY, hr + (w - lw) * .5, 0, TAU); ctx.fill();
-    out = { hx, hy };
-  };
-  if (o.outline) pass(o.outline, lw * (o.outlineW || 2.4));
-  pass(o.col, lw);
-  ctx.restore();
-  return { hx: x + out.hx, hy: y + out.hy, headX: x + headX, headY: y + headY, hr };
-}
 
 /* ---------- the world ---------- */
 const SKY = {
@@ -954,30 +913,6 @@ function sky(s, dusk, dawn, morning, X0, Y0, X1, Y1) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, rgba(c[0])); g.addColorStop(.56, rgba(c[1])); g.addColorStop(1, rgba(c[2]));
   ctx.fillStyle = g; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
-}
-function daySun(s, dusk) {
-  const gone = 1 - ss(2.2, 2.6, s); if (gone <= 0) return;
-  const x = lerp(.76, .82, dusk) * W, y = lerp(.16, .7, dusk) * H, r = M * .045;
-  const col = mixc([255, 244, 210], [255, 150, 70], dusk);
-  ctx.globalCompositeOperation = 'lighter';
-  glow(x, y, M * .5, col, .38 * gone); glow(x, y, M * .15, col, .6 * gone);
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = rgba(mixc([255, 252, 236], [255, 180, 110], dusk), gone);
-  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-}
-function cloud(c, cx, cy, cw, col, a, shade) {
-  for (const p of c.puffs) {
-    const x = cx + p.dx * cw, y = cy + p.dy * cw * .5, r = p.r * cw;
-    const g = ctx.createRadialGradient(x - r * .15, y - r * .3, 0, x, y, r);
-    g.addColorStop(0, rgba(col, a)); g.addColorStop(.55, rgba(col, a * .96)); g.addColorStop(.82, rgba(mixc(col, shade, .5), a * .7)); g.addColorStop(1, rgba(shade, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  }
-}
-function clouds(s, dusk, morning, dawnComp) {
-  const aDay = 1 - ss(2.1, 2.6, s), aDawn = dawnComp ? ss(10.1, 10.8, s) : 0;
-  const span = Math.max(W, 700);
-  if (aDay > .01) { const col = mixc([255, 255, 255], [255, 170, 150], dusk), sh = mixc([196, 218, 240], [140, 90, 120], dusk); for (const c of CL) cloud(c, ((c.x + T * c.sp) % 1.3 - .15) * W, c.y * H, c.w * span, col, aDay * .9, sh); }
-  if (aDawn > .01) { const col = mixc([255, 198, 182], [255, 248, 240], morning), sh = mixc([190, 120, 150], [200, 215, 235], morning); CL.forEach((c, i) => cloud(c, ((c.x * 1.1 + T * c.sp * .5) % 1.3 - .15) * W, lerp(.87, .96, (i % 3) / 2) * H, c.w * 1.6 * span, col, aDawn * .5, sh)); }
 }
 function caveWall(s) {
   let c = [27, 21, 25];
@@ -1041,30 +976,6 @@ function updFlock(dt) {
     b.x += (tx - b.x) * kk; b.y += (ty - b.y) * kk;
   }
 }
-function flockDraw(s) {
-  const bat = ss(2.6, 3.2, s) * (1 - ss(9.95, 10.5, s));
-  const day = 1 - ss(2.0, 2.7, s), dawnB = ss(10.2, 10.9, s);
-  const vis = Math.max(day, bat, dawnB); if (vis < .02) return;
-  const sz = M * (wide ? .011 : .016);
-  for (const b of flock) {
-    const x = b.x * W, y = b.y * H, f = Math.sin(b.ph);
-    ctx.save(); ctx.translate(x, y);
-    if (bat > .5) {
-      const w = sz * 1.5; ctx.fillStyle = rgba([24, 18, 26], .95 * bat);
-      ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-w * .5, -w * .55 * f - w * .1, -w * 1.25, -w * .15 * f);
-      ctx.quadraticCurveTo(-w * .95, w * .1, -w * .75, w * .28); ctx.quadraticCurveTo(-w * .5, w * .08, -w * .28, w * .3); ctx.quadraticCurveTo(-w * .12, w * .05, 0, w * .2);
-      ctx.quadraticCurveTo(w * .12, w * .05, w * .28, w * .3); ctx.quadraticCurveTo(w * .5, w * .08, w * .75, w * .28); ctx.quadraticCurveTo(w * .95, w * .1, w * 1.25, -w * .15 * f);
-      ctx.quadraticCurveTo(w * .5, -w * .55 * f - w * .1, 0, 0); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, w * .05, w * .16, w * .24, 0, 0, TAU); ctx.fill();
-    } else {
-      const col = dawnB > .5 ? [52, 26, 36] : [20, 32, 46];
-      ctx.strokeStyle = rgba(col, .85 * vis); ctx.lineWidth = Math.max(1.2, sz * .16); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-sz, -sz * .45 * f); ctx.quadraticCurveTo(-sz * .45, -sz * .5 - sz * .2 * f, 0, 0); ctx.quadraticCurveTo(sz * .45, -sz * .5 - sz * .2 * f, sz, -sz * .45 * f); ctx.stroke();
-    }
-    ctx.restore();
-  }
-}
 
 /* ---------- the lamp ---------- */
 function lampPos() {
@@ -1089,7 +1000,7 @@ function figureX(s) {
 }
 
 /* ---------- the figure ---------- */
-const fig = (x, y, h, o) => ((window.__teeth && window.__teeth.figure) || figure)(x, y, h, o);
+const fig = (x, y, h, o) => window.__teeth.figure(x, y, h, o);
 function figureAll(s, cF) {
   const dayH = M * .042 * (wide ? 1 : 1.15), caveH = Math.min(H * .16, M * .21), dawnH = M * .085;
   const C = COMP.day, D = COMP.dawn;
@@ -1486,8 +1397,8 @@ function draw() {
   const X0 = ext ? -W * .9 : -20, X1 = ext ? W * 1.9 : W + 20, Y0 = ext ? -H * .9 : -20, Y1 = ext ? H * 1.9 : H + 20;
   sky(s, dusk, dawn, morning, X0, Y0, X1, Y1);
   if (!A.ridges) { ctx.restore(); return; }
-  if (s < 2.6) (A.daySun || daySun)(s, dusk);
-  if (wallA < .999) { (A.clouds || clouds)(s, dusk, morning, dawnComp); A.ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
+  if (s < 2.6) A.daySun(s, dusk);
+  if (wallA < .999) { A.clouds(s, dusk, morning, dawnComp); A.ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
   if (wallA > .001) { ctx.fillStyle = rgba(caveWall(s), wallA); ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); if (A.wall) A.wall(s, wallA, X0, Y0, X1, Y1); }
   (A.caveShell || caveShell)(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
@@ -1495,7 +1406,7 @@ function draw() {
   if (caveOn) { (A.ribs || ribs)(s); (A.lintel || lintel)(s, false); (A.masksBack || masksBack)(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
   if (A.under) A.under(s, dawn, morning);
   figureAll(s, closeF);
-  (A.flockDraw || flockDraw)(s);
+  A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
     (A.carvings || carvings)(s); (A.lintel || lintel)(s, true); dustFront(s); (A.eyesFront || eyesFront)(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
