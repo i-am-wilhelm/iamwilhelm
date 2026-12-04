@@ -160,8 +160,8 @@ const PICKS = {
   'the-dual-thing': { at: [0, 2.6, 4.06, 5.65, 7.26, 10.55, 14.91], only: true },
   /* The field of glyphs that resolves into the vase and the faces. */
   'the-double-image': { at: [4.5] },
-  /* The flower only bobs and the ripples are faint, so nothing reads as moving: the title at the surface, then the pool sinking, at the toy, the twin, the one gesture over narke, and know yourself. */
-  'the-pretty-toy': { at: [0, 1.55, 3.6, 5.0, 7.7], only: true },
+  /* The pool, a plate at a time: the title at the surface, the hundred heads, Thespiae, the sister's face in the water, the one gesture, the garland under Arcturus, and the marble boy. */
+  'the-pretty-toy': { at: [0, 1.66, 3.05, 4.95, 5.72, 6.52, 9.3], only: true },
 };
 
 /* ---- which pages --------------------------------------------------------- */

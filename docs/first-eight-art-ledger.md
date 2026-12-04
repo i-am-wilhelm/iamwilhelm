@@ -1,0 +1,129 @@
+# First-eight illustration pass: the ledger
+
+Every upgrade and addition left from "Illustration Audit: The First Eight
+Scrollies" after the repairs in PR #64. One commit per item; each line is
+ticked with its commit hash as it lands. An item that cannot be done well
+stays unticked with one line saying why. A later session resumes from here.
+
+Branches: `art/01-pretty-toy` … `art/08-dual-thing`, each cut from the one
+before. One PR and one preview per page.
+
+## Shared kit (`src/scripts/scroll-art/`)
+
+- [x] A stroke helper that reveals a path by progress, with underglow. (`18a35d0`)
+- [x] A flame routine: a tongue shape with flicker, a wick, a halo. Used by PHARMAKON, The Keeper, The Only Sighted One and True Amazons. (`64949d0`)
+- [x] A narcissus: trumpet corona, six tepals with a midrib, a nodding neck, strap leaves. Used by The Pretty Toy and The Unseen One. (`639af6b`)
+- [x] Constellation helper: real star positions joined by fine lines. Used for Pisces, Virgo and Aries. (`6ac87e8`)
+
+## 1. The Pretty Toy (`art/01-pretty-toy`)
+
+- [x] Replace the six-petal daisy and its flipped copy with the kit narcissus. (`0cf07f7`)
+- [x] Scale: let the flower grow through the first sections until it holds the page. (`e4ddcf4`)
+- [x] Pool: a bank with grasses and a reflected sky, so the surface reads as water. As the depth rail drops, show what lies under the surface. (`4aabe2f`)
+- [x] The bulb and roots below the waterline, revealed as the page sinks ("a body that lives underground and sends up one bright surface"). (`4c35510`)
+- [x] Reflection diverges from the flower: a girl's face in the kalykōpis section ("a flower for a face"), the twin sister's in the didymē section. (`73afe03`)
+- [x] Two reaching gestures, at the line that calls the kore's reach and the kouros's reach one gesture: a girl's hands reaching down to the flower above the waterline, a boy's reaching to the reflection below it, mirrored. (`34218a8`)
+- [x] A hundred heads from one root: the bloom multiplying into a cluster in the athyrma section. (`43651b2`)
+- [x] The ground opening: a fissure spreading from the stem at "Then the ground opens". (`e361959`)
+- [x] Thespiae: a sword at a doorway, and the flower rising from a drop of blood in the water. (`242b8a5`)
+- [x] The garland of the Two Goddesses, and Arcturus low on the horizon, in the narkē section. (`e4751cd`)
+- [x] The marble boy: a pale statue figure bent over the pool at "like a statue cut from Parian marble", still there in the dark water at the bottom of the page for the Styx. (`95d9487`)
+
+## 2. The Unseen One Pleads His Case (`art/02-unseen-one`)
+
+- [ ] The hall of asphodel runs full-bleed and taller. It is 576px wide on a 1440 screen today (`.descent .hall-of-asphodel`).
+- [ ] The narcissus band under the title: kit flowers at readable contrast, then the press and fade the page already intends.
+- [ ] Throne: mass in place of outlined boxes. A tall back, arms, a stepped dais, a larger bloom of sourceless light behind it.
+- [ ] Asphodel: near rows drawn as spikes with star flowers, dots kept for the distance.
+- [ ] Seeds: a wet highlight and a translucent aril around the stone. A stain stays where each taken seed sat.
+- [ ] Mirror: a silvered edge and a dim reflection of the hall's lights behind the word.
+- [ ] The pomegranate at the title: a split fruit with its chambers, six seeds lit. Each seed taken leaves an empty socket.
+- [ ] The procession: shades walking the aisle, each setting a pressed flower down at the river ("with the hillside still in their hands").
+- [ ] The metamorphosis, part III: a stem and root line growing downward beside the lines, ending in the throne's outline at "That was the throne arriving".
+- [ ] The gate and the ledger, faint, behind "I keep the ledger where the whole world's losing goes".
+- [ ] The half year: a twelve-part ring with six parts lit at "Six seeds. Six months."
+- [ ] Elysium: one house with a lit window beside a river at "one house, no audience, no rain".
+
+## 3. True Amazons (`art/03-true-amazons`)
+
+- [ ] Arrowhead: model the three-bladed socketed bronze point in `ScythianBlade.astro`, with layered states: a wet venom sheen with a drip, verdigris creeping in from the edges, adder-pattern paint on the shaft (step VIII describes it).
+- [ ] Step II, the law: the archer mounted, recurve bow, trousers, pointed cap, in vase-painting silhouette. Each enemy falls when struck.
+- [ ] Step II: a map of the Thermodon, the drift across the Black Sea, and the Maeotian marsh.
+- [ ] Step III: a kurgan in section (mound, chamber, burial with bow and quiver), opened by the existing "Open the mounds" button.
+- [ ] Step IV, the recipe: vipers, blood and dung visibly going into the pot, and the contents changing over the days of the counter.
+- [ ] Step V, the test: a double-curved Scythian bow that bends as it is strung, and the belt beside it.
+- [ ] Step V: Echidna, half nymph, half speckled snake, in her cave.
+- [ ] Step VI, the hearth: an infant in the embers with flame tongues by night, an anointing hand by day, a figure in the doorway for the interruption.
+- [ ] Step VII: Medusa's head with the left and right veins running down to the two vials.
+- [ ] Step VII: the patient as a human figure in the step II silhouette style.
+- [ ] Step VIII, the portrait: individual strands that take the dye root to tip as the slider moves, iodine-dark through bruise-purple to rust-green.
+
+## 4. The Only Sighted One (`art/04-only-sighted-one`)
+
+- [ ] Eagle: redraw as a raptor. Long fingered primaries, head and hooked beak, fanned tail, a wingbeat. It reads as a plus sign today.
+- [ ] Its flight: a circling descent, a landing at "the eagle takes exactly the two faculties", a lift-off at dusk.
+- [ ] Prometheus: a body with weight in place of the stick figure. Arms pulled wide, head turned to the valley.
+- [ ] Chains: links, pins in the rock, a glint from the ember, in place of the two hairlines.
+- [ ] Liver: draw the organ. Eaten down through each day section and grown back at night, in step with the Devoured and Restored gauge.
+- [ ] The liver as mirror in the Timaeus section: polished and bright, small images playing across its surface.
+- [ ] Massif: strata lines, a snow line, a dawn rim light on the east edges. The outline should stop reading as a staircase.
+- [ ] Sky: a sun travelling its arc by day and a moon by night.
+- [ ] Mecone: the two portions, bones dressed in bright fat and meat hidden in the stomach.
+- [ ] The stolen fire: a fennel stalk with a spark inside, carried down the slope.
+- [ ] The valley: hearth lights appearing below as fire reaches people, each inside a soft blur for the blind hopes section.
+- [ ] The two endings: Heracles' arrow in flight on the Hesiod side; rock closing over an empty ledge on the Kafka side.
+
+## 5. Equal Volume (`art/05-equal-volume`)
+
+- [ ] Vessel: throwing rings, a lighter unglazed foot, a rim highlight, an uneven hand-built lip ("stoneware, hand-built, fired once").
+- [ ] Cracks: branching, starting hairline at the rim and running on with each hand that reaches in.
+- [ ] Shards: thickness, a jagged break edge, a pale inner face.
+- [ ] Kintsugi: gold routed along the same branched cracks, a raised bead, a glint that travels the seam while the reader holds.
+- [ ] The little one: head, shoulders and a hand holding the lantern, at child proportions.
+- [ ] Hands: cupped hands arriving from the mirrors, each lifting a cupful so the level visibly drops.
+- [ ] The descent: rock strata sliding upward in the lantern's light, ending on a level bedrock line at "So the floor is yours now".
+- [ ] The coat: a small coat shape set down when "hand it back" is pressed.
+- [ ] Deep water: a water surface rising across the hall floor with a rail going under, for the lines about deep water and letting go of the rail.
+- [ ] Through the windows: a horizon, a tree line or moving cloud, and two or three small figures entering at "your children find a hall with light in it".
+
+## 6. The Keeper and the Flame (`art/06-keeper-and-flame`)
+
+- [ ] Sea: slow swell lines, a visible horizon, foam where the water meets the headland.
+- [ ] Tower: gallery rail, lantern-room glazing bars, a door, a few lit window slits, carried through the night scenes.
+- [ ] Beam: volumetric falloff and drifting haze motes inside the cone.
+- [ ] Flame: a wick and flame shape inside the glow, pulsing on the heartbeat timing already coded.
+- [ ] Dawn: a sun disc lifting off the horizon, the beam fading into it.
+- [ ] The lens: a Fresnel bullseye around the flame, its rings catching light as the wheel of suns opens. The Seen piece How to Throw a Flame Twenty Miles has the ring geometry.
+- [ ] Ships: two or three hull lights crossing the horizon, each brightening as the beam passes ("the ships will know you only as the shining").
+- [ ] Weather: a fog bank, rain streaks and a rougher sea for "arrive like weather" and "storms that drown the lamps of open country".
+- [ ] Salt-fogged panes: at "She lives in the glass heart of the tower", a close view through wet glass with the red flame behind it.
+- [ ] The Ram: Aries drawn into the stars at "a ram's heart".
+- [ ] The stairs: a spiral stair cutaway inside the tower for the liturgy lines, one tread lighting per command.
+
+## 7. PHARMAKON (`art/07-pharmakon`)
+
+- [ ] Moon: maria and limb shading. In section I the hairline opens into a psalter gutter ("split down the spine like a psalter").
+- [ ] Fumigation: curl-noise smoke ribbons rising from one censer point, violet to gold on the state the page already tracks, in place of the blurred circles.
+- [ ] Veil: gauze of fine warp and weft threads with slow fold waves that part around the pointer.
+- [ ] Flames: kit flames for her own flame, the torch and the two hearth fires.
+- [ ] Pool: a softened top edge, faint star reflections, each ripple bending the moon track as it passes.
+- [ ] The Fish and the Maiden: Pisces and Virgo either side of the moon, their lines drawn in as that stanza arrives.
+- [ ] The two vials: small glass vials, violet and gold, that tilt when tipped. Drops fall from empty air today.
+- [ ] Medea: a face that resolves in the smoke in section III. High cheekbones, purple stain under the eyes and at the mouth, purple-stained hair, warm and faintly terrifying.
+- [ ] The shed snake skin in the grass, section III.
+- [ ] The ladder of the spine, section IV: vertebrae as rungs, one lighting per line of the litany from instep to collarbone.
+- [ ] Two altars facing each other, section V.
+- [ ] The long stair up, section VI: a stepped silhouette lit from behind by the existing torch glow.
+- [ ] A coin glint in the pool at "like a coin of gold".
+
+## 8. The Dual Thing (`art/08-dual-thing`)
+
+`dual-thing-plasma` is in main (PR #65, merged 2026-12-03), so this page may start.
+
+- [ ] Egg: a faint ovoid shell so the crack has something to split.
+- [ ] The landscape of the tablet in the two springs section: a white cypress, the spring on the left with the dead crowding it, the lake of Memory on the right with guards in front.
+- [ ] The toys of Zagreus: top, bull-roarer, jointed doll, apples, tuft of wool, mirror, as fine line drawings lighting one by one as Clement's list is read.
+- [ ] The child at the mirror: a small seated figure whose reflection separates into pieces while he studies it.
+- [ ] The gold leaf: the tablet drawn as hammered gold foil, and as an ivy leaf for Pelinna, the Greek already on the page scratched in letter by letter.
+- [ ] The tunic: a garment outline wrapping the breath in the chitōn section, working with the sheath.
+- [ ] The marker: a small grave stele in the sōma sēma section.

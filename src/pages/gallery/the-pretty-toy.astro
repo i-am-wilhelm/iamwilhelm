@@ -58,6 +58,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
       <section data-p='{"depth":0.2,"ripple":0.3,"bloom":0.95}'>
         <div class="body rise pre" style="--ml:6%">
+          <canvas class="plate" data-plate="heads" aria-hidden="true"></canvas>
           <p class="eyebrow"><span class="gk" lang="grc">ΑΘΥΡΜΑ</span><span class="tr">athyrma</span><span class="gl">a toy, a plaything</span></p>
           <p class="t lede">The hymn is blunt about who built the device.</p>
           <p class="t">Earth grows it by the will of Zeus, as a favor to the Host of Many. It is a thing of awe to gods and mortals, a hundred heads from one root, and its scent makes the wide sky laugh, and the earth, and the salt swell of the sea. The cosmos laughs at a trap. Persephone, in her own account of it afterward, calls the flower a <span class="gr" lang="grc">καλὸν ἄθυρμα</span>: a pretty toy.</p>
@@ -67,6 +68,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
       <section data-p='{"depth":0.32,"ripple":0.45,"bloom":0.9}'>
         <div class="body rise pre" style="--ml:1%">
+          <canvas class="plate" data-plate="thespiae" aria-hidden="true"></canvas>
           <p class="eyebrow"><span class="gk" lang="grc">ΘΕΣΠΙΑΙ</span><span class="tr">Thespiai</span><span class="gl">the town that honored Eros</span></p>
           <p class="t lede">Now the boy, and the version older and harder than Ovid's.</p>
           <p class="t">The first Narcissus text to survive is a scrap of Parthenius on papyrus, first century before Christ, and in it he kills himself and the flower comes up from his blood. Conon, a generation later, ties the story to the cult of Eros at Thespiae. Narcissus hands a spurned lover, Ameinias, a sword. Ameinias dies on it at the boy's door, praying to Eros. Narcissus goes to the spring, sees himself, understands, and opens his own veins. From then on the Thespians honor Eros. The story exists to explain a cult, and the lesson is simple: refuse Eros and Eros will find a way in.</p>
@@ -84,11 +86,13 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       </section>
 
       <div class="still rise pre" data-p='{"depth":0.56,"ripple":0.35,"bloom":0.6}'>
+        <canvas class="plate" data-plate="hands" aria-hidden="true"></canvas>
         <p>The kore reaching for a flower and the kouros reaching for a reflection are one gesture.</p>
       </div>
 
       <section data-p='{"depth":0.68,"ripple":0.6,"bloom":0.55}'>
         <div class="body rise pre" style="--ml:3%">
+          <canvas class="plate" data-plate="garland" aria-hidden="true"></canvas>
           <p class="eyebrow"><span class="gk" lang="grc">ΝΑΡΚΗ</span><span class="tr">narkē</span><span class="gl">numbness, torpor</span></p>
           <p class="t lede">The plant itself belongs to the dead, and every ancient botanist says so.</p>
           <p class="t">Sophocles sets the narcissus blooming in the grove of the Eumenides at Colonus as the ancient garland of the Great Goddesses, the Two, Demeter and the Maiden; the scholiast adds that the Erinyes wear it. Plutarch explains the garland: the flower dulls the nerves and brings on a heavy torpor, which is why it is given to the goddesses below, and its name comes from <em>narkē</em>. Pliny makes the same derivation and rejects the boy as the source outright. Dioscorides lists the bulb as an emetic. Artemidorus says a dream of narcissus garlands is bad for everyone and worst for anyone about to travel by water. Theophrastus notes a narcissus that flowers after the rising of Arcturus, around the autumn equinox, which is the season of the Maiden's descent, the Thesmophoria, and the first rains.</p>
@@ -318,6 +322,10 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     text-wrap: balance;
   }
 
+  /* plates: drawings set in the gaps, above the heading or the line they belong to */
+  .toy .plate { display: block; width: 100%; height: clamp(200px, 36vh, 330px); margin: 0 0 0.4rem; }
+  .toy .still .plate { max-width: 36rem; margin: 0 auto 2.4rem; }
+
   /* colophon */
   .toy .colophon {
     padding-block: 7vh 0;
@@ -431,6 +439,21 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 </style>
 
 <script>
+  import { phrase, reach, seg, smooth, mountPlate } from '../../scripts/scroll-art/kit';
+  import type { PlateDraw } from '../../scripts/scroll-art/kit';
+  import { groundY } from '../../scripts/scroll-art/pretty-toy/scene';
+  import type { Scene } from '../../scripts/scroll-art/pretty-toy/scene';
+  import { drawFlower } from '../../scripts/scroll-art/pretty-toy/flower';
+  import { drawPool } from '../../scripts/scroll-art/pretty-toy/pool';
+  import { drawBulb } from '../../scripts/scroll-art/pretty-toy/under';
+  import { drawFaces } from '../../scripts/scroll-art/pretty-toy/under';
+  import { drawFissure } from '../../scripts/scroll-art/pretty-toy/under';
+  import { drawMarble } from '../../scripts/scroll-art/pretty-toy/under';
+  import { plateHands } from '../../scripts/scroll-art/pretty-toy/plates';
+  import { plateHeads } from '../../scripts/scroll-art/pretty-toy/plates';
+  import { plateThespiae } from '../../scripts/scroll-art/pretty-toy/plates';
+  import { plateGarland } from '../../scripts/scroll-art/pretty-toy/plates';
+
   type P = { depth: number; ripple: number; bloom: number };
   const cv = document.getElementById('water') as HTMLCanvasElement;
   const cx = cv.getContext('2d')!;
@@ -440,6 +463,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   let target: P = { depth: 0.04, ripple: 0.15, bloom: 1 };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fill = document.getElementById('fill')!, state = document.getElementById('state')!;
+  const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-p]'));
+  let cur = 0;
 
   function size() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -450,10 +475,11 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   }
   // Where the flower stands: in the free space between the reading column
   // and the rail. A phone has no such space, so it stands near the right
-  // edge and is held back (see `cap` in draw) once the hero has scrolled away.
+  // edge and the whole scene is held to half strength (see `cap` in draw)
+  // once the hero has scrolled away.
   const bodies = Array.from(document.querySelectorAll<HTMLElement>('.toy .body'));
   const railEl = document.getElementById('rail')!, heroEl = document.querySelector<HTMLElement>('.toy .hero')!;
-  let fxPos = 0, tight = false, cap = 1;
+  let fxPos = 0, room = 0, tight = false, cap = 1;
   function place() {
     const R = Math.min(W, H) * 0.045;
     const edge = W - Math.max(R * 1.8, 30);
@@ -462,27 +488,27 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     const rail = railEl.getBoundingClientRect();
     const railLeft = rail.width > 0 ? rail.left : W;
     const free = railLeft - colRight;
-    if (W <= 820 || colRight <= 0) { tight = true; fxPos = edge; return; }
+    if (W <= 820 || colRight <= 0) { tight = true; fxPos = edge; room = 0; return; }
     tight = free < R * 2.6;
     fxPos = free > 0 ? colRight + free / 2 : edge;
+    room = Math.max(0, free);
   }
   addEventListener('resize', () => { size(); place(); }); size(); place();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(place).catch(() => {});
 
-  // flower head: six tepals and a cup, drawn once as a function
-  function flower(x: number, y: number, r: number, alpha: number, rot: number) {
-    cx.save(); cx.translate(x, y); cx.rotate(rot || 0); cx.globalAlpha = alpha;
-    for (let i = 0; i < 6; i++) {
-      cx.save(); cx.rotate((i * Math.PI) / 3);
-      cx.beginPath(); cx.moveTo(0, 0);
-      cx.bezierCurveTo(r * 0.42, -r * 0.18, r * 0.95, -r * 0.22, r, 0);
-      cx.bezierCurveTo(r * 0.95, r * 0.22, r * 0.42, r * 0.18, 0, 0);
-      cx.fillStyle = '#efe5bf'; cx.fill(); cx.restore();
-    }
-    cx.beginPath(); cx.arc(0, 0, r * 0.26, 0, Math.PI * 2); cx.fillStyle = '#e39a3c'; cx.fill();
-    cx.beginPath(); cx.arc(0, 0, r * 0.14, 0, Math.PI * 2); cx.fillStyle = '#8c4e14'; cx.fill();
-    cx.restore();
-  }
+  // The scene the drawing modules share. The camera sinks with the essay:
+  // `wy`, the waterline, crosses low on the screen at the title and near
+  // its top by the sources.
+  const S: Scene = {
+    c: cx, W: 0, H: 0, t: 0, depth: 0.04, ripple: 0.15, bloom: 1,
+    wy: 0, bankX: 0, bx: 0, by: 0, r: 0, r0: 0, sprout: reduce ? 1 : 0, cap: 1, tight: false,
+    act: blocks.map(() => 0), head: { x: 0, y: 0, face: 0 }, faceW: 0, stone: 0,
+  };
+  // The lines two of the drawings wait for, found in the copy as it stands.
+  const openLine = phrase(blocks[1], 'Then the ground opens');
+  const marbleLine = phrase(blocks[6], 'like a statue cut from Parian marble');
+  let opened = reduce ? 1 : 0;
+  let stone = reduce ? 1 : 0;
 
   function draw(now: number) {
     // The first frame's timestamp can predate t0: never let time run negative.
@@ -492,6 +518,25 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.globalAlpha = 1;
     P.depth += (target.depth - P.depth) * k; P.ripple += (target.ripple - P.ripple) * k; P.bloom += (target.bloom - P.bloom) * k;
 
+    // Where it has to share the column, the scene stands at half strength once the hero is gone.
+    const capT = tight && heroEl.getBoundingClientRect().bottom <= 0 ? 0.5 : 1;
+    cap += (capT - cap) * k;
+
+    // the camera and the plant's ground
+    S.W = W; S.H = H; S.t = reduce ? 0 : t; S.tight = tight; S.cap = cap;
+    S.depth = P.depth; S.ripple = P.ripple; S.bloom = P.bloom;
+    S.sprout = reduce ? 1 : seg(t, 0.3, 2.6);
+    S.wy = H * (0.7 - 0.56 * smooth(P.depth));
+    S.r0 = Math.min(W, H) * (tight ? 0.055 : 0.05);
+    S.r = S.r0;
+    const rMax = tight ? W * 0.2 : Math.max(S.r0, Math.min(room * 0.3, H * 0.12));
+    // the flower grows through the first sections until it holds the page
+    S.r = S.r0 + (rMax - S.r0) * smooth(seg(P.depth, 0.06, 0.46));
+    S.bx = tight ? W * 0.84 : Math.min(W - 44, fxPos + room * 0.2);
+    S.bankX = S.bx - Math.max(S.r0 * 1.3, 26);
+    S.by = groundY(S, S.bx);
+    for (let i = 0; i < S.act.length; i++) S.act[i] += ((i === cur ? 1 : 0) - S.act[i]) * (reduce ? 1 : 0.05);
+
     // water
     const g = cx.createLinearGradient(0, 0, 0, H);
     const topL = 22 - P.depth * 12;
@@ -500,39 +545,46 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
 
     // a faint rim of light where the pool meets the meadow
-    const horizon = H * (0.3 + P.depth * 0.25);
-    const hg = cx.createLinearGradient(0, horizon - 40, 0, horizon + 40);
-    hg.addColorStop(0, 'rgba(241,232,194,0)'); hg.addColorStop(0.5, 'rgba(241,232,194,' + 0.09 * (1 - P.depth) + ')'); hg.addColorStop(1, 'rgba(241,232,194,0)');
-    cx.fillStyle = hg; cx.fillRect(0, horizon - 40, W, 80);
+    const hg = cx.createLinearGradient(0, S.wy - 40, 0, S.wy + 40);
+    hg.addColorStop(0, 'rgba(241,232,194,0)'); hg.addColorStop(0.5, 'rgba(241,232,194,' + 0.09 * (1 - P.depth) * cap + ')'); hg.addColorStop(1, 'rgba(241,232,194,0)');
+    cx.fillStyle = hg; cx.fillRect(0, S.wy - 40, W, 80);
 
-    // ripples from the point the flower touches the surface
-    const fx = fxPos, fy = horizon + H * 0.16;
+    // the bank, the grasses, the sky and the sky in the water
+    drawPool(S);
+
+    // the veil deepens with depth; what is drawn after it glows through the dark
+    cx.fillStyle = 'rgba(7,9,13,' + P.depth * 0.42 + ')'; cx.fillRect(0, 0, W, H);
+
+    // the ground opening from the foot of the stem
+    if (!reduce) opened = Math.max(opened, reach(openLine, 0.8, 0.4));
+    drawFissure(S, opened * (1 - seg(P.depth, 0.5, 0.75) * 0.6));
+    // the bulb and its roots, under the line
+    drawBulb(S);
+
+    // the reflection stops being the flower's in two sections
+    const girl = smooth(S.act[1]), sister = smooth(S.act[4]);
+    S.faceW = Math.max(girl, sister);
+    // the boy as marble takes the plant's place at the line that names it
+    if (!reduce) stone = Math.max(stone, reach(marbleLine, 0.8, 0.4));
+    S.stone = reduce ? smooth(seg(P.depth, 0.6, 0.68)) : stone * smooth(seg(P.depth, 0.5, 0.66));
+
+    // the flower, and its reflection below it
+    drawFlower(S);
+
+    // ripples from the point under the flower's head
+    const fx = S.head.x, fy = S.wy + 2;
     const n = 7;
     for (let i = 0; i < n; i++) {
       const ph = ((reduce ? 0.5 : t * 0.11) + i / n) % 1;
       const r = Math.max(0, ph * Math.min(W, H) * 0.42 * (0.6 + P.ripple));
-      cx.beginPath(); cx.ellipse(fx, fy, r, r * 0.34, 0, 0, Math.PI * 2);
-      cx.strokeStyle = 'rgba(233,227,212,' + (1 - ph) * 0.11 * (0.3 + P.ripple) + ')'; cx.lineWidth = 1; cx.stroke();
+      cx.save(); cx.beginPath(); cx.rect(0, S.wy - 60, S.bankX, H); cx.clip();
+      cx.beginPath(); cx.ellipse(fx, fy, r, r * 0.3, 0, 0, Math.PI * 2);
+      cx.strokeStyle = 'rgba(233,227,212,' + (1 - ph) * 0.13 * (0.3 + P.ripple) * cap + ')'; cx.lineWidth = 1; cx.stroke();
+      cx.restore();
     }
 
-    // the flower, and its reflection below it
-    const R = Math.min(W, H) * 0.045;
-    const bob = reduce ? 0 : Math.sin(t * 0.6) * 2;
-    // Where it has to share the column, it stands at half strength once the hero is gone.
-    const capT = tight && heroEl.getBoundingClientRect().bottom <= 0 ? 0.5 : 1;
-    cap += (capT - cap) * k;
-    flower(fx, fy - R * 1.5 + bob, R, Math.min(0.9 * P.bloom, cap), 0);
-    cx.save();
-    cx.translate(fx, fy + R * 1.5 - bob); cx.scale(1, -0.85);
-    flower(0, 0, R * (1 + P.ripple * 0.15), 0.32 * P.bloom * (1 - P.depth * 0.5), reduce ? 0 : Math.sin(t * 0.4) * 0.08);
-    cx.restore();
-    // stem into the water
-    cx.beginPath(); cx.moveTo(fx, fy - R * 1.5 + bob + R * 0.3); cx.lineTo(fx + R * 0.2, fy + H * 0.05);
-    cx.strokeStyle = 'rgba(120,150,110,' + 0.4 * P.bloom + ')'; cx.lineWidth = 1.5; cx.stroke();
-
-    // veil deepens with depth
-    cx.fillStyle = 'rgba(7,9,13,' + P.depth * 0.55 + ')'; cx.fillRect(0, 0, W, H);
-
+    drawFaces(S, girl, sister);
+    drawMarble(S, S.stone);
   }
   // The next frame is booked before this one is drawn, so a draw that throws cannot end the loop.
   function tick(now: number) {
@@ -541,14 +593,24 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   }
   requestAnimationFrame(tick);
 
+  // the plates: drawings set in the gaps of the essay
+  const plates: Record<string, PlateDraw> = {};
+  plates.hands = plateHands;
+  plates.heads = plateHeads;
+  plates.thespiae = plateThespiae;
+  plates.garland = plateGarland;
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-plate]').forEach((el) => {
+    const fn = plates[el.dataset.plate || ''];
+    if (fn) mountPlate(el, fn, { still: el.dataset.plate === 'heads' });
+  });
+
   // scroll → nearest section's parameters, plus the rail
-  const blocks = Array.from(document.querySelectorAll<HTMLElement>('[data-p]'));
   const risers = Array.from(document.querySelectorAll<HTMLElement>('.rise'));
   document.body.classList.add('anim');
   function onScroll() {
     const mid = innerHeight * 0.5;
     let best: HTMLElement | null = null, bd = 1e9;
-    blocks.forEach((b) => { const r = b.getBoundingClientRect(); const c = r.top + r.height / 2; const d = Math.abs(c - mid); if (d < bd) { bd = d; best = b; } });
+    blocks.forEach((b, i) => { const r = b.getBoundingClientRect(); const c = r.top + r.height / 2; const d = Math.abs(c - mid); if (d < bd) { bd = d; best = b; cur = i; } });
     if (best) { try { target = JSON.parse((best as HTMLElement).getAttribute('data-p') || '{}'); } catch { /* keep the last target */ } }
     risers.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.86) el.classList.remove('pre'); });
     const total = document.documentElement.scrollHeight - innerHeight;
