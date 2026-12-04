@@ -1068,54 +1068,6 @@ function fogPass(s, fogA) {
 }
 
 /* ---------- the black sun, the gold, the morning ---------- */
-function ringText(str, rad, a) {
-  const n = str.length, fs = Math.max(7, Math.min(rad * .12, TAU * rad / n * .78));
-  ctx.font = '600 ' + fs.toFixed(1) + 'px ' + SERIF; ctx.fillStyle = rgba([255, 242, 212], .82 * a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < n; i++) { ctx.save(); ctx.rotate(i / n * TAU); ctx.translate(0, -rad); ctx.fillText(str[i], 0, 0); ctx.restore(); }
-  ctx.textAlign = 'start';
-}
-function mandala(x, y, r, a) {
-  ctx.save(); ctx.translate(x, y);
-  ctx.globalCompositeOperation = 'lighter';
-  const rot = T * .02, len = Math.hypot(W, H);
-  for (let i = 0; i < 16; i++) {
-    const an = rot + i * TAU / 16, g = ctx.createLinearGradient(0, 0, Math.cos(an) * len * .7, Math.sin(an) * len * .7);
-    g.addColorStop(0, rgba([255, 222, 150], .1 * a)); g.addColorStop(1, rgba([255, 222, 150], 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, len * .7, an - .022, an + .022); ctx.closePath(); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.strokeStyle = rgba([255, 240, 200], .55 * a); ctx.lineWidth = 1;
-  for (const k of [1.5, 2.25, 3.2]) { ctx.beginPath(); ctx.arc(0, 0, r * k, 0, TAU); ctx.stroke(); }
-  ctx.save(); ctx.rotate(-T * .03);
-  for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.ellipse(r * 2.72, 0, r * .46, r * .18, 0, 0, TAU); ctx.stroke(); }
-  ctx.restore();
-  ctx.rotate(T * .012); ringText('AVRVM · NOSTRVM · NON · EST · AVRVM · VVLGI · ', r * 1.87, a);
-  ctx.restore();
-}
-function goldSun(s, morning) {
-  const vis = ss(8.85, 9.15, s); if (vis < .01) return;
-  const bs = blackSun(), lit = Math.max(S.dig, ss(9.95, 10.4, s)), lift = ss(9.95, 10.95, s), le = 1 - Math.pow(1 - lift, 2.2);
-  const sx = wide ? .74 * W : .7 * W, sy = H * (wide ? .36 : .3);
-  const x = lerp(bs.x, sx, ss(9.95, 10.7, s)), y = lerp(bs.y - S.dig * bs.r * .7, sy, le), r = lerp(bs.r, M * .085, lift);
-  const core = lit < .33 ? mixc([7, 4, 5], [120, 20, 12], lit / .33) : lit < .66 ? mixc([120, 20, 12], [240, 110, 40], (lit - .33) / .33) : mixc([240, 110, 40], [255, 214, 120], (lit - .66) / .34);
-  const c2 = mixc(core, [255, 248, 226], morning * .75);
-  const floorY = floorAt(bs.x, s, 1);
-  ctx.save();
-  if (lift < .25) { const clipB = lerp(floorY, H * 2, lift * 4); ctx.beginPath(); ctx.rect(0, 0, W, clipB); ctx.clip(); }
-  ctx.globalCompositeOperation = 'lighter';
-  glow(x, y, r * lerp(2.2, 7, Math.max(lit * .7, lift)), mixc([255, 80, 36], [255, 204, 116], lit), (.2 + .5 * lit) * vis);
-  if (lift > .15) glow(x, y, M * 1.2, [255, 196, 116], .42 * ss(10.15, 10.9, s) * (1 - morning * .45));
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = rgba(c2, vis); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  if (lit < .5) { ctx.strokeStyle = rgba([255, 84, 44], (.55 - lit) * 1.3 * vis); ctx.lineWidth = Math.max(1.5, r * .07); ctx.stroke(); }
-  ctx.restore();
-  if (S.dig > .01 && lift < .08) {
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.2;
-    for (let i = 0; i < 9; i++) { const an = Math.PI + (i / 8) * Math.PI, ln = r * (2 + 5 * S.dig) * (.6 + .4 * Math.sin(i * 7.3)); ctx.strokeStyle = rgba([255, 196, 96], .55 * S.dig * vis * (1 - lift * 12.5)); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r, floorY); ctx.lineTo(x + Math.cos(an) * ln, floorY + Math.sin(an) * ln * .25); ctx.stroke(); }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  const mand = ss(10.45, 11.1, s); if (mand > .01) mandala(x, y, r, mand);
-}
 
 /* ---------- gold that flies home ---------- */
 function spawnMotes(x, y, n) {
@@ -1165,7 +1117,7 @@ function draw() {
     (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); A.dogFront(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
-  (A.goldSun || goldSun)(s, morning);
+  A.goldSun(s, morning);
   if (A.over) A.over(s, dawn, morning);
   motesDraw();
 }
