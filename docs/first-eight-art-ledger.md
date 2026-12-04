@@ -60,18 +60,18 @@ before. One PR and one preview per page.
 
 ## 4. The Only Sighted One (`art/04-only-sighted-one`)
 
-- [ ] Eagle: redraw as a raptor. Long fingered primaries, head and hooked beak, fanned tail, a wingbeat. It reads as a plus sign today.
-- [ ] Its flight: a circling descent, a landing at "the eagle takes exactly the two faculties", a lift-off at dusk.
-- [ ] Prometheus: a body with weight in place of the stick figure. Arms pulled wide, head turned to the valley.
-- [ ] Chains: links, pins in the rock, a glint from the ember, in place of the two hairlines.
-- [ ] Liver: draw the organ. Eaten down through each day section and grown back at night, in step with the Devoured and Restored gauge.
-- [ ] The liver as mirror in the Timaeus section: polished and bright, small images playing across its surface.
-- [ ] Massif: strata lines, a snow line, a dawn rim light on the east edges. The outline should stop reading as a staircase.
-- [ ] Sky: a sun travelling its arc by day and a moon by night.
-- [ ] Mecone: the two portions, bones dressed in bright fat and meat hidden in the stomach.
-- [ ] The stolen fire: a fennel stalk with a spark inside, carried down the slope.
-- [ ] The valley: hearth lights appearing below as fire reaches people, each inside a soft blur for the blind hopes section.
-- [ ] The two endings: Heracles' arrow in flight on the Hesiod side; rock closing over an empty ledge on the Kafka side.
+- [x] Eagle: redraw as a raptor. Long fingered primaries, head and hooked beak, fanned tail, a wingbeat. It reads as a plus sign today. (`56a714d`)
+- [x] Its flight: a circling descent, a landing at "the eagle takes exactly the two faculties", a lift-off at dusk. (`9e6b35b`)
+- [x] Prometheus: a body with weight in place of the stick figure. Arms pulled wide, head turned to the valley. (`257884f`)
+- [x] Chains: links, pins in the rock, a glint from the ember, in place of the two hairlines. (`83d8e9a`)
+- [x] Liver: draw the organ. Eaten down through each day section and grown back at night, in step with the Devoured and Restored gauge. (`13fea25`)
+- [x] The liver as mirror in the Timaeus section: polished and bright, small images playing across its surface. (`34ac800`)
+- [x] Massif: strata lines, a snow line, a dawn rim light on the east edges. The outline should stop reading as a staircase. (`76dec02`)
+- [x] Sky: a sun travelling its arc by day and a moon by night. (`acbeead`)
+- [x] Mecone: the two portions, bones dressed in bright fat and meat hidden in the stomach. (`d247486`)
+- [x] The stolen fire: a fennel stalk with a spark inside, carried down the slope. (`3e4f006`)
+- [x] The valley: hearth lights appearing below as fire reaches people, each inside a soft blur for the blind hopes section. (`b0aa59f`)
+- [x] The two endings: Heracles' arrow in flight on the Hesiod side; rock closing over an empty ledge on the Kafka side. (`dc004a2`)
 
 ## 5. Equal Volume (`art/05-equal-volume`)
 
