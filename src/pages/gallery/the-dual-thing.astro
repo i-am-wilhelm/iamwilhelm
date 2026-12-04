@@ -709,6 +709,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 </style>
 
 <script>
+  import { sky } from '../../scripts/scroll-art/dual/sky';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- scroll-driven parameters ---------- */
@@ -964,6 +965,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     const SX = W > 900 ? W * 0.72 : W * 0.5; /* the stage: sharp features stand clear of the column on wide screens */
     const horizon = H * 0.62;
     const rot = T * 0.11;
+    /* what the drawings beside this page are handed, once a frame */
+    const K = sky(c, W, H, T, P, { SX, R, horizon, lethe: letheBias, memory: goldPulse });
 
     c.globalCompositeOperation = 'lighter';
 
