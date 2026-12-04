@@ -575,6 +575,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawSpine } from '../../scripts/scroll-art/pharmakon/spine';
   import { drawAltars } from '../../scripts/scroll-art/pharmakon/altars';
   import { drawStair } from '../../scripts/scroll-art/pharmakon/stair';
+  import { drawCoin } from '../../scripts/scroll-art/pharmakon/coin';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -759,6 +760,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     pg.addColorStop(0, rgb(mix([10, 7, 22], VENOM, 0.18 * cur.venom), 0.9)); pg.addColorStop(1, rgb([2, 1, 6], 1));
     ctx.fillStyle = pg; ctx.fillRect(0, py, W, H - py);
     drawPool(K, stars, drops, t);
+    drawCoin(K);
 
     // Drops: a vial tipped, a ring on the water, venom or antidote.
     if (!reduce && cur.drops > 0.5 && t - lastDrop > 1500 + Math.random() * 800) {
