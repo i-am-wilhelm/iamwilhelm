@@ -17,6 +17,8 @@ import './scan';
 import { dust } from './dust';
 import { tab } from './tab';
 import { loop } from './loop';
+import { because } from './because';
+import './charged';
 
 mountHero();
 host.DRAW.sig = sig;
@@ -26,4 +28,5 @@ host.DRAW.token = patent;
 host.DRAW.dust = dust;
 host.DRAW.card = tab;
 host.DRAW.loop = loop;
+host.DRAW.because = because;
 host.redraw();
