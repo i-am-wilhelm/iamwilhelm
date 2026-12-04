@@ -969,7 +969,7 @@ function lampR(s) {
 
 /* ---------- positions in the rooms ---------- */
 function blackSun() { const x = wide ? .74 * W : .64 * W, r = M * (wide ? .075 : .1); return { x, y: floorAt(x, S.s, 1) + r * .25, r }; }
-function dogPos() { const x = wide ? .84 * W : .72 * W, D = wide ? H * .44 : Math.min(H * .34, W * .74); return { x, y: floorAt(x, S.s, 1), D }; }
+function dogPos() { const x = wide ? .84 * W : .8 * W, D = wide ? H * .44 : Math.min(H * .32, W * .68); return { x, y: floorAt(x, S.s, 1), D }; }
 function wandererPos(i) { const fx = wide ? [.47, .775, .93][i] : [.24, .78, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) - (!wide && i === 2 ? Math.min(H * .16, M * .21) * 1.5 : 0) }; }
 function figureX(s) {
   let x = stageX;
@@ -1026,78 +1026,6 @@ function carvings(s) {
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     ctx.textAlign = 'start';
   }
-}
-function dogHead(x, y, r, kind, sp) {
-  const tilt = sp * .5 + (kind === 0 ? .28 : 0);
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-tilt);
-  ctx.fillStyle = 'rgb(9,6,7)'; ctx.strokeStyle = 'rgba(255,92,60,.32)'; ctx.lineWidth = Math.max(1, r * .05);
-  ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * .86, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  const jaw = kind === 1 && sp < .5 ? Math.max(0, Math.sin(T * 7)) * r * .2 : 0;
-  ctx.beginPath(); ctx.ellipse(-r * 1.15, r * .14, r * .78, r * .4, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(-r * 1.02, r * .5 + jaw, r * .64, r * .22, .08, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  if (kind === 0) { ctx.moveTo(r * .25, -r * .55); ctx.lineTo(r * 1.05, r * .4); ctx.lineTo(r * .7, -r * .72); }
-  else { ctx.moveTo(-r * .1, -r * .7); ctx.lineTo(r * .28, -r * 1.7); ctx.lineTo(r * .6, -r * .52); }
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  if (kind === 2 && sp < .6) { ctx.fillStyle = 'rgba(240,230,214,' + (.9 * (1 - sp * 1.6)).toFixed(3) + ')'; for (let k = 0; k < 4; k++) { const tx = -r * 1.78 + k * r * .3; ctx.beginPath(); ctx.moveTo(tx, r * .36); ctx.lineTo(tx + r * .11, r * .6); ctx.lineTo(tx + r * .22, r * .36); ctx.fill(); } }
-  ctx.fillStyle = 'rgb(34,18,18)'; ctx.beginPath(); ctx.arc(-r * 1.88, r * .04, r * .13, 0, TAU); ctx.fill();
-  const ex = -r * .45, ey = -r * .2;
-  if (sp < .5) {
-    const o = 1 - sp * 2;
-    ctx.globalCompositeOperation = 'lighter'; glow(ex, ey, r * 1.3, [255, 58, 30], .6 * o * (1 + .6 * S.flare));
-    ctx.fillStyle = rgba([255, 204, 170], .95 * o); ctx.beginPath(); ctx.ellipse(ex, ey, r * .17, r * .1 * o + .5, 0, 0, TAU); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-  } else {
-    ctx.strokeStyle = 'rgba(255,130,100,.55)'; ctx.lineWidth = Math.max(1, r * .06); ctx.beginPath(); ctx.moveTo(ex - r * .18, ey); ctx.quadraticCurveTo(ex, ey + r * .1, ex + r * .18, ey); ctx.stroke();
-  }
-  ctx.restore();
-}
-function dogFront(s) {
-  const a = bell(s, 7.85, 8.1, 8.95, 9.2); if (a < .01) return;
-  const P = dogPos(), D = P.D, dx = P.x, fy = P.y, lie = ap(S.dogDown, 1.4);
-  const bodyY = fy - D * lerp(.34, .15, lie);
-  ctx.save(); ctx.globalAlpha = a;
-  const fill = 'rgb(9,6,7)', rim = 'rgba(255,92,60,.3)';
-  if (lie > .02) {
-    ctx.globalCompositeOperation = 'lighter'; glow(dx + D * .42, fy - D * .42, D * .62, [255, 176, 92], .32 * lie);
-    const dg = ctx.createLinearGradient(dx + D * .33, 0, dx + D * .51, 0); dg.addColorStop(0, 'rgba(255,214,150,0)'); dg.addColorStop(.5, rgba([255, 226, 170], .55 * lie)); dg.addColorStop(1, 'rgba(255,214,150,0)');
-    ctx.fillStyle = dg; ctx.fillRect(dx + D * .33, fy - D * .9, D * .18, D * .9);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  ctx.fillStyle = fill; ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.2, D * .006);
-  const legTop = bodyY + D * .08;
-  for (const lx of [-.2, -.06, .22, .34]) { ctx.beginPath(); rr(dx + D * lx - D * .035, legTop, D * .07, Math.max(2, (fy - legTop) * (1 - lie * .85)), D * .03); ctx.fill(); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(dx + D * .42, bodyY - D * .04); ctx.quadraticCurveTo(dx + D * .64, bodyY - D * .18 + Math.sin(T * 2.2) * D * .04 * (1 - lie), dx + D * .6, bodyY - D * .36 * (1 - lie * .6));
-  ctx.lineWidth = D * .04; ctx.strokeStyle = fill; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineWidth = Math.max(1.2, D * .006); ctx.strokeStyle = rim;
-  ctx.beginPath(); ctx.ellipse(dx + D * .1, bodyY, D * .36, D * lerp(.19, .14, lie), 0, 0, TAU); ctx.fill(); ctx.stroke();
-  const HD = [{ bx: -.44, by: -.02, rest: .07, k: 0 }, { bx: -.38, by: -.28, rest: -.13, k: 1 }, { bx: -.19, by: -.49, rest: -.3, k: 2 }];
-  const nb = { x: dx - D * .15, y: bodyY - D * .07 };
-  const heads = [];
-  for (const hh of HD) {
-    const sp = ap(S.dog[hh.k], .9);
-    let hx = dx + D * hh.bx, hy = bodyY + D * hh.by;
-    if (hh.k === 0) hy -= D * .14 * S.carry * (1 - sp);
-    hy = lerp(hy, bodyY + D * hh.rest, sp); hx = lerp(hx, hx - D * .04, sp);
-    ctx.beginPath(); ctx.moveTo(nb.x, nb.y); ctx.quadraticCurveTo(lerp(nb.x, hx, .5) + D * .02, lerp(nb.y, hy, .5) - D * .04, hx + D * .05, hy);
-    ctx.lineWidth = D * .1 + Math.max(2.4, D * .012); ctx.strokeStyle = rim; ctx.stroke();
-    ctx.lineWidth = D * .1; ctx.strokeStyle = fill; ctx.stroke(); ctx.lineWidth = Math.max(1.2, D * .006); ctx.strokeStyle = rim;
-    dogHead(hx, hy, D * .1, hh.k, sp);
-    heads.push({ x: hx, y: hy, sp });
-  }
-  const names = ['DEPRESSION', 'RUMINATION', 'CYNICISM'];
-  ctx.font = '600 ' + Math.max(8, Math.round(D * .028)) + 'px ' + MONO; ctx.textAlign = 'center';
-  heads.forEach((hp, i) => { ctx.fillStyle = rgba([255, 150, 120], .5 * (1 - hp.sp * .6)); ctx.fillText(names[i], hp.x - D * .1, hp.y + D * .15); });
-  ctx.textAlign = 'start';
-  ctx.globalCompositeOperation = 'lighter';
-  if (!reduce) for (let i = 0; i < 3; i++) { const hp = heads[i]; if (hp.sp > .5) continue; const ph = (T * .7 + i * .33) % 1; glow(hp.x - D * .3 - ph * D * .12, hp.y + D * .02 - ph * D * .08, D * .05 * (1 + ph), [200, 190, 190], .12 * (1 - ph)); }
-  const hp1 = heads[1], ht = ap(S.honeyT, .9);
-  if (S.honeyT > 0 && ht < 1) { const t = ht, x = lerp(S.hand.x, hp1.x - D * .2, t), y = lerp(S.hand.y, hp1.y, t) - Math.sin(t * Math.PI) * H * .18; glow(x, y, D * .06, [255, 200, 90], .8); }
-  const hp2 = heads[2];
-  for (let i = notes.length - 1; i >= 0; i--) { const n = notes[i]; const t = (T - n.t0) / 2.2; if (t > 1) { notes.splice(i, 1); continue; } if (t < 0) continue; const x = lerp(S.hand.x, hp2.x - D * .15, t) + Math.sin(t * 9 + n.ph) * D * .04, y = lerp(S.hand.y, hp2.y, t) - Math.sin(t * Math.PI) * H * .12; ctx.font = Math.round(D * .07) + 'px ' + SERIF; ctx.fillStyle = rgba([255, 214, 140], .9 * (1 - t * t)); ctx.fillText(n.c, x, y); }
-  const hp0 = heads[0], gA = Math.max(S.carry > 0 ? 1 : 0, S.dog[0] > 0 ? 1 - ap(S.dog[0] + 2.5, 2) : 0);
-  if (gA > .01) for (let k = 0; k < 2; k++) { const an = T * 2.2 + k * Math.PI, x = hp0.x + Math.cos(an) * D * .22, y = hp0.y - D * .06 + Math.sin(an) * D * .1; glow(x, y, D * .09, k ? [250, 214, 120] : [190, 220, 255], .75 * gA); }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.restore();
 }
 function dustFront(s) {
   const a = ss(3.0, 3.5, s) * (1 - ss(9.9, 10.3, s)); if (a < .01) return;
@@ -1234,7 +1162,7 @@ function draw() {
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); A.dogFront(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
   (A.goldSun || goldSun)(s, morning);
