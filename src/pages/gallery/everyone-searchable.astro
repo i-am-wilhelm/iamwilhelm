@@ -190,22 +190,14 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="stairs" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stairs" role="img" aria-label="A staircase down: safety, curiosity, suspicion, jealousy, leverage, fantasy, and at the bottom the mire. Your searches end up filed under your own name.">
-          <svg viewBox="0 0 640 560" aria-hidden="true">
-            <g class="st st1"><rect x="20" y="30" width="180" height="56" rx="4"/><text class="nm" x="34" y="54">1 &#183; SAFETY</text><text class="sb" x="34" y="75">the babysitter, the date</text></g>
-            <g class="st st2"><rect x="104" y="100" width="180" height="56" rx="4"/><text class="nm" x="118" y="124">2 &#183; CURIOSITY</text><text class="sb" x="118" y="145">an ex, an old friend</text></g>
-            <g class="st st3"><rect x="188" y="170" width="180" height="56" rx="4"/><text class="nm" x="202" y="194">3 &#183; SUSPICION</text><text class="sb" x="202" y="215">your partner's coworker</text></g>
-            <g class="st st4"><rect x="272" y="240" width="180" height="56" rx="4"/><text class="nm" x="286" y="264">4 &#183; JEALOUSY</text><text class="sb" x="286" y="285">who they text now</text></g>
-            <g class="st st5"><rect x="356" y="310" width="180" height="56" rx="4"/><text class="nm" x="370" y="334">5 &#183; LEVERAGE</text><text class="sb" x="370" y="355">if it ever came to that</text></g>
-            <g class="st st6"><rect x="440" y="380" width="180" height="56" rx="4"/><text class="nm" x="454" y="404">6 &#183; FANTASY</text><text class="sb" x="454" y="425">the puppet version</text></g>
-            <g class="mire"><path d="M380 472C420 454 460 490 500 472S580 454 630 474L630 540L380 540Z"/><text x="505" y="516" text-anchor="middle">THE MIRE</text></g>
-            <g class="myfile"><rect x="20" y="462" width="300" height="76" rx="4"/><text class="mf1" x="38" y="492">YOUR SEARCHES</text><text class="mf2" x="38" y="519">filed under your own name</text><text class="mf3" x="304" y="497" text-anchor="end" transform="rotate(-8 304 497)">ON FILE</text></g>
-          </svg>
+        <figure class="exhibit ex-stairs" role="img" aria-label="A house cut in section. From the hall, with its door, lamp and armchair, a stair goes down through the floor, and each tread has a motive set into the cut beneath it: safety, curiosity, suspicion, jealousy, leverage, fantasy. A figure in a coat goes down it a tread at a time, lit only by the phone held up to the face, and the stairwell darkens with every step. At the bottom is the mire, and over it hangs a puppet in red on its strings. Under the stair a file drawer comes into view, and a dotted red line drops into it from every tread: your searches, filed under your own name, on file.">
+          <div class="ix-mount" id="ix-stair"></div>
         </figure>
       </div>
       <div class="steps">
         <div class="step is-active" data-step="1"><div class="card"><p>Start with what it does to the person searching. The first search always has a good reason.</p></div></div>
         <div class="step" data-step="2"><div class="card"><p>Then curiosity. Then suspicion. Then jealousy. Then leverage.</p></div></div>
+        <Bumper name="stair" height="70vh" />
         <div class="step" data-step="3"><div class="card"><p>Then fantasy, because this thing retrieves and it also performs. Ask it to play your ex, your crush, your rival. People will rehearse arguments with puppets, then resent the real person for never saying the puppet's lines.</p></div></div>
         <div class="step" data-step="4"><div class="card"><p>Every query you run lands in your own file. The voyeur's record is the most damning one in the archive.</p></div></div>
       </div>
@@ -739,25 +731,31 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .es .curtain span{position:relative;font-family:var(--display);font-weight:800;font-size:13cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-8deg);opacity:calc(1 - var(--k) * .86)}
 html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(90deg,var(--redact) 0 5cqw,color-mix(in srgb,var(--redact) 84%,var(--paper)) 5cqw 10cqw)}
 
-/* IV. stairs */
-.es .ex-stairs{--ar:1.143;--ex-w:660px}
-.es .ex-stairs .st rect{fill:var(--ink);stroke:var(--ink);stroke-width:1.5;transition:fill .5s ease,stroke .5s ease}
-.es .ex-stairs .st6 rect{fill:var(--stamp);stroke:var(--stamp)}
-.es .ex-stairs .nm{font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.04em;fill:var(--paper);transition:fill .5s ease}
-.es .ex-stairs .sb{font-family:var(--body);font-style:italic;font-size:14px;fill:color-mix(in srgb,var(--paper) 80%,transparent);transition:fill .5s ease}
-.es .ex-stairs .st3 *{transition-delay:.15s}.es .ex-stairs .st4 *{transition-delay:.3s}.es .ex-stairs .st5 *{transition-delay:.45s}
-.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5) rect,.js .es .scene:not(.at-3) .ex-stairs .st6 rect{fill:transparent;stroke:color-mix(in srgb,var(--ink) 30%,transparent)}
-.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5) .nm,.js .es .scene:not(.at-3) .ex-stairs .st6 .nm{fill:color-mix(in srgb,var(--ink) 38%,transparent)}
-.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5) .sb,.js .es .scene:not(.at-3) .ex-stairs .st6 .sb{fill:color-mix(in srgb,var(--ink) 32%,transparent)}
-.es .ex-stairs .mire path{fill:var(--redact)}
-.es .ex-stairs .mire text{font-family:var(--typed);font-size:15px;letter-spacing:.12em;fill:var(--paper)}
-.es .ex-stairs .myfile rect{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
-.es .ex-stairs .mf1{font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.1em;fill:var(--ink)}
-.es .ex-stairs .mf2{font-family:var(--body);font-style:italic;font-size:15px;fill:var(--ink-soft)}
-.es .ex-stairs .mf3{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.04em;fill:var(--stamp)}
-.es .ex-stairs .mire,.es .ex-stairs .myfile{transition:opacity .6s ease,transform .6s ease}
-.js .es .scene:not(.at-3) .ex-stairs .mire{opacity:0}
-.js .es .scene:not(.at-4) .ex-stairs .myfile{opacity:0;transform:translateY(12px)}
+/* IV. the stair in section */
+.es .ex-stairs{--ar:.915;--ex-w:760px;--f:1}
+.es .ex-stairs .poche{fill:url(#ix-g3)}
+.es .ex-stairs .plate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5;transition:fill .5s ease}
+.es .ex-stairs .nm{font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.04em;fill:var(--ink)}
+.es .ex-stairs .sb{font-family:var(--body);font-style:italic;font-size:14.5px;fill:var(--ink-soft)}
+.es .ex-stairs .st{transition:opacity .5s ease;transition-delay:calc(var(--i) * .12s)}
+.es .ex-stairs .st6 .plate{fill:var(--stamp);stroke:var(--stamp)}
+.es .ex-stairs .st6 :is(.nm,.sb){fill:var(--paper)}
+.es .ex-stairs .drop{fill:none;stroke:var(--stamp);stroke-width:1.4;stroke-dasharray:3 5;transition:opacity .6s ease}
+.es .ex-stairs .glow{fill:var(--paper)}
+.es .ex-stairs .cl{fill:none;stroke:var(--paper);stroke-width:1.3;stroke-linecap:round}
+.es .ex-stairs .mire-t{font-family:var(--typed);font-size:14px;letter-spacing:.12em;fill:var(--paper)}
+.es .ex-stairs .mf1{font-family:var(--typed);font-weight:700;font-size:17px;letter-spacing:.1em;fill:var(--ink)}
+.es .ex-stairs .mf2{font-family:var(--body);font-style:italic;font-size:17px;fill:var(--ink-soft)}
+.es .ex-stairs .mf3{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;fill:var(--stamp)}
+.es .ex-stairs .walker{transition:transform .32s cubic-bezier(.4,0,.3,1)}
+.es .ex-stairs .walker .s1{display:none}
+.es .ex-stairs .walker.odd .s0{display:none}
+.es .ex-stairs .walker.odd .s1{display:inline}
+.es .ex-stairs .puppet,.es .ex-stairs .myfile{transition:opacity .7s ease,transform .7s ease}
+.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5),.js .es .scene:not(.at-3) .ex-stairs .st6{opacity:.34}
+.js .es .scene:not(.at-3) .ex-stairs .puppet{opacity:.16}
+.js .es .scene:not(.at-4) .ex-stairs .myfile{opacity:0;transform:translateY(14px)}
+.js .es .scene:not(.at-4) .ex-stairs .drop{opacity:0}
 
 /* V. dots */
 .es .ex-dots{--ar:.839;--ex-w:540px}
@@ -897,6 +895,7 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
    their inks and the steps they take with the copy. */
 .es .ix{display:block;width:100%;height:100%;overflow:visible}
 .es .ix-fig{margin:0}
+.es .ix-mount{position:absolute;inset:0}
 .es .ix .i{fill:var(--ink)}
 .es .ix .ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .es .ix .w1{stroke-width:.8}.es .ix .w2{stroke-width:2.4}.es .ix .w3{stroke-width:3.6}

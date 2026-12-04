@@ -12,6 +12,8 @@ import { hero } from './hero';
 import { thing } from './search';
 import { net, NET_BOX } from './net';
 import { curtain, stage } from './time';
+import { stair, STAIR } from './stair';
+import { phrase, reach } from '../kit';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -31,10 +33,30 @@ function start() {
     time.insertAdjacentHTML('afterbegin', `<div class="ix-stage">${stage()}</div>`);
     time.querySelector('.curtain')?.insertAdjacentHTML('afterbegin', curtain());
   }
+  /* the searcher goes down a tread at a time as the second card and its bumper pass */
+  put('ix-stair', stair());
+  const walker = $('.es .ex-stairs .walker') as unknown as SVGGElement | null;
+  const stairScene = $('.es [data-scene="stairs"]');
+  const curious = phrase(stairScene, 'Then curiosity');
+  let stairP = 0, tread = -1;
+  const descend = () => {
+    if (!walker) return;
+    const f = 1 + 4 * reach(curious, 0.95, 0.5) + 1.2 * stairP;
+    const k = Math.max(1, Math.min(6, Math.floor(f + 0.001)));
+    if (k === tread) return;
+    tread = k;
+    walker.style.transform = `translate(${STAIR.run * (k - 1)}px,${STAIR.rise * (k - 1)}px)`;
+    walker.classList.toggle('odd', k % 2 === 0);
+  };
+  let asked = false;
+  const onScroll = () => { if (asked) return; asked = true; requestAnimationFrame(() => { asked = false; descend(); }); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
+  descend();
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
   document.addEventListener('iw:bumper', (e) => {
     const { name, p } = (e as CustomEvent).detail as { name: string; p: number };
     if (name === 'curtain') time?.style.setProperty('--k', p.toFixed(3));
+    if (name === 'stair') { stairP = p; descend(); }
   });
   document.documentElement.classList.add('ix-on');
 }
