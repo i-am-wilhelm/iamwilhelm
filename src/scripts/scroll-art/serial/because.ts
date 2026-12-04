@@ -5,7 +5,7 @@
  * two chest tubes and finger plates, four pens on moving paper. Then the
  * three cases and the four beats. `parts.charged` is hung by its own file.
  */
-import { C, DISP, L, TAU, bpm, box, ecg, ease, gs, hatch, layer, lw, paper, put, ramp, spl, stamp, still, sub, tube, tx } from './pen';
+import { C, DISP, L, TAU, bpm, box, ecg, ease, gs, hatch, layer, lw, mix, paper, put, ramp, spl, stamp, still, sub, tube, tx } from './pen';
 import type { Ctx, Exhibit, Pt, Scene } from './pen';
 import { CAST, SIT, figure, joints } from './people';
 import type { Look, Pose } from './people';
@@ -71,37 +71,89 @@ function chart(c: Ctx) {
 }
 
 /* ---------- the polygraph ---------- */
-const LAB = ['BREATH', 'BREATH', 'SWEAT', 'PULSE'], PEN = 668, SGY = 690, SH = 330, SXF = 868;
+const LAB = ['BREATH', 'BREATH', 'SWEAT', 'PULSE'], PEN = 612, PIV = 692, SGY = 896, SH = 440, SXF = 868, DT = 708, SEAT = 784;
 const SUBJ: Look = { hair: 'short', top: 'tee', tone: 0.3, legs: 0.8 };
-const SITP: Pose = { ...SIT, lean: -0.06, uaF: 0.22, faF: 1.3, uaB: 0.16, faB: 1.2 };
-function rowY(i: number) { return 236 + i * 96; }
+const SITP: Pose = { ...SIT, lean: -0.04, nod: 0.1, uaF: 0.35, faF: 1.5, uaB: 0.14, faB: 1.0 };
+function rowY(i: number) { return 244 + i * 100; }
+/* The face of the case is drawn lying back, as the top of a box seen from the front. */
+const SK = 0.2;
+function lie(c: Ctx) { c.transform(1, 0, -SK, 1, SK * 656, 0); }
+/** A plain wooden chair from the side. `dir` is the way it faces. */
+function chair(c: Ctx, hx: number, dir: number) {
+  const bx = hx - dir * 46, fx = hx + dir * 50;
+  c.strokeStyle = C('ink'); c.lineCap = 'round';
+  c.lineWidth = 4; L(c, bx + dir * 4, SEAT, bx - dir * 2, SGY); L(c, fx - dir * 6, SEAT, fx - dir * 2, SGY);
+  c.lineWidth = 2; L(c, bx + dir * 2, SEAT + 62, fx - dir * 4, SEAT + 62);
+  c.lineWidth = 5; L(c, bx, SEAT, bx - dir * 16, SEAT - 156);
+  c.lineWidth = 7; L(c, bx - dir * 2, SEAT, fx, SEAT);
+  c.lineCap = 'butt';
+}
 function poly0(c: Ctx) {
-  /* the strip of paper off its roll, sprocket holes down both edges */
-  paper(c, 60, 176, 640, 410, 24);
-  c.fillStyle = C('bg'); for (let x = 74; x < 696; x += 24) { c.fillRect(x, 182, 8, 6); c.fillRect(x, 574, 8, 6); }
-  const roll = new Path2D(); roll.rect(34, 170, 26, 422); put(c, roll, C('sheet'), C('ink'), 2);
-  hatch(c, roll, [34, 170, 60, 592], { ang: 1.57, gap: 3.5, tone: ramp(34, 0, 60, 0, 1, 0.1) });
+  const INK = C('ink'), SHEET = C('sheet');
+  /* the floor */
+  c.strokeStyle = INK; c.lineWidth = 2.5; L(c, 4, SGY, 992, SGY);
+  c.lineWidth = lw(c, 1); c.beginPath(); for (let x = 12; x < 992; x += 14) { c.moveTo(x, SGY); c.lineTo(x - 8, SGY + 10); } c.stroke();
+  /* the examiner's chair, with nobody in it */
+  chair(c, 66, 1);
+  /* the desk: a slab on a pedestal of drawers and one leg */
+  const ped = new Path2D(); ped.rect(126, DT + 16, 182, SGY - DT - 28); put(c, ped, SHEET, INK, 2.2);
+  hatch(c, ped, [126, DT + 16, 308, SGY - 12], { ang: 1.57, gap: 5, tone: ramp(126, 0, 308, 0, 0.15, 0.85) });
+  hatch(c, ped, [126, DT + 16, 308, DT + 34], { ang: 0, gap: 3, tone: () => 0.9 });
+  c.fillStyle = INK; c.fillRect(132, SGY - 12, 14, 12); c.fillRect(288, SGY - 12, 14, 12);
+  [DT + 30, DT + 100].forEach((y) => { const d = new Path2D(); d.rect(138, y, 158, 62); put(c, d, SHEET, INK, 1.8); hatch(c, d, [138, y, 296, y + 62], { ang: 0, gap: 6, w: 0.9, tone: ramp(0, y, 0, y + 62, 0.1, 0.6) }); c.beginPath(); c.arc(217, y + 31, 6, 0, TAU); c.fillStyle = SHEET; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); });
+  const leg = new Path2D(); leg.moveTo(696, DT + 16); leg.lineTo(718, DT + 16); leg.lineTo(713, SGY); leg.lineTo(701, SGY); leg.closePath(); put(c, leg, SHEET, INK, 2);
+  hatch(c, leg, [696, DT + 16, 718, SGY], { ang: 1.57, gap: 4, tone: ramp(696, 0, 718, 0, 0.1, 0.9) });
+  c.strokeStyle = INK; c.lineWidth = 3; L(c, 308, SGY - 46, 703, SGY - 46);
+  const slab = new Path2D(); slab.rect(104, DT, 704, 16); put(c, slab, SHEET, INK, 2.4);
+  hatch(c, slab, [96, DT, 808, DT + 16], { ang: 0, gap: 4, w: 0.9, tone: (x, y) => (y > DT + 7 ? 0.7 : 0) });
+  /* the instrument: its case on the desk, the face of it turned up to be read */
+  const front = new Path2D(); front.rect(120, 656, 620, DT - 656); put(c, front, SHEET, INK, 2.4);
+  hatch(c, front, [120, 656, 740, DT], { ang: 1.57, gap: 4.5, tone: ramp(0, 656, 0, DT, 0.3, 0.95) });
+  [210, 650].forEach((x) => { const l = new Path2D(); l.rect(x - 15, 664, 30, 24); put(c, l, SHEET, INK, 1.8); c.strokeStyle = INK; c.lineWidth = 2; L(c, x - 15, 676, x + 15, 676); });
+  c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(390, 672); c.lineTo(390, 690); c.lineTo(470, 690); c.lineTo(470, 672); c.stroke();
+  c.save(); lie(c);
+  const face = new Path2D(); face.rect(120, 180, 620, 476); put(c, face, mix('sheet', 'ink', 0.1), INK, 2.6);
+  [[132, 192], [728, 192], [132, 644], [728, 644]].forEach((p) => { c.beginPath(); c.arc(p[0], p[1], 4.5, 0, TAU); c.fillStyle = SHEET; c.fill(); c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke(); L(c, p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3); });
+  /* the chart drive: paper off its roll, sprocket holes down both edges */
+  paper(c, 162, 196, 488, 400, 25);
+  c.fillStyle = C('bg'); for (let x = 176; x < 644; x += 24) { c.fillRect(x, 201, 8, 6); c.fillRect(x, 585, 8, 6); }
+  const roll = new Path2D(); roll.rect(138, 190, 26, 412); put(c, roll, SHEET, INK, 2);
+  hatch(c, roll, [138, 190, 164, 602], { ang: 1.57, gap: 3.5, tone: ramp(138, 0, 164, 0, 1, 0.1) });
+  c.fillStyle = INK; c.fillRect(144, 184, 14, 6); c.fillRect(144, 602, 14, 6);
   /* the pen box the four arms pivot in */
-  const pb = new Path2D(); pb.rect(724, 190, 46, 386); put(c, pb, C('sheet'), C('ink'), 2.4);
-  hatch(c, pb, [724, 190, 770, 576], { ang: 0.9, gap: 5, tone: () => 0.55 });
-  /* the chair */
-  c.strokeStyle = C('ink'); c.lineWidth = 5; const hx = SXF + 4, sy = SGY - SH * 0.3 + 12;
-  L(c, hx - 62, sy, hx + 44, sy); L(c, hx + 40, sy, hx + 52, SGY - SH * 0.72); c.lineWidth = 3.5; L(c, hx - 54, sy, hx - 58, SGY); L(c, hx + 40, sy, hx + 46, SGY);
-  c.lineWidth = 2; L(c, 740, SGY, 960, SGY);
-  c.lineWidth = lw(c, 1); c.beginPath(); for (let x = 746; x < 960; x += 14) { c.moveTo(x, SGY); c.lineTo(x - 8, SGY + 10); } c.stroke();
-  /* the one being read, and what is strapped to them */
+  const pb = new Path2D(); pb.rect(668, 196, 50, 400); put(c, pb, SHEET, INK, 2.4);
+  hatch(c, pb, [668, 196, 718, 596], { ang: 0.9, gap: 5, tone: () => 0.55 });
+  /* the controls under the paper: three knobs, a switch, the cuff's pressure dial */
+  [196, 262, 328].forEach((x, i) => {
+    c.beginPath(); c.arc(x, 626, 17, 0, TAU); c.fillStyle = SHEET; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke();
+    c.beginPath(); c.arc(x, 626, 10, 0, TAU); c.lineWidth = 1.4; c.stroke();
+    const a = -2.2 + i * 0.9; c.lineWidth = 3; L(c, x, 626, x + 15 * Math.cos(a), 626 + 15 * Math.sin(a));
+    c.lineWidth = lw(c, 1); c.beginPath(); for (let k = 0; k < 7; k++) { const q = Math.PI * (1 + k / 6); c.moveTo(x + 20 * Math.cos(q), 626 + 20 * Math.sin(q)); c.lineTo(x + 24 * Math.cos(q), 626 + 24 * Math.sin(q)); } c.stroke();
+  });
+  const sw = new Path2D(); sw.rect(392, 614, 44, 24); put(c, sw, SHEET, INK, 1.8); c.strokeStyle = INK; c.lineWidth = 5; c.lineCap = 'round'; L(c, 414, 626, 426, 612); c.lineCap = 'butt';
+  c.beginPath(); c.arc(600, 626, 22, 0, TAU); c.fillStyle = SHEET; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
+  c.lineWidth = lw(c, 1.2); c.beginPath(); for (let k = 0; k <= 10; k++) { const q = 2.4 + (k / 10) * 4.6; c.moveTo(600 + 15 * Math.cos(q), 626 + 15 * Math.sin(q)); c.lineTo(600 + 20 * Math.cos(q), 626 + 20 * Math.sin(q)); } c.stroke();
+  c.strokeStyle = C('acc'); c.lineWidth = 2.4; L(c, 600, 626, 600 + 16 * Math.cos(5.3), 626 + 16 * Math.sin(5.3)); c.fillStyle = INK; c.beginPath(); c.arc(600, 626, 3.5, 0, TAU); c.fill();
+  /* the four ports on the side of the case */
+  c.fillStyle = INK; for (let i = 0; i < 4; i++) c.fillRect(740, rowY(i) - 6, 10, 12);
+  LAB.forEach((s, i) => tx(c, s, 174, rowY(i) + 7, 20, C('soft'), { w: 700 }));
+  c.restore();
+  /* the one being read, in the chair at the end of the desk */
+  chair(c, SXF + 4, -1);
   figure(c, SXF, SGY, SH, SITP, SUBJ, { detail: true, flip: true });
-  const j = joints(SXF, SGY, SH, SITP, SUBJ, true), INK = C('ink');
-  const band = (u: number, w: number) => { const a: Pt = [j.hip[0] + (j.sh[0] - j.hip[0]) * u, j.hip[1] + (j.sh[1] - j.hip[1]) * u]; tube(c, [[a[0] - w, a[1] - 3], [a[0], a[1] + 2], [a[0] + w, a[1] + 3]], 9, 9, { fill: C('bg'), wd: 1.6, rings: 3, a: 1, per: 6 }); return a; };
-  const ch = band(0.74, SH * 0.082), be = band(0.36, SH * 0.086);
-  const cuff: Pt = [(j.sh[0] + j.elF[0]) / 2, (j.sh[1] + j.elF[1]) / 2];
-  c.save(); c.translate(cuff[0], cuff[1]); c.rotate(-SITP.uaF); c.fillStyle = C('bg'); c.fillRect(-13, -15, 26, 30); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(-13, -15, 26, 30); c.lineWidth = lw(c, 1); L(c, -13, -5, 13, -5); L(c, -13, 5, 13, 5); c.restore();
-  c.fillStyle = C('bg'); c.fillRect(j.haF[0] - 12, j.haF[1] - 5, 12, 10); c.strokeRect(j.haF[0] - 12, j.haF[1] - 5, 12, 10);
-  /* the hoses and the wire back to the pens */
-  c.strokeStyle = INK; c.lineWidth = lw(c, 2);
-  const hose = (a: Pt, i: number) => { const y = rowY(i); c.beginPath(); c.moveTo(a[0], a[1]); c.bezierCurveTo(a[0] - 40, a[1] - 10, 810, y + 30, 770, y); c.stroke(); };
-  hose([ch[0] - SH * 0.082, ch[1] - 3], 0); hose([be[0] - SH * 0.086, be[1] - 3], 1); hose([j.haF[0] - 12, j.haF[1]], 2); hose([cuff[0] - 13, cuff[1]], 3);
-  LAB.forEach((s, i) => tx(c, s, 76, rowY(i) + 8, 22, C('soft'), { w: 700 }));
+  const j = joints(SXF, SGY, SH, SITP, SUBJ, true);
+  /* what is strapped to them: two pneumograph tubes round the chest, the cuff, the finger plates */
+  const band = (u: number, w: number) => { const a: Pt = [j.hip[0] + (j.sh[0] - j.hip[0]) * u, j.hip[1] + (j.sh[1] - j.hip[1]) * u]; tube(c, [[a[0] - w, a[1] - 4], [a[0], a[1] + 3], [a[0] + w, a[1] + 4]], 12, 12, { fill: C('bg'), wd: 1.8, rings: 3, a: 1, per: 6 }); return a; };
+  const ch = band(0.76, SH * 0.082), be = band(0.4, SH * 0.086);
+  const cuff: Pt = [j.sh[0] + (j.elF[0] - j.sh[0]) * 0.52, j.sh[1] + (j.elF[1] - j.sh[1]) * 0.52];
+  c.save(); c.translate(cuff[0], cuff[1]); c.rotate(SITP.uaF); c.fillStyle = C('bg'); c.fillRect(-17, -19, 34, 38); c.strokeStyle = INK; c.lineWidth = 2.2; c.strokeRect(-17, -19, 34, 38); c.lineWidth = lw(c, 1.1); L(c, -17, -7, 17, -7); L(c, -17, 5, 17, 5); c.fillStyle = INK; c.fillRect(-17, 9, 8, 6); c.restore();
+  const fp: Pt = [j.haF[0] - 8, j.haF[1] - 2];
+  c.fillStyle = C('bg'); c.strokeStyle = INK; c.lineWidth = 1.8;
+  [[-12, -9], [-16, 1]].forEach((d) => { c.fillRect(fp[0] + d[0], fp[1] + d[1], 14, 7); c.strokeRect(fp[0] + d[0], fp[1] + d[1], 14, 7); });
+  /* the hoses and the wire, over the desk and up to the ports */
+  c.strokeStyle = INK; c.lineWidth = lw(c, 2.4); c.lineCap = 'round';
+  const hose = (a: Pt, i: number, sag: number) => { const y = rowY(i); c.beginPath(); c.moveTo(a[0], a[1]); const px = 750 + SK * (656 - y); c.bezierCurveTo(a[0] - 34, DT - 4 - sag, px + 44 - i * 4, y + 150, px, y); c.stroke(); };
+  hose([ch[0] - SH * 0.082, ch[1] - 4], 0, 30); hose([be[0] - SH * 0.086, be[1] - 4], 1, 18); hose([fp[0] - 16, fp[1] - 2], 2, 6); hose([cuff[0] - 17, cuff[1] + 6], 3, 40);
 }
 
 const CASES = [['GAINESVILLE, FL · 2020', 'bike rides past a house', 'burglar', 'exercise'], ['DETROIT · 2020', 'a face match', 'shoplifter', 'the wrong man'], ['NETHERLANDS · 20,000+ FAMILIES', 'a missing signature', 'fraud', 'paperwork']];
@@ -137,19 +189,21 @@ export function because(c: Ctx, s: Scene, t: number) {
   if (p2 > 0.01) {
     const ph = still ? 0 : t * 0.5;
     c.save(); c.globalAlpha = p2;
-    layer(c, 'bec.poly', 'p', [30, 166, 934, 540], poly0);
+    layer(c, 'bec.poly', 'q', [0, 166, 1000, 746], poly0);
+    c.save(); lie(c);
     for (let i = 0; i < 4; i++) {
-      const by = rowY(i), f = (x: number) => { const u = x / 150 + ph, ar = 1 + 2.2 * gs((x / 740 + ph * 0.2) % 1, 0.55, 0.08); return by - (i < 2 ? 20 * Math.sin(u * 3 + i) * ar : i === 2 ? 13 * Math.sin(u * 1.3) * ar + 7 * Math.sin(u * 5) : 24 * ecg(u * 1.6) * ar); };
+      const by = rowY(i), f = (x: number) => { const u = x / 150 + ph, ar = 0.9 + 2.1 * gs((x / 740 + ph * 0.2) % 1, 0.55, 0.08); return by - (i < 2 ? 20 * Math.sin(u * 3 + i) * ar : i === 2 ? 13 * Math.sin(u * 1.3) * ar + 7 * Math.sin(u * 5) : 24 * ecg(u * 1.6) * ar); };
       c.strokeStyle = C('ink'); c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
-      for (let x = 190; x <= PEN; x += 3) { const y = f(x); if (x === 190) c.moveTo(x, y); else c.lineTo(x, y); }
+      for (let x = 264; x <= PEN; x += 3) { const y = f(x); if (x === 264) c.moveTo(x, y); else c.lineTo(x, y); }
       c.stroke();
       /* the pen: an arm from its pivot in the box to the wet point on the paper */
       const y = f(PEN);
-      c.strokeStyle = C('ink'); c.lineWidth = 3.5; L(c, 746, by, PEN + 4, y); c.beginPath(); c.arc(746, by, 6, 0, TAU); c.fillStyle = C('ink'); c.fill();
+      c.strokeStyle = C('ink'); c.lineWidth = 3.5; L(c, PIV + 16, by - (y - by) * 0.2, PEN + 4, y); c.beginPath(); c.arc(PIV, by, 7, 0, TAU); c.fillStyle = C('ink'); c.fill(); c.fillRect(PIV + 10, by - (y - by) * 0.2 - 5, 12, 10);
       c.beginPath(); c.arc(PEN, y, 5.5, 0, TAU); c.fillStyle = C('acc'); c.fill();
     }
-    tx(c, 'what it measures: arousal', 60, 756, 28, C('ink'), { w: 700 });
-    stamp(c, 'DECEPTION INDICATED', 400, 400, 70, -0.1, C('acc'), ease(sub(s.k[4], 0.3, 1)));
+    c.restore();
+    tx(c, 'what it measures: arousal', 60, 956, 28, C('ink'), { w: 700 });
+    stamp(c, 'DECEPTION INDICATED', 460, 400, 60, -0.1, C('acc'), ease(sub(s.k[4], 0.3, 1)));
     c.restore();
   }
   if (p3 > 0.01) {
