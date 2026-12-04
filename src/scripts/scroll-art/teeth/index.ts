@@ -10,10 +10,13 @@ import { env } from './env';
 import { ridges, tickMassif, trailAt } from './massif';
 import { clouds, daySun, flockDraw } from './sky';
 import { figure } from './figure';
+import { caveBack, caveFront, caveShell, eyesFront, wall } from './cave';
 
 const art: Record<string, unknown> = {
-  ridges, trailAt, daySun, clouds, flockDraw, figure,
-  tick(s: number) { tickMassif(s); },
+  ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall,
+  tick(s: number, dt: number) { tickMassif(s, dt); },
+  back(s: number) { caveBack(s); },
+  front(s: number, fogA: number) { caveFront(s, fogA); },
 };
 (window as unknown as { __teeth: unknown }).__teeth = art;
 env().repaint();

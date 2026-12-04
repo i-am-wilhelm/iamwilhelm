@@ -936,27 +936,6 @@ function lightPools(s) {
   if (S.dig > 0) { const b = blackSun(); glow(b.x, b.y - b.r, M * (.2 + .4 * S.dig), [255, 150, 70], .3 * S.dig * caveA * ss(8.85, 9.15, s)); }
   ctx.globalCompositeOperation = 'source-over';
 }
-function caveShell(s, cC, cF, X0, X1, Y0, Y1) {
-  const cam = caveCam(s), step = Math.max(3, W / 300);
-  if (cC > .001) {
-    const lift = (1 - cC) * H * .75;
-    ctx.beginPath(); ctx.moveTo(X0, Y0);
-    for (let x = X0; x <= X1 + step; x += step) { const u = cam + (x - W / 2) / (W * ZOOM); ctx.lineTo(x, ceilF(u) * H * 1.05 - lift); }
-    ctx.lineTo(X1 + step, Y0); ctx.closePath();
-    const gc = ctx.createLinearGradient(0, -lift, 0, H * .36 - lift); gc.addColorStop(0, 'rgb(5,4,6)'); gc.addColorStop(1, 'rgb(40,29,30)');
-    ctx.fillStyle = gc; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,206,160,' + (.16 * cC).toFixed(3) + ')'; ctx.lineWidth = 1.3; ctx.stroke();
-  }
-  if (cF > .001) {
-    const drop = (1 - cF) * H * .5;
-    ctx.beginPath(); ctx.moveTo(X0, Y1);
-    for (let x = X0; x <= X1 + step; x += step) { const u = cam + (x - W / 2) / (W * ZOOM); ctx.lineTo(x, H - floorF(u) * H + drop); }
-    ctx.lineTo(X1 + step, Y1); ctx.closePath();
-    const gf = ctx.createLinearGradient(0, H * .7 + drop, 0, H + drop); gf.addColorStop(0, 'rgb(48,34,32)'); gf.addColorStop(1, 'rgb(8,6,8)');
-    ctx.fillStyle = gf; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,206,160,' + (.16 * cF).toFixed(3) + ')'; ctx.lineWidth = 1.3; ctx.stroke();
-  }
-}
 
 /* ---------- birds that become bats that become birds ---------- */
 function updFlock(dt) {
@@ -1268,23 +1247,6 @@ function dustFront(s) {
   }
   ctx.globalCompositeOperation = 'source-over';
 }
-function eyesFront(s) {
-  const vis = ss(3.1, 3.5, s) * (1 - ss(6.85, 7.1, s)) + .65 * bell(s, 7.85, 8.1, 8.9, 9.15); if (vis < .01) return;
-  const L = lampPos(), lr = lampR(s), goldT = Math.min(1, S.gold / 3), count = lerp(.34, 1, ss(3.95, 4.25, s));
-  ctx.globalCompositeOperation = 'lighter';
-  for (const e of eyes) {
-    if (e.k >= count) continue;
-    const x = e.x * W, y = e.y * H, d = Math.hypot(x - L.x, y - L.y);
-    e.shy = lerp(e.shy, d < lr * .85 ? 1 : 0, .06);
-    const bl = (T + e.ph) % 6.5, open = bl < .16 ? Math.abs(bl - .08) / .08 : 1;
-    const al = vis * (1 - e.shy) * (.5 + .5 * S.flare) * open; if (al < .02) continue;
-    const col = mixc(e.warm ? [255, 170, 70] : [255, 64, 36], [255, 208, 112], goldT), sz = e.sz * M * .006;
-    glow(x - sz * 2.3, y, sz * 5, col, al * .5); glow(x + sz * 2.3, y, sz * 5, col, al * .5);
-    ctx.fillStyle = rgba([255, 222, 196], al);
-    ctx.beginPath(); ctx.ellipse(x - sz * 2.3, y, sz, Math.max(.3, sz * .6 * open), 0, 0, TAU); ctx.ellipse(x + sz * 2.3, y, sz, Math.max(.3, sz * .6 * open), 0, 0, TAU); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
 
 /* ---------- fog: the dark, with holes where there is light ---------- */
 function fogPass(s, fogA) {
@@ -1400,7 +1362,7 @@ function draw() {
   if (s < 2.6) A.daySun(s, dusk);
   if (wallA < .999) { A.clouds(s, dusk, morning, dawnComp); A.ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
   if (wallA > .001) { ctx.fillStyle = rgba(caveWall(s), wallA); ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); if (A.wall) A.wall(s, wallA, X0, Y0, X1, Y1); }
-  (A.caveShell || caveShell)(s, closeC, closeF, X0, X1, Y0, Y1);
+  A.caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
   const caveOn = wallA > .02;
   if (caveOn) { (A.ribs || ribs)(s); (A.lintel || lintel)(s, false); (A.masksBack || masksBack)(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
@@ -1409,7 +1371,7 @@ function draw() {
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); (A.lintel || lintel)(s, true); dustFront(s); (A.eyesFront || eyesFront)(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    (A.carvings || carvings)(s); (A.lintel || lintel)(s, true); dustFront(s); A.eyesFront(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
     if (A.lamp) A.lamp(s, fogA); else if (fogA > .05) { ctx.globalCompositeOperation = 'lighter'; glow(S.hand.x, S.hand.y, M * .05, [255, 196, 120], .85 * fogA); ctx.fillStyle = 'rgba(255,240,206,' + (.9 * fogA).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(S.hand.x, S.hand.y, Math.max(1.5, M * .006), 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
   }
   (A.goldSun || goldSun)(s, morning);
