@@ -574,6 +574,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawSkin } from '../../scripts/scroll-art/pharmakon/skin';
   import { drawSpine } from '../../scripts/scroll-art/pharmakon/spine';
   import { drawAltars } from '../../scripts/scroll-art/pharmakon/altars';
+  import { drawStair } from '../../scripts/scroll-art/pharmakon/stair';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -794,6 +795,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       const tg = ctx.createRadialGradient(-W * 0.05, H * 1.02, 0, -W * 0.05, H * 1.02, W * 1.1);
       tg.addColorStop(0, rgb(EMBER, 0.42 * cur.torch)); tg.addColorStop(0.35, rgb(GOLD, 0.12 * cur.torch)); tg.addColorStop(1, rgb(GOLD, 0));
       ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
+      drawStair(K);
       fire(K, -W * 0.02 + 14, H * 1.0 - 14, 7, EMBER, cur.torch, 2);
     }
 
