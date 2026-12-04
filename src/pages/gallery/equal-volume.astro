@@ -394,6 +394,7 @@ import { drawShards } from '../../scripts/scroll-art/volume/shards';
 import { drawGold } from '../../scripts/scroll-art/volume/kintsugi';
 import { drawLittleOne } from '../../scripts/scroll-art/volume/littleone';
 import { drawHands } from '../../scripts/scroll-art/volume/hands';
+import { drawDescent } from '../../scripts/scroll-art/volume/descent';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -670,6 +671,7 @@ function frame(now) {
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
   const fl = ctx.createLinearGradient(0, H * .62, 0, H); fl.addColorStop(0, 'rgba(255,255,255,0)'); fl.addColorStop(1, `rgba(${lerp(120, 200, dawn)},${lerp(130, 190, dawn)},${lerp(150, 170, dawn)},${.08 * (1 - Math.min(1, m)) + .12 * dawn})`);
   ctx.fillStyle = fl; ctx.fillRect(0, H * .62, W, H * .38);
+  drawDescent(ctx, {W, H, fy: narrow() && keysTop > 0 ? shardFloor() : H * .84, floor: S.floor});
   drawBeams(m, rects);
   drawMotes(m);
   drawPanels(m, rects);
