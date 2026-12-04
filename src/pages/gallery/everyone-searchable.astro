@@ -139,7 +139,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="net" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-net" role="img" aria-label="The Polyneural: you at the center, the people you talk to around you, one connection cut off, and a three-hop path in red from you to a stranger's scandal.">
+        <figure class="exhibit ex-net" role="img" aria-label="The Polyneural: you at the centre of the nine people you talk to, each a small portrait on a line as heavy as how often, beside a dial of the hours you write at. One portrait greys out, stopped talking. Then the view pulls back until the nine are a few hundred people, and three red paths run three hops out from you to a scandal, a fraudster and a predator.">
           <svg id="net" viewBox="0 0 640 640" aria-hidden="true"></svg>
         </figure>
       </div>
@@ -431,38 +431,7 @@ const s = series[piece.series];
     return el;
   }
 
-  function buildNet() {
-    var svg = document.getElementById('net');
-    if (!svg) return;
-    var cx = 320, cy = 320;
-    function at(r, a) { return [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)]; }
-    var r1 = [], r2 = [], r3 = [], i;
-    for (i = 0; i < 7; i++) { var a = -90 + i * 360 / 7; r1.push({ a: a, p: at(118, a) }); }
-    r1.forEach(function (n) { [-13, 13].forEach(function (o) { r2.push({ a: n.a + o, p: at(212, n.a + o), up: n.p }); }); });
-    r2.forEach(function (n) { [-6.5, 6.5].forEach(function (o) { r3.push({ a: n.a + o, p: at(288, n.a + o), up: n.p }); }); });
-    function L(g, p, q, cls, w) { return mk('line', { x1: p[0].toFixed(1), y1: p[1].toFixed(1), x2: q[0].toFixed(1), y2: q[1].toFixed(1), 'class': cls, 'stroke-width': w || 1 }, g); }
-    function D(g, p, r, cls) { return mk('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: r, 'class': cls }, g); }
-    var C = [cx, cy];
-    var outer = mk('g', { 'class': 'net-outer' }, svg);
-    r3.forEach(function (n) { L(outer, n.up, n.p, 'e'); });
-    r2.forEach(function (n) { L(outer, n.up, n.p, 'e'); });
-    r3.forEach(function (n) { D(outer, n.p, 3.5, 'nd'); });
-    r2.forEach(function (n) { D(outer, n.p, 5.5, 'nd'); });
-    var inner = mk('g', { 'class': 'net-inner' }, svg);
-    var w = [3.4, 1.4, 2.6, 1.8, 2.2, 1.2, 3];
-    r1.forEach(function (n, k) { L(inner, C, n.p, k === 3 ? 'e e1 cut' : 'e e1', w[k]); });
-    r1.forEach(function (n, k) { D(inner, n.p, 9, k === 3 ? 'nd cutn' : 'nd'); });
-    var path = mk('g', { 'class': 'net-path' }, svg);
-    var h1 = r1[1].p, h2 = r2[3].p, h3 = r3[6].p;
-    L(path, C, h1, 'pe', 3); L(path, h1, h2, 'pe', 3); L(path, h2, h3, 'pe', 3);
-    D(path, h1, 8, 'pn'); D(path, h2, 7, 'pn'); D(path, h3, 10, 'pn');
-    var core = mk('g', { 'class': 'net-core' }, svg);
-    D(core, C, 27, 'core');
-    mk('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'class': 'core-t' }, core).textContent = 'YOU';
-    var p3 = r1[3].p;
-    mk('text', { x: (p3[0] + 16).toFixed(1), y: (p3[1] + 30).toFixed(1), 'class': 'lab lab-cut' }, svg).textContent = 'stopped talking';
-    mk('text', { x: h3[0].toFixed(1), y: (h3[1] - 20).toFixed(1), 'text-anchor': 'middle', 'class': 'lab lab-sc' }, svg).textContent = 'a scandal';
-  }
+  /* the Polyneural is drawn by src/scripts/scroll-art/index/net.ts */
 
   function buildDots() {
     var g = document.getElementById('dots');
@@ -497,7 +466,7 @@ const s = series[piece.series];
     }, 90);
   }
 
-  buildNet(); buildDots(); buildWall();
+  buildDots(); buildWall();
 
   function activate(step) {
     var scene = step.closest('.scene');
@@ -705,25 +674,29 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .es .ex-search .answer dl div:nth-child(2){transition-delay:.15s}.es .ex-search .answer dl div:nth-child(3){transition-delay:.3s}.es .ex-search .answer dl div:nth-child(4){transition-delay:.45s}
 
 /* II. polyneural */
-.es .ex-net{--ar:1;--ex-w:640px}
-.es .ex-net .e{stroke:var(--ink);stroke-opacity:.26}
-.es .ex-net .e1{stroke-opacity:.72}
-.es .ex-net .nd{fill:var(--ink)}
-.es .ex-net .net-outer .nd{fill-opacity:.5}
-.es .ex-net .cut{stroke-dasharray:3 7;stroke-opacity:.32;transition:stroke-opacity .6s ease}
-.es .ex-net .cutn{fill-opacity:.32;transition:fill-opacity .6s ease}
-.es .ex-net .pe{stroke:var(--stamp);stroke-linecap:round}
-.es .ex-net .pn{fill:var(--stamp)}
-.es .ex-net .core{fill:var(--ink)}
+.es .ex-net{--ar:.95;--ex-w:760px}
+.es .ex-net .e{stroke:var(--ink);fill:none;stroke-linecap:round}
+.es .ex-net .e2{stroke-opacity:.5}.es .ex-net .e3{stroke-opacity:.36}
+.es .ex-net .b3{fill-opacity:.62}
+.es .ex-net .cut{transition:stroke-opacity .6s ease}
+.es .ex-net .cutn .veil{fill:url(#ix-h3);transition:opacity .6s ease}
+.es .ex-net .pe{stroke:var(--stamp);stroke-linecap:round;fill:none}
+.es .ex-net .pb{fill:var(--paper)}
 .es .ex-net .core-t{fill:var(--paper);font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.08em}
-.es .ex-net .lab{font-family:var(--typed);font-size:15px;fill:var(--ink)}
-.es .ex-net .lab-sc{fill:var(--stamp);font-weight:700}
-.es .ex-net .net-outer,.es .ex-net .net-path,.es .ex-net .lab{transition:opacity .8s ease}
-.es .ex-net .net-path,.es .ex-net .lab-sc{transition-delay:.7s}
-.js .es .scene:not(.at-2) .ex-net .cut{stroke-dasharray:none;stroke-opacity:.72}
-.js .es .scene:not(.at-2) .ex-net .cutn{fill-opacity:1}
+.es .ex-net .t{font-size:14px;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}.es .ex-net .t.sm{font-size:10px;fill:var(--ink-soft)}
+.es .ex-net .lab-sc{fill:var(--stamp);font-weight:700;font-size:16px;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.es .ex-net .lab-cut{font-size:8px;transition:opacity .6s ease}
+.es .ex-net .net-zoom{transition:transform 1.5s cubic-bezier(.6,0,.2,1)}
+.es .ex-net .net-outer{transition:opacity 1s ease .5s}
+.es .ex-net .hop{transition:opacity .7s ease;transition-delay:calc(var(--k) * .45s + 1.5s)}
+.js .es .scene.at-2 .ex-net .cut{stroke-dasharray:1.5 5;stroke-opacity:.45}
+.js .es .scene:not(.at-2) .ex-net .cutn .veil{opacity:0}
 .js .es .scene:not(.at-2) .ex-net .lab-cut{opacity:0}
-.js .es .scene:not(.at-3) .ex-net :is(.net-outer,.net-path,.lab-sc){opacity:0}
+.js .es .scene.at-3 .ex-net .lab-cut{font-size:13px}
+.js .es .scene:not(.at-3) .ex-net .net-zoom{transform:scale(2.3)}
+.js .es .scene:not(.at-3) .ex-net .net-outer{opacity:0;transition-delay:0s}
+.js .es .scene:not(.at-3) .ex-net .hop{opacity:0;transition-delay:0s}
+@media (max-width:899px){.es .ex-net .t{font-size:22px}.es .ex-net .t.lab-sc{font-size:27px}.es .ex-net .t.sm{font-size:13px}.js .es .scene.at-3 .ex-net .lab-cut{font-size:22px}.es .ex-net .lab-cut{font-size:11px}}
 
 /* III. timeline */
 .es .ex-time{--ar:.88;--ex-w:600px}
