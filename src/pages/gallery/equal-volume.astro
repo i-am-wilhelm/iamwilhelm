@@ -392,6 +392,7 @@ import { drawClay, drawRim, handBuilt } from '../../scripts/scroll-art/volume/ve
 import { drawCracks } from '../../scripts/scroll-art/volume/cracks';
 import { drawShards } from '../../scripts/scroll-art/volume/shards';
 import { drawGold } from '../../scripts/scroll-art/volume/kintsugi';
+import { drawLittleOne } from '../../scripts/scroll-art/volume/littleone';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -697,7 +698,7 @@ function frame(now) {
   if (S.floor > .01) { ctx.strokeStyle = `rgba(212,168,75,${.55 * S.floor})`; ctx.lineWidth = 1; const fy = narrow() && keysTop > 0 ? shardFloor() : H * .84; ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W * S.floor, fy); ctx.stroke(); }
   drawVessel();
   drawThreads();
-  drawFigure(S.lo.x * W, S.lo.y * H, S.lo.h, S.lo.a, true);
+  drawLittleOne(ctx, S.lo.x * W, S.lo.y * H, S.lo.h, S.lo.a, S.t, narrow());
   drawFigure(S.el.x * W, S.el.y * H, S.el.h, S.el.a, false);
   ctx.restore();
   } catch (e) { try { ctx.reset(); } catch (e2) {} ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
