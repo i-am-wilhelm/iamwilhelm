@@ -389,6 +389,7 @@ body.ev section{min-height:0;display:block;gap:normal;padding-block:18vh 10vh}
 
 <script>
 import { drawClay, drawRim, handBuilt } from '../../scripts/scroll-art/volume/vessel';
+import { drawCracks } from '../../scripts/scroll-art/volume/cracks';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -639,15 +640,12 @@ function drawVessel() {
       const i = Math.round(k / 6 * N), [x, y] = pts[i], [ix, iy] = inner[i];
       const mid = [lerp(x, ix, .5) + (k % 2 ? 3 : -3), lerp(y, iy, .5)];
       const far = [lerp(x, cx, .55) + (k % 2 ? -4 : 5), lerp(y, y0 + h * .35, .55)];
-      if (S.cracks >= k && S.gold < .02) {
-        ctx.strokeStyle = 'rgba(20,10,8,.9)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mid[0], mid[1]); ctx.lineTo(far[0], far[1]); ctx.stroke();
-      }
       if (S.gold > .02) {
         ctx.strokeStyle = `rgba(212,168,75,${S.gold})`; ctx.lineWidth = 1.6; ctx.shadowColor = 'rgba(212,168,75,.6)'; ctx.shadowBlur = 6 * S.gold;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mid[0], mid[1]); ctx.lineTo(far[0], far[1]); ctx.stroke(); ctx.shadowBlur = 0;
       }
     }
+    drawCracks(ctx, G, S.cracks, S.gold);
   }
   if (sc > .001) {
     ctx.globalAlpha = S.fa;
