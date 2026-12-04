@@ -1106,20 +1106,6 @@ function gapFront(s) {
     ctx.globalCompositeOperation = 'source-over';
   }
 }
-function lintel(s, front) {
-  const a = bell(s, 3.45, 3.65, 3.92, 4.05); if (a < .01) return;
-  const cx = stageX, fy = floorAt(cx, s, 1), w = wide ? W * .3 : W * .84, top = H * .3, pw = w * .1;
-  if (!front) {
-    ctx.fillStyle = rgba([62, 48, 44], a); ctx.strokeStyle = rgba([170, 136, 108], .55 * a); ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.rect(cx - w / 2, top, pw, fy - top); ctx.rect(cx + w / 2 - pw, top, pw, fy - top); ctx.rect(cx - w / 2 - pw * .3, top - H * .06, w + pw * .6, H * .06); ctx.fill(); ctx.stroke();
-  } else {
-    const fs = Math.max(7, Math.min(13, w / 34));
-    ctx.font = '600 ' + fs.toFixed(1) + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = rgba([0, 0, 0], .8 * a); ctx.fillText('VOCATVS ATQVE NON VOCATVS DEVS ADERIT', cx, top - H * .03 + 1);
-    ctx.fillStyle = rgba([236, 214, 170], .62 * a); ctx.fillText('VOCATVS ATQVE NON VOCATVS DEVS ADERIT', cx, top - H * .03);
-    ctx.textAlign = 'start';
-  }
-}
 function carvings(s) {
   const L = lampPos(), lr = lampR(s);
   const list = [['NIGREDO', 3.98, 4.2, 4.85, 5.1], ['ALBEDO', 4.85, 5.1, 5.85, 6.1], ['CITRINITAS', 5.85, 6.1, 6.85, 7.1], ['RVBEDO', 8.85, 9.1, 9.9, 10.1]];
@@ -1365,13 +1351,13 @@ function draw() {
   A.caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
   const caveOn = wallA > .02;
-  if (caveOn) { (A.ribs || ribs)(s); (A.lintel || lintel)(s, false); (A.masksBack || masksBack)(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
+  if (caveOn) { (A.ribs || ribs)(s); A.lintel(s, false); (A.masksBack || masksBack)(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
   if (A.under) A.under(s, dawn, morning);
   figureAll(s, closeF);
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); (A.lintel || lintel)(s, true); dustFront(s); A.eyesFront(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
   (A.goldSun || goldSun)(s, morning);
