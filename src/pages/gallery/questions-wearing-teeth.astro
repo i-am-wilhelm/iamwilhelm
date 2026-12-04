@@ -896,7 +896,6 @@ function glow(x, y, r, col, a) {
 function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 const COMP = { day: { cam: .5, n: [1.03, .857], f1: [.98, .78], f2: [.93, .75] }, dawn: { cam: .56, n: [1.42, .8], f1: [1.08, .4], f2: [1.0, .3] } };
 function rY(fn, cam, b, sc, x) { const u = cam + (x - W / 2) / (W * ZOOM); return b * H - fn(u) * sc * H; }
-function ridgePath(fn, cam, b, sc, X0, X1, Y1, step) { ctx.beginPath(); ctx.moveTo(X0, Y1); for (let x = X0; x <= X1 + step; x += step) ctx.lineTo(x, rY(fn, cam, b, sc, x)); ctx.lineTo(X1 + step, Y1); ctx.closePath(); }
 function caveCam(s) { return .5 + Math.max(0, s - 3) * .3; }
 function floorAt(x, s, cF) { const u = caveCam(s) + (x - W / 2) / (W * ZOOM); return H - floorBase(u) * H + (1 - cF) * H * .5; }
 
@@ -979,53 +978,6 @@ function clouds(s, dusk, morning, dawnComp) {
   const span = Math.max(W, 700);
   if (aDay > .01) { const col = mixc([255, 255, 255], [255, 170, 150], dusk), sh = mixc([196, 218, 240], [140, 90, 120], dusk); for (const c of CL) cloud(c, ((c.x + T * c.sp) % 1.3 - .15) * W, c.y * H, c.w * span, col, aDay * .9, sh); }
   if (aDawn > .01) { const col = mixc([255, 198, 182], [255, 248, 240], morning), sh = mixc([190, 120, 150], [200, 215, 235], morning); CL.forEach((c, i) => cloud(c, ((c.x * 1.1 + T * c.sp * .5) % 1.3 - .15) * W, lerp(.87, .96, (i % 3) / 2) * H, c.w * 1.6 * span, col, aDawn * .5, sh)); }
-}
-function ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1) {
-  const C = dawnComp ? COMP.dawn : COMP.day, step = Math.max(3, W / 320);
-  let f2c, f1c, nTop, nLow, snow;
-  if (!dawnComp) { f2c = mixc([160, 192, 226], [112, 80, 122], dusk); f1c = mixc([94, 142, 186], [70, 46, 86], dusk); nTop = mixc([108, 116, 128], [60, 40, 64], dusk); nLow = mixc([38, 100, 72], [30, 22, 40], dusk); snow = mixc([250, 252, 255], [255, 192, 172], dusk); }
-  else { f2c = mixc([152, 98, 142], [158, 190, 224], morning); f1c = mixc([104, 62, 100], [94, 138, 182], morning); nTop = mixc([46, 27, 42], [86, 98, 112], morning); nLow = mixc([26, 14, 24], [40, 86, 66], morning); snow = mixc([255, 206, 196], [250, 252, 255], morning); }
-  const F1 = dawnComp ? farD1 : far1, F2 = dawnComp ? farD2 : far2;
-  ridgePath(F2, C.cam, C.f2[0], C.f2[1], X0, X1, Y1, step * 2); ctx.fillStyle = rgba(f2c); ctx.fill();
-  if (!dawnComp) { const hz = ctx.createLinearGradient(0, H * .5, 0, H); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, rgba(mixc([255, 255, 255], [255, 170, 140], dusk), .28)); ctx.fillStyle = hz; ctx.fillRect(X0, H * .5, X1 - X0, Y1 - H * .5); }
-  ridgePath(F1, C.cam, C.f1[0], C.f1[1], X0, X1, Y1, step * 1.5); ctx.fillStyle = rgba(f1c); ctx.fill();
-  if (dawnComp && dawn > .01) { const mg = ctx.createLinearGradient(0, H * .8, 0, H); mg.addColorStop(0, 'rgba(255,200,190,0)'); mg.addColorStop(1, rgba(mixc([255, 190, 180], [235, 240, 250], morning), .42)); ctx.fillStyle = mg; ctx.fillRect(X0, H * .8, X1 - X0, Y1 - H * .8); }
-  ridgePath(near, C.cam, C.n[0], C.n[1], X0, X1, Y1, step);
-  const sumX = (.5 - C.cam) * W * ZOOM + W / 2, sumY = C.n[0] * H - near(.5) * C.n[1] * H;
-  const g = ctx.createLinearGradient(0, sumY, 0, H); g.addColorStop(0, rgba(nTop)); g.addColorStop(.45, rgba(mixc(nTop, nLow, .6))); g.addColorStop(1, rgba(nLow));
-  ctx.fillStyle = g; ctx.fill();
-  if (dawnComp && dawn > .01) { ctx.strokeStyle = rgba([255, 196, 120], .7 * dawn * (1 - morning * .5)); ctx.lineWidth = 1.6; ctx.stroke(); }
-  ctx.save(); ctx.clip();
-  const sg = ctx.createLinearGradient(sumX - W * .04 * ZOOM, 0, sumX + W * .14 * ZOOM, 0); sg.addColorStop(0, 'rgba(8,10,26,0)'); sg.addColorStop(1, 'rgba(8,10,26,.3)');
-  ctx.fillStyle = sg; ctx.fillRect(sumX - W * .04 * ZOOM, sumY - 10, X1 - sumX + W * .04 * ZOOM, Y1 - sumY);
-  const snowY = sumY + (dawnComp ? .05 : .13) * H;
-  ctx.beginPath(); ctx.moveTo(X0, sumY - H); ctx.lineTo(X1, sumY - H);
-  for (let x = X1; x >= X0; x -= step * 2) ctx.lineTo(x, snowY + (fbm(N6, x * .012) - .5) * H * .07);
-  ctx.closePath(); ctx.fillStyle = rgba(snow, .96); ctx.fill();
-  const ca = dawnComp ? 0 : bell(s, 1.05, 1.3, 1.9, 2.1);
-  if (ca > .01) {
-    ctx.strokeStyle = rgba([255, 255, 255], .55 * ca); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-    for (const f of LEV) { const y = lerp(.86 * H, sumY, f); ctx.beginPath(); ctx.moveTo(sumX - W * .24 * ZOOM, y); ctx.lineTo(sumX + W * .24 * ZOOM, y); ctx.stroke(); }
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
-  if (ca > .01) {
-    const fs = Math.round(Math.max(8, Math.min(11, M * .013)));
-    ctx.font = '600 ' + fs + 'px ' + MONO; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    LEVN.forEach((name, i) => {
-      const y = lerp(.86 * H, sumY, LEV[i]); let x = sumX; while (x < X1 && rY(near, C.cam, C.n[0], C.n[1], x) < y) x += 3;
-      ctx.strokeStyle = rgba([255, 255, 255], .8 * ca); ctx.lineWidth = 3; ctx.strokeText(name, x + 8, y);
-      ctx.fillStyle = rgba([16, 32, 43], .85 * ca); ctx.fillText(name, x + 8, y);
-    });
-    const ta = bell(s, 1.4, 1.65, 1.9, 2.1);
-    if (ta > .01) {
-      const y = sumY - H * .075, hw = W * .055 * ZOOM;
-      ctx.strokeStyle = rgba([255, 255, 255], .85 * ta); ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]);
-      ctx.beginPath(); ctx.moveTo(sumX - hw, y); ctx.lineTo(sumX + hw, y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = rgba([255, 255, 255], .8 * ta); ctx.lineWidth = 3; ctx.strokeText('SELF-TRANSCENDENCE', sumX + hw + 8, y);
-      ctx.fillStyle = rgba([16, 32, 43], .9 * ta); ctx.fillText('SELF-TRANSCENDENCE', sumX + hw + 8, y);
-    }
-  }
 }
 function caveWall(s) {
   let c = [27, 21, 25];
@@ -1137,6 +1089,7 @@ function figureX(s) {
 }
 
 /* ---------- the figure ---------- */
+const fig = (x, y, h, o) => ((window.__teeth && window.__teeth.figure) || figure)(x, y, h, o);
 function figureAll(s, cF) {
   const dayH = M * .042 * (wide ? 1 : 1.15), caveH = Math.min(H * .16, M * .21), dawnH = M * .085;
   const C = COMP.day, D = COMP.dawn;
@@ -1144,24 +1097,26 @@ function figureAll(s, cF) {
   if (s < 2.0) {
     const cl = ss(.5, 1.95, s), u = lerp(.31, .5, cl);
     x = (u - C.cam) * W * ZOOM + W / 2; y = rY(near, C.cam, C.n[0], C.n[1], x); h = dayH; o.lean = .5 * (1 - ss(1.85, 1.98, s));
+    const tp = window.__teeth && window.__teeth.trailAt ? window.__teeth.trailAt(cl) : null; if (tp) { x = tp.x; y = tp.y; o.face = tp.dir; o.slope = tp.slope; } o.mode = 'climb'; o.top = ss(1.85, 1.98, s);
     o.col = rgba(mixc([12, 26, 36], [34, 18, 34], ss(1.6, 2.0, s)));
   } else if (s < 2.88) {
     const t = ss(2.0, 2.85, s), sx = (.5 - C.cam) * W * ZOOM + W / 2, sy = rY(near, C.cam, C.n[0], C.n[1], sx);
     const ex = stageX, ey = floorAt(stageX, s, cF);
     x = lerp(sx, ex, t) + Math.sin(t * Math.PI) * W * .1; y = lerp(sy, ey, t * t); h = lerp(dayH, caveH, t);
-    o = { walk: 0, col: '#150d15', rot: reduce ? 0 : t * TAU * 2, staff: 0 };
+    o = { walk: 0, col: '#150d15', rot: reduce ? 0 : t * TAU * 2, staff: 0, mode: 'fall', fall: t, from: [sx, sy] };
   } else {
     x = figureX(s); y = floorAt(x, s, cF); h = caveH;
     const kn = ss(9.25, 9.5, s) * (1 - ss(9.95, 10.05, s));
-    o = { walk: S.walk, col: '#0f0a0f', staff: 0, kneel: kn };
+    o = { walk: S.walk, col: '#0f0a0f', staff: 0, kneel: kn, mode: 'cave' };
     const up = ss(9.98, 10.32, s);
     if (up > 0) {
       const smx = (.5 - D.cam) * W * ZOOM + W / 2, smy = rY(near, D.cam, D.n[0], D.n[1], smx);
       x = lerp(x, smx, up); y = lerp(y, smy, up); h = lerp(caveH, dawnH, up);
-      o.col = rgba(mixc([15, 10, 15], [26, 12, 22], up)); o.arms = ss(11.0, 11.45, s); o.walkAmt = 1 - ss(10.28, 10.34, s);
+      o.col = rgba(mixc([15, 10, 15], [26, 12, 22], up)); o.arms = ss(11.0, 11.45, s); o.walkAmt = 1 - ss(10.28, 10.34, s); o.mode = up > .5 ? 'summit' : 'cave'; o.up = up;
     }
   }
-  const g = figure(x, y, h, o);
+  o.s = s;
+  const g = fig(x, y, h, o);
   S.hand.x = g.hx; S.hand.y = g.hy;
   return g;
 }
@@ -1226,7 +1181,7 @@ function shadowFront(s) {
   glow(x - h * .05, y - h * .52, h * .78, [255, 170, 110], .16 * a * (1 + .5 * seekP));
   ctx.globalCompositeOperation = 'source-over';
   const breathe = 1 + Math.sin(T * 1.4) * .012 * (1 - seekP);
-  const g = figure(x, y, h * breathe, { walk: S.walk, col: rgba([6, 4, 6], .86 * a), pack: true, outline: seekP > .01 ? rgba([242, 196, 106], .26 * seekP * a) : null, outlineW: 1.45 });
+  const g = fig(x, y, h * breathe, { walk: S.walk, col: rgba([6, 4, 6], .86 * a), pack: true, outline: seekP > .01 ? rgba([242, 196, 106], .26 * seekP * a) : null, outlineW: 1.45 });
   const eo = 1 - seekP;
   if (eo > .02) {
     ctx.globalCompositeOperation = 'lighter';
@@ -1296,7 +1251,7 @@ function wanderersBack(s) {
   for (let i = 0; i < 3; i++) {
     const p = wandererPos(i), lit = ap(S.lights[i], 1.2), col = rgba([14, 10, 14], a);
     if (i === 0) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(p.x - h * .2, p.y - h * .44, h * .2, h * .25, -.3, 0, TAU); ctx.fill(); }
-    figure(p.x, p.y, h, { sit: 1, col, pack: false, headDown: 1 - lit });
+    fig(p.x, p.y, h, { sit: 1, col, pack: false, headDown: 1 - lit });
     if (i === 1) { ctx.strokeStyle = rgba([110, 140, 160], .5 * a); ctx.lineWidth = Math.max(1, h * .02); for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let x = -h * .7; x <= h * .9; x += 4) { const yy = p.y - h * .02 + k * h * .06 + Math.sin(x * .08 + T * 1.5 + k) * h * .02; if (x === -h * .7) ctx.moveTo(p.x + x, yy); else ctx.lineTo(p.x + x, yy); } ctx.stroke(); } }
     if (i === 2) { ctx.strokeStyle = rgba([92, 72, 60], .8 * a); ctx.lineWidth = Math.max(1.5, h * .035); const lx = p.x + h * .42; ctx.beginPath(); ctx.moveTo(lx, p.y); ctx.lineTo(lx, p.y - h * .8); ctx.moveTo(lx + h * .4, p.y); ctx.lineTo(lx + h * .4, p.y - h * .8); ctx.moveTo(lx - h * .04, p.y - h * .78); ctx.lineTo(lx + h * .44, p.y - h * .78); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = rgba([160, 130, 100], .45 * a); for (let k = 1; k < 8; k++) { ctx.beginPath(); ctx.moveTo(lx + k * h * .05, p.y - h * .76); ctx.lineTo(lx + k * h * .05, p.y - h * .1); ctx.stroke(); } }
   }
@@ -1437,6 +1392,7 @@ function fogPass(s, fogA) {
   if (dA * lie > .01) { const P = dogPos(); holes.push([P.x + P.D * .42, P.y - P.D * .42, P.D * .7, .7 * dA * lie]); }
   const bsV = ss(8.85, 9.15, s);
   if (bsV > .01) { const b = blackSun(); holes.push([b.x, b.y, M * (.12 + .35 * Math.max(S.dig, ss(9.9, 10.3, s))), .9 * bsV]); }
+  if (window.__teeth && window.__teeth.holes) window.__teeth.holes(s, holes);
   for (const h of holes) {
     if (h[2] <= 0) continue;
     const g = fx.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[2]);
@@ -1516,7 +1472,7 @@ function motesDraw() {
 
 /* ---------- one frame ---------- */
 function draw() {
-  const s = S.s;
+  const s = S.s, A = window.__teeth || {};
   const dusk = ss(1.65, 2.35, s), spinT = ss(2.0, 2.85, s);
   const closeF = ss(2.35, 3.0, s) * (1 - ss(10.3, 10.8, s)), closeC = ss(2.55, 3.35, s) * (1 - ss(9.98, 10.75, s));
   const wallA = ss(2.45, 3.2, s) * (1 - ss(10.0, 10.72, s)), fogA = .8 * ss(2.7, 3.45, s) * (1 - ss(9.9, 10.55, s));
@@ -1529,21 +1485,24 @@ function draw() {
   const ext = spinT > 0 && spinT < 1;
   const X0 = ext ? -W * .9 : -20, X1 = ext ? W * 1.9 : W + 20, Y0 = ext ? -H * .9 : -20, Y1 = ext ? H * 1.9 : H + 20;
   sky(s, dusk, dawn, morning, X0, Y0, X1, Y1);
-  if (s < 2.6) daySun(s, dusk);
-  if (wallA < .999) { clouds(s, dusk, morning, dawnComp); ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
-  if (wallA > .001) { ctx.fillStyle = rgba(caveWall(s), wallA); ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); }
-  caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
+  if (!A.ridges) { ctx.restore(); return; }
+  if (s < 2.6) (A.daySun || daySun)(s, dusk);
+  if (wallA < .999) { (A.clouds || clouds)(s, dusk, morning, dawnComp); A.ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
+  if (wallA > .001) { ctx.fillStyle = rgba(caveWall(s), wallA); ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); if (A.wall) A.wall(s, wallA, X0, Y0, X1, Y1); }
+  (A.caveShell || caveShell)(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
   const caveOn = wallA > .02;
-  if (caveOn) { ribs(s); lintel(s, false); masksBack(s); lightPools(s); wanderersBack(s); }
+  if (caveOn) { (A.ribs || ribs)(s); (A.lintel || lintel)(s, false); (A.masksBack || masksBack)(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
+  if (A.under) A.under(s, dawn, morning);
   figureAll(s, closeF);
-  flockDraw(s);
+  (A.flockDraw || flockDraw)(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    carvings(s); lintel(s, true); dustFront(s); eyesFront(s); masksFront(s); shadowFront(s); gapFront(s); wanderersFront(s); dogFront(s);
-    if (fogA > .05) { ctx.globalCompositeOperation = 'lighter'; glow(S.hand.x, S.hand.y, M * .05, [255, 196, 120], .85 * fogA); ctx.fillStyle = 'rgba(255,240,206,' + (.9 * fogA).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(S.hand.x, S.hand.y, Math.max(1.5, M * .006), 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    (A.carvings || carvings)(s); (A.lintel || lintel)(s, true); dustFront(s); (A.eyesFront || eyesFront)(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    if (A.lamp) A.lamp(s, fogA); else if (fogA > .05) { ctx.globalCompositeOperation = 'lighter'; glow(S.hand.x, S.hand.y, M * .05, [255, 196, 120], .85 * fogA); ctx.fillStyle = 'rgba(255,240,206,' + (.9 * fogA).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(S.hand.x, S.hand.y, Math.max(1.5, M * .006), 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
   }
-  goldSun(s, morning);
+  (A.goldSun || goldSun)(s, morning);
+  if (A.over) A.over(s, dawn, morning);
   motesDraw();
 }
 
@@ -1750,6 +1709,7 @@ function step(dt) {
   const y = window.scrollY; S.walk += Math.abs(y - S.lastY) * .022; S.lastY = y;
   S.shake = Math.max(0, S.shake - dt * 1.6); S.flare = Math.max(0, S.flare - dt * .45);
   updFlock(dt); updHud(); updPlungeHead(); audioMix();
+  if (window.__teeth && window.__teeth.tick) window.__teeth.tick(S.s, dt);
 }
 let running = false, tPrev = 0, painting = false;
 function frame(now) { if (!running) return; const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now; T += dt; step(dt); draw(); requestAnimationFrame(frame); }
@@ -1762,7 +1722,19 @@ let rT = 0;
 window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { resize(); paintSoon(); }, 120); });
 window.addEventListener('load', () => { measure(); paintSoon(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); paintSoon(); });
+/* the drawing lives in src/scripts/scroll-art/teeth/; this is what it reads. It sets window.__teeth and asks for a repaint. */
+window.__qwt = {
+  S, ctx, COMP, LEV, LEVN, CSP, FSP, MONO, SERIF, reduce, coarse, flock, dust,
+  get T() { return T; }, get W() { return W; }, get H() { return H; }, get M() { return M; }, get DPR() { return DPR; }, get ZOOM() { return ZOOM; }, get wide() { return wide; }, get stageX() { return stageX; },
+  get masks() { return masks; }, get stars() { return stars; }, get cons() { return cons; }, get eyes() { return eyes; }, get notes() { return notes; },
+  near, far1, far2, farD1, farD2, ceilF, floorF, floorBase, rY, caveCam, floorAt, lampPos, lampR, blackSun, dogPos, wandererPos, figureX, ap, fbm, N6, caveWall,
+  repaint() { if (reduce) { painting = false; paintSoon(); } }
+};
 resize(); S.s = S.tgt = storyAt(window.scrollY + H * .5); updHud(); updTally();
 if (reduce) { step(.016); draw(); } else start();
 })();
+</script>
+
+<script>
+  import '../../scripts/scroll-art/teeth/index';
 </script>
