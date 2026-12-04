@@ -85,7 +85,8 @@ const s = series[piece.series];
   <p class="kicker"><span><SeriesMark id="everyone-serialized" /></span><span><Byline before="By" /></span><span>November 2026</span></p>
   <h1 class="title"><span>Everyone,</span><span class="second">Serialized</span></h1>
   <p class="dek">Your heartbeat, your walk, the shadow you cast in a radio wave. Each one is becoming a number that travels without you. How deep that goes, where the method came from, and where the hope is.</p>
-  <canvas class="pulse" id="pulse" role="img" aria-label="A heartbeat trace runs left to right and turns into a barcode."></canvas>
+  <canvas class="heartplate" id="heartplate" aria-hidden="true" data-twin-skip></canvas>
+  <canvas class="pulse" id="pulse" role="img" aria-label="An anatomical plate of the heart seen from the front, its vessels named, with three electrodes on it. Their lead runs down to a pen. The pen writes a heartbeat trace left to right, the heart beating as each beat is written, and the trace turns into a barcode."></canvas>
   <p class="pulse-cap" aria-hidden="true"><span>Signal</span><span>Serial</span></p>
   <blockquote class="epigraph"><p>And David&#8217;s heart smote him after that he had numbered the people.</p><cite>2 Samuel 24:10</cite></blockquote>
   <p class="cue">Scroll to start the descent</p>
@@ -336,6 +337,8 @@ const s = series[piece.series];
   function C(n, a) { var c = pal[n]; return 'rgba(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ',' + (a == null ? 1 : a) + ')'; }
   function stepPal(dt) { var f = Math.min(1, dt * 4.5); KEYS.forEach(function (k) { for (var i = 0; i < 3; i++) pal[k][i] += (palT[k][i] - pal[k][i]) * f; }); }
   function snapPal() { KEYS.forEach(function (k) { pal[k] = palT[k].slice(); }); }
+  /* the drawing lives in src/scripts/scroll-art/serial/: it reads the live palette here and hangs its exhibits on DRAW */
+  var SER = window.__serial = { pal: pal, reduce: reduce, DRAW: {}, hero: null, coda: null, redraw: function () { renderAll(); } };
 
   /* ---------- small helpers ---------- */
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -1118,7 +1121,7 @@ const s = series[piece.series];
     sc = cv.width / 1000;
     c.setTransform(sc, 0, 0, sc, 0, 0); c.clearRect(0, 0, 1000, 1000 * cv.height / cv.width);
     c.globalAlpha = 1; c.lineJoin = 'round'; c.lineCap = 'round'; c.setLineDash([]);
-    try { DRAW[s.name](c, s, t); } catch (e) { if (!s.err) { s.err = true; if (window.console) console.error(s.name, e); } }
+    try { (SER.DRAW[s.name] || DRAW[s.name])(c, s, t); } catch (e) { if (!s.err) { s.err = true; if (window.console) console.error(s.name, e); } }
   }
   var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene')).map(function (el) { return new Scene(el); });
   var eyes = null; scenes.forEach(function (s) { if (s.name === 'eyes') eyes = s; });
@@ -1129,6 +1132,7 @@ const s = series[piece.series];
     var c = pctx, w = pulse.clientWidth, h = pulse.clientHeight, x, y, i, n, bx, v;
     if (!fit(pulse)) return;
     c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+    if (SER.hero) { try { SER.hero(c, w, h, t); } catch (e) {} return; }
     var split = w * .6, beats = Math.max(2, Math.round(split / 200)), head = reduce ? 1.2 : (t * .11 + 1) % 1.25, end = Math.min(split, w * head), base = h * .7, amp = h * .58, bw = 7;
     c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = 2.5; c.strokeStyle = C('ink', .2); c.beginPath();
     for (x = 0; x <= split; x += 2) { y = base - amp * ecg(x / split * beats); if (!x) c.moveTo(x, y); else c.lineTo(x, y); }
@@ -1252,6 +1256,9 @@ const s = series[piece.series];
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (reduce) renderAll(); });
   if (!reduce) window.requestAnimationFrame(function (n0) { last = n0; window.requestAnimationFrame(tick); });
 })();
+</script>
+<script>
+  import '../../scripts/scroll-art/serial/mount';
 </script>
 </Poem>
 
@@ -1430,6 +1437,19 @@ body.ser[data-depth="5"]{--bg:#14100b;--fg:#f1e9dc;--fg-soft:#b3a895;--acc:#e3a1
   @media (max-width:520px){.ser .bar-exit{padding:16.5px 16px 16.5px 14px;margin-right:-16px}.ser .bar-exit-t{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
   /* The shared foot, on the coda's dark and the width of the sources, in the
      page's typed face. */
+  /* ---- December 2026: the redrawn page (src/scripts/scroll-art/serial/) ---- */
+  html:has(> body.ser){overflow-x:clip}
+  body.ser{overflow-x:clip}
+  /* The heart plate: above the strip on a phone, in the column the title
+     leaves empty from 900px. Its height there is set by the script, down to
+     the strip's rule, so the lead runs from one canvas into the other. */
+  .ser .hero{position:relative}
+  .ser .heartplate{display:block;width:100%;height:clamp(250px,70vw,300px);margin-top:clamp(20px,3vh,32px)}
+  .ser .heartplate + .pulse{margin-top:0}
+  @media (min-width:900px){
+    .ser .heartplate{position:absolute;right:max(8px,4vw - 44px);top:calc(var(--bar) + clamp(48px,9vh,110px) + 34px);width:min(38%,470px);height:560px;margin:0;pointer-events:none}
+    .ser .heartplate + .pulse{margin-top:clamp(24px,4vh,40px)}
+  }
   .ser .ser-foot{max-width:1240px}
   .ser .ser-foot .scroll-foot__k,.ser .ser-foot .scroll-foot__btn,.ser .ser-foot .scroll-foot__next-label,.ser .ser-foot .scroll-foot__status{font-family:var(--typed)}
 </style>
