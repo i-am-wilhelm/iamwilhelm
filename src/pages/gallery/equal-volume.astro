@@ -680,7 +680,10 @@ function drawMotes(m) {
 
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; S.t += dt;
+  /* The next frame is booked before this one is drawn, and a draw call that throws costs one frame, never the loop. */
+  requestAnimationFrame(frame);
+  try {
+  const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; S.t += dt;
   const k = RM ? 1 : 1 - Math.pow(.02, dt);
   S.level = ease(S.level, S.levelT, k * .6); S.scatter = ease(S.scatter, S.scatterT, k * .5);
   S.gold = ease(S.gold, S.goldT, k * .4); S.floor = ease(S.floor, S.floorT, k * .6);
@@ -717,7 +720,7 @@ function frame(now) {
   drawFigure(S.lo.x * W, S.lo.y * H, S.lo.h, S.lo.a, true);
   drawFigure(S.el.x * W, S.el.y * H, S.el.h, S.el.a, false);
   ctx.restore();
-  requestAnimationFrame(frame);
+  } catch (e) { try { ctx.reset(); } catch (e2) {} ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
 }
 requestAnimationFrame(frame);
 
