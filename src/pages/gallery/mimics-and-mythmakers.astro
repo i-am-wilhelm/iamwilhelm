@@ -22,6 +22,7 @@ import SeriesMark from '../../components/scroll/SeriesMark.astro';
 import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 ---
 
 <Poem
@@ -78,7 +79,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   <SplitText as="p" class="wl-text" text="So go in." readClass="wl-a" ghostClass="wl-b" />
 </div>
 
-<section class="zone water night" data-depth="40,200" data-ink="night" style="--from:#1d6d84;--to:#134a5e">
+<div class="water night bump" style="--from:#1d6d84;--to:#1d6d84" data-twin="A stretch with no words, going under: the surface is seen from below as Snell's window, the whole sky in one bright disc overhead with the dark mirror of the deep round it and the feed's cards as small dark tiles on it. A net of caustics lies on the first metres and the bubbles of the entry go up."><Bumper big name="going-under" thread={false} /></div>
+
+<section class="zone water night" data-zone-id="sun" data-depth="40,200" data-ink="night" style="--from:#1d6d84;--to:#134a5e">
   <div class="col flow">
     <header class="zone-head">
       <p class="eyebrow">Sunlight zone · 0–200 m</p>
@@ -89,10 +92,12 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     </header>
     <p>Up here, life runs on borrowed light. The sun hits the water, plankton turn it into food, and nearly everything in the shallows lives off that one source.</p>
     <p class="lead">This is where the mimic lives. Warm, lit, and running on somebody else's sun.</p>
+    <div class="sea-plate" data-sea="p-mimic" style="--ph:56vh" aria-hidden="true" data-twin="A drawing: the mimic octopus, banded brown and white, its eyes on stalks. As the section passes it does its three impressions, each with the animal it is taking off far behind it: a lionfish, arms held out stiff all round; a banded sea snake, six arms down a burrow and two laid out in a line; a flatfish, every arm swept back into one leaf over the sand."></div>
     <p>Mimics are men ignorant of their own idiocratic nature. Some of them are avoiding something. Pain. Grief. Shame. Fear. The shallows feel safe when the deep is holding what you're running from.</p>
     <p>Others are comfortable here. Nostalgic about the myths they've heard. They quote the heroes, wear the heroes, argue about the heroes in the comments, and stay unaware that they, too, could make meaning like the stories they cope with.</p>
     <p class="pull">Every story a mimic leans on was made by a man who went deeper than the mimic is willing to go.</p>
     <p>The shallows keep one secret. Every hero and every villain you ever followed was just a dude in a costume. He made the costume himself. So can you.</p>
+    <div class="sea-plate" data-sea="p-self" aria-hidden="true" data-twin="A drawing: at this line the octopus lets the impressions go. It sits on the sand with its mantle up and its eight arms curling as they like, and is an octopus."></div>
   </div>
 </section>
 
@@ -368,6 +373,10 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 .mimics .sea-plate.wide{display:block;height:var(--pd,64vh)}
 @media (max-width:1143px){.mimics .sea-plate,.mimics .sea-plate.wide{display:block;height:var(--ph,44vh)}}
 
+/* a bumper is water too */
+.mimics .bump{--bumper-ink:rgba(232,239,241,.5)}
+.mimics .bump.day{--bumper-ink:rgba(13,26,32,.4)}
+
 /* type */
 .mimics .eyebrow{margin:0;font:600 .7rem/1.5 var(--font-mono);letter-spacing:.13em;text-transform:uppercase;opacity:.82}
 .mimics .lead{font-size:1.3rem;line-height:1.5}
@@ -629,5 +638,6 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { water } from '../../scripts/scroll-art/sea/water';
   import { cover } from '../../scripts/scroll-art/sea/cover';
   import { mirror } from '../../scripts/scroll-art/sea/mirror';
-  mountSea([cover, mirror, water]);
+  import { shallows } from '../../scripts/scroll-art/sea/shallows';
+  mountSea([cover, mirror, water, shallows]);
 </script>
