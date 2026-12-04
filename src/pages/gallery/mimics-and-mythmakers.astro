@@ -196,9 +196,12 @@ import Bumper from '../../components/scroll/Bumper.astro';
       <h2>Blood Memory</h2>
     </header>
     <p>Four thousand meters down, the water presses in at about four hundred times the pressure at the surface. Anything built for the shallows gets crushed. Anything built for the deep holds its shape.</p>
+    <div class="sea-plate" data-sea="p-plain" style="--ph:46vh" aria-hidden="true" data-twin="A drawing: the abyssal plain. A tripod fish stands on the silt on three long fin rays, facing the current, its pectoral rays held up like aerials. Beside it sea pens stand like quills and run light up their leaves, and brittle stars lie among black nodules."></div>
     <p class="lead">Identity works the same way. So does a family line.</p>
+    <div class="sea-plate wide" data-sea="p-whale" style="--pd:58vh;--ph:40vh" aria-hidden="true" data-twin="A drawing: a whale fall. The skeleton of a great whale lies along the bottom, the long arched jaw, the spine dwindling to the tail, the cage of ribs, the bones of one flipper. A town lives on it: red tufts of bone-eating worms, hagfish winding through the ribs, squat lobsters on the spine, mussels, a pale mat of bacteria glowing under it all, and a rattail passing over."></div>
     <p class="pull">Experiences live in our blood.</p>
     <p>Homer knew it. In the <i>Odyssey</i>, Odysseus digs a pit at the edge of the world and fills it with blood for the dead. His mother, who died of grief waiting for him to come home, sits beside it in silence, unable to look at her own son. She drinks. Then she knows him. Then she speaks.</p>
+    <div class="sea-plate wide" data-sea="p-pit" style="--pd:52vh;--ph:46vh" aria-hidden="true" data-twin="A drawing: Odysseus at the pit. He is on one knee in his felt cap, solid and warm from the offering fire behind him, his sword held out over a trench full of dark blood. The shades of the dead crowd in from every side, pale and footless. His mother kneels at the lip, veiled. As the line passes she bends and drinks, then lifts her head and sees him, then speaks."></div>
     <p>The science is younger and louder. People conceived during the Dutch Hunger Winter of 1944 still carried chemical marks on their genes six decades later. Whether marks like that travel further down a family line is still a live fight in biology.</p>
     <p>The reason it's so hard to settle is the best part. Researchers struggle to separate the biology from everything else a family hands down: habits, fears, the way a man carries himself, the stories. The story rides the bloodline so closely that science has trouble pulling the two apart.</p>
     <p class="pull">We have a duty to give our line a better story. A higher story.</p>
@@ -652,7 +655,8 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { twilight } from '../../scripts/scroll-art/sea/twilight';
   import { midnight } from '../../scripts/scroll-art/sea/midnight';
   import { diver } from '../../scripts/scroll-art/sea/diver';
+  import { abyss } from '../../scripts/scroll-art/sea/abyss';
   import { mountFriends } from '../../scripts/scroll-art/sea/friends';
   mountFriends();
-  mountSea([diver, cover, mirror, water, shallows, twilight, midnight]);
+  mountSea([diver, cover, mirror, water, shallows, twilight, midnight, abyss]);
 </script>
