@@ -74,14 +74,16 @@ function start() {
   put('ix-quad', quad());
   put('ix-vessel', vessel());
   const flood = mountFlood(document.getElementById('coda'), $('.es [data-scene="vessel"]'));
-  const st = put('ix-stones', stones());
+  /* the stones are composed again for a phone, so the hand sits above the card */
+  let st = put('ix-stones', stones(phone.matches)), stoneP = 0;
   dropStones(st, 0);
+  phone.addEventListener('change', () => { st = put('ix-stones', stones(phone.matches)); dropStones(st, stoneP); });
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
   document.addEventListener('iw:bumper', (e) => {
     const { name, p } = (e as CustomEvent).detail as { name: string; p: number };
     if (name === 'curtain') time?.style.setProperty('--k', p.toFixed(3));
     if (name === 'stair') { stairP = p; descend(); }
-    if (name === 'stones') dropStones(st, p);
+    if (name === 'stones') { stoneP = p; dropStones(st, p); }
     if (name === 'flood') flood.bump(p);
   });
   document.documentElement.classList.add('ix-on');

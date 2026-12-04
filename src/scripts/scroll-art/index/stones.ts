@@ -1,13 +1,15 @@
 /**
  * Chapter VIII: John 8. Seven robed men, eldest to youngest, each with a
- * stone. As the reader scrolls, each in turn lets his stone fall, turns and
- * walks off, the eldest first. In the foreground a hand writes in the dust.
- * The stones stay where they fell.
+ * stone, and behind them the one they brought, standing. As the reader
+ * scrolls, each man in turn lets his stone fall, turns and walks off, the
+ * eldest first. In the foreground a hand comes out of the wide sleeve of a
+ * robe and writes in the dust. At the end the stones lie where they fell,
+ * the prints lead off, and she is still standing there.
  */
-import { C, E, G, P, R, T, curve, joint, n, person, poly, rng, svg } from './ink';
+import { C, E, G, P, R, T, curve, n, person, rng, svg } from './ink';
 import type { Garb, Pose, Pt } from './ink';
 
-const W = 760, H = 830, GY = 596;
+const W = 760;
 type Man = { x: number; gy: number; drop: number };
 const MEN: Man[] = [];
 
@@ -17,88 +19,118 @@ const stoneD = (seed: number, s: number) => {
   return 'M' + pts.map((p) => n(p[0]) + ' ' + n(p[1])).join('L') + 'Z';
 };
 
-export function stones() {
-  /* eldest to youngest: the back bends less, the beard shortens and darkens, the stone is held higher */
-  const ages: { h: number; lean: number; nod: number; arm: [number, number]; garb: Garb; staff?: boolean }[] = [
-    { h: 246, lean: 0.27, nod: 0.2, arm: [0.2, 0.95], staff: true, garb: { kind: 'robe', top: 'g2', mantle: 'i', hair: 'cloth', hairCls: 'g1', beard: 1.15, beardCls: 'sk', bare: true } },
-    { h: 254, lean: 0.2, nod: 0.16, arm: [0.2, 1.35], garb: { kind: 'robe', top: 'i', mantle: 'g3', hair: 'short', hairCls: 'sk', beard: 0.95, beardCls: 'sk', bare: true } },
-    { h: 262, lean: 0.14, nod: 0.12, arm: [0.22, 1.6], garb: { kind: 'robe', top: 'g1', mantle: 'g2', hair: 'cloth', hairCls: 'i', beard: 0.75, beardCls: 'g2', bare: true } },
-    { h: 268, lean: 0.1, nod: 0.1, arm: [0.3, 1.85], garb: { kind: 'robe', top: 'g3', mantle: 'i', hair: 'short', beard: 0.6, bare: true } },
-    { h: 270, lean: 0.07, nod: 0.08, arm: [0.5, 2.0], garb: { kind: 'robe', top: 'i', mantle: 'g1', hair: 'cloth', hairCls: 'g2', beard: 0.42, bare: true } },
-    { h: 272, lean: 0.05, nod: 0.05, arm: [1.2, 1.7], garb: { kind: 'robe', top: 'g2', mantle: 'g3', hair: 'curls', beard: 0.24, bare: true } },
-    { h: 268, lean: 0.03, nod: 0.02, arm: [2.3, 0.9], garb: { kind: 'robe', top: 'g1', mantle: 'i', hair: 'short', bare: true } },
+/**
+ * The writing hand, drawn pointing along +x with its back to the reader:
+ * the forefinger out to its tip at (150, -14), three fingers curled under,
+ * the thumb laid along the side, and behind the wrist the bell of a sleeve.
+ */
+function writer() {
+  let s = '';
+  /* the sleeve: a wide bell in the cloth of the robes, its mouth dark, folds running back up the arm */
+  s += P('M-4 -46C-90 -66 -220 -84 -420 -90L-420 138C-270 124 -110 88 -4 46Z', 'g2');
+  s += P('M-60 -30C-160 -44 -280 -52 -416 -54M-50 26C-150 56 -270 84 -416 96M-70 -4C-170 -2 -290 6 -416 18', 'ln w1') + P('M-22 -49C-8 -30 -8 30 -22 49M-34 -52C-20 -30 -20 30 -34 53', 'ln w2');
+  s += E(-4, 0, 13, 46, 'i') + P('M-4 -46A13 46 0 0 1 -4 46', 'fold-p');
+  /* the wrist coming out of it */
+  s += P('M-6 -24C6 -27 16 -27 26 -27L26 27C16 28 6 27 -6 24Z', 'sk');
+  /* thumb, laid along the forefinger side */
+  s += P('M22 -26C30 -44 54 -52 80 -44C90 -40 88 -29 78 -29C64 -30 50 -28 40 -24Z', 'sk') + P('M72 -42q8 3 8 10', 'ln w1');
+  /* the three curled fingers, little finger first, each folded back at the knuckle */
+  s += P('M50 14C60 12 76 13 82 18C87 23 85 30 78 31L52 31Z', 'sk');
+  s += P('M56 0C68 -2 86 0 92 5C97 10 95 18 88 19L56 19Z', 'sk');
+  s += P('M60 -12C74 -14 92 -12 99 -6C104 0 101 7 94 8L60 8Z', 'sk');
+  /* the back of the hand, with the tendons and the row of knuckles */
+  s += P('M22 -27C36 -31 52 -32 66 -30C74 -24 76 -8 72 4C68 16 62 26 52 30C40 31 30 29 22 27Z', 'sk');
+  s += P('M34 -14C46 -15 56 -15 64 -13M34 0C46 0 56 0 66 2M34 13C44 14 52 15 60 17', 'ln w1') + P('M66 -24q4 4 1 9M69 -8q4 4 1 9M66 8q3 4 0 8', 'ln w1');
+  /* the forefinger: two knuckles, the pad, the nail */
+  s += P('M62 -31C76 -33 92 -31 102 -29C112 -29 122 -26 130 -24C140 -23 150 -20 151 -14C151 -8 144 -6 136 -7C126 -8 114 -8 102 -8C90 -8 76 -8 64 -9Z', 'sk');
+  s += P('M101 -28q3 5 0 9M128 -23q3 4 0 8', 'ln w1') + P('M139 -21C146 -20 150 -17 150 -13', 'ln w1');
+  return s;
+}
+
+export function stones(phone = false) {
+  const H = phone ? 596 : 830, GY = phone ? 410 : 596;
+  type Age = { h: number; pose: Pose; garb: Garb; staff?: boolean };
+  const robe = (g: Garb): Garb => ({ kind: 'robe', bare: true, face: true, ...g });
+  /* eldest to youngest: the back straightens, the beard shortens and darkens, the stone is held higher */
+  const ages: Age[] = [
+    { h: 236, staff: true, pose: { lean: 0.3, nod: 0.3, a1: [0.12, 0.45], a2: [0.5, 0.8], l1: [0.12, 0.1], l2: [-0.1, 0.05] }, garb: robe({ top: 'g2', mantle: 'i', hair: 'cloth', hairCls: 'sk', beard: 1.2, beardCls: 'sk', old: true, girth: 0.95 }) },
+    { h: 250, pose: { lean: 0.2, nod: 0.2, a1: [0.35, 1.5], a2: [0.5, 1.3], l1: [0.06, 0.03], l2: [-0.08, 0.03] }, garb: robe({ top: 'i', mantle: 'g3', hair: 'short', hairCls: 'sk', beard: 0.95, beardCls: 'sk', old: true, girth: 1.3 }) },
+    { h: 268, pose: { lean: 0.1, nod: 0.14, a1: [0.08, 0.25], a2: [0.6, 1.9], l1: [0.04, 0.02], l2: [-0.05, 0.02] }, garb: robe({ top: 'g1', mantle: 'g2', hair: 'cloth', hairCls: 'i', beard: 0.75, beardCls: 'g2', old: true, girth: 0.88 }) },
+    { h: 256, pose: { lean: 0.12, nod: 0.1, a1: [0.3, 1.9], a2: [-0.15, 0.3], l1: [0.2, 0.03], l2: [-0.2, 0.03] }, garb: robe({ top: 'g3', mantle: 'i', hair: 'short', beard: 0.6, girth: 1.16 }) },
+    { h: 272, pose: { lean: 0.05, nod: 0.08, a1: [0.6, 2.1], a2: [0.2, 0.6], l1: [0.08, 0.03], l2: [-0.1, 0.03] }, garb: robe({ top: 'i', mantle: 'g1', hair: 'cloth', hairCls: 'g2', beard: 0.42 }) },
+    { h: 264, pose: { lean: 0, nod: 0.04, a1: [1.3, 1.6], a2: [0.9, 0.3], l1: [0.25, 0.05], l2: [-0.25, 0.1] }, garb: robe({ top: 'g2', mantle: 'g3', hair: 'curls', beard: 0.24, girth: 1.05 }) },
+    { h: 268, pose: { lean: -0.04, nod: 0, a1: [2.5, 0.7], a2: [0.6, 0.4], l1: [0.28, 0.06], l2: [-0.24, 0.08] }, garb: robe({ top: 'g1', mantle: 'i', hair: 'short' }) },
   ];
   MEN.length = 0;
-  let men = '', rocks = '', shade = '';
-  const order = [0, 2, 4, 6, 1, 3, 5]; /* the back row first, so the front row overlaps it */
-  const built: string[] = [], rk: string[] = [];
+  let men = '', rocks = '', tracks = '', shades = '';
+  const order = [2, 4, 6, 1, 3, 5, 0]; /* the back row first, so the front row overlaps it */
+  const built: string[] = [];
   ages.forEach((a, i) => {
-    const x = 58 + i * 84, gy = GY + (i % 2 ? 14 : -8);
-    const hold = person(x, gy, a.h, 1, { lean: a.lean, nod: a.nod + 0.12, a1: a.arm, a2: a.staff ? [0.5, 0.7] : [-0.1, 0.2], l1: [0.05, 0.03], l2: [-0.07, 0.03] } as Pose, a.garb);
-    const away = person(x, gy, a.h, -1, { lean: a.lean + 0.05, nod: a.nod + 0.3, a1: [0.22, 0.15], a2: [-0.25, 0.2], l1: [0.3, 0.08], l2: [-0.28, 0.24] } as Pose, a.garb);
-    const staff = a.staff ? P(`M${n(hold.hand2[0] + 2)} ${n(hold.hand2[1] - 40)}L${n(hold.hand2[0] + 6)} ${n(gy + 2)}`, 'ln w3') : '';
-    const staff2 = a.staff ? P(`M${n(away.hand2[0] - 2)} ${n(away.hand2[1] - 46)}L${n(away.hand2[0] - 8)} ${n(gy + 2)}`, 'ln w3') : '';
-    built[i] = G(E(x + 8, gy + 3, a.h * 0.2, 6, 'h3 nl') + G(staff + hold.g, 'hold') + G(staff2 + away.g, 'away'), 'man', `data-i="${i}"`);
+    const x = i ? 58 + i * 84 : 40, gy = GY + (i % 2 ? 14 : -8);
+    const hold = person(x, gy, a.h, 1, a.pose, a.garb);
+    /* going: the back turned, the head down, the weight on the front foot and the back heel lifting */
+    const away = person(x, gy, a.h, -1, { lean: (a.pose.lean ?? 0) * 0.6 + 0.1, nod: 0.45, a1: [0.1, 0.12], a2: a.staff ? [0.7, 0.9] : [-0.08, 0.15], l1: [0.17, 0.05], l2: [-0.13, 0.36] }, a.garb);
+    const stick = (p: Pt, d: number) => P(`M${n(p[0] + d * 3)} ${n(p[1] - 62)}L${n(p[0] + d * 9)} ${n(gy + 3)}`, 'ln staff') + C(p[0] + d * 3, p[1] - 64, 4, 'i');
+    built[i] = G(E(x + 8, gy + 3, a.h * 0.2, 6, 'h3 nl') + G(hold.g + (a.staff ? stick(hold.hand2, 1) : ''), 'hold') + G(away.g + (a.staff ? stick(away.hand2, -1) : ''), 'away'), 'man', `data-i="${i}"`);
     const [sx, sy] = hold.hand1;
-    rk[i] = G(G(P(stoneD(i * 7 + 3, 15), 'g3') + P('M-6 -3l5 -3l6 2', 'ln w1'), 'stone', `data-i="${i}"`), '', `transform="translate(${n(sx + 4)} ${n(sy - 2)})"`);
-    MEN[i] = { x, gy, drop: gy + 2 - (sy - 2) + (i % 3) * 4 };
+    const drop = gy + 2 - (sy - 2) + (i % 3) * 4;
+    rocks += G(G(P(stoneD(i * 7 + 3, 15), 'g3') + P('M-6 -3l5 -3l6 2', 'ln w1'), 'stone', `data-i="${i}"`), '', `transform="translate(${n(sx + 4)} ${n(sy - 2)})"`);
+    shades += E(sx + 22, sy - 2 + drop + 9, 22, 4.5, 'h3 nl shade', `data-i="${i}"`);
+    MEN[i] = { x, gy, drop };
     /* the prints he leaves, going off the way he came */
     let tr = '';
     for (let k = 0; k < 5; k++) tr += E(x - 26 - k * 30, gy + 9 + (k % 2) * 8 + (i % 2) * 3, 7.5, 2.6, 'i', `opacity="${n(0.34 - k * 0.055)}" transform="rotate(-8 ${n(x - 26 - k * 30)} ${gy + 9})"`);
-    shade += G(tr, 'trk', `data-i="${i}"`);
+    tracks += G(tr, 'trk', `data-i="${i}"`);
   });
   order.forEach((i) => { men += built[i]; });
-  rk.forEach((s) => { rocks += s; });
+
+  /* the one who stays: further back, small, her head bowed, her hands together */
+  const wx = 344, wy = GY - 40;
+  const she = person(wx, wy, 176, 1, { lean: 0.04, nod: 0.3, a1: [0.05, 0.9], a2: [0.12, 0.85], l1: [0.03, 0.02], l2: [-0.04, 0.02] }, { kind: 'robe', top: 'sh', mantle: 'g1', hair: 'cloth', hairCls: 'g2', bare: true, face: true, girth: 0.9 });
+  const woman = G(E(wx + 6, wy + 2, 40, 5, 'h3 nl') + she.g, 'she');
 
   /* the ground they stand on */
-  let ground = P(`M20 ${GY + 16}H740`, 'ln', 'opacity=".5"') + R(20, GY + 16, 720, 26, 'h1 nl', 'opacity=".7"');
-  ground += shade; const ages2 = T(70, GY - 300, 'eldest', 'age', 'text-anchor="middle"') + P(`M70 ${GY - 292}v16`, 'ln w1') + T(58 + 6 * 84, GY - 346, 'youngest', 'age', 'text-anchor="middle"');
-  ground += G(ages2, 'ages');
+  let ground = P(`M20 ${GY + 16}H740`, 'ln', 'opacity=".5"') + R(20, GY + 16, 720, 26, 'h1 nl', 'opacity=".7"') + tracks;
+  ground += G(T(70, GY - 300, 'eldest', 'age', 'text-anchor="middle"') + P(`M70 ${GY - 292}v16`, 'ln w1') + T(58 + 6 * 84, GY - 346, 'youngest', 'age', 'text-anchor="middle"'), 'ages');
 
-  /* the hand that writes: a wide sleeve from the right, the forefinger down in the dust */
-  const fx = 436, fy = 766;
-  const sk = (d: string) => P(d, 'sk');
-  let hand = poly([[fx + 150, fy - 138], [fx + 206, fy - 60], [fx + 350, fy - 84], [fx + 350, fy - 236]], 'i') + P(`M${fx + 172} ${fy - 122}L${fx + 344} ${fy - 198}M${fx + 190} ${fy - 96}L${fx + 344} ${fy - 142}`, 'fold-p');
-  hand += poly([[fx + 140, fy - 128], [fx + 152, fy - 142], [fx + 212, fy - 62], [fx + 196, fy - 52]], 'g2');
-  hand += sk(curve([[fx + 62, fy - 66], [fx + 102, fy - 100], [fx + 150, fy - 122], [fx + 190, fy - 70], [fx + 152, fy - 34], [fx + 112, fy - 22], [fx + 80, fy - 34]], true, 0.8));
-  for (let j = 2; j >= 0; j--) hand += joint([fx + 84 + j * 15, fy - 48 + j * 7], [fx + 86 + j * 14, fy - 20 + j * 6], [fx + 70 + j * 13, fy - 12 + j * 6], 16, 13, 'sk');
-  hand += joint([fx + 136, fy - 44], [fx + 108, fy - 16], [fx + 86, fy - 6], 17, 13, 'sk');
-  hand += joint([fx + 70, fy - 56], [fx + 34, fy - 28], [fx + 5, fy - 4], 17, 13, 'sk');
-  hand += P(`M${fx + 1} ${fy - 9}q5 -5 10 -1`, 'ln w1') + P(`M${fx + 96} ${fy - 86}q10 8 12 20M${fx + 116} ${fy - 96}q10 8 12 20`, 'ln w1');
-  /* what it writes: scratches in the dust, and the dust itself */
+  /* what the hand writes: scratches in the dust, and the dust itself */
+  const fx = phone ? 330 : 436, fy = phone ? GY + 136 : 766;
   const r = rng(12);
   let dust = E(fx - 150, fy + 6, 250, 30, 'd1 nl');
   let scr = '';
   for (let i = 0; i < 15; i++) { const x = fx - 330 + i * 22, y = fy + 2 + (r() - 0.5) * 6; scr += `M${n(x)} ${n(y)}q${n(4 + r() * 6)} ${n(-8 - r() * 10)} ${n(9 + r() * 4)} ${n(-1 + r() * 3)}t${n(7 + r() * 4)} ${n(-2 + r() * 5)}`; }
-  dust += P(scr, 'ln w2') + P(`M${fx - 20} ${fy + 3}q10 -4 20 -2`, 'ln w2') + T(fx - 170, fy + 52, 'written in the dirt', 'dirt-t', 'text-anchor="middle"');
+  dust += P(scr, 'ln w2') + P(`M${fx - 20} ${fy + 3}q10 -4 20 -2`, 'ln w2') + T(fx - 170, fy + (phone ? 40 : 52), 'written in the dirt', 'dirt-t', 'text-anchor="middle"');
   for (let i = 0; i < 9; i++) dust += C(fx - 380 + r() * 420, fy + 14 + r() * 22, 1 + r() * 2, 'i');
+  /* the hand is set down so the tip of the forefinger is in the last scratch */
+  const hand = G(writer(), '', `transform="translate(${fx + 4} ${fy - 2}) rotate(152) scale(${phone ? 0.8 : 0.84} ${phone ? -0.8 : -0.84}) translate(-150 14)"`);
 
-  const acc = G(T(380, 138, 'THE ACCUSER', 'acc-t', 'text-anchor="middle" transform="rotate(-4 380 120)"') + T(380, 178, 'Revelation 12:10', 'acc-s', 'text-anchor="middle"'), 'acc');
-  const known = G(T(380, 124, 'GET KNOWN BEFORE', '', 'text-anchor="middle"') + T(380, 198, 'YOU GET SEARCHED.', '', 'text-anchor="middle"'), 'known');
-  return svg(W, H, acc + known + ground + men + rocks + G(dust + hand, 'writer'), 'ix-stones');
+  const ty = phone ? 70 : 138;
+  const acc = G(T(380, ty, 'THE ACCUSER', 'acc-t', `text-anchor="middle" transform="rotate(-4 380 ${ty - 18})"`) + T(380, ty + (phone ? 30 : 40), 'Revelation 12:10', 'acc-s', 'text-anchor="middle"'), 'acc');
+  const known = G(T(380, phone ? 76 : 124, 'GET KNOWN BEFORE', '', 'text-anchor="middle"') + T(380, phone ? 128 : 198, 'YOU GET SEARCHED.', '', 'text-anchor="middle"'), 'known');
+  return svg(W, H, acc + known + ground + woman + men + shades + rocks + G(dust + hand, 'writer'), 'ix-stones' + (phone ? ' ph' : ''));
 }
 
 const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 /** Set the scene for a progress `p` through the bumper: 0 all seven holding, 1 all gone and seven stones on the ground. */
 export function dropStones(root: Element | null, p: number) {
   if (!root) return;
-  const men = root.querySelectorAll<SVGGElement>('.man'), rocks = root.querySelectorAll<SVGGElement>('.stone');
-  men.forEach((m) => {
+  root.querySelectorAll<SVGGElement>('.man').forEach((m) => {
     const i = +(m.getAttribute('data-i') || 0), M = MEN[i];
     if (!M) return;
     const q = c01((p * 8.4 - i) / 2.4);
     const turn = c01((q - 0.2) / 0.16), w = c01((q - 0.34) / 0.66);
     const hold = m.querySelector<SVGGElement>('.hold'), away = m.querySelector<SVGGElement>('.away');
     if (hold) hold.style.opacity = String(1 - turn);
-    if (away) { away.style.opacity = String(turn * (1 - c01((w - 0.5) / 0.5))); away.style.transform = `translate(${(-w * (M.x + 120)).toFixed(1)}px,${(-Math.abs(Math.sin(w * 16)) * 3).toFixed(1)}px)`; }
+    if (away) { away.style.opacity = String(turn * (1 - c01((w - 0.5) / 0.5))); away.style.transform = `translate(${(-w * (M.x + 120)).toFixed(1)}px,${(-Math.abs(Math.sin(w * 16)) * 2).toFixed(1)}px)`; }
     (m.firstElementChild as SVGElement).style.opacity = String(1 - w);
     const t = root.querySelector<SVGGElement>(`.trk[data-i="${i}"]`); if (t) t.style.opacity = String(w);
   });
   const ag = root.querySelector<SVGGElement>('.ages'); if (ag) ag.style.opacity = String(1 - c01((p - 0.72) / 0.2));
-  rocks.forEach((s) => {
+  root.querySelectorAll<SVGGElement>('.stone').forEach((s) => {
     const i = +(s.getAttribute('data-i') || 0), M = MEN[i];
     if (!M) return;
     const f = c01(((p * 8.4 - i) / 2.4) / 0.22);
     s.style.transform = `translate(${(f * 10).toFixed(1)}px,${(f * f * M.drop).toFixed(1)}px) rotate(${(f * 80).toFixed(0)}deg)`;
+    const sh = root.querySelector<SVGElement>(`.shade[data-i="${i}"]`); if (sh) sh.style.opacity = String(f * f);
   });
 }

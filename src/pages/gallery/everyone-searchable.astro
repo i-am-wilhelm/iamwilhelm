@@ -284,7 +284,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="stones" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stones" role="img" aria-label="Seven robed men stand in a line under the words The Accuser, eldest to youngest: the eldest bent over a staff with a long white beard and his stone held low, the youngest upright and beardless with his arm raised to throw. In front of them a hand comes out of a wide sleeve and writes in the dust with one finger. As you scroll, each man in turn lets his stone fall, turns and walks off, beginning at the eldest. Seven stones are left lying on the ground, the writing stays in the dirt, and the line Get known before you get searched remains.">
+        <figure class="exhibit ex-stones" role="img" aria-label="Seven robed men stand in a line under the words The Accuser, eldest to youngest: the eldest bent over a staff with a long white beard and his stone held low, the youngest upright and beardless with his arm raised to throw. Each has a face: a brow, an eye, a beard that shortens and darkens down the line. Behind them, small, a woman in a pale robe stands with her head bowed. In front, a hand comes out of the wide sleeve of a robe and writes in the dust with its forefinger, the other fingers curled. As you scroll, each man in turn lets his stone fall, turns and walks off, beginning at the eldest. Seven stones are left lying on the ground with their shadows, the footprints lead off, the woman is still standing there, the writing stays in the dirt, and the line Get known before you get searched remains.">
           <div class="ix-mount" id="ix-stones"></div>
         </figure>
       </div>
@@ -780,6 +780,15 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .es .ex-stones .known{transition:opacity .8s ease .3s}
 .es .ex-stones .age,.es .ex-stones .dirt-t{font-family:var(--typed);font-size:13.5px;letter-spacing:.06em;fill:var(--ink-soft)}
 .es .ex-stones .away{opacity:0}
+.es .ex-stones .ln.staff{stroke-width:5}
+.es .ex-stones .shade{opacity:0}
+@media (max-width:899px){
+  .es .ex-stones{--ar:1.275}
+  .es .ex-stones .acc-t{font-size:54px}
+  .es .ex-stones .known text{font-size:50px}
+  .es .ex-stones .age,.es .ex-stones .dirt-t{font-size:17px}
+  .es .ex-stones .acc-s{font-size:17px}
+}
 .es .ex-stones .stone{transform-box:fill-box;transform-origin:50% 50%}
 .es .ix .fold-p{fill:none;stroke:var(--paper);stroke-width:1.1;stroke-linecap:round;opacity:.75}
 .js .es .scene:not(.at-2) .ex-stones .acc{opacity:.94}

@@ -117,6 +117,11 @@ export type Garb = {
   skin?: string;
   /** a mantle over the shoulders and down the back, in this ink */
   mantle?: string;
+  /** a face in profile: brow, eye, the wing of the nose, the mouth; `old` adds the lines of age */
+  face?: boolean;
+  old?: boolean;
+  /** how broad the trunk is, 1 by default */
+  girth?: number;
 };
 export type Person = { g: string; hand1: Pt; hand2: Pt; head: Pt; neck: Pt; hip: Pt; u: number; foot1: Pt; foot2: Pt };
 
@@ -175,8 +180,9 @@ export function person(x: number, y: number, h: number, dir: 1 | -1, pose: Pose 
   };
 
   /* the trunk and the garment as one closed shape, back side then front side */
-  const back: Pt[] = [up(2.52, -0.2), up(2.3, -0.5), up(1.6, -0.52), up(0.9, -0.42), up(0.1, -0.5)];
-  const front: Pt[] = [up(0.1, 0.44), up(0.9, 0.38), up(1.7, 0.52), up(2.3, 0.42), up(2.52, 0.22)];
+  const gw = garb.girth ?? 1;
+  const back: Pt[] = [up(2.52, -0.2), up(2.3, -0.5 * gw), up(1.6, -0.52 * gw), up(0.9, -0.42 * gw), up(0.1, -0.5 * gw)];
+  const front: Pt[] = [up(0.1, 0.44 * gw), up(0.9, 0.38 * gw * gw), up(1.7, 0.52 * gw), up(2.3, 0.42), up(2.52, 0.22)];
   let hem: Pt[] = [];
   if (kind === 'coat') hem = [[hip[0] - 0.62, hip[1] - 1.5], [hip[0] + 0.6, hip[1] - 1.55]];
   else if (kind === 'dress') hem = [[hip[0] - 0.95, hip[1] - 2.35], [hip[0] + 0.9, hip[1] - 2.4]];
@@ -199,6 +205,13 @@ export function person(x: number, y: number, h: number, dir: 1 | -1, pose: Pose 
   const headPts: Pt[] = [[0, -0.54], [0.3, -0.36], [0.4, -0.12], [0.53, 0.07], [0.4, 0.15], [0.43, 0.27], [0.31, 0.47], [0.02, 0.5], [-0.32, 0.3], [-0.44, -0.1], [-0.3, -0.42]];
   const head = P(curve(headPts.map((p) => hr(p[0], p[1])), true, 0.8), skin);
   const nk = P('M' + [hr(-0.26, 0.2), hr(0.12, 0.42), S(up(2.5, 0.2)), S(up(2.5, -0.22))].map((p) => n(p[0]) + ' ' + n(p[1])).join('L') + 'Z', skin);
+  let face = '';
+  if (garb.face) {
+    const m = (a: Pt, b: Pt) => { const p = hr(a[0], a[1]), q = hr(b[0], b[1]); return `M${n(p[0])} ${n(p[1])}L${n(q[0])} ${n(q[1])}`; };
+    const eye = hr(0.29, -0.05);
+    face = P(m([0.16, -0.17], [0.41, -0.13]), 'ln w2') + C(eye[0], eye[1], 0.035 * u, 'i') + P(m([0.36, 0.12], [0.43, 0.15]) + m([0.29, 0.3], [0.42, 0.28]) + m([-0.04, -0.06], [-0.1, 0.08]), 'ln w1');
+    if (garb.old) face += P(m([0.2, 0.03], [0.33, 0.06]) + m([0.14, -0.3], [0.32, -0.27]) + m([0.18, 0.14], [0.26, 0.24]), 'ln w1');
+  }
   const hcls = garb.hairCls ?? 'i';
   let hair = '';
   const hk = garb.hair ?? 'short';
@@ -214,7 +227,7 @@ export function person(x: number, y: number, h: number, dir: 1 | -1, pose: Pose 
     beard = P(curve([[0.38, 0.17], [0.46, 0.3], [0.36, 0.5 + b * 0.5], [0.16, 0.6 + b], [-0.06, 0.52 + b * 0.5], [-0.3, 0.3], [-0.3, 0.02], [-0.06, 0.26], [0.2, 0.22]].map((p) => hr(p[0], p[1])), true, 0.8), garb.beardCls ?? 'i');
   }
 
-  const g = drawArm(A2, top) + drawLeg(L2, legs) + drawLeg(L1, legs) + trunk + nk + head + hair + beard + drawArm(A1, top);
+  const g = drawArm(A2, top) + drawLeg(L2, legs) + drawLeg(L1, legs) + trunk + nk + head + face + hair + beard + drawArm(A1, top);
   const tip = (A: { ha: Pt; fa: number }): Pt => S([A.ha[0] + Math.sin(A.fa) * 0.3, A.ha[1] - Math.cos(A.fa) * 0.3]);
   return { g, hand1: tip(A1), hand2: tip(A2), head: S(hc), neck: S(neck), hip: S(hip), u, foot1: S([hip[0] + L1.an[0], 0]), foot2: S([hip[0] + L2.an[0], 0]) };
 }
