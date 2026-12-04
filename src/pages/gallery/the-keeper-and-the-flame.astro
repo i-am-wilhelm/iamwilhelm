@@ -430,6 +430,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawGlazing, drawTower } from '../../scripts/scroll-art/keeper/tower';
   import { drawBeam } from '../../scripts/scroll-art/keeper/beam';
   import { drawFlame } from '../../scripts/scroll-art/keeper/flame';
+  import { drawSun, drawSunPath, toSun } from '../../scripts/scroll-art/keeper/dawn';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -570,6 +571,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
         theta += diff * Math.min(1, dt * 4);
       } else theta += sweepRate * dt;
     } else if (steer !== null) theta = steer;
+    if (!reduce && d > 0.01 && !(steer !== null && t < steerUntil)) theta += toSun(theta, lantern(), W, H, d, dt);
     // What the drawings beside this page are handed, once a frame.
     const K = scene(ctx, W, H, t, dt, cur, theta, lantern());
 
@@ -589,6 +591,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       ctx.fillStyle = `rgba(246,231,178,${0.9 * tw * (1 - d)})`;
       ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.28); ctx.fill();
     }
+    drawSun(K);
 
     // sea
     const seaTop = mix(mix([8, 13, 24], [34, 12, 16], cur.red * 0.3), [170, 170, 165], d);
@@ -597,6 +600,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     g.addColorStop(0, rgb(seaTop)); g.addColorStop(1, rgb(seaBot));
     ctx.fillStyle = g; ctx.fillRect(0, horizon, W, H - horizon);
     drawSea(K);
+    drawSunPath(K);
 
     const L = lantern();
     const flameCol = mix([246, 231, 178], [255, 58, 28], cur.red);
