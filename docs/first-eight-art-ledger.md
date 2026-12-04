@@ -75,16 +75,16 @@ before. One PR and one preview per page.
 
 ## 5. Equal Volume (`art/05-equal-volume`)
 
-- [ ] Vessel: throwing rings, a lighter unglazed foot, a rim highlight, an uneven hand-built lip ("stoneware, hand-built, fired once").
-- [ ] Cracks: branching, starting hairline at the rim and running on with each hand that reaches in.
-- [ ] Shards: thickness, a jagged break edge, a pale inner face.
-- [ ] Kintsugi: gold routed along the same branched cracks, a raised bead, a glint that travels the seam while the reader holds.
-- [ ] The little one: head, shoulders and a hand holding the lantern, at child proportions.
-- [ ] Hands: cupped hands arriving from the mirrors, each lifting a cupful so the level visibly drops.
-- [ ] The descent: rock strata sliding upward in the lantern's light, ending on a level bedrock line at "So the floor is yours now".
-- [ ] The coat: a small coat shape set down when "hand it back" is pressed.
-- [ ] Deep water: a water surface rising across the hall floor with a rail going under, for the lines about deep water and letting go of the rail.
-- [ ] Through the windows: a horizon, a tree line or moving cloud, and two or three small figures entering at "your children find a hall with light in it".
+- [x] Vessel: throwing rings, a lighter unglazed foot, a rim highlight, an uneven hand-built lip ("stoneware, hand-built, fired once"). (`0296fb7`)
+- [x] Cracks: branching, starting hairline at the rim and running on with each hand that reaches in. (`da4820b`)
+- [x] Shards: thickness, a jagged break edge, a pale inner face. (`8f55661`)
+- [x] Kintsugi: gold routed along the same branched cracks, a raised bead, a glint that travels the seam while the reader holds. (`8c4cf2c`)
+- [x] The little one: head, shoulders and a hand holding the lantern, at child proportions. (`9878d84`)
+- [x] Hands: cupped hands arriving from the mirrors, each lifting a cupful so the level visibly drops. (`2cd0f08`)
+- [x] The descent: rock strata sliding upward in the lantern's light, ending on a level bedrock line at "So the floor is yours now". (`4c94fd7`)
+- [x] The coat: a small coat shape set down when "hand it back" is pressed. (`696dc03`)
+- [x] Deep water: a water surface rising across the hall floor with a rail going under, for the lines about deep water and letting go of the rail. (`d13de80`)
+- [x] Through the windows: a horizon, a tree line or moving cloud, and two or three small figures entering at "your children find a hall with light in it". (`40800c4`)
 
 ## 6. The Keeper and the Flame (`art/06-keeper-and-flame`)
 
