@@ -14,7 +14,8 @@ export type Look = {
   hairTone?: number; top?: 'jacket' | 'coat' | 'dress' | 'gown' | 'robe' | 'tee'; tone?: number; legs?: number; belly?: number; kid?: boolean; beard?: boolean; shoe?: number; sleeve?: number;
 };
 export type Joints = { hip: Pt; sh: Pt; head: Pt; hh: number; knF: Pt; anF: Pt; knB: Pt; anB: Pt; elF: Pt; haF: Pt; elB: Pt; haB: Pt; chest: Pt };
-export type FigOpt = { flip?: boolean; a?: number; detail?: boolean; dots?: boolean; ghost?: number };
+/** `mono` draws the whole figure in one colour: a silhouette, a radar return. */
+export type FigOpt = { flip?: boolean; a?: number; detail?: boolean; dots?: boolean; mono?: string };
 
 const HEADP: Pt[] = [[0, -0.5], [0.2, -0.46], [0.34, -0.32], [0.4, -0.14], [0.385, -0.04], [0.44, 0.04], [0.52, 0.13], [0.5, 0.17], [0.41, 0.19], [0.43, 0.25], [0.39, 0.285], [0.42, 0.33], [0.37, 0.385], [0.38, 0.45], [0.3, 0.52], [0.14, 0.5], [0, 0.38], [-0.08, 0.2], [-0.34, 0.12], [-0.44, -0.1], [-0.4, -0.3], [-0.24, -0.45]];
 const HAIR: Record<string, Pt[]> = {
@@ -61,34 +62,35 @@ export function joints(x: number, y: number, h: number, P: Pose, look: Look = {}
   return { hip: m(s.hip), sh: m(s.sh), head: m(s.head), hh: s.hh, knF: m(s.knF), anF: m(s.anF), knB: m(s.knB), anB: m(s.anB), elF: m(s.elF), haF: m(s.haF), elB: m(s.elB), haB: m(s.haB), chest: m(s.chest) };
 }
 
-function shoe(c: Ctx, an: Pt, h: number, ang: number, fill: string, wd: number) {
+function shoe(c: Ctx, an: Pt, h: number, ang: number, fill: string, wd: number, INK: string) {
   const pts: Pt[] = [[-0.026, -0.028], [-0.032, 0.012], [-0.03, 0.04], [0.088, 0.04], [0.097, 0.022], [0.07, 0.004], [0.032, -0.012], [0.02, -0.03]];
-  put(c, spl(tf(pts, an[0], an[1], h, ang), true, 0.7), fill, C('ink'), wd);
+  put(c, spl(tf(pts, an[0], an[1], h, ang), true, 0.7), fill, INK, wd);
 }
 
 /** Draw a person standing on the ground at (x, y), `h` tall. Returns the joints in the picture's space. */
 export function figure(c: Ctx, x: number, y: number, h: number, P: Pose, look: Look = {}, o: FigOpt = {}): Joints {
   const s = skeleton(h, P, !!look.kid), wd = Math.max(1.3, h * 0.0085), detail = o.detail ?? h >= 120;
   const tone = look.tone ?? 0.55, legs = look.legs ?? 0.8, top = look.top || 'jacket', hair = look.hair || 'short';
-  const skin = C('sheet'), cloth = mix('sheet', 'ink', tone), far = mix('sheet', 'ink', Math.min(1, tone + 0.12)), dark = mix('sheet', 'ink', 0.88);
-  const legFill = legs < 0 ? skin : mix('sheet', 'ink', legs), sleeve = look.sleeve != null ? mix('sheet', 'ink', look.sleeve) : cloth;
+  const INK = o.mono || C('ink'), M = o.mono;
+  const skin = M || C('sheet'), cloth = M || mix('sheet', 'ink', tone), far = M || mix('sheet', 'ink', Math.min(1, tone + 0.12)), dark = M || mix('sheet', 'ink', 0.88);
+  const legFill = M || (legs < 0 ? skin : mix('sheet', 'ink', legs)), sleeve = M || (look.sleeve != null ? mix('sheet', 'ink', look.sleeve) : cloth);
   c.save(); c.translate(x, y); if (o.flip) c.scale(-1, 1);
   if (o.a != null) c.globalAlpha *= o.a;
   const rings = detail ? 4.5 : 0;
   const ftAng = (th: number, shn: number, own?: number) => own ?? Math.max(-0.5, Math.min(0.6, -shn * 0.8 - (th < -0.2 ? 0.25 : 0)));
 
   /* far arm, far leg */
-  tube(c, [s.sh, s.elB, s.haB], h * 0.05, h * 0.03, { fill: look.sleeve != null ? sleeve : far, wd, rings: 0, per: 5 });
-  c.beginPath(); c.ellipse(s.haB[0], s.haB[1], h * 0.02, h * 0.028, -P.faB, 0, TAU); c.fillStyle = skin; c.fill(); c.strokeStyle = C('ink'); c.lineWidth = lw(c, wd); c.stroke();
-  tube(c, [s.hip, s.knB, s.anB], h * 0.085, h * 0.04, { fill: legs < 0 ? skin : mix('sheet', 'ink', Math.min(1, legs + 0.1)), wd, rings: 0, per: 5 });
-  shoe(c, s.anB, h, ftAng(P.thB, P.shB, P.ftB), dark, wd);
+  tube(c, [s.sh, s.elB, s.haB], h * 0.05, h * 0.03, { fill: look.sleeve != null ? sleeve : far, wd, rings: 0, per: 5, col: INK });
+  c.beginPath(); c.ellipse(s.haB[0], s.haB[1], h * 0.02, h * 0.028, -P.faB, 0, TAU); c.fillStyle = skin; c.fill(); c.strokeStyle = INK; c.lineWidth = lw(c, wd); c.stroke();
+  tube(c, [s.hip, s.knB, s.anB], h * 0.085, h * 0.04, { fill: M || (legs < 0 ? skin : mix('sheet', 'ink', Math.min(1, legs + 0.1))), wd, rings: 0, per: 5, col: INK });
+  shoe(c, s.anB, h, ftAng(P.thB, P.shB, P.ftB), dark, wd, INK);
   /* near leg */
-  tube(c, [[s.hip[0] + h * 0.005, s.hip[1]], s.knF, s.anF], h * 0.092, h * 0.042, { fill: legFill, wd, rings: legs > 0.6 || legs < 0 ? 0 : rings, a: 0.5, per: 5 });
-  shoe(c, s.anF, h, ftAng(P.thF, P.shF, P.ftF), dark, wd);
+  tube(c, [[s.hip[0] + h * 0.005, s.hip[1]], s.knF, s.anF], h * 0.092, h * 0.042, { fill: legFill, wd, rings: legs > 0.6 || legs < 0 ? 0 : rings, a: 0.5, per: 5, col: INK });
+  shoe(c, s.anF, h, ftAng(P.thF, P.shF, P.ftF), dark, wd, INK);
 
   /* neck */
   const hc = s.head, hr = s.lean * 0.5 + (P.nod || 0), hpt = (p: Pt) => tf([p], hc[0], hc[1], s.hh, hr)[0];
-  put(c, spl([hpt([-0.2, 0.18]), hpt([0.14, 0.44]), s.at(0.04, 0.3), s.at(-0.04, 0.31)], true, 0.5), skin, C('ink'), wd);
+  put(c, spl([hpt([-0.2, 0.18]), hpt([0.14, 0.44]), s.at(0.04, 0.3), s.at(-0.04, 0.31)], true, 0.5), skin, INK, wd);
 
   /* the garment over the trunk */
   const b = look.belly || 0, kid = look.kid ? 0.9 : 1;
@@ -100,7 +102,7 @@ export function figure(c: Ctx, x: number, y: number, h: number, P: Pose, look: L
   else body = body.concat([[0.07 + b * 0.7, -0.04], [-0.074, -0.04]]);
   body = body.concat([[-0.09 * kid, 0.03], [-0.058 * kid, 0.13], [-0.084 * kid, 0.245], [-0.042, 0.315]]);
   const bp = body.map((p) => s.at(p[0], p[1])), bpath = spl(bp, true, 0.72);
-  put(c, bpath, cloth, C('ink'), wd);
+  put(c, bpath, cloth, INK, wd);
   if (detail) {
     const bb = bbox(bp), f0 = s.at(-0.09, 0.1), f1 = s.at(0.09, 0.05);
     if (tone < 0.6) hatch(c, bpath, bb, { ang: 1.15 + s.lean, gap: Math.max(3, h * 0.022), w: 0.9, tone: ramp(f0[0], f0[1], f1[0], f1[1], 0.05, 1), a: 0.7 });
@@ -113,9 +115,9 @@ export function figure(c: Ctx, x: number, y: number, h: number, P: Pose, look: L
 
   /* the head: skull and face in profile, then the hair */
   const hp = tf(HEADP, hc[0], hc[1], s.hh, hr);
-  put(c, spl(hp, true, 0.8), skin, C('ink'), wd);
+  put(c, spl(hp, true, 0.8), skin, INK, wd);
   if (s.hh > 15) {
-    c.strokeStyle = C('ink'); c.lineWidth = lw(c, Math.max(1, wd * 0.7)); c.beginPath();
+    c.strokeStyle = INK; c.lineWidth = lw(c, Math.max(1, wd * 0.7)); c.beginPath();
     let a = hpt([0.2, -0.07]), d = hpt([0.31, -0.075]); c.moveTo(a[0], a[1]); c.lineTo(d[0], d[1]);
     a = hpt([0.17, -0.15]); d = hpt([0.33, -0.17]); c.moveTo(a[0], a[1]); c.lineTo(d[0], d[1]);
     a = hpt([0.39, 0.285]); d = hpt([0.27, 0.3]); c.moveTo(a[0], a[1]); c.lineTo(d[0], d[1]);
@@ -123,24 +125,24 @@ export function figure(c: Ctx, x: number, y: number, h: number, P: Pose, look: L
     c.stroke();
     if (detail) hatch(c, spl(hp, true, 0.8), bbox(hp), { ang: 1.2, gap: Math.max(2.5, s.hh * 0.09), w: 0.8, a: 0.6, tone: (px, py) => { const q = hpt([0.2, 0.42]); return 0.9 - Math.hypot(px - q[0], py - q[1]) / (s.hh * 0.34); } });
   }
-  const ht = look.hairTone ?? 0.9, hfill = mix('sheet', 'ink', ht);
-  if (look.beard) put(c, spl(tf([[0.42, 0.2], [0.44, 0.34], [0.4, 0.5], [0.24, 0.6], [0.06, 0.5], [-0.04, 0.3], [0.1, 0.3], [0.26, 0.26]], hc[0], hc[1], s.hh, hr), true, 0.8), hfill, C('ink'), wd * 0.7);
+  const ht = look.hairTone ?? 0.9, hfill = M || mix('sheet', 'ink', ht);
+  if (look.beard) put(c, spl(tf([[0.42, 0.2], [0.44, 0.34], [0.4, 0.5], [0.24, 0.6], [0.06, 0.5], [-0.04, 0.3], [0.1, 0.3], [0.26, 0.26]], hc[0], hc[1], s.hh, hr), true, 0.8), hfill, INK, wd * 0.7);
   if (hair === 'cap' || hair === 'hat') {
     const crown = hair === 'cap' ? [[0.34, -0.3], [0.26, -0.5], [0, -0.58], [-0.3, -0.52], [-0.47, -0.3], [-0.42, -0.2], [0, -0.26]] : [[0.36, -0.3], [0.3, -0.62], [-0.34, -0.68], [-0.46, -0.3]];
     put(c, spl(tf(HAIR.bald, hc[0], hc[1], s.hh, hr), true, 0.8), hfill, null);
-    put(c, spl(tf(crown, hc[0], hc[1], s.hh, hr), true, 0.6), dark, C('ink'), wd);
+    put(c, spl(tf(crown, hc[0], hc[1], s.hh, hr), true, 0.6), dark, INK, wd);
     const br = hair === 'cap' ? [[0.3, -0.31], [0.66, -0.24], [0.66, -0.19], [0.3, -0.22]] : [[0.66, -0.26], [0.66, -0.2], [-0.7, -0.22], [-0.7, -0.28]];
-    put(c, spl(tf(br, hc[0], hc[1], s.hh, hr), true, 0.4), dark, C('ink'), wd);
+    put(c, spl(tf(br, hc[0], hc[1], s.hh, hr), true, 0.4), dark, INK, wd);
   } else if (hair !== 'none') {
     const key = hair === 'bun' || hair === 'pony' ? 'short' : hair;
-    put(c, spl(tf(HAIR[key], hc[0], hc[1], s.hh, hr), true, hair === 'curly' ? 1.2 : 0.85), hair === 'veil' ? dark : hfill, C('ink'), wd * 0.8);
-    if (hair === 'bun') { const q = hpt([-0.52, -0.2]); c.beginPath(); c.arc(q[0], q[1], s.hh * 0.17, 0, TAU); c.fillStyle = hfill; c.fill(); c.strokeStyle = C('ink'); c.lineWidth = lw(c, wd * 0.8); c.stroke(); }
+    put(c, spl(tf(HAIR[key], hc[0], hc[1], s.hh, hr), true, hair === 'curly' ? 1.2 : 0.85), hair === 'veil' ? dark : hfill, INK, wd * 0.8);
+    if (hair === 'bun') { const q = hpt([-0.52, -0.2]); c.beginPath(); c.arc(q[0], q[1], s.hh * 0.17, 0, TAU); c.fillStyle = hfill; c.fill(); c.strokeStyle = INK; c.lineWidth = lw(c, wd * 0.8); c.stroke(); }
     if (hair === 'pony') tube(c, [hpt([-0.44, -0.16]), hpt([-0.66, 0.1]), hpt([-0.6, 0.52])], s.hh * 0.2, s.hh * 0.06, { fill: hfill, wd: wd * 0.8, rings: 0 });
   }
 
   /* near arm over everything */
-  tube(c, [s.sh, s.elF, s.haF], h * 0.056, h * 0.034, { fill: sleeve, wd, rings: tone < 0.6 && look.sleeve == null ? rings : 0, a: 0.5, per: 5 });
-  c.beginPath(); c.ellipse(s.haF[0], s.haF[1], h * 0.021, h * 0.03, -P.faF, 0, TAU); c.fillStyle = skin; c.fill(); c.strokeStyle = C('ink'); c.lineWidth = lw(c, wd); c.stroke();
+  tube(c, [s.sh, s.elF, s.haF], h * 0.056, h * 0.034, { fill: sleeve, wd, rings: tone < 0.6 && look.sleeve == null ? rings : 0, a: 0.5, per: 5, col: INK });
+  c.beginPath(); c.ellipse(s.haF[0], s.haF[1], h * 0.021, h * 0.03, -P.faF, 0, TAU); c.fillStyle = skin; c.fill(); c.strokeStyle = INK; c.lineWidth = lw(c, wd); c.stroke();
 
   /* Marey's marks: a point on each joint */
   if (o.dots) {

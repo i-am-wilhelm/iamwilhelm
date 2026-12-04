@@ -11,8 +11,10 @@ import { host } from './pen';
 import { mountHero } from './hero';
 import { sig } from './sig';
 import { room } from './room';
+import { street } from './street';
 
 mountHero();
 host.DRAW.sig = sig;
 host.DRAW.wifi = room;
+host.DRAW.isac = street;
 host.redraw();
