@@ -11,6 +11,7 @@
 import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Descent from '../../components/writings/Descent.astro';
+import ScrollKit from '../../components/scroll/ScrollKit.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import { SITE_NAME, SITE_URL } from '../../config/site';
 import { ogImage } from '../../config/og';
@@ -73,9 +74,14 @@ const article = {
     <meta name="twitter:image" content={image} />
     <script type="application/ld+json" set:html={JSON.stringify(article)} />
     <Fragment set:html={breadcrumbScript(pieceTrail(piece), url)} />
+    {/* The hall runs a little past the right edge of a phone, which made the
+        phone lay the page out wider than itself, and everything pinned to the
+        screen drifted off it. The root clips sideways overflow. */}
+    <style is:inline>html,body{overflow-x:clip!important}</style>
   </Fragment>
   <Descent id="the-unseen-one" title={post.data.title} dateLabel={dateLabel} dedication="Hades, to the Kore">
     <Content />
     <ScrollFoot slot="after" id="the-unseen-one" class="descent__foot" />
   </Descent>
+  <ScrollKit slug="the-unseen-one" />
 </Base>

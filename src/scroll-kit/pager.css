@@ -1,0 +1,39 @@
+/* The pager's dress (src/scroll-kit/pager.js). Two looks, one control:
+   on a touch screen, two thumb buttons in a bottom corner; where there is a
+   keyboard and a mouse, two small keycaps in the same corner with a line
+   that says what the Up and Down keys do. The line shows once and leaves;
+   the keycaps stay, faint, and light when a key is pressed.
+   Every rule is spelled out against the page's own button and nav rules. */
+nav.iw-pager{all:initial;position:fixed;z-index:38;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + var(--iw-pager-lift,0px));display:flex;flex-direction:row;align-items:flex-end;gap:12px;box-sizing:border-box;pointer-events:none;color:#f4eee2;font:500 .66rem/1.3 ui-monospace,'SFMono-Regular','IBM Plex Mono',Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;-webkit-tap-highlight-color:transparent;transition:bottom .35s ease,opacity .5s ease}
+nav.iw-pager[hidden]{display:none}
+nav.iw-pager.iw-pager--left{right:auto;left:max(14px,env(safe-area-inset-left,0px));flex-direction:row-reverse}
+nav.iw-pager .iw-pager__keys{all:initial;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+nav.iw-pager button.iw-pager__btn{all:initial;box-sizing:border-box;display:grid;place-items:center;width:46px;height:46px;border-radius:3px;color:#f4eee2;background:rgba(17,15,13,.68);border:1px solid rgba(244,238,226,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:opacity .5s ease,background-color .2s ease,border-color .2s ease,transform .12s ease}
+nav.iw-pager button.iw-pager__btn svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+nav.iw-pager button.iw-pager__btn:active,nav.iw-pager button.iw-pager__btn.is-press{transform:scale(.94);background:rgba(201,164,92,.92);border-color:#c9a45c;color:#16130f}
+nav.iw-pager button.iw-pager__btn:focus-visible{outline:2px solid #c9a45c;outline-offset:3px}
+nav.iw-pager button.iw-pager__btn[aria-disabled=true]{opacity:.28;cursor:default}
+nav.iw-pager.is-idle button.iw-pager__btn:not([aria-disabled=true]){opacity:.5}
+nav.iw-pager .iw-pager__hint{all:initial;display:none}
+nav.iw-pager.iw-pager--light{color:#1d1b18}
+nav.iw-pager.iw-pager--light button.iw-pager__btn{color:#1d1b18;background:rgba(244,238,226,.86);border-color:rgba(29,27,24,.34)}
+nav.iw-pager.iw-pager--light button.iw-pager__btn:active,nav.iw-pager.iw-pager--light button.iw-pager__btn.is-press{background:#7a5a1f;border-color:#7a5a1f;color:#f4eee2}
+nav.iw-pager.iw-pager--light button.iw-pager__btn:focus-visible{outline-color:#7a5a1f}
+
+/* A keyboard and a mouse: keycaps and the prompt. */
+@media (hover:hover) and (pointer:fine){
+  nav.iw-pager{right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + var(--iw-pager-lift,0px));align-items:center}
+  nav.iw-pager.iw-pager--left{left:max(18px,env(safe-area-inset-left,0px))}
+  nav.iw-pager .iw-pager__keys{flex-direction:row;gap:5px}
+  nav.iw-pager button.iw-pager__btn{width:30px;height:30px;border-radius:4px;border-bottom-width:3px;opacity:.5}
+  nav.iw-pager button.iw-pager__btn svg{width:13px;height:13px;stroke-width:2.6}
+  nav.iw-pager.is-idle button.iw-pager__btn:not([aria-disabled=true]){opacity:.5}
+  nav.iw-pager button.iw-pager__btn[aria-disabled=true]{opacity:.22}
+  nav.iw-pager:hover button.iw-pager__btn:not([aria-disabled=true]),nav.iw-pager.is-hinting button.iw-pager__btn:not([aria-disabled=true]),nav.iw-pager button.iw-pager__btn.is-press,nav.iw-pager button.iw-pager__btn:focus-visible{opacity:1}
+  nav.iw-pager .iw-pager__hint{display:block;box-sizing:border-box;max-width:min(26rem,calc(100vw - 130px));padding:.6rem .85rem;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;white-space:nowrap;background:rgba(17,15,13,.74);border:1px solid rgba(244,238,226,.26);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s}
+  nav.iw-pager.iw-pager--left .iw-pager__hint{transform:translateX(-8px)}
+  nav.iw-pager.is-hinting .iw-pager__hint{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .6s ease,visibility 0s linear 0s}
+  nav.iw-pager.iw-pager--light .iw-pager__hint{background:rgba(244,238,226,.9);border-color:rgba(29,27,24,.26)}
+}
+@media (prefers-reduced-motion:reduce){nav.iw-pager,nav.iw-pager *{transition:none!important}}
+@media print{nav.iw-pager{display:none!important}}

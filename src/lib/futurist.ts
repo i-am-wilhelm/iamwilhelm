@@ -25,7 +25,10 @@
  *     the Gallery, set in a line of the page's own masthead (`back`);
  *   - the shared foot (ScrollFoot). The document comes back in two halves,
  *     split where the foot goes, and the page file renders the component
- *     between them; FOOT_CSS dresses it for each page.
+ *     between them; FOOT_CSS dresses it for each page;
+ *   - the scroll kit (src/lib/scroll-kit.ts): the pager's up and down
+ *     buttons and keys at the end of the body, and the bumpers' rules and
+ *     script, inert on a page with no bumpers.
  *
  * No wrapper element is added around the page.
  * Anything the function expects and does not find stops the build, so a
@@ -47,6 +50,7 @@ import { series as registry } from '../config/series';
 import { FEEDS, SITE_NAME, SITE_URL } from '../config/site';
 import { getPiece } from './pieces';
 import { breadcrumbScript, pieceTrail } from './crumbs';
+import { mountScrollKit } from './scroll-kit';
 
 const LATIN =
   'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
@@ -97,11 +101,15 @@ const FACES: Record<string, string[]> = {
      Martian Mono, GFS Didot; the same files, subsets and ranges), and Pinyon
      Script for the clerk's hand, new here. Its canvas sets ctx.font by these
      family names. The transliterations (xērion, phēmē, sēma) need the
-     latin-ext subsets, the Greek headwords GFS Didot's greek files. */
+     latin-ext subsets, the Greek headwords GFS Didot's greek files.
+     Bodoni Moda is the sturdy cut (public/fonts/README.md): the optical
+     size is pinned low in the files themselves, so the title, the alias
+     line and every date and word the canvas sets in it keep hairlines that
+     read. The file's own "opsz" settings have nothing left to move. */
   'Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700': (['normal', 'italic'] as const).flatMap((st) => [
-    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-math-opsz-${st}`, MATH),
-    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-latin-ext-opsz-${st}`, LATIN_EXT),
-    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-latin-opsz-${st}`),
+    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-sturdy-math-wght-${st}`, MATH),
+    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-sturdy-latin-ext-wght-${st}`, LATIN_EXT),
+    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-sturdy-latin-wght-${st}`),
   ]),
   'Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400': (['normal', 'italic'] as const).flatMap((st) => [
     faceOf('Literata', st, '200 900', `literata-greek-ext-opsz-${st}`, GREEK_EXT),
@@ -211,11 +219,19 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
      sentences (data-twin), the share-card frame (data-og-frame) and the
      marks that keep its top bar out of both. */
   'free-wont': [],
-  /* The So-Called Count ships as delivered: its file already carries the
-     share-card frame (data-og-frame on the cover, with the title's written
-     insertion shown whole under `og`) and the marks that keep its HUD out
-     of the card and its HUD and control docks out of the twin. */
-  'the-so-called-count': [],
+  /* The So-Called Count ships as delivered but for the weight of its
+     Bodoni: the title, the alias line under it and the closing heading
+     were set at 400, where the face's hairlines all but vanish on a
+     screen. They take a sturdier weight, on top of the sturdy cut the
+     page now loads (the font table above). Its file already carries the share-card
+     frame (data-og-frame on the cover, with the title's written insertion
+     shown whole under `og`) and the marks that keep its HUD out of the
+     card and its HUD and control docks out of the twin. */
+  'the-so-called-count': [
+    ['the title weight', 'h1{font-family:var(--disp);font-weight:400;', 'h1{font-family:var(--disp);font-weight:540;'],
+    ['the alias weight', '.alias{font-family:var(--disp);font-style:italic;', '.alias{font-family:var(--disp);font-style:italic;font-weight:520;'],
+    ['the closing heading weight', '.end h2{font-family:var(--disp);font-weight:400;', '.end h2{font-family:var(--disp);font-weight:540;'],
+  ],
   /* Cannot Be Uninstalled ships as delivered: its file already carries the
      share-card frame (data-og-frame on the cold open, with the title's
      strike shown finished under `og`), the twin's sentences (role="img"
@@ -539,6 +555,7 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
 
   const [footWhat, footAfter] = FOOT_AFTER[slug];
   html = swap(html, footAfter, `${footAfter}${FOOT_MARK}`, footWhat, slug);
+  html = mountScrollKit(html, slug);
   const halves = html.replace(/^<!DOCTYPE html>\n/i, '').split(FOOT_MARK);
   return [halves[0], halves[1]];
 }
