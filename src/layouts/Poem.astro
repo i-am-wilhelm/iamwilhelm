@@ -9,8 +9,9 @@
  * reader is under way).
  *
  * The page supplies its own palette, line styles, and canvas script. This
- * layout carries the meta, the fonts, the shared line mechanics, and the
- * static fallbacks (no script, reduced motion).
+ * layout carries the meta, the fonts, the shared line mechanics, the
+ * scroll kit (ScrollKit: the pager's buttons and keys, and the bumpers'
+ * rules and script), and the static fallbacks (no script, reduced motion).
  *
  * The same system carries a scrolly that lives outside the Gallery (a
  * writing in a series, on a light page with its own top bar): `scheme`,
@@ -23,6 +24,7 @@ import { series as registry } from '../config/series';
 import { getPieces } from '../lib/pieces';
 import { breadcrumbScript, CRUMB_ROOMS, pieceTrail, trail } from '../lib/crumbs';
 import CrumbExit from '../components/scroll/CrumbExit.astro';
+import ScrollKit from '../components/scroll/ScrollKit.astro';
 
 interface Props {
   title: string;
@@ -153,6 +155,7 @@ const htmlStyle = `--night:${night};--exit:${accent}${scheme === 'light' ? ';col
   <body class={bodyClass}>
     {exit && <CrumbExit trail={crumbs} className="poem-exit" />}
     <slot />
+    <ScrollKit slug={slug} />
   </body>
 </html>
 

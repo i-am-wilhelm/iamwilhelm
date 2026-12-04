@@ -1,0 +1,21 @@
+/* Bumpers (src/scroll-kit/bumpers.js): stretches of scroll with no text,
+   where a page's art makes its move and the reader is slowed on the way
+   into a jarring part. docs/scrolly-standards.md has the rules.
+
+     <div data-bumper></div>                 small: about a third of a screen
+     <div data-bumper="big"></div>           big: a screen and more, with a rest point
+
+   --bh sets a bumper's height, --rest where in a big one the page settles
+   (a share of its height), --bumper-ink the thread's colour. */
+[data-bumper]{position:relative;display:block;box-sizing:border-box;height:var(--bh,30vh);margin:0;padding:0;pointer-events:none}
+[data-bumper=big]{height:var(--bh,110vh)}
+@media (max-width:860px){[data-bumper]:not([data-bumper=big]){height:var(--bh,36vh)}}
+/* The thread: a short rule that fills as the bumper passes, so the empty
+   stretch reads as a held breath and never as a broken page. */
+[data-bumper]>[data-bumper-thread]{position:sticky;top:44vh;display:block;width:3px;height:16vh;margin:0 auto;border-radius:2px;background:linear-gradient(to bottom,var(--bumper-ink,currentColor) calc(var(--p,0)*100%),color-mix(in srgb,var(--bumper-ink,currentColor) 22%,transparent) calc(var(--p,0)*100%))}
+/* The rest point: where a scroll that ends nearby settles, and where the
+   pager's buttons and the Up and Down keys land. */
+[data-bumper]>[data-bumper-rest]{position:absolute;left:0;top:var(--rest,88%);width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:50vh}
+html.iw-bumpers-rest{scroll-snap-type:y proximity}
+@media (prefers-reduced-motion:reduce){html.iw-bumpers-rest{scroll-snap-type:none}}
+@media print{[data-bumper]{display:none!important}}

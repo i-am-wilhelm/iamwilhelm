@@ -13,6 +13,7 @@
     "og": "astro build && node scripts/og-image.mjs",
     "og:scrollies": "astro build && node scripts/og-scrollies.mjs",
     "reel": "astro build && node scripts/reel-scrollies.mjs",
+    "kit": "node scripts/scroll-kit.mjs",
     "links": "node scripts/verify-links.mjs",
     "types": "wrangler types worker/worker-configuration.d.ts"
   },
