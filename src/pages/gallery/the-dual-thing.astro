@@ -710,6 +710,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
 <script>
   import { sky } from '../../scripts/scroll-art/dual/sky';
+  import { drawEgg } from '../../scripts/scroll-art/dual/egg';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- scroll-driven parameters ---------- */
@@ -978,6 +979,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       rg.addColorStop(1, 'rgba(227,184,90,0)');
       c.fillStyle = rg; c.fillRect(0, 0, W, H);
     }
+    drawEgg(K);
 
     /* ===== the dipole field: lines closing on themselves, no beginning, no end ===== */
     if (P.field > 0.02) {
