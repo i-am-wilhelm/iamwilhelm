@@ -20,6 +20,14 @@
  * Poem.astro's line and section globals cannot reach it, and its script
  * ships as written (is:inline). The site's Janus mark links here
  * (JANUS_ESSAY, src/config/site.ts).
+ *
+ * The drawing was redone in December 2026 (src/scripts/scroll-art/limen/):
+ * the sill is now a stone arch with bronze leaves, two skies and two
+ * streams of light; the head over the title is carved and lit; four plates
+ * stand in the column (the gape, the crossing, the two fronts, Saturn and
+ * its two moons); and Figs. I, II, IV, VI, VII and VIII each gained a
+ * drawing of their own. The copy and every control are as they were. The
+ * inline script still owns the controls; mount.ts draws.
  */
 import Poem from '../../layouts/Poem.astro';
 import SeriesMark from '../../components/scroll/SeriesMark.astro';
@@ -38,7 +46,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   bodyClass="limen"
   preload={['/fonts/cormorant-garamond-latin-500-normal.woff2', '/fonts/cormorant-garamond-latin-400-normal.woff2']}
 >
-  <canvas id="sill" class="stage" aria-hidden="true" data-twin="A fixed canvas behind the essay holds an arched doorway, lit dusk blue from the left and dawn gold from the right. Its two leaves swing wider or shut with each section, and motes drift through it in both directions."></canvas>
+  <canvas id="sill" class="stage" aria-hidden="true" data-twin="A fixed canvas behind the essay holds a stone arch with two bronze leaves, dusk on its left with stars, the evening star and Capricornus, dawn on its right with the sun coming up beyond the threshold. The leaves swing wider or shut with each section, and two streams of light thread the opening, one each way, each taking the colour of the side it comes out on. A whitethorn branch grows over the arch once the hinge has been paid for, and stays."></canvas>
   <div id="bar" aria-hidden="true"><i id="bar-i"></i></div>
   <aside id="rail" aria-hidden="true">
     <span class="v" id="r-top">read</span>
@@ -55,7 +63,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <span>Faculty <b class="gk" lang="grc">ἅμα πρόσσω καὶ ὀπίσσω</b></span>
       <span>Price <b class="la" lang="la">ius cardinis</b></span>
     </p>
-    <div class="headfig" data-twin="A head with two bearded faces looking in opposite directions. The left face is lit dusk blue and marked ὀπίσσω, behind; the right is lit dawn gold and marked πρόσσω, before."><svg id="hero-head" viewBox="-1.62 -1.1 3.24 2.2" role="img" aria-label="A head with two bearded faces looking in opposite directions, the left face lit blue and marked opissō, behind, the right face lit gold and marked prossō, before"></svg></div>
+    <div class="headfig" data-twin="A head with two bearded faces looking in opposite directions. The left face is lit dusk blue and marked ὀπίσσω, behind; the right is lit dawn gold and marked πρόσσω, before."><canvas id="hero-art" aria-hidden="true"></canvas><svg id="hero-head" viewBox="-1.62 -1.1 3.24 2.2" role="img" aria-label="A head with two bearded faces looking in opposite directions, the left face lit blue and marked opissō, behind, the right face lit gold and marked prossō, before"></svg></div>
     <h1><span class="e">Before</span> and<br /><em>Behind</em></h1>
     <p class="deck">Janus, the god Greece never had, the nymph who tried to lose him, and the hinge he paid her with.</p>
     <p class="log sig"><span>an essay · <Byline /></span><span><SeriesMark id="before-and-behind" /></span></p>
@@ -71,15 +79,16 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   <section data-p='{"open":1,"east":0.55,"west":0.55,"veil":0.3}'>
     <div class="body" style="--ml:0">
       <p class="eyebrow"><span class="gk" lang="grc">ΧΑΟΣ</span><span class="tr">chaos</span><span class="gl">the gape, the first opening</span></p>
+      <canvas class="plate" id="plate-gape" aria-hidden="true" data-twin="A plate: dark rock in level strata parts down the middle as the page reaches it, and the gap that opens is lit blue down its left wall and gold down its right, with motes rising in it."></canvas>
       <p class="lede">Ovid opens the Roman year by telling Janus that Greece has no god like him. Janus answers with a Greek word.</p>
       <p>The question comes at the start of the <em>Fasti</em>, on the first of January. <span class="la" lang="la">Quem tamen esse deum te dicam, Iane biformis? Nam tibi par nullum Graecia numen habet.</span> What god shall I call you, two-formed Janus, when Greece has no divinity to match you?<span class="tag" data-k="text">text</span> Every handbook since has repeated the line, and it holds. No Greek city built him a temple, and Homer and Hesiod never speak his name.</p>
       <p>Then the god speaks, and the first thing he says about himself is this: <span class="la" lang="la">me Chaos antiqui, nam sum res prisca, vocabant.</span> The ancients called me Chaos, for I am an old thing.<span class="tag" data-k="text">text</span></p>
       <p>Chaos is Hesiod's word. <span class="gr" lang="grc">ἤτοι μὲν πρώτιστα Χάος γένετ᾽</span>: first of all, Chaos came to be. In Greek the word carries none of our mess and noise. <span class="gr" lang="grc">χάος</span> grows from the same root as <span class="gr" lang="grc">χάσκω</span>, to gape, and <span class="gr" lang="grc">χάσμα</span>, a chasm. It names a gap standing open.<span class="tag" data-k="text">text</span> The Roman lexicon of Festus makes the join out loud: from Chaos the Greeks say <span class="gr" lang="grc">χάσκειν</span> and we say <span class="la" lang="la">hiare</span>, to yawn, and from that, with the breath dropped, comes <span class="la" lang="la">Ianus</span>, the first of all things.<span class="tag" data-k="text">text</span> Linguists now trace <span class="la" lang="la">ianus</span> to a root for going and passage, and leave Festus his pun.<span class="tag" data-k="disputed">disputed</span></p>
       <p>The pun still shows how Rome read its own god. Asked where Janus stands in Greek, the tradition points to line 116 of the <em>Theogony</em>. Before Earth, before Eros, something opens. <span class="vein">Rome gave that opening a face on each side and a key.</span><span class="tag" data-k="reading">reading</span></p>
 
-      <figure class="fig" data-twin="Fig. I, From a ball to a face: a slider settles a plain circle into a head with two faces. Ovid's Janus says that while fire, air, water and earth were one heap he was globus et sine imagine moles, a ball, a mass without a likeness, and that when the four settled he came back into a face. The matching front and back are the one mark the old shape left on him. Fasti 1.105–114.">
+      <figure class="fig" data-twin="Fig. I, From a ball to a face: a slider settles a plain circle into a head with two faces. Ovid's Janus says that while fire, air, water and earth were one heap he was globus et sine imagine moles, a ball, a mass without a likeness, and that when the four settled he came back into a face. The matching front and back are the one mark the old shape left on him. Around it the four elements turn as one heap of sparks and settle to their places as the face arrives: fire highest, air under it, water, and earth lowest. Fasti 1.105–114.">
         <figcaption class="figk"><b>Fig. I</b> · From a ball to a face</figcaption>
-        <svg id="globus" viewBox="-1.25 -1.15 2.5 2.3" role="img" aria-label="A circle that settles into a head with two faces as the slider moves right"></svg>
+        <div class="globus-stage"><canvas id="globus-art" aria-hidden="true"></canvas><svg id="globus" viewBox="-1.25 -1.15 2.5 2.3" role="img" aria-label="A circle that settles into a head with two faces as the slider moves right"></svg></div>
         <label class="ctl" for="settle">Settle the elements
           <input type="range" id="settle" min="0" max="100" value="100">
           <span class="ends"><span>globus</span><span>Ianus</span></span>
@@ -98,6 +107,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <p>Plutarch was a Greek and a priest at Delphi, and in his <em>Roman Questions</em> he asks why Janus is shown with two faces. His first answer: because he was by birth a Greek from Perrhaebia, under Olympus, who crossed to Italy, settled among the people there, and changed his language and his way of living.<span class="tag" data-k="text">text</span> Two faces for two lives. One for the tongue he was born into, one for the tongue he learned.</p>
       <p>His second answer turns the faces outward. Janus changed the Italians, from wild living to farming and civic order, and the second face is theirs. In the <em>Life of Numa</em> Plutarch leaves it open whether he was a daimon or a king.<span class="tag" data-k="text">text</span></p>
       <p>Draco of Corcyra, quoted by Athenaeus, fills in the papers. Janus invented garlands, rafts and ships. He struck the first bronze coin, which is why cities in Greece, Italy and Sicily stamp a two-faced head on one side and a ship, a raft or a garland on the other. He married his sister Camese, sailed for Italy, and settled the hill that kept his name, the Janiculum.<span class="tag" data-k="text">text</span></p>
+      <canvas class="plate plate--band" id="plate-crossing" aria-hidden="true" data-twin="A plate: a ship under a square sail crosses from a snow-topped mountain in the blue west to a low hill in the gold east as the page scrolls, and lamps come on along the hill when it lands."></canvas>
       <p>The coins bear some of it out. Tenedos, the island in sight of Troy, was striking a double head by about 500 BC: a woman facing one way, a bearded man the other, a double axe on the back.<span class="tag" data-k="text">text</span> Rome's bronze <span class="la" lang="la">as</span>, with Janus on the front and a ship's prow behind, came nearly three centuries later. The ship, Ovid has Janus explain, belongs to Saturn, the exiled god who arrived by boat and whom Janus took in. Posterity stamped it in bronze to witness the guest.<span class="tag" data-k="text">text</span></p>
 
       <figure class="fig" data-twin="Fig. II, Heads or ships: a coin the reader can toss. The Roman bronze as of about 225 BC carries Janus in front and, behind him, the prow of the ship that brought Saturn up the Tiber; Roman boys tossed it and called capita aut navia, heads or ships (Fasti 1.229–240; Macrobius, Saturnalia 1.7.22). The silver of Tenedos, about 500 BC, carries a woman and a bearded man joined at the back of the skull, with a double axe on the reverse. Nobody in Greece called the pair Janus.">
@@ -127,24 +137,25 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
         <svg id="keepers" viewBox="0 0 360 190" role="img" aria-label="A doorway with three stations marked: the hinge, a pillar in front of the door, and a meeting of three roads">
           <line x1="8" y1="160" x2="352" y2="160" stroke="rgba(236,229,214,.35)"/>
           <g fill="none" stroke="rgba(236,229,214,.55)" stroke-width="1.2">
-            <path d="M150 160V46h78v114"/><path d="M142 46h94v-9h-94z"/>
+            <path d="M150 160V46h78v114"/><path d="M142 46h94v-9h-94z"/><path d="M158 56h62v42h-62zM158 106h62v48h-62z" opacity=".3"/><path d="M146 37l43-13 43 13" opacity=".5"/>
           </g>
           <g class="gz" id="z-hinge">
             <path d="M150 50l36 9v97l-36 4z" fill="rgba(147,166,220,.14)" stroke="#93a6dc" stroke-width="1.2"/>
             <circle cx="150" cy="52" r="5" fill="#93a6dc"/><circle cx="150" cy="158" r="5" fill="#93a6dc"/>
             <path d="M150 158c-14 10-28 12-42 12" fill="none" stroke="#93a6dc" stroke-dasharray="2 3"/>
+            <path d="M127 160v-50h13v50z" fill="rgba(147,166,220,.14)" stroke="#93a6dc" stroke-width="1.2"/><circle cx="133.5" cy="101" r="7.5" fill="#0e0d11" stroke="#93a6dc" stroke-width="1.2"/><path d="M128 103q5.5 10 11 0M127 124h-5M140 124h5" fill="none" stroke="#93a6dc" stroke-width="1.2"/>
             <text x="104" y="184" text-anchor="end" class="svgl" style="fill:#93a6dc">στροφεύς</text>
           </g>
           <g class="gz" id="z-before">
             <path d="M268 160l11-62 11 62z" fill="rgba(147,166,220,.14)" stroke="#93a6dc" stroke-width="1.2"/>
             <path d="M260 160h38" stroke="#93a6dc" stroke-width="2.4"/>
-            <path d="M274 96c2-8 8-8 10 0" fill="none" stroke="#93a6dc"/>
+            <path class="fl" d="M279 97c-7-8 1-12 0-21c6 6 8 14 0 21z" fill="#e9b45c"/><path d="M267 160c-6-14-4-30 2-40M291 160c6-14 4-30-2-40" fill="none" stroke="#7c8a5e" stroke-width="1.1"/>
             <text x="279" y="184" text-anchor="middle" class="svgl" style="fill:#93a6dc">πρὸ θυρῶν</text>
           </g>
           <g class="gz" id="z-cross">
             <circle cx="62" cy="92" r="40" fill="rgba(147,166,220,.08)" stroke="#93a6dc" stroke-dasharray="2 4"/>
             <path d="M62 92V56M62 92L32 116M62 92l30 24" fill="none" stroke="#93a6dc" stroke-width="5" stroke-linecap="round" opacity=".55"/>
-            <circle cx="62" cy="92" r="6.5" fill="#0e0d11" stroke="#93a6dc" stroke-width="1.4"/>
+            <circle cx="62" cy="92" r="6.5" fill="#0e0d11" stroke="#93a6dc" stroke-width="1.4"/><g fill="#e9b45c"><path class="fl" d="M62 54c-4-5 1-7 0-13c4 4 5 9 0 13z"/><path class="fl" d="M30 114c-4-5 1-7 0-13c4 4 5 9 0 13z"/><path class="fl" d="M94 114c-4-5 1-7 0-13c4 4 5 9 0 13z"/></g>
             <text x="62" y="150" text-anchor="middle" class="svgl" style="fill:#93a6dc">τρίοδος</text>
           </g>
         </svg>
@@ -168,7 +179,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <p>Now the turn inside the word. <span class="gr" lang="grc">ὀπίσσω</span> means behind you in space. In time it means hereafter.<span class="tag" data-k="text">text</span> Homer's people say the future lies at the back, and many readers take the picture as drawn: the Greeks faced what had happened, because it can be seen, and walked backward into what had yet to arrive. Linguists argue over how hard to press the image.<span class="tag" data-k="disputed">disputed</span> The dictionary fact stands either way. In Homer's Greek, the word for what is at your back is the word for what is coming.</p>
       <p>Give that to a god with a face on the back of his head. <span class="vein">In Latin his second face guards his rear. In Greek it watches tomorrow.</span><span class="tag" data-k="reading">reading</span></p>
 
-      <figure class="fig" data-twin="Fig. IV, Which way is the future: a walking figure on a line of time, shown three ways. In English he faces what is coming. In Homer he faces what has happened, πρόσσω, before the eyes, and what is coming arrives at his back, ὀπίσσω. Janus has a face for each, and the face on the back of his head is the one that watches tomorrow.">
+      <figure class="fig" data-twin="Fig. IV, Which way is the future: a walking figure on a line of time, shown three ways. In English he faces what is coming. In Homer he faces what has happened, πρόσσω, before the eyes, and what is coming arrives at his back, ὀπίσσω. Janus has a face for each, and the face on the back of his head is the one that watches tomorrow. Under him a line of events slides past from what is coming to what has happened; the marks on the side he faces are lit and the rest stay dim.">
         <figcaption class="figk"><b>Fig. IV</b> · Which way is the future</figcaption>
         <div class="seg" role="group" aria-label="Choose a way of facing time">
           <button class="btn" data-o="english" aria-pressed="false">English</button>
@@ -180,6 +191,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
           <svg id="walker" viewBox="0 0 84 130" role="img" aria-label="A walking figure"></svg>
           <div class="zone east" id="z-east"><span class="w" id="ze-w"></span><span id="ze-t"></span></div>
         </div>
+        <canvas id="tstrip" aria-hidden="true"></canvas>
         <p class="flow"><span>time carries you this way</span><i></i></p>
         <p class="out" id="orient-out" aria-live="polite"></p>
       </figure>
@@ -187,6 +199,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   </section>
 
   <div class="still" data-p='{"open":0.5,"east":1,"west":1,"veil":0.05}'>
+    <canvas class="plate plate--fronts" id="plate-fronts" aria-hidden="true" data-twin="A plate: the two-faced head parts down its seam as the page reaches it. The halves slide apart, an arch joins them, and the gap between the two faces stands as a lit doorway, blue on the side of the face that looks behind and gold on the side of the face that looks before."></canvas>
     <p class="big">Every door has two fronts.</p>
     <p class="ref"><span class="la" lang="la" style="font-size:1.3em">omnis habet geminas, hinc atque hinc, ianua frontes</span><br />Janus to the poet · <em>Fasti</em> 1.135</p>
   </div>
@@ -215,6 +228,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <figure class="fig" data-twin="Fig. V, Run her play: a path from the grove past a rock to the cave, walked twice. Led by a suitor, the nymph follows, stops at the brush, and is gone when he turns at the cave mouth: nullo est invenienda modo, to be found by no means. Led by Janus, the rear face watches her stop: latebras respicit ille tuas, he looks back on your hiding place. Fasti 6.105–126.">
         <figcaption class="figk"><b>Fig. V</b> · Run her play</figcaption>
         <svg id="play" viewBox="0 0 360 200" role="img" aria-label="A path from a grove past a rock to a cave. One figure leads, the nymph follows and hides at the rock.">
+          <defs><linearGradient id="lux5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9b45c" stop-opacity=".5"/><stop offset="1" stop-color="#e9b45c" stop-opacity="0"/></linearGradient><radialGradient id="antr5" cx=".5" cy="1" r="1"><stop offset="0" stop-color="#050408"/><stop offset=".7" stop-color="#050408"/><stop offset="1" stop-color="#1c1921"/></radialGradient></defs>
+          <path d="M0 0h70L150 170H18L0 120z" fill="url(#lux5)" opacity=".3"/><circle cx="16" cy="18" r="8" fill="#e9b45c" opacity=".9"/><path d="M16 4v-4M30 18h5M26 28l4 4M2 18h-2M26 8l4-4" stroke="#e9b45c" stroke-width="1.1"/>
           <line x1="6" y1="170" x2="354" y2="170" stroke="rgba(236,229,214,.35)"/>
           <g fill="rgba(236,229,214,.04)" stroke="rgba(236,229,214,.5)">
             <path d="M20 170v-28m0 0c-9 0-13-20 0-44c13 24 9 44 0 44z"/>
@@ -223,7 +238,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
           </g>
           <text x="38" y="190" text-anchor="middle" class="svgl">lucus</text>
           <path d="M276 170c0-54 20-88 50-88s30 46 30 88z" fill="#15131a" stroke="rgba(236,229,214,.4)"/>
-          <path d="M302 170v-26a15 15 0 0 1 30 0v26z" fill="#050408" stroke="rgba(236,229,214,.5)"/>
+          <path d="M284 150c6-30 20-52 40-58M290 126c9-16 20-26 34-29M344 168c4-24 3-46-4-62" fill="none" stroke="rgba(236,229,214,.2)"/><path d="M302 170v-26a15 15 0 0 1 30 0v26z" fill="url(#antr5)" stroke="rgba(236,229,214,.5)"/>
           <text x="317" y="190" text-anchor="middle" class="svgl">antrum</text>
           <polygon id="cone-f" fill="rgba(233,180,92,.17)"/>
           <polygon id="cone-b" fill="rgba(147,166,220,.22)"/>
@@ -231,7 +246,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
           <path d="M150 170c1-12 4-17 7-21M155 170c0-9 3-16 7-20M218 170c-1-10 1-15 4-18M224 170c0-7 2-11 4-13" fill="none" stroke="rgba(236,229,214,.4)"/>
           <text x="186" y="190" text-anchor="middle" class="svgl">rupes</text>
           <g id="nymph" stroke="#ece5d6" stroke-width="1.6" fill="none" stroke-linecap="round">
-            <path d="M-5 0L0-15L5 0M0-15V-33"/><circle cy="-40" r="6.5" fill="#0e0d11"/><path d="M7-36a11 11 0 0 1 0 18"/>
+            <path d="M-5 0L0-15L5 0M0-15V-33"/><circle cy="-40" r="6.5" fill="#0e0d11"/><path d="M7-36a11 11 0 0 1 0 18"/><path d="M11-50L-4-2" stroke="#e9b45c" stroke-width="1.1"/>
           </g>
           <circle id="spot" r="19" fill="none" stroke="#93a6dc" stroke-width="1.4" stroke-dasharray="3 4" opacity="0"/>
           <g id="leader" stroke="#ece5d6" stroke-width="1.8" fill="none" stroke-linecap="round">
@@ -273,7 +288,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
             <g fill="#e9b45c"><circle cx="26" cy="11" r="1"/><circle cx="60" cy="5" r="1"/><circle cx="98" cy="5" r="1"/><circle cx="127" cy="11" r="1"/><circle cx="76" cy="25" r="1"/></g>
           </svg>
           <div class="beyond"></div>
-          <div class="leaf" id="leaf"></div>
+          <div class="leaf" id="leaf"></div><div class="spill"></div>
           <span class="pin t"></span><span class="pin b"></span>
           <span class="pivot" lang="la">cardo</span>
         </div>
@@ -303,7 +318,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <h3 class="run">Everything else that turns.</h3>
       <p>Latin kept the word working. <span class="la" lang="la">Cardo</span> is the pivot of a door, then the pole the sky turns on, then the north–south line a surveyor draws across a new town, then the decisive moment: Virgil has Venus warn that Juno will not sit idle <span class="la" lang="la">tanto cardine rerum</span>, at so great a hinge of things.<span class="tag" data-k="text">text</span> English keeps it in <em>cardinal</em>. Roman astrologers called the four angles of a birth chart the <span class="la" lang="la">cardines</span>.<span class="tag" data-k="text">text</span> All of it is Carna's fee, still being collected.</p>
 
-      <figure class="fig" data-twin="Fig. VII, What turns on the hinge: a circle with four hinge points around the word cardo, relabeled five ways. Compass: north, east, south, west. Year: Aries, Cancer, Libra and Capricorn, the signs where each season turns; January opens a few days after the lowest of them. Birth chart: Ascendant, Midheaven, Descendant and Imum Coeli, which Manilius and Firmicus call the cardines. Roman town: the cardo running north to south and the decumanus crossing it east to west. Virtues: prudence, justice, fortitude and temperance, named cardinal by Ambrose.">
+      <figure class="fig" data-twin="Fig. VII, What turns on the hinge: a circle with four hinge points around the word cardo, relabeled five ways. Compass: north, east, south, west. Year: Aries, Cancer, Libra and Capricorn, the signs where each season turns; January opens a few days after the lowest of them. Birth chart: Ascendant, Midheaven, Descendant and Imum Coeli, which Manilius and Firmicus call the cardines. Roman town: the cardo running north to south and the decumanus crossing it east to west. Virtues: prudence, justice, fortitude and temperance, named cardinal by Ambrose. Inside the circle a drawing changes with the choice: a compass rose, the twelve signs with the sun going round them, the houses of a chart over its horizon, the grid of a Roman town, four rings knotted at the centre.">
         <figcaption class="figk"><b>Fig. VII</b> · What turns on the hinge</figcaption>
         <div class="seg" role="group" aria-label="Choose what the four hinges hold">
           <button class="btn" data-w="compass" aria-pressed="false">Compass</button>
@@ -312,7 +327,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
           <button class="btn" data-w="town" aria-pressed="false">Roman town</button>
           <button class="btn" data-w="virtue" aria-pressed="false">Virtues</button>
         </div>
-        <svg id="wheel" viewBox="-200 -150 400 300" role="img" aria-label="A circle with four hinge points and labels that change with the buttons above">
+        <div class="wheel-stage"><canvas id="wheel-art" aria-hidden="true"></canvas><svg id="wheel" viewBox="-200 -150 400 300" role="img" aria-label="A circle with four hinge points and labels that change with the buttons above">
           <circle r="88" fill="none" stroke="rgba(236,229,214,.4)"/>
           <path d="M0-88V88M-88 0H88" stroke="rgba(236,229,214,.2)" stroke-dasharray="2 5"/>
           <g fill="#e9b45c"><circle cy="-88" r="5"/><circle cx="88" r="5"/><circle cy="88" r="5"/><circle cx="-88" r="5"/></g>
@@ -321,7 +336,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
           <text id="w-s" y="122"></text><text id="w-s2" y="139"></text>
           <text id="w-e" x="146" y="-3"></text><text id="w-e2" x="146" y="15"></text>
           <text id="w-w" x="-146" y="-3"></text><text id="w-w2" x="-146" y="15"></text>
-        </svg>
+        </svg></div>
         <p class="cap" id="wheel-cap" aria-live="polite"></p>
       </figure>
     </div>
@@ -335,9 +350,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <p>Plutarch's Greek for it is <span class="gr" lang="grc">νεὼς δίθυρος</span>, a two-doored shrine, which they call the gate of war.<span class="tag" data-k="text">text</span> Open, Rome was in arms. Shut, Rome was at peace. Livy says Numa built it as the index of the one and the other, and that after Numa it was shut twice: once when the first war with Carthage was over, and once by Augustus after Actium.<span class="tag" data-k="text">text</span> Augustus had the arithmetic cut in bronze. Shut twice in all the years before me; three times under me.<span class="tag" data-k="text">text</span></p>
       <p>The poets disagree about what the doors hold in. Virgil chains Fury inside, on a heap of weapons, and bolts the gates on him.<span class="tag" data-k="text">text</span> Ovid's Janus says the reverse: I stand open in war so the people who marched out can come home, and I bar the doors in peace so that Peace cannot leave.<span class="tag" data-k="text">text</span> One passage, two fronts, and the meaning depends on the side you stand on.</p>
 
-      <figure class="fig" data-twin="Fig. VIII, The gates, 753 BC to AD 14: a pair of gates the reader can shut, over a bar of 766 years drawn to one scale. The doors stand open for nearly all of it. They are shut for Numa's reign, forty-three years by Plutarch's count (715–673 BC by the traditional dates); briefly in 235 BC, after the first war with Carthage; in 29 BC, after Actium and Alexandria; in 25 BC, after the Cantabrian campaign; and a third time under Augustus, in a year the sources leave open.">
+      <figure class="fig" data-twin="Fig. VIII, The gates, 753 BC to AD 14: a pair of gates the reader can shut, over a bar of 766 years drawn to one scale. The doors stand open for nearly all of it. They are shut for Numa's reign, forty-three years by Plutarch's count (715–673 BC by the traditional dates); briefly in 235 BC, after the first war with Carthage; in 29 BC, after Actium and Alexandria; in 25 BC, after the Cantabrian campaign; and a third time under Augustus, in a year the sources leave open. The gates stand in a small shrine with lattice walls; open, embers pour out of it, and shut, a garland hangs across the doors.">
         <figcaption class="figk"><b>Fig. VIII</b> · The gates, 753 BC to AD 14</figcaption>
-        <div class="gates open" id="gates"><div class="gate gate--l"></div><div class="gate gate--r"></div></div>
+        <div class="gates open" id="gates"><canvas id="gates-art" aria-hidden="true"></canvas><div class="gate gate--l"></div><div class="gate gate--r"></div></div>
         <div class="row"><button class="btn go" id="gate-btn">Shut the gates</button><p class="out" id="gate-out" aria-live="polite">Open. Rome is in arms.</p></div>
         <div class="years">
           <div class="track" role="img" aria-label="A bar of 766 years, almost entirely open, with one band of 43 years shut near the start and three thin marks later">
@@ -366,6 +381,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     <div class="body" style="--ml:0;max-width:none">
       <p class="eyebrow"><span class="gk" lang="grc">ΙΑΝΟΥΑΡΙΟΣ</span><span class="tr">Ianouarios</span><span class="gl">January, as Greek spells it</span></p>
       <p class="lede" style="max-width:30em">He was never retired. Two thousand years on, his name still goes on anything with two fronts.</p>
+      <canvas class="plate plate--band" id="plate-saturn" aria-hidden="true" data-twin="A plate: Saturn and its rings among stars, with two small moons on one shared orbit just outside the rings, the half-blue, half-gold one for Janus. The inner moon runs faster, and each time it comes up behind the other the two trade places."></canvas>
       <div class="seg" role="group" aria-label="Filter the references" id="filters">
         <button class="btn" data-f="all" aria-pressed="true">All</button>
         <button class="btn" data-f="words" aria-pressed="false">Words</button>
@@ -1396,6 +1412,250 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     font-weight: 500;
     color: var(--ink);
   }
+
+  /* ---- December 2026: the redrawn page (src/scripts/scroll-art/limen/) ---- */
+  .limen .headfig {
+    position: relative;
+  }
+  .limen .headfig canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .limen .headfig svg {
+    position: relative;
+  }
+  /* a plate: a drawing set into the column, brought in by the scroll */
+  .limen canvas.plate {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 8;
+    border-radius: 3px;
+  }
+  .limen canvas.plate--band {
+    aspect-ratio: 16 / 6.4;
+    border-block: 1px solid var(--rule);
+    background: rgba(14, 13, 17, 0.92);
+  }
+  .limen canvas.plate--fronts {
+    aspect-ratio: 16 / 10;
+    max-width: 44rem;
+    margin-bottom: 2.2rem;
+  }
+  /* where the doorway stands behind the column, a plate keeps a dark of its own so the two drawings never cross */
+  .limen #plate-gape,
+  .limen #plate-fronts {
+    background: radial-gradient(ellipse at 50% 50%, rgba(14, 13, 17, 0.94) 0 52%, rgba(14, 13, 17, 0) 72%);
+  }
+  .limen .globus-stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding-block: 1.9rem;
+  }
+  .limen .globus-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .limen .globus-stage #globus {
+    position: relative;
+  }
+  .limen #tstrip {
+    display: block;
+    width: 100%;
+    height: 64px;
+  }
+  .limen .wheel-stage {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    align-self: center;
+  }
+  .limen .wheel-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .limen .wheel-stage #wheel {
+    position: relative;
+  }
+  /* the coin is thrown harder now, and catches the light while it turns */
+  .limen .coinbox {
+    position: relative;
+  }
+  .limen .coinbox::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -0.1rem;
+    width: min(46vw, 170px);
+    height: 14px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+  }
+  .limen .coinbox.air::before {
+    animation: limen-shade 1.2s cubic-bezier(.3,.6,.4,1);
+  }
+@keyframes limen-shade {0%{transform:translateX(-50%) scale(1);opacity:1}45%{transform:translateX(-50%) scale(.7);opacity:.45}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes limen-air {0%{transform:translateY(0) scale(1)}45%{transform:translateY(-34px) scale(1.1)}100%{transform:translateY(0) scale(1)}}
+  .limen .side {
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 22px rgba(233, 180, 92, 0.14));
+  }
+  /* Fig. III: the lit station glows, and its flame moves */
+  .limen #keepers .gz.on {
+    filter: drop-shadow(0 0 6px rgba(147, 166, 220, 0.75));
+  }
+  .limen #keepers .fl {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: limen-flame 1.7s ease-in-out infinite alternate;
+  }
+@keyframes limen-flame {0%{transform:scale(1,1) skewX(0)}40%{transform:scale(.9,1.14) skewX(-5deg)}100%{transform:scale(1.07,.92) skewX(4deg)}}
+  /* Fig. V: sight is light */
+  .limen #play #cone-f,
+  .limen #play #cone-b {
+    filter: blur(1.6px);
+    mix-blend-mode: screen;
+  }
+  .limen #play #cone-f {
+    fill: rgba(233, 180, 92, 0.3);
+  }
+  .limen #play #cone-b {
+    fill: rgba(147, 166, 220, 0.36);
+  }
+  .limen #play #spot {
+    filter: drop-shadow(0 0 5px rgba(147, 166, 220, 0.9));
+  }
+  /* Fig. VI: a planked door on bronze straps, a sun beyond it, and its light on the floor */
+  .limen .doorway {
+    margin-bottom: 3.6rem;
+  }
+  .limen .doorway .beyond {
+    background:
+      radial-gradient(circle at 66% 64%, rgba(250, 224, 170, 0.95) 0 6%, rgba(233, 180, 92, 0.7) 8%, rgba(233, 180, 92, 0.24) 30%, transparent 58%),
+      linear-gradient(180deg, transparent 0 64%, rgba(14, 13, 17, 0.5) 64% 100%),
+      linear-gradient(90deg, rgba(147, 166, 220, 0.46), rgba(233, 180, 92, 0.58));
+    box-shadow:
+      0 0 0 9px #26222c,
+      0 0 0 10px rgba(236, 229, 214, 0.34),
+      0 0 0 15px #1a171f,
+      0 0 0 16px rgba(236, 229, 214, 0.16),
+      0 0 70px rgb(233 180 92 / calc(var(--a, 28) * 0.0045));
+  }
+  .limen .doorway .leaf {
+    background:
+      radial-gradient(circle at 50% 50%, rgba(233, 180, 92, 0.95) 0 2.1px, rgba(50, 30, 12, 0.9) 2.5px 3.3px, transparent 3.7px) 0 0 / 25% 12.5%,
+      linear-gradient(180deg, transparent 0 21%, rgba(176, 122, 67, 0.8) 21% 25.5%, transparent 25.5% 72%, rgba(176, 122, 67, 0.8) 72% 76.5%, transparent 76.5%),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 1px, transparent 1px 25%),
+      linear-gradient(90deg, #3a2716, #6a4726 55%, #3d2a18);
+    box-shadow: inset 0 0 0 1px rgba(233, 180, 92, 0.25), inset -12px 0 20px rgba(0, 0, 0, 0.35);
+  }
+  .limen .doorway .leaf::before {
+    inset: 45% 8% auto auto;
+    width: 15%;
+    aspect-ratio: 1;
+    border: 2px solid var(--eos);
+    border-radius: 50%;
+    background: none;
+    box-shadow: 0 3px 4px rgba(0, 0, 0, 0.55);
+  }
+  .limen .doorway .spill {
+    position: absolute;
+    left: -34%;
+    right: -34%;
+    top: 100%;
+    height: 36%;
+    margin-top: 9px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(147, 166, 220, 0.55), rgba(233, 180, 92, 0.8));
+    clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+    mask-image: linear-gradient(180deg, #000, transparent);
+    opacity: calc(var(--a, 28) / 80);
+  }
+  .limen .doorway .pin {
+    box-shadow: 0 0 calc(7px + var(--a, 28) * 0.2px) var(--eos);
+  }
+  .limen .doorway .sprig use {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(calc(0.5 + var(--a, 28) / 80 * 0.75));
+    transition: transform 0.2s;
+  }
+  .limen .doorway .sprig {
+    filter: drop-shadow(0 0 5px rgba(244, 239, 226, 0.35));
+  }
+  /* Fig. VIII: the shrine round the gates */
+  .limen .gates {
+    padding: 3.2rem 0 1rem;
+  }
+  .limen .gates::before {
+    top: 3.2rem;
+    background: linear-gradient(90deg, rgba(147, 166, 220, 0.3), rgba(233, 180, 92, 0.5));
+  }
+  .limen .gates.open::before {
+    background: radial-gradient(circle at 50% 82%, rgba(244, 150, 72, 0.9), rgba(150, 52, 26, 0.7) 50%, rgba(20, 8, 6, 0.95));
+  }
+  .limen .gates .gate {
+    background-image:
+      radial-gradient(circle, rgba(233, 180, 92, 0.9) 0 1.9px, rgba(50, 30, 12, 0.9) 2.3px 3px, transparent 3.4px),
+      linear-gradient(180deg, transparent 0 23%, rgba(176, 122, 67, 0.8) 23% 27%, transparent 27% 73%, rgba(176, 122, 67, 0.8) 73% 77%, transparent 77%),
+      linear-gradient(90deg, #3a2716, #6a4726 55%, #3d2a18);
+    background-size: 50% 25%, 100% 100%, 100% 100%;
+  }
+  .limen #gates-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .limen .track::after {
+    content: "";
+    position: absolute;
+    left: 6.92%;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    /* a tick each century, from 700 BC */
+    background: repeating-linear-gradient(90deg, rgba(236, 229, 214, 0.3) 0 1px, transparent 1px 14.026%);
+  }
+  /* the wall of references: each card lifts into its own light */
+  .limen .card {
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  }
+  .limen .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), -6px 0 22px -8px var(--eos);
+  }
+  .limen .card:nth-child(even):hover {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), -6px 0 22px -8px var(--hesper);
+  }
+  /* the pulled lines stand in their own light */
+  .limen .vein {
+    text-shadow: 0 0 18px rgba(233, 180, 92, 0.35);
+  }
+  .limen .still p.big {
+    text-shadow: 0 0 34px rgba(233, 180, 92, 0.22), 0 0 34px rgba(147, 166, 220, 0.22);
+  }
+@media (max-width:820px) {
+  .limen canvas.plate {
+    aspect-ratio: 16 / 10;
+  }
+  .limen canvas.plate--band {
+    aspect-ratio: 16 / 8.4;
+  }
+  .limen canvas.plate--fronts {
+    aspect-ratio: 1 / 1;
+  }
+}
 </style>
 
 <script is:inline>
@@ -1469,27 +1729,41 @@ $('hero-head').innerHTML='<defs>'+GRAD.replace('GID','hg')+
 (function(){
   var coin=$('coin'),box=$('coinbox'),out=$('coin-out'),cap=$('coin-cap'),rot=0,kind='rome';
   var DK='rgba(34,20,9,.85)',LT='rgba(255,246,228,.16)';
+  /* the flan: metal, a patina, a raised rim, a ring of beads, and the gradient the raised device is filled with */
   function disc(id,ag){var g=ag?['#ecebe6','#a7a9ae','#5b5d64']:['#d9a263','#8f5c30','#452b17'];
-    return '<defs><radialGradient id="'+id+'" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="'+g[0]+'"/><stop offset=".55" stop-color="'+g[1]+'"/><stop offset="1" stop-color="'+g[2]+'"/></radialGradient></defs><circle r="1.24" fill="url(#'+id+')"/><circle r="1.12" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".022" stroke-dasharray=".02 .055"/>';}
+    return '<defs><radialGradient id="'+id+'" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="'+g[0]+'"/><stop offset=".55" stop-color="'+g[1]+'"/><stop offset="1" stop-color="'+g[2]+'"/></radialGradient>'+
+      '<linearGradient id="'+id+'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(ag?'#f8f7f2':'#f3c98f')+'"/><stop offset=".55" stop-color="'+(ag?'#b9bbc0':'#b57a41')+'"/><stop offset="1" stop-color="'+(ag?'#74767d':'#6f451f')+'"/></linearGradient>'+
+      '<radialGradient id="'+id+'s" cx=".3" cy=".22" r=".62"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+      '<filter id="'+id+'p" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="7" numOctaves="3" seed="'+(ag?7:3)+'"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7 .8"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>'+
+      '<circle r="1.24" fill="url(#'+id+')"/><circle r="1.24" fill="#000" filter="url(#'+id+'p)" opacity=".5"/>'+
+      '<circle r="1.215" fill="none" stroke="rgba(255,244,220,.3)" stroke-width=".025"/><circle r="1.17" fill="none" stroke="rgba(0,0,0,.32)" stroke-width=".022"/>'+
+      '<circle r="1.1" fill="none" stroke="rgba(30,18,8,.6)" stroke-width=".052" stroke-dasharray="0 .0864" stroke-linecap="round"/><circle r="1.1" fill="none" stroke="rgba(255,244,220,.34)" stroke-width=".022" stroke-dasharray="0 .0864" stroke-linecap="round" transform="translate(-.008 -.011)"/>';}
+  function sheen(id){return '<circle r="1.24" fill="url(#'+id+'s)"/>';}
   function wrap(s){return '<svg viewBox="-1.3 -1.3 2.6 2.6" aria-hidden="true">'+s+'</svg>';}
+  /* a device struck in relief: its shadow thrown down and right, a bright edge up and left, the raised metal between */
+  var SH='rgba(20,10,4,.7)',HI='rgba(255,246,228,.6)',NO='rgba(0,0,0,0)';
+  function relief(draw,id){return '<g transform="translate(.024 .03)" opacity=".7">'+draw(SH,SH)+'</g><g transform="translate(-.014 -.018)">'+draw('none',HI)+'</g>'+draw('url(#'+id+'r)',DK);}
   var T='font-family:Cormorant Garamond,Georgia,serif;font-weight:600;fill:'+DK+';';
-  var prow='<g fill="'+LT+'" stroke="'+DK+'" stroke-width=".03" stroke-linejoin="round"><path d="M-.92 -.08H.4C.58 -.08 .66 -.24 .68 -.56C.8 -.48 .82 -.3 .76 -.1V.02L1 .16V.28L.72 .27C.5 .44 .1 .5 -.92 .42Z"/><path d="M-.62 -.08V-.32H.08V-.08M-.44 -.32V-.08M-.26 -.32V-.08M-.08 -.32V-.08" fill="none"/><path d="M-.92 .1H.72M-.92 .26H.7" fill="none" stroke-width=".02"/><circle cx=".5" cy=".18" r=".05" fill="'+DK+'" stroke="none"/></g>'+
-    '<text y="-.62" text-anchor="middle" style="'+T+'font-size:.34px">I</text><text y=".92" text-anchor="middle" style="'+T+'font-size:.27px;letter-spacing:.08px">ROMA</text>';
-  var axe='<rect x="-.86" y="-.86" width="1.72" height="1.72" fill="rgba(0,0,0,.2)" stroke="rgba(0,0,0,.35)" stroke-width=".02"/><g fill="'+LT+'" stroke="'+DK+'" stroke-width=".03" stroke-linejoin="round"><path d="M-.045 -.5C-.3 -.56 -.55 -.68 -.7 -.78C-.86 -.5 -.86 -.12 -.7 .16C-.55 .06 -.3 -.06 -.045 -.12Z"/><path d="M.045 -.5C.3 -.56 .55 -.68 .7 -.78C.86 -.5 .86 -.12 .7 .16C.55 .06 .3 -.06 .045 -.12Z"/><path d="M-.045 -.74H.045V.74H-.045Z"/></g>'+
-    '<text x="-.5" y=".62" text-anchor="middle" style="'+T+'font-size:.32px">T</text><text x=".5" y=".62" text-anchor="middle" style="'+T+'font-size:.32px">E</text>';
+  function prowD(f,k){return '<g fill="'+f+'" stroke="'+k+'" stroke-width=".03" stroke-linejoin="round"><path d="M-.92 -.08H.4C.58 -.08 .66 -.24 .68 -.56C.8 -.48 .82 -.3 .76 -.1V.02L1 .16V.28L.72 .27C.5 .44 .1 .5 -.92 .42Z"/><path d="M-.62 -.08V-.32H.08V-.08M-.44 -.32V-.08M-.26 -.32V-.08M-.08 -.32V-.08" fill="none"/><path d="M-.92 .1H.72M-.92 .26H.7" fill="none" stroke-width=".02"/></g>';}
+  function prow(id){return relief(prowD,id)+'<circle cx=".5" cy=".18" r=".05" fill="'+DK+'"/>'+
+    '<text y="-.62" text-anchor="middle" style="'+T+'font-size:.34px">I</text><text y=".92" text-anchor="middle" style="'+T+'font-size:.27px;letter-spacing:.08px">ROMA</text>';}
+  function axeD(f,k){return '<g fill="'+f+'" stroke="'+k+'" stroke-width=".03" stroke-linejoin="round"><path d="M-.045 -.5C-.3 -.56 -.55 -.68 -.7 -.78C-.86 -.5 -.86 -.12 -.7 .16C-.55 .06 -.3 -.06 -.045 -.12Z"/><path d="M.045 -.5C.3 -.56 .55 -.68 .7 -.78C.86 -.5 .86 -.12 .7 .16C.55 .06 .3 -.06 .045 -.12Z"/><path d="M-.045 -.74H.045V.74H-.045Z"/></g>';}
+  function axe(id){return '<rect x="-.86" y="-.86" width="1.72" height="1.72" fill="rgba(0,0,0,.22)" stroke="rgba(0,0,0,.4)" stroke-width=".02"/><path d="M-.86 .86V-.86H.86" fill="none" stroke="rgba(0,0,0,.45)" stroke-width=".035"/><path d="M.86 -.86V.86H-.86" fill="none" stroke="rgba(255,246,228,.3)" stroke-width=".02"/>'+relief(axeD,id)+
+    '<text x="-.5" y=".62" text-anchor="middle" style="'+T+'font-size:.32px">T</text><text x=".5" y=".62" text-anchor="middle" style="'+T+'font-size:.32px">E</text>';}
   var CAP={
     rome:'Cast bronze <span class="la" lang="la">as</span>. Janus in front; behind him the prow of the ship that brought Saturn up the Tiber. Roman boys tossed it and called <span class="la" lang="la">capita aut navia</span>, heads or ships. <em>Fasti</em> 1.229–240; Macrobius, <em>Saturnalia</em> 1.7.22.',
     ten:'Silver of Tenedos, off the Trojan coast: a woman and a bearded man joined at the back of the skull, and a double axe on the reverse. Nobody in Greece called the pair Janus.'};
   var NAME={rome:['capita · heads','navia · ships'],ten:['the two heads','the double axe']};
   function paint(){
     var ag=kind==='ten';
-    $('obv').innerHTML=wrap(disc('cd1',ag)+'<g transform="translate(0 .03) scale(.82)">'+head({R:BEARD,L:ag?YOUNG:BEARD,stroke:DK,fill:LT,sw:.034,col:DK})+'</g>');
-    $('rev').innerHTML=wrap(disc('cd2',ag)+(ag?axe:prow));
+    var hd=function(f,k){return head({R:BEARD,L:ag?YOUNG:BEARD,stroke:k,fill:f,sw:.034,col:k===DK?DK:NO});};
+    $('obv').innerHTML=wrap(disc('cd1',ag)+'<g transform="translate(0 .03) scale(.82)">'+relief(hd,'cd1')+'</g>'+sheen('cd1'));
+    $('rev').innerHTML=wrap(disc('cd2',ag)+(ag?axe('cd2'):prow('cd2'))+sheen('cd2'));
     cap.innerHTML=CAP[kind];say();
   }
   function say(){out.textContent=NAME[kind][Math.round(rot/180)%2];}
   function toss(n){rot+=180*n;coin.style.transform='rotateY('+rot+'deg)';if(n>1&&!reduce){box.classList.remove('air');void box.offsetWidth;box.classList.add('air');}out.textContent='…';setTimeout(say,reduce?0:1150);}
-  $('toss').addEventListener('click',function(){toss(Math.random()<.5?5:6);});
+  $('toss').addEventListener('click',function(){toss(Math.random()<.5?7:8);});
   coin.addEventListener('click',function(){toss(1);});
   function pick(k){kind=k;press([$('coin-rome'),$('coin-ten')],$(k==='rome'?'coin-rome':'coin-ten'));paint();}
   $('coin-rome').addEventListener('click',function(){pick('rome');});
@@ -1519,10 +1793,15 @@ $('hero-head').innerHTML='<defs>'+GRAD.replace('GID','hg')+
     english:{r:EOS,l:null,ww:'',wt:'behind you: what has happened',ew:'',et:'ahead of you: what is coming',out:'English walks facing forward. The future is the thing you look at.'},
     homer:{r:null,l:EOS,ww:'πρόσσω',wt:'before the eyes: what has happened',ew:'ὀπίσσω',et:'at the back: what is coming',out:'Homer’s word for behind is his word for hereafter. You watch what has happened, and what is coming arrives at your back.'},
     janus:{r:HES,l:EOS,ww:'πρόσσω',wt:'what has happened, in view',ew:'ὀπίσσω',et:'what is coming, in view',out:'<span class="gr" lang="grc">ἅμα πρόσσω καὶ ὀπίσσω.</span> The face on the back of his head is the one that watches tomorrow.'}};
-  function show(k){var m=M[k];
-    w.innerHTML='<g stroke="'+INK+'" stroke-width="2" fill="none" stroke-linecap="round"><path d="M42 58V96M42 96L30 126M42 96L56 126M42 68L28 84M42 68L57 80"/><circle cx="42" cy="38" r="17" fill="#0e0d11"/>'+
-      (m.r?'<path d="M59 33l12 5-12 5" stroke="'+m.r+'"/><circle cx="50" cy="34" r="1.8" fill="'+m.r+'" stroke="none"/>':'')+
-      (m.l?'<path d="M25 33l-12 5 12 5" stroke="'+m.l+'"/><circle cx="34" cy="34" r="1.8" fill="'+m.l+'" stroke="none"/>':'')+'</g>';
+  /* the walker: a body in a tunic under the essay's own profile. A face he has is drawn in its colour with its line of sight; the side he lacks is the plain back of a skull. */
+  var BACK=[[0,-1],[.24,-.99],[.47,-.9],[.63,-.74],[.72,-.52],[.75,-.28],[.72,-.02],[.64,.22],[.52,.42],[.42,.56],[.37,.72],[.38,.86],[.42,.94],[.46,1]];
+  function prof(s,col){var q='';for(var i=3;i<21;i++)q+=(i===3?'M':'L')+n3(s*BEARD[i][0])+' '+n3(BEARD[i][1]);
+    return '<path d="'+q+'" fill="none" stroke="'+col+'" stroke-width=".085" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+(s*.5)+'" cy="-.3" r=".07" fill="'+col+'"/>'+
+      '<path d="M'+(s*.9)+' -.3L'+(s*1.5)+' -.54M'+(s*.9)+' -.3L'+(s*1.5)+' -.06" fill="none" stroke="'+col+'" stroke-width=".04" stroke-dasharray=".08 .08" opacity=".85"/>';}
+  function show(k){var m=M[k],R=m.r?BEARD:BACK,L=m.l?BEARD:BACK;
+    w.innerHTML='<g stroke="'+INK+'" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+      '<path d="M42 52L27 98H57Z" fill="rgba(236,229,214,.08)"/><path d="M36 98L29 126M48 98L57 126M39 64L27 84M45 64L58 79"/><path d="M33 80Q42 86 51 80" opacity=".5"/></g>'+
+      '<g transform="translate(42 34) scale(17.5)"><path d="'+spline(ring(R,L),[R.length-1,R.length+3],1)+'" fill="#0e0d11" stroke="'+INK+'" stroke-width=".075" stroke-linejoin="round"/>'+(m.r?prof(1,m.r):'')+(m.l?prof(-1,m.l):'')+'</g>';
     var zw=$('z-west'),ze=$('z-east');
     zw.className='zone west'+(m.l?' lit '+(m.l===EOS?'gold':'blue'):'');ze.className='zone east'+(m.r?' lit '+(m.r===EOS?'gold':'blue'):'');
     $('zw-w').textContent=m.ww;$('zw-t').textContent=m.wt;$('ze-w').textContent=m.ew;$('ze-t').textContent=m.et;$('orient-out').innerHTML=m.out;}
@@ -1568,7 +1847,7 @@ $('hero-head').innerHTML='<defs>'+GRAD.replace('GID','hg')+
 /* fig VI: the hinge */
 (function(){
   var sl=$('hinge'),leaf=$('leaf'),o=$('hl-open'),s=$('hl-shut'),last=+sl.value;
-  function set(v,dir){leaf.style.setProperty('--a',n3(v*.8));o.classList.toggle('on',dir>0);s.classList.toggle('on',dir<0);}
+  function set(v,dir){$('doorway').style.setProperty('--a',n3(v*.8));o.classList.toggle('on',dir>0);s.classList.toggle('on',dir<0);}
   sl.addEventListener('input',function(){var v=+sl.value;if(v!==last)set(v,v>last?1:-1);last=v;});
   set(last,1);
 })();
@@ -1610,58 +1889,22 @@ var gatesOpen=true;
   [].forEach.call(btns,function(b){b.addEventListener('click',function(){press(btns,b);var f=b.getAttribute('data-f');each('#cards .card',function(c){c.hidden=!(f==='all'||c.getAttribute('data-c')===f);});});});
 })();
 
-/* ---------- the sill: a doorway behind the page, lit from both sides ---------- */
-var cv=$('sill'),cx=cv.getContext('2d'),W=0,H=0,DPR=1,t0=performance.now();
-var P={open:.35,east:.85,west:.85,veil:.1,swing:0},T={open:.35,east:.85,west:.85,veil:.1,swing:0};
-function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);}
-addEventListener('resize',function(){size();if(reduce)draw(performance.now());});size();
-var motes=[];for(var i=0;i<64;i++)motes.push({x:Math.random(),y:Math.random(),s:.012+Math.random()*.03,d:i%2?1:-1,r:.6+Math.random()*1.1,ph:Math.random()*6.28});
-var lastT=0;
-function draw(now){
-  var t=(now-t0)/1000,dt=Math.min(.05,t-lastT);lastT=t;
-  var k=reduce?1:.05;['open','east','west','veil','swing'].forEach(function(q){P[q]+=((T[q]||0)-P[q])*k;});
-  cx.fillStyle='#0e0d11';cx.fillRect(0,0,W,H);
-  var big=Math.max(W,H),g;
-  g=cx.createRadialGradient(-W*.12,H*.58,0,-W*.12,H*.58,big*.85);g.addColorStop(0,'rgba(147,166,220,'+(.2*P.west)+')');g.addColorStop(1,'rgba(147,166,220,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-  g=cx.createRadialGradient(W*1.12,H*.42,0,W*1.12,H*.42,big*.85);g.addColorStop(0,'rgba(233,180,92,'+(.2*P.east)+')');g.addColorStop(1,'rgba(233,180,92,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
-
-  var wide=W>1100,ax=wide?W*.8:W*.5,aw=Math.min(W*(wide?.2:.6),H*.4),r=aw/2,base=H*(wide?.9:.965),top=base-aw*2.05;
-  function arch(){cx.beginPath();cx.moveTo(ax-r,base);cx.lineTo(ax-r,top+r);cx.arc(ax,top+r,r,Math.PI,0);cx.lineTo(ax+r,base);cx.closePath();}
-  var th=Math.max(0,Math.min(1.42,P.open*1.4+(reduce?0:Math.sin(t*.55)*.16*P.swing)));
-  cx.save();arch();cx.clip();
-  g=cx.createLinearGradient(ax-r,0,ax+r,0);g.addColorStop(0,'rgba(147,166,220,'+(.03+.2*P.open*P.west)+')');g.addColorStop(1,'rgba(233,180,92,'+(.03+.22*P.open*P.east)+')');cx.fillStyle=g;cx.fillRect(ax-r,top,aw,base-top);
-  var lw=r*Math.cos(th),sk=r*Math.sin(th)*.14;
-  [[-1],[1]].forEach(function(a){var s=a[0],jx=ax+s*r,fx=jx-s*lw;
-    cx.beginPath();cx.moveTo(jx,top-4);cx.lineTo(fx,top-4+sk);cx.lineTo(fx,base-sk*.5);cx.lineTo(jx,base);cx.closePath();
-    cx.fillStyle='rgba(58,39,22,.62)';cx.fill();cx.strokeStyle='rgba(176,122,67,.55)';cx.lineWidth=1;cx.stroke();
-    for(var j=1;j<4;j++){var yy=top+(base-top)*j/4;cx.beginPath();cx.moveTo(jx,yy);cx.lineTo(fx,yy+sk*(1-j/4));cx.strokeStyle='rgba(176,122,67,.22)';cx.stroke();}
-  });
-  cx.restore();
-  arch();cx.strokeStyle='rgba(236,229,214,.2)';cx.lineWidth=1.2;cx.stroke();
-  cx.beginPath();cx.arc(ax,top+r,r+9,Math.PI,0);cx.moveTo(ax-r-9,top+r);cx.lineTo(ax-r-9,base);cx.moveTo(ax+r+9,top+r);cx.lineTo(ax+r+9,base);cx.strokeStyle='rgba(236,229,214,.09)';cx.stroke();
-  cx.beginPath();cx.moveTo(ax-r*1.7,base);cx.lineTo(ax+r*1.7,base);cx.moveTo(ax-r*2.1,base+10);cx.lineTo(ax+r*2.1,base+10);cx.strokeStyle='rgba(236,229,214,'+(wide?.16:.1)+')';cx.stroke();
-
-  for(var i=0;i<motes.length;i++){var m=motes[i];if(!reduce){m.x+=m.d*m.s*dt;if(m.x>1.05)m.x=-.05;if(m.x<-.05)m.x=1.05;}
-    var mx=m.x*W,my=base-(.08+m.y*.9)*(base-top)+Math.sin(t*.4+m.ph)*8,near=1-Math.min(1,Math.abs(mx-ax)/(W*.6));
-    cx.beginPath();cx.arc(mx,my,m.r,0,6.283);cx.fillStyle=(m.d>0?'rgba(233,180,92,':'rgba(147,166,220,')+(.1+.3*near*P.open)+')';cx.fill();}
-  cx.fillStyle='rgba(14,13,17,'+Math.min(.7,P.veil+(wide?0:.22))+')';cx.fillRect(0,0,W,H);
-  if(!reduce)requestAnimationFrame(draw);
-}
-requestAnimationFrame(draw);
-
-/* scroll: nearest block sets the doorway; the rail keeps both directions */
-var blocks=[].slice.call(document.querySelectorAll('[data-p]')),fill=$('fill'),bar=$('bar-i'),state=$('state'),rt=$('r-top'),rb=$('r-bot'),flip=$('sec-prosso');
+/* scroll: the rail keeps both directions. The doorway itself (the sill, drawn by
+   src/scripts/scroll-art/limen/) reads the nearest [data-p] block on its own; a
+   control that rewrites a block's data-p calls onScroll, which tells it to read again. */
+var fill=$('fill'),bar=$('bar-i'),state=$('state'),rt=$('r-top'),rb=$('r-bot'),flip=$('sec-prosso');
 function onScroll(){
-  var mid=innerHeight*.5,best=null,bd=1e9;
-  blocks.forEach(function(b){var r=b.getBoundingClientRect(),d=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));if(d<bd){bd=d;best=b;}});
-  if(best){try{var p=JSON.parse(best.getAttribute('data-p'));T={open:p.open,east:p.east,west:p.west,veil:p.veil,swing:p.swing||0};}catch(e){}}
   var total=document.documentElement.scrollHeight-innerHeight,pr=total>0?Math.min(1,Math.max(0,scrollY/total)):0;
   fill.style.height=(4+pr*96)+'%';bar.style.width=(pr*100)+'%';
   state.textContent=pr<.12?'outside':pr<.45?'on the sill':pr<.8?'under the lintel':'through';
   var greek=flip.getBoundingClientRect().top<innerHeight*.5;
   rt.textContent=greek?'πρόσσω':'read';rb.textContent=greek?'ὀπίσσω':'to come';rt.classList.toggle('gk',greek);rb.classList.toggle('gk',greek);
-  if(reduce)draw(performance.now());
+  try{dispatchEvent(new Event('limen:read'));}catch(e){}
 }
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 })();
+</script>
+
+<script>
+  import '../../scripts/scroll-art/limen/mount';
 </script>
