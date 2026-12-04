@@ -931,6 +931,20 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
   .es .ix-hero-fig{position:relative;top:auto;right:auto;width:auto;height:min(78vw,340px);margin:28px -24px 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
 }
 
+/* I. the rows of the search: each one the thing it names, under tape until the search runs */
+.ix-on .es .ex-search{--ar:.9;--ex-w:720px}
+.ix-on .es .ex-search .results li{grid-template-columns:13.5cqw minmax(0,1fr);grid-template-rows:auto auto;column-gap:3cqw;row-gap:.4cqw;padding:.72cqw 1cqw}
+.es .ix-thing{grid-row:1 / 3;width:13cqw;height:auto;aspect-ratio:96/66}
+.ix-on .es .ex-search .results .k{align-self:end}
+.ix-on .es .ex-search .results .v{align-self:start}
+.es .ix-thing .tape{transform-box:fill-box;transform-origin:100% 0;transform:translate(26px,-30px) rotate(24deg);opacity:0;transition:transform .7s cubic-bezier(.3,.6,.2,1),opacity .5s ease .2s;transition-delay:calc(var(--i) * 90ms + .25s)}
+.js .es .scene:not(.at-2) .ix-thing .tape{transform:none;opacity:1;transition-delay:0s}
+.ix-on.js .es .scene:not(.at-2) .ex-search .results{opacity:1;transform:none}
+.ix-on.js .es .scene:not(.at-2) .ex-search .results li{opacity:1}
+.ix-on .es .ex-search .results .sheer{transition:color .6s ease;transition-delay:calc(var(--n,0) * 90ms + .3s)}
+.ix-on.js .es .scene:not(.at-2) .ex-search .results .sheer{color:transparent;transition-delay:0s}
+.ix-on .es .ex-search .a-a{box-shadow:1.2cqw 1.2cqw 0 var(--ink)}
+
 @media (prefers-reduced-motion:reduce){
   html:has(> body.es){scroll-behavior:auto}
   :is(.es,.es *),:is(.es,.es *)::before,:is(.es,.es *)::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}

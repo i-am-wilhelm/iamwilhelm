@@ -9,6 +9,7 @@
  */
 import { mountDefs } from './ink';
 import { hero } from './hero';
+import { thing } from './search';
 
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
 
@@ -19,6 +20,7 @@ function start() {
   const phone = matchMedia('(max-width:899px)');
   const crop = () => hf?.querySelector('svg')?.setAttribute('viewBox', phone.matches ? '300 290 520 450' : '0 0 1000 900');
   crop(); phone.addEventListener('change', crop);
+  document.querySelectorAll('.es .ex-search .results li').forEach((li, i) => li.insertAdjacentHTML('afterbegin', thing(i)));
   document.documentElement.classList.add('ix-on');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

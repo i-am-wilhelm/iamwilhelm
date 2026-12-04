@@ -84,7 +84,7 @@ export function hero() {
   const f0 = pr(U0 - 0.1, Y0 + ROWS * DY + 0.3), f1 = pr(U0 + COLS * DU + 0.1, Y0 + ROWS * DY + 0.3);
   const floor = poly([f0, f1, [f1[0], f1[1] + 26], [f0[0], f0[1] + 70]], 'h1 nl');
   /* the wall thins out toward the title; the pulled drawer keeps its full ink */
-  const fade = `<defs><linearGradient id="ix-hero-g" x1="0" x2="1" y1="0" y2="0"><stop offset=".04" stop-color="#000"/><stop offset=".38" stop-color="#333"/><stop offset=".62" stop-color="#fff"/></linearGradient><mask id="ix-hero-m" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1600"><rect x="-300" y="-300" width="1600" height="1600" fill="url(#ix-hero-g)"/></mask></defs>`;
+  const fade = `<defs><linearGradient id="ix-hero-g" gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0"><stop offset=".02" stop-color="#000"/><stop offset=".36" stop-color="#262626"/><stop offset=".62" stop-color="#fff"/></linearGradient><mask id="ix-hero-m" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1600" height="1600"><rect x="-300" y="-300" width="1600" height="1600" fill="url(#ix-hero-g)"/></mask></defs>`;
   return svg(W, H, fade + G(floor + wall + shadow, 'hero-wall') + G(dr + far + up + near + front, 'hero-drawer'), 'ix-hero', 'preserveAspectRatio="xMaxYMin slice"');
 }
 const n4 = (v: number) => String(Math.round(v * 10000) / 10000);
