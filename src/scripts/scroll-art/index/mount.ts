@@ -14,6 +14,7 @@ import { net, NET_BOX } from './net';
 import { curtain, stage } from './time';
 import { stair, STAIR } from './stair';
 import { phrase, reach } from '../kit';
+import { genie } from './genie';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -52,6 +53,7 @@ function start() {
   const onScroll = () => { if (asked) return; asked = true; requestAnimationFrame(() => { asked = false; descend(); }); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
   descend();
+  put('ix-genie', genie());
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
   document.addEventListener('iw:bumper', (e) => {
     const { name, p } = (e as CustomEvent).detail as { name: string; p: number };

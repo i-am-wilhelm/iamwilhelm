@@ -211,14 +211,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="dots" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-dots" role="img" aria-label="Out of 100 U.S. adults, 19 scored at the lowest literacy levels in 2017 and 28 in 2023, an increase of 9 points.">
-          <svg viewBox="0 0 520 620" aria-hidden="true">
-            <text class="dt" x="40" y="44">U.S. adults at the lowest literacy levels</text>
-            <text class="ds" x="40" y="68">Each dot is one adult in a hundred &#183; PIAAC</text>
-            <g id="dots"></g>
-            <g class="y17"><text class="big" x="40" y="574">19</text><text class="sm" x="40" y="600">in 100 &#183; 2017</text></g>
-            <g class="y23"><text class="arr" x="200" y="560">&#8594;</text><text class="big b" x="280" y="574">28</text><text class="sm" x="280" y="600">in 100 &#183; 2023 &#183; up 9 points</text></g>
-          </svg>
+        <figure class="exhibit ex-dots" role="img" aria-label="A crowd of one hundred heads, ten rows of ten, beside an oil lamp with a wisp at its spout. Out of 100 U.S. adults, 19 scored at the lowest literacy levels in 2017, inked in solid at the front of the crowd, and 28 in 2023, nine more filling in red, an increase of 9 points. At the last card three small spiked question marks go into the lamp, and the same three shapes come out of its spout in red, the size of the page, over the whole crowd.">
+          <div class="ix-mount" id="ix-genie"></div>
         </figure>
       </div>
       <div class="steps">
@@ -427,14 +421,7 @@ const s = series[piece.series];
 
   /* the Polyneural is drawn by src/scripts/scroll-art/index/net.ts */
 
-  function buildDots() {
-    var g = document.getElementById('dots');
-    if (!g) return;
-    for (var i = 0; i < 100; i++) {
-      var c = mk('circle', { cx: 74 + 42 * (i % 10), cy: 114 + 42 * Math.floor(i / 10), r: 14, 'class': i < 19 ? 'd a' : (i < 28 ? 'd b' : 'd o') }, g);
-      c.style.setProperty('--i', i);
-    }
-  }
+  /* the crowd of a hundred is drawn by src/scripts/scroll-art/index/genie.ts */
 
   function buildWall() {
     var wall = document.querySelector('.wall');
@@ -460,7 +447,7 @@ const s = series[piece.series];
     }, 90);
   }
 
-  buildDots(); buildWall();
+  buildWall();
 
   function activate(step) {
     var scene = step.closest('.scene');
@@ -757,22 +744,30 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .js .es .scene:not(.at-4) .ex-stairs .myfile{opacity:0;transform:translateY(14px)}
 .js .es .scene:not(.at-4) .ex-stairs .drop{opacity:0}
 
-/* V. dots */
-.es .ex-dots{--ar:.839;--ex-w:540px}
-.es .ex-dots .d{fill:transparent;stroke:var(--ink);stroke-opacity:.28;stroke-width:1.5;transition:fill .4s ease,stroke .4s ease,stroke-opacity .4s ease,opacity .5s ease}
-.es .ex-dots .d.a{fill:var(--ink);stroke-opacity:1;transition-delay:calc(var(--i) * 18ms)}
-.es .ex-dots .d.b{fill:var(--stamp);stroke:var(--stamp);stroke-opacity:1;transition-delay:calc((var(--i) - 19) * 70ms)}
-.es .ex-dots .d.o{opacity:.35}
-.js .es .scene:not(.at-2) .ex-dots .d.b{fill:transparent;stroke:var(--ink);stroke-opacity:.28}
-.js .es .scene:not(.at-3) .ex-dots .d.o{opacity:1}
-.es .ex-dots .dt{font-family:var(--typed);font-size:15px;fill:var(--ink)}
-.es .ex-dots .ds{font-family:var(--typed);font-size:12.5px;fill:var(--ink-soft)}
-.es .ex-dots .big{font-family:var(--display);font-weight:800;font-size:66px;fill:var(--ink)}
-.es .ex-dots .big.b{fill:var(--stamp)}
+/* V. the genie: the crowd of a hundred, the lamp, and the small questions come out the size of the page */
+.es .ex-dots{--ar:.915;--ex-w:760px}
+.es .ex-dots .dt{font-family:var(--typed);font-size:17px;fill:var(--ink)}
+.es .ex-dots .ds{font-family:var(--typed);font-size:13.5px;fill:var(--ink-soft)}
+.es .ex-dots .big-n{font-family:var(--display);font-weight:800;font-size:76px;fill:var(--ink)}
+.es .ex-dots .big-n.b{fill:var(--stamp)}
 .es .ex-dots .sm{font-family:var(--typed);font-size:13px;fill:var(--ink-soft)}
 .es .ex-dots .arr{font-family:var(--typed);font-size:30px;fill:var(--ink-soft)}
+.es .ex-dots .rb{fill:var(--stamp);stroke:var(--paper);stroke-width:1.1;transition:opacity .4s ease;transition-delay:calc((var(--i) - 19) * 80ms)}
+.es .ex-dots .hd.o{transition:opacity .6s ease}
 .es .ex-dots .y23{transition:opacity .5s ease}
+.es .ex-dots .ask{fill:var(--sheet);stroke:var(--stamp);stroke-width:1.4;stroke-linejoin:round}
+.es .ex-dots .big{fill:url(#ix-hr);stroke:var(--stamp);stroke-width:2.4;stroke-linejoin:round}
+.es .ex-dots .qm{font-family:var(--display);font-weight:800;fill:var(--stamp)}
+.es .ex-dots .genie-out .qm{opacity:.9}
+.es .ex-dots .genie-out{transition:transform 1.5s cubic-bezier(.2,.7,.2,1) .5s,opacity .5s ease .5s}
+.es .ex-dots .genie-in{transition:opacity .5s ease}
+.es .ex-dots .wisp{transition:opacity .5s ease}
+.js .es .scene:not(.at-2) .ex-dots .rb{opacity:0;transition-delay:0s}
 .js .es .scene:not(.at-2) .ex-dots .y23{opacity:0}
+.js .es .scene.at-3 .ex-dots .hd.o{opacity:.3}
+.js .es .scene:not(.at-3) .ex-dots .genie-out{transform:scale(.02);opacity:0;transition-delay:0s}
+.js .es .scene:not(.at-3) .ex-dots .genie-in{opacity:0}
+.js .es .scene.at-3 .ex-dots .wisp{opacity:0}
 
 /* VI. file */
 .es .ex-file{--ar:.86;--ex-w:580px;font-family:var(--typed)}
