@@ -52,10 +52,13 @@ function drawBox(S: Stage, x: number, y: number, u: number, a: number) {
     arm.push(limb(kx * u, ky * u, 0.11 * u, mx * u, my * u, 0.095 * u), limb(mx * u, my * u, 0.095 * u, ex * u, ey * u, 0.075 * u));
   }
   arm.push(limb(0.5 * u, 2.56 * u, 0.12 * u, 0.98 * u, 2.72 * u, 0.085 * u));
-  c.fillStyle = col('255,255,255', 0.9); c.save(); c.translate(-0.05 * u, -0.05 * u); for (const p of arm) c.fill(p); c.restore();
-  c.fillStyle = 'rgb(24,30,34)'; for (const p of arm) c.fill(p);
+  c.fillStyle = col('255,255,255', 0.9); c.save(); c.translate(-0.05 * u, -0.05 * u); for (let i = 1; i < arm.length; i++) c.fill(arm[i]); c.restore();
+  /* the arm comes up out of nothing: only the hand and wrist are whole */
+  const fade = lin(c, -1.5 * u, 4.9 * u, 0.2 * u, 2.72 * u, [[0, 'rgba(24,30,34,0)'], [0.55, 'rgba(24,30,34,1)'], [1, 'rgba(24,30,34,1)']]);
+  c.fillStyle = fade; c.fill(arm[0]);
+  c.fillStyle = 'rgb(24,30,34)'; for (let i = 1; i < arm.length; i++) c.fill(arm[i]);
   /* the coat of the forearm, and the bare knuckles */
-  c.strokeStyle = 'rgb(24,30,34)'; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath();
+  c.strokeStyle = fade; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath();
   const ax = 1.7, ay = -2.18, al = Math.hypot(ax, ay), nx = -ay / al, ny = ax / al;
   for (let i = 0; i < 60; i++) {
     const f = hash(i * 1.7) * 0.94, r = (0.5 - 0.2 * f) * u, sgn = i % 2 ? 1 : -1, back = 0.1 + hash(i * 5.1) * 0.12;
