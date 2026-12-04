@@ -571,6 +571,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawZodiac } from '../../scripts/scroll-art/pharmakon/zodiac';
   import { drawVials } from '../../scripts/scroll-art/pharmakon/vials';
   import { drawMedea } from '../../scripts/scroll-art/pharmakon/medea';
+  import { drawSkin } from '../../scripts/scroll-art/pharmakon/skin';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -774,6 +775,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       }
     }
     drawVials(K, drops, t);
+    drawSkin(K);
 
     // fumigation
     const scol = mix(VENOM, GOLD, cur.gold > 0.05 ? cur.gold / Math.max(0.001, cur.gold + cur.venom) : 0);
