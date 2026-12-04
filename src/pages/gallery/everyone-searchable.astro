@@ -825,13 +825,29 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .es .ex-vessel .nb,.es .ex-vessel .aq,.es .ex-vessel .street{transition:opacity .9s ease}
 .es .ex-vessel .carry{opacity:0;transition:opacity .5s ease}
 .es .ex-vessel .pour{transition:opacity .5s ease .1s}
-.es .ex-vessel .stream{fill:none;stroke:var(--water);stroke-width:17;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .5s}
-.es .ex-vessel .stream-l{fill:none;stroke:color-mix(in srgb,var(--water) 45%,#ffffff);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .6s}
+.es .ex-vessel .stream{fill:none;stroke:var(--water);stroke-width:17;stroke-linecap:butt;stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .5s}
+.es .ex-vessel .stream-l{fill:none;stroke:color-mix(in srgb,var(--water) 45%,#ffffff);stroke-width:3;stroke-linecap:butt;stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .6s}
 .es .ex-vessel .spill{transition:opacity .6s ease 1s}
-.es .ex-vessel svg{transition:opacity 1.2s ease 2s}
-.es.flood .ex-vessel svg{opacity:.55}
+.es .ex-vessel .uw{opacity:0;transition:opacity 1.2s ease 1.8s}
+.es .ex-vessel .uw-l{fill:none;stroke:var(--foam);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.es .ex-vessel .uw-s{fill:var(--foam);opacity:.07}
+/* under the water the same scene is drawn again in the water's own colours: pale lines, teal masses, light from above */
+.es .ex-vessel svg *{transition:fill .9s ease 1.7s,stroke .9s ease 1.7s}
+.es.flood .ex-vessel{--uw-d:color-mix(in srgb,var(--water) 58%,#02161d);--uw-m:color-mix(in srgb,var(--water) 86%,var(--foam));--uw-p:color-mix(in srgb,var(--water) 68%,var(--foam))}
+.es.flood .ex-vessel .uw{opacity:1}
+.es.flood .ex-vessel :is(.i,.win){fill:var(--uw-d);stroke:var(--foam);stroke-width:.9}
+.es.flood .ex-vessel .s-i{stroke:var(--uw-d)}
+.es.flood .ex-vessel :is(.ln,.fold-p,.e-i,.e-p){stroke:var(--foam)}
+.es.flood .ex-vessel :is(.sk,.sh,.g1){fill:var(--uw-p);stroke:var(--foam)}
+.es.flood .ex-vessel :is(.s-sk,.s-sh,.s-g1){stroke:var(--uw-p)}
+.es.flood .ex-vessel :is(.g2,.g3){fill:var(--uw-m);stroke:var(--foam)}
+.es.flood .ex-vessel :is(.s-g2,.s-g3){stroke:var(--uw-m)}
+.es.flood .ex-vessel :is(.h1,.h3,.halo){fill:transparent}
+.es.flood .ex-vessel .win.lit{fill:color-mix(in srgb,var(--foam) 82%,var(--water))}
+.es.flood .ex-vessel .star{fill:var(--foam)}
+.es.flood .ex-vessel .star-t{fill:var(--foam)}
+.es.flood .ex-vessel .stream{stroke:color-mix(in srgb,var(--water) 70%,var(--foam))}
 .js .es .scene:not(.at-2) .ex-vessel .aq{opacity:0}
-.js .es .scene:not(.at-3) .ex-vessel .street{opacity:.0}
 .js .es .scene:not(.at-3) .ex-vessel .win.lit{fill:var(--ink)}
 .js .es .scene:not(.at-3) .ex-vessel .nb{opacity:0}
 .js .es .scene:not(.at-4) .ex-vessel .carry{opacity:1}
@@ -839,6 +855,12 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .js .es .scene:not(.at-4) .ex-vessel :is(.stream,.stream-l){stroke-dashoffset:1}
 .js .es .scene:not(.at-4) .ex-vessel .spill{opacity:0}
 .js .es .scene:not(.at-4) .ex-vessel .vcap{fill:var(--ink-soft)}
+@media (max-width:899px){
+  /* on a phone the street is brought up above the card while its line is read */
+  .es .ex-vessel{overflow:clip}
+  .es .ex-vessel>.ix-mount>svg{transition:transform .9s ease}
+  .js .es .scene.at-3:not(.at-4) .ex-vessel>.ix-mount>svg{transform:translateY(-50%)}
+}
 
 /* the flood: one canvas behind the page; it paints the water, so the page and the coda stand clear over it */
 .es .ix-flood{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
