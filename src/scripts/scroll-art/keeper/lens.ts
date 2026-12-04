@@ -10,7 +10,10 @@ import { TAU, cache, clamp01, rpos } from '../kit';
 import { mix, rgba } from './scene';
 import type { Scene } from './scene';
 
-const RINGS = [0.25, 0.33, 0.41, 0.49, 0.57], ARCS = [0.68, 0.76, 0.84, 0.92, 1];
+/* One curve cut into six rings of equal depth, as the Seen piece How to Throw a Flame Twenty Miles cuts it:
+   a paraboloid's rings end at radii that go as the square root, so they crowd toward the rim. */
+const HOOP = 0.62, CUT = (j: number) => HOOP * Math.sqrt(j / 6);
+const RINGS = [2, 3, 4, 5].map(CUT), ARCS = [0.68, 0.76, 0.84, 0.92, 1];
 
 export function drawLens(K: Scene) {
   const { c, lx, W, H } = K, a = clamp01(K.wheel) * (1 - K.d), y = K.ly - 3;
@@ -22,14 +25,14 @@ export function drawLens(K: Scene) {
     c2.save();
     c2.lineCap = 'round';
     /* the bullseye */
-    c2.fillStyle = rgba(glass, 0.07 * a); c2.beginPath(); c2.arc(lx, y, rpos(R * 0.17), 0, TAU); c2.fill();
+    c2.fillStyle = rgba(glass, 0.07 * a); c2.beginPath(); c2.arc(lx, y, rpos(R * CUT(1)), 0, TAU); c2.fill();
     c2.strokeStyle = rgba(glass, Math.min(cap, 0.6) * a); c2.lineWidth = 1.2; c2.stroke();
     /* refracting rings: each prism shows as a bright edge and a fainter one just outside it */
     for (const k of RINGS) {
       c2.strokeStyle = rgba(glass, Math.min(cap, 0.46) * a); c2.lineWidth = 1.1;
       c2.beginPath(); c2.arc(lx, y, rpos(R * k), 0, TAU); c2.stroke();
       c2.strokeStyle = rgba(glass, 0.16 * a); c2.lineWidth = 1;
-      c2.beginPath(); c2.arc(lx, y, rpos(R * k + Math.max(2, R * 0.03)), 0, TAU); c2.stroke();
+      c2.beginPath(); c2.arc(lx, y, rpos(R * k + Math.max(1.5, R * 0.022)), 0, TAU); c2.stroke();
     }
     /* reflecting prisms: arcs above and below only */
     for (const k of ARCS) {
@@ -39,9 +42,9 @@ export function drawLens(K: Scene) {
     }
     /* the brass that holds the panels: a hoop at the dioptric edge, and four ribs */
     c2.strokeStyle = rgba([196, 156, 96], Math.min(cap, 0.5) * a); c2.lineWidth = 1.6;
-    c2.beginPath(); c2.arc(lx, y, rpos(R * 0.62), 0, TAU); c2.stroke();
+    c2.beginPath(); c2.arc(lx, y, rpos(R * HOOP), 0, TAU); c2.stroke();
     c2.beginPath();
-    for (const ang of [-Math.PI * 0.82, -Math.PI * 0.18, Math.PI * 0.18, Math.PI * 0.82]) { c2.moveTo(lx + Math.cos(ang) * R * 0.62, y + Math.sin(ang) * R * 0.62); c2.lineTo(lx + Math.cos(ang) * R * 1.02, y + Math.sin(ang) * R * 1.02); }
+    for (const ang of [-Math.PI * 0.82, -Math.PI * 0.18, Math.PI * 0.18, Math.PI * 0.82]) { c2.moveTo(lx + Math.cos(ang) * R * HOOP, y + Math.sin(ang) * R * HOOP); c2.lineTo(lx + Math.cos(ang) * R * 1.02, y + Math.sin(ang) * R * 1.02); }
     c2.stroke();
     c2.restore();
   });
