@@ -318,7 +318,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="vessel" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-vessel" role="img" aria-label="A robed water-bearer walks with a Greek water jar on the shoulder: a black hydria with three handles and a meander round it. At the second card the constellation Aquarius comes out above in ink, drawn from its real stars, with Sadalmelik, Sadalsuud, Skat and the Water Jar named. At the third the street behind lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth the bearer tips the jar, teal water and small cards pour out of it, and the flood begins behind the whole page: teal water comes up from the bottom of the screen with a bright line along its surface, and index cards and typed sheets ride on it. Further down the reader goes under. The surface leaves by the top of the screen, the cards and sheets sink, and the ink washes off them in threads. Under the closing line the water is deep and still, with light coming down through it.">
+        <figure class="exhibit ex-vessel" role="img" aria-label="The water-bearer stands in the sky as the figure of his constellation, far larger than the street of houses along the bottom, and fades out above their roofs. He carries a Greek water jar on the shoulder, a black hydria with three handles and a meander round it, and holds his other hand out. At the second card Aquarius comes out over him in ink, drawn from its real stars: the Water Jar of the sky lies on the jar, Sadalmelik is at his head, his hand reaches toward Albali, and Skat and the stars of the stream run down behind him. At the third card the street lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth he tips the jar back off his shoulder, one hand on its handle and one under its foot, and teal water with small cards in it runs down the sky along the stars of the stream and comes to ground beyond the houses. Then the same scene is drawn under water, in pale lines and teal with light coming down from above, and the flood begins behind the whole page: teal water comes up from the bottom of the screen with a bright line along its surface, and index cards and typed sheets ride on it. Further down the reader goes under. The surface leaves by the top of the screen, the cards and sheets sink, and the ink washes off them in threads. Under the closing line the water is deep and still, with light coming down through it.">
           <div class="ix-mount" id="ix-vessel"></div>
         </figure>
       </div>
@@ -770,6 +770,12 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .js .es .scene:not(.at-2) .ex-quad .q-int .qt,.js .es .scene:not(.at-3) .ex-quad :is(.q-pen,.q-div,.q-sha) .qt{opacity:.16}
 .js .es .scene:not(.at-2) .ex-quad .q-int .qr{fill:transparent;stroke-width:1.4}
 .js .es .scene:not(.at-4) .ex-quad .q-hunt{opacity:0}
+@media (max-width:899px){
+  /* on a phone the strip of the Hunted is brought up above the card while its line is read */
+  .es .ex-quad{overflow:clip}
+  .es .ex-quad>.ix-mount>svg{transition:transform .9s ease}
+  .js .es .scene.at-4 .ex-quad>.ix-mount>svg{transform:translateY(-79%)}
+}
 
 /* VIII. John 8: the men with stones, the hand in the dust */
 .es .ex-stones{--ar:.915;--ex-w:760px}
