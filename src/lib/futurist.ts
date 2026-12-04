@@ -97,11 +97,15 @@ const FACES: Record<string, string[]> = {
      Martian Mono, GFS Didot; the same files, subsets and ranges), and Pinyon
      Script for the clerk's hand, new here. Its canvas sets ctx.font by these
      family names. The transliterations (xērion, phēmē, sēma) need the
-     latin-ext subsets, the Greek headwords GFS Didot's greek files. */
+     latin-ext subsets, the Greek headwords GFS Didot's greek files.
+     Bodoni Moda is the sturdy cut (public/fonts/README.md): the optical
+     size is pinned low in the files themselves, so the title, the alias
+     line and every date and word the canvas sets in it keep hairlines that
+     read. The file's own "opsz" settings have nothing left to move. */
   'Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700': (['normal', 'italic'] as const).flatMap((st) => [
-    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-math-opsz-${st}`, MATH),
-    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-latin-ext-opsz-${st}`, LATIN_EXT),
-    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-latin-opsz-${st}`),
+    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-sturdy-math-wght-${st}`, MATH),
+    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-sturdy-latin-ext-wght-${st}`, LATIN_EXT),
+    faceOf('Bodoni Moda', st, '400 900', `bodoni-moda-sturdy-latin-wght-${st}`),
   ]),
   'Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400': (['normal', 'italic'] as const).flatMap((st) => [
     faceOf('Literata', st, '200 900', `literata-greek-ext-opsz-${st}`, GREEK_EXT),
@@ -211,11 +215,19 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
      sentences (data-twin), the share-card frame (data-og-frame) and the
      marks that keep its top bar out of both. */
   'free-wont': [],
-  /* The So-Called Count ships as delivered: its file already carries the
-     share-card frame (data-og-frame on the cover, with the title's written
-     insertion shown whole under `og`) and the marks that keep its HUD out
-     of the card and its HUD and control docks out of the twin. */
-  'the-so-called-count': [],
+  /* The So-Called Count ships as delivered but for the weight of its
+     Bodoni: the title, the alias line under it and the closing heading
+     were set at 400, where the face's hairlines all but vanish on a
+     screen. They take a sturdier weight, on top of the sturdy cut the
+     page now loads (the font table above). Its file already carries the share-card
+     frame (data-og-frame on the cover, with the title's written insertion
+     shown whole under `og`) and the marks that keep its HUD out of the
+     card and its HUD and control docks out of the twin. */
+  'the-so-called-count': [
+    ['the title weight', 'h1{font-family:var(--disp);font-weight:400;', 'h1{font-family:var(--disp);font-weight:540;'],
+    ['the alias weight', '.alias{font-family:var(--disp);font-style:italic;', '.alias{font-family:var(--disp);font-style:italic;font-weight:520;'],
+    ['the closing heading weight', '.end h2{font-family:var(--disp);font-weight:400;', '.end h2{font-family:var(--disp);font-weight:540;'],
+  ],
   /* Cannot Be Uninstalled ships as delivered: its file already carries the
      share-card frame (data-og-frame on the cold open, with the title's
      strike shown finished under `og`), the twin's sentences (role="img"
