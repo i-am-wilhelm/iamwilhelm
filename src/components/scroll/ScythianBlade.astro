@@ -76,7 +76,7 @@ const pits = [[118, 196, 9], [186, 176, 7], [128, 150, 5], [176, 214, 8], [112, 
   <g clip-path={`url(#${p}bladeClip)`}>
     <rect class="venomtint" width="300" height="390" fill="#6b1f4a"/>
     <!-- verdigris comes in from the edges, the barbs and the pits; the faces go last -->
-    <g clip-path={`url(#${p}crustClip)`} filter={`url(#${p}rough)`}>
+    <g class="crust" clip-path={`url(#${p}crustClip)`} filter={`url(#${p}rough)`}>
       <rect class="stain" id={stainId} x="0" y={stain} width="300" height="390" fill={`url(#${p}stainG)`} opacity=".95"/>
     </g>
     {stainId
@@ -89,7 +89,7 @@ const pits = [[118, 196, 9], [186, 176, 7], [128, 150, 5], [176, 214, 8], [112, 
       <path d="M156 60 C 164 110, 182 170, 190 222" stroke="#f7d9ec" stroke-width="3" opacity=".35"/>
       <path d="M149 30 L149 236" stroke="#fff" stroke-width="1.6" opacity=".6"/>
     </g>
-    <rect width="300" height="390" filter={`url(#${p}grain)`}/>
+    <rect class="grain" width="300" height="390" filter={`url(#${p}grain)`}/>
   </g>
   <!-- the drip: it gathers on the barb, hangs, and falls -->
   <path class="bead" d="M96 268 c -5 8, -6 14, 0 17 c 6 -3, 5 -9, 0 -17 Z" fill="#8a2b62"/>
