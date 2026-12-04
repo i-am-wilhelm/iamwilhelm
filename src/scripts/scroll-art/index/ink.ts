@@ -115,6 +115,8 @@ export type Garb = {
   hairCls?: string;
   bare?: boolean;
   skin?: string;
+  /** a mantle over the shoulders and down the back, in this ink */
+  mantle?: string;
 };
 export type Person = { g: string; hand1: Pt; hand2: Pt; head: Pt; neck: Pt; hip: Pt; u: number; foot1: Pt; foot2: Pt };
 
@@ -180,7 +182,17 @@ export function person(x: number, y: number, h: number, dir: 1 | -1, pose: Pose 
   else if (kind === 'dress') hem = [[hip[0] - 0.95, hip[1] - 2.35], [hip[0] + 0.9, hip[1] - 2.4]];
   else if (kind === 'robe') hem = [[hip[0] - 0.86, 0.36], [hip[0] - 0.2, 0.28], [hip[0] + 0.82, 0.34]];
   else if (kind === 'tunic') hem = [[hip[0] - 0.66, hip[1] - 1.2], [hip[0] + 0.66, hip[1] - 1.25]];
-  const trunk = P(curve([...back, ...hem, ...front].map(S), true, 0.75), top);
+  let trunk = P(curve([...back, ...hem, ...front].map(S), true, 0.75), top);
+  if (kind === 'robe') {
+    /* the fall of the cloth: a girdle, and three folds from it to the hem */
+    const fc = top === 'i' ? 'fold-p' : 'ln w1';
+    const ln2 = (a: Pt, b: Pt, c2: Pt) => { const p = S(a), q = S(b), k = S(c2); return `M${n(p[0])} ${n(p[1])}Q${n(k[0])} ${n(k[1])} ${n(q[0])} ${n(q[1])}`; };
+    trunk += P(ln2(up(0.95, -0.44), up(0.95, 0.4), up(0.82, 0)) + ln2(up(0.8, 0.14), [hip[0] + 0.42, 0.5], [hip[0] + 0.36, hip[1] - 1.4]) + ln2(up(0.8, -0.1), [hip[0] - 0.1, 0.44], [hip[0] - 0.02, hip[1] - 1.6]) + ln2(up(0.7, -0.32), [hip[0] - 0.52, 0.5], [hip[0] - 0.5, hip[1] - 1.5]), fc);
+  }
+  if (garb.mantle) {
+    /* a mantle over the far shoulder: down the back to the hip, and across the chest to the girdle */
+    trunk += P(curve([up(2.54, -0.2), up(2.4, -0.52), up(1.5, -0.62), up(0.5, -0.6), up(0.1, -0.44), up(0.2, -0.2), up(0.9, 0.1), up(1.7, 0.3), up(2.36, 0.36), up(2.54, 0.2)].map(S), true, 0.6), garb.mantle);
+  }
 
   /* the head in profile */
   const hr = (px: number, py: number): Pt => { const r = rot(px, -py, lean + nod); return S([hc[0] + r[0], hc[1] + r[1]]); };

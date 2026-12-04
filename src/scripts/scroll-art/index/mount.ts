@@ -17,6 +17,7 @@ import { phrase, reach } from '../kit';
 import { genie } from './genie';
 import { archive, fileCover, fileOver, fileUnder } from './file';
 import { quad } from './quad';
+import { dropStones, stones } from './stones';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -64,11 +65,14 @@ function start() {
     folder.querySelector('.cover')?.insertAdjacentHTML('afterbegin', fileCover());
   }
   put('ix-quad', quad());
+  const st = put('ix-stones', stones());
+  dropStones(st, 0);
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
   document.addEventListener('iw:bumper', (e) => {
     const { name, p } = (e as CustomEvent).detail as { name: string; p: number };
     if (name === 'curtain') time?.style.setProperty('--k', p.toFixed(3));
     if (name === 'stair') { stairP = p; descend(); }
+    if (name === 'stones') dropStones(st, p);
   });
   document.documentElement.classList.add('ix-on');
 }

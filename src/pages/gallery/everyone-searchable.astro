@@ -284,36 +284,15 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="stones" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stones" role="img" aria-label="A row of figures, eldest to youngest, each holding a stone under the words The Accuser. The stones drop one by one, eldest first, and the line Get known before you get searched remains.">
-          <svg viewBox="0 0 640 560" aria-hidden="true">
-            <g class="acc"><text class="acc-t" x="320" y="118" text-anchor="middle" transform="rotate(-4 320 104)">THE ACCUSER</text><text class="acc-s" x="320" y="152" text-anchor="middle">Revelation 12:10</text></g>
-            <g class="known"><text x="320" y="138" text-anchor="middle">GET KNOWN BEFORE</text><text x="320" y="206" text-anchor="middle">YOU GET SEARCHED.</text></g>
-            <line class="ground" x1="40" y1="392" x2="600" y2="392"/>
-            <g class="fig" style="--i:0"><circle cx="80" cy="250" r="17"/><rect x="60" y="272" width="40" height="118" rx="16"/><line class="arm" x1="94" y1="290" x2="108" y2="238"/></g>
-            <g class="fig" style="--i:1"><circle cx="160" cy="250" r="17"/><rect x="140" y="272" width="40" height="118" rx="16"/><line class="arm" x1="174" y1="290" x2="188" y2="238"/></g>
-            <g class="fig" style="--i:2"><circle cx="240" cy="250" r="17"/><rect x="220" y="272" width="40" height="118" rx="16"/><line class="arm" x1="254" y1="290" x2="268" y2="238"/></g>
-            <g class="fig" style="--i:3"><circle cx="320" cy="250" r="17"/><rect x="300" y="272" width="40" height="118" rx="16"/><line class="arm" x1="334" y1="290" x2="348" y2="238"/></g>
-            <g class="fig" style="--i:4"><circle cx="400" cy="250" r="17"/><rect x="380" y="272" width="40" height="118" rx="16"/><line class="arm" x1="414" y1="290" x2="428" y2="238"/></g>
-            <g class="fig" style="--i:5"><circle cx="480" cy="250" r="17"/><rect x="460" y="272" width="40" height="118" rx="16"/><line class="arm" x1="494" y1="290" x2="508" y2="238"/></g>
-            <g class="fig" style="--i:6"><circle cx="560" cy="250" r="17"/><rect x="540" y="272" width="40" height="118" rx="16"/><line class="arm" x1="574" y1="290" x2="588" y2="238"/></g>
-            <circle class="stone" style="--i:0" cx="110" cy="228" r="10"/>
-            <circle class="stone" style="--i:1" cx="190" cy="228" r="10"/>
-            <circle class="stone" style="--i:2" cx="270" cy="228" r="10"/>
-            <circle class="stone" style="--i:3" cx="350" cy="228" r="10"/>
-            <circle class="stone" style="--i:4" cx="430" cy="228" r="10"/>
-            <circle class="stone" style="--i:5" cx="510" cy="228" r="10"/>
-            <circle class="stone" style="--i:6" cx="590" cy="228" r="10"/>
-            <text class="age" x="80" y="420" text-anchor="middle">eldest</text>
-            <text class="age" x="560" y="420" text-anchor="middle">youngest</text>
-            <path class="dirt" d="M190 454q10 -8 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0"/>
-            <text class="dirt-t" x="320" y="492" text-anchor="middle">written in the dirt</text>
-          </svg>
+        <figure class="exhibit ex-stones" role="img" aria-label="Seven robed men stand in a line under the words The Accuser, eldest to youngest: the eldest bent over a staff with a long white beard and his stone held low, the youngest upright and beardless with his arm raised to throw. In front of them a hand comes out of a wide sleeve and writes in the dust with one finger. As you scroll, each man in turn lets his stone fall, turns and walks off, beginning at the eldest. Seven stones are left lying on the ground, the writing stays in the dirt, and the line Get known before you get searched remains.">
+          <div class="ix-mount" id="ix-stones"></div>
         </figure>
       </div>
       <div class="steps">
         <div class="step is-active" data-step="1"><div class="card"><p>Look at the god being built. An intelligence that knows every sin and forgives none. Scripture has a name for that figure. The accuser.</p></div></div>
         <div class="step" data-step="2"><div class="card"><p>The God of the come-to-Jesus moment does the opposite. &#8220;I will remember their sin no more.&#8221; Mercy as chosen forgetting.</p></div></div>
         <div class="step" data-step="3"><div class="card"><p>In John 8, the accusers walk away one by one, &#8220;beginning at the eldest.&#8221; They had the longest files.</p></div></div>
+        <Bumper big name="stones" height="150vh" rest="92%" />
         <div class="step" data-step="4"><div class="card"><p>So when you're handed &#8220;damned if you use it, damned if you don't,&#8221; walk the third way.</p><p>Get known before you get searched.</p></div></div>
       </div>
     </div>
@@ -805,25 +784,18 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .js .es .scene:not(.at-2) .ex-quad .q-int .qr{fill:transparent;stroke-width:1.4}
 .js .es .scene:not(.at-4) .ex-quad .q-hunt{opacity:0}
 
-/* VIII. stones */
-.es .ex-stones{--ar:1.143;--ex-w:660px}
-.es .ex-stones .acc-t{font-family:var(--display);font-weight:800;font-size:84px;letter-spacing:.03em;fill:var(--stamp)}
-.es .ex-stones .acc-s{font-family:var(--typed);font-size:14px;letter-spacing:.08em;fill:var(--stamp)}
-.es .ex-stones .acc{opacity:.07;transition:opacity 1.2s ease}
-.es .ex-stones .known text{font-family:var(--display);font-weight:800;font-size:60px;letter-spacing:.02em;fill:var(--ink)}
-.es .ex-stones .known{transition:opacity .8s ease .4s}
-.es .ex-stones .fig circle,.es .ex-stones .fig rect{fill:var(--ink)}
-.es .ex-stones .arm{stroke:var(--ink);stroke-width:7;stroke-linecap:round;opacity:0;transition:opacity .3s ease calc(var(--i) * .4s)}
-.es .ex-stones .fig{opacity:.1;transition:opacity .7s ease calc(var(--i) * .4s + .5s)}
-.es .ex-stones .stone{fill:var(--ink-soft);transform:translateY(154px);transition:transform .75s cubic-bezier(.5,0,.85,.35) calc(var(--i) * .4s)}
-.es .ex-stones .ground{stroke:var(--ink);stroke-opacity:.4;stroke-width:1.5}
-.es .ex-stones .age,.es .ex-stones .dirt-t{font-family:var(--typed);font-size:13px;letter-spacing:.06em;fill:var(--ink-soft)}
-.es .ex-stones .dirt{fill:none;stroke:var(--ink-soft);stroke-width:1.6;stroke-linecap:round}
-.js .es .scene:not(.at-2) .ex-stones .acc{opacity:.92}
-.js .es .scene:not(.at-3) .ex-stones .stone{transform:none}
-.js .es .scene:not(.at-3) .ex-stones .arm{opacity:1}
-.js .es .scene:not(.at-3) .ex-stones .fig{opacity:1}
-.js .es .scene.at-3:not(.at-4) .ex-stones .fig{opacity:.22}
+/* VIII. John 8: the men with stones, the hand in the dust */
+.es .ex-stones{--ar:.915;--ex-w:760px}
+.es .ex-stones .acc-t{font-family:var(--display);font-weight:800;font-size:96px;letter-spacing:.03em;fill:var(--stamp)}
+.es .ex-stones .acc-s{font-family:var(--typed);font-size:15px;letter-spacing:.08em;fill:var(--stamp)}
+.es .ex-stones .acc{opacity:.06;transition:opacity 1.2s ease}
+.es .ex-stones .known text{font-family:var(--display);font-weight:800;font-size:72px;letter-spacing:.02em;fill:var(--ink)}
+.es .ex-stones .known{transition:opacity .8s ease .3s}
+.es .ex-stones .age,.es .ex-stones .dirt-t{font-family:var(--typed);font-size:13.5px;letter-spacing:.06em;fill:var(--ink-soft)}
+.es .ex-stones .away{opacity:0}
+.es .ex-stones .stone{transform-box:fill-box;transform-origin:50% 50%}
+.es .ix .fold-p{fill:none;stroke:var(--paper);stroke-width:1.1;stroke-linecap:round;opacity:.75}
+.js .es .scene:not(.at-2) .ex-stones .acc{opacity:.94}
 .js .es .scene:not(.at-4) .ex-stones .known{opacity:0}
 
 /* seven moves */
