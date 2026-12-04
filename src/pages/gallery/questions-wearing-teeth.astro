@@ -1022,47 +1022,6 @@ function ribs(s) {
     ctx.strokeStyle = rgba(mixc([224, 214, 194], [242, 196, 106], seekP), a * (.5 * k + .12)); ctx.stroke();
   }
 }
-function maskShape(x, y, sz, rot, a) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sz, sz);
-  ctx.beginPath(); ctx.moveTo(0, -.66); ctx.bezierCurveTo(.45, -.66, .56, -.2, .5, .1); ctx.bezierCurveTo(.44, .45, .2, .7, 0, .7); ctx.bezierCurveTo(-.2, .7, -.44, .45, -.5, .1); ctx.bezierCurveTo(-.56, -.2, -.45, -.66, 0, -.66); ctx.closePath();
-  ctx.fillStyle = 'rgba(212,198,176,' + (a * .62).toFixed(3) + ')'; ctx.fill();
-  ctx.lineWidth = .035; ctx.strokeStyle = 'rgba(246,236,214,' + (a * .55).toFixed(3) + ')'; ctx.stroke();
-  ctx.fillStyle = 'rgba(6,4,6,' + a.toFixed(3) + ')';
-  ctx.beginPath(); ctx.ellipse(-.19, -.13, .13, .075, -.25, 0, TAU); ctx.ellipse(.19, -.13, .13, .075, .25, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(-.18, .33); ctx.quadraticCurveTo(0, .4, .18, .33); ctx.lineWidth = .05; ctx.strokeStyle = 'rgba(6,4,6,' + a.toFixed(3) + ')'; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0, -.05); ctx.lineTo(-.04, .14); ctx.lineTo(.04, .16); ctx.lineWidth = .03; ctx.stroke();
-  ctx.restore();
-}
-function masksBack(s) {
-  const a = bell(s, 3.98, 4.2, 4.85, 5.1); if (a < .01) return;
-  const st = S.rooms[0], chewP = ap(st.tc, 1), rise = ap(st.ts, 2.4);
-  for (const m of masks) {
-    let al = a * (m.extra ? chewP : 1) * (1 - rise); if (al < .01) continue;
-    const bob = Math.sin(T * .6 + m.ph) * M * .004;
-    maskShape(m.x * W, m.y * H + bob - rise * H * .45 * (.6 + .4 * Math.sin(m.ph)), m.sz, m.rot + rise * Math.sin(m.ph) * .8, al);
-  }
-}
-function masksFront(s) {
-  const a = bell(s, 3.98, 4.2, 4.85, 5.1); if (a < .01) return;
-  const st = S.rooms[0], chewP = ap(st.tc, 1), rise = ap(st.ts, 2.4), gold = ap(st.ts, .5);
-  const L = lampPos(), lr = lampR(s);
-  ctx.globalCompositeOperation = 'lighter';
-  for (const m of masks) {
-    const al = a * (m.extra ? chewP : 1) * (1 - rise); if (al < .02) continue;
-    const x = m.x * W, y = m.y * H + Math.sin(T * .6 + m.ph) * M * .004 - rise * H * .45 * (.6 + .4 * Math.sin(m.ph));
-    const blink = ((T * .7 + m.ph * 3) % 5.5) < .12 ? .1 : 1;
-    const d = Math.hypot(x - L.x, y - L.y), lit = d < lr ? 1 - d / lr : 0;
-    const col = mixc(mixc([255, 66, 40], [255, 120, 60], lit), [255, 206, 110], gold);
-    const c = Math.cos(m.rot), sn = Math.sin(m.rot);
-    for (const ex of [-.19, .19]) {
-      const px = x + (ex * c - (-.13) * sn) * m.sz, py = y + (ex * sn + (-.13) * c) * m.sz;
-      glow(px, py, m.sz * .5, col, al * .55 * (1 + .6 * S.flare + .5 * chewP) * blink);
-      ctx.fillStyle = rgba(mixc([255, 210, 180], [255, 240, 200], gold), al * .9 * blink);
-      ctx.beginPath(); ctx.arc(px, py, Math.max(1, m.sz * .045), 0, TAU); ctx.fill();
-    }
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
 function shadowFront(s) {
   const a = bell(s, 4.85, 5.1, 5.85, 6.1); if (a < .01) return;
   const st = S.rooms[1], chewP = ap(st.tc, .8), seekP = ap(st.ts, 1.2);
@@ -1351,13 +1310,13 @@ function draw() {
   A.caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
   const caveOn = wallA > .02;
-  if (caveOn) { (A.ribs || ribs)(s); A.lintel(s, false); (A.masksBack || masksBack)(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
+  if (caveOn) { (A.ribs || ribs)(s); A.lintel(s, false); A.masksBack(s); lightPools(s); (A.wanderersBack || wanderersBack)(s); if (A.back) A.back(s); }
   if (A.under) A.under(s, dawn, morning);
   figureAll(s, closeF);
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
+    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
   (A.goldSun || goldSun)(s, morning);
