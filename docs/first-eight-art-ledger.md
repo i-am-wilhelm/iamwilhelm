@@ -102,19 +102,19 @@ before. One PR and one preview per page.
 
 ## 7. PHARMAKON (`art/07-pharmakon`)
 
-- [ ] Moon: maria and limb shading. In section I the hairline opens into a psalter gutter ("split down the spine like a psalter").
-- [ ] Fumigation: curl-noise smoke ribbons rising from one censer point, violet to gold on the state the page already tracks, in place of the blurred circles.
-- [ ] Veil: gauze of fine warp and weft threads with slow fold waves that part around the pointer.
-- [ ] Flames: kit flames for her own flame, the torch and the two hearth fires.
-- [ ] Pool: a softened top edge, faint star reflections, each ripple bending the moon track as it passes.
-- [ ] The Fish and the Maiden: Pisces and Virgo either side of the moon, their lines drawn in as that stanza arrives.
-- [ ] The two vials: small glass vials, violet and gold, that tilt when tipped. Drops fall from empty air today.
-- [ ] Medea: a face that resolves in the smoke in section III. High cheekbones, purple stain under the eyes and at the mouth, purple-stained hair, warm and faintly terrifying.
-- [ ] The shed snake skin in the grass, section III.
-- [ ] The ladder of the spine, section IV: vertebrae as rungs, one lighting per line of the litany from instep to collarbone.
-- [ ] Two altars facing each other, section V.
-- [ ] The long stair up, section VI: a stepped silhouette lit from behind by the existing torch glow.
-- [ ] A coin glint in the pool at "like a coin of gold".
+- [x] Moon: maria and limb shading. In section I the hairline opens into a psalter gutter ("split down the spine like a psalter"). (`a008734`)
+- [x] Fumigation: curl-noise smoke ribbons rising from one censer point, violet to gold on the state the page already tracks, in place of the blurred circles. (`3d23556`)
+- [x] Veil: gauze of fine warp and weft threads with slow fold waves that part around the pointer. (`b9c4afb`)
+- [x] Flames: kit flames for her own flame, the torch and the two hearth fires. (`9f00f71`)
+- [x] Pool: a softened top edge, faint star reflections, each ripple bending the moon track as it passes. (`76081a1`)
+- [x] The Fish and the Maiden: Pisces and Virgo either side of the moon, their lines drawn in as that stanza arrives. (`d9ea4d2`)
+- [x] The two vials: small glass vials, violet and gold, that tilt when tipped. Drops fall from empty air today. (`a470bb9`)
+- [x] Medea: a face that resolves in the smoke in section III. High cheekbones, purple stain under the eyes and at the mouth, purple-stained hair, warm and faintly terrifying. (`27eedd1`)
+- [x] The shed snake skin in the grass, section III. (`066062b`)
+- [x] The ladder of the spine, section IV: vertebrae as rungs, one lighting per line of the litany from instep to collarbone. (`22d3fc7`)
+- [x] Two altars facing each other, section V. (`91c2b3f`)
+- [x] The long stair up, section VI: a stepped silhouette lit from behind by the existing torch glow. (`6300ce0`)
+- [x] A coin glint in the pool at "like a coin of gold". (`3e55ebc`)
 
 ## 8. The Dual Thing (`art/08-dual-thing`)
 
