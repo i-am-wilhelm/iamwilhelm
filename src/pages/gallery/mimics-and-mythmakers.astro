@@ -132,6 +132,7 @@ import Bumper from '../../components/scroll/Bumper.astro';
       <h2>The Dive</h2>
     </header>
     <p>Past a thousand meters, the sun is gone for good. Whatever light you see down here, something alive made it.</p>
+    <div class="sea-plate" data-sea="p-angler" style="--ph:46vh" aria-hidden="true" data-twin="A drawing: an anglerfish, a black globe that is mostly mouth, with long needle teeth and a pinhead eye. The rod on her brow ends in a lit bulb, and that lamp shows her brow and her teeth and nothing else. A tap nearby shows the rest of her."></div>
     <p>Researchers at the Monterey Bay Aquarium Research Institute went through seventeen years of deep-sea video, from the surface to almost four kilometers down. Three of every four animals they saw in the open water could make their own light. Their lab calls it almost certainly the most common way living things communicate on this planet.</p>
     <figure class="fig glow" style="--mark:var(--biolum);--track:rgba(127,208,255,.13)">
       <p class="fig-num">76<small>of every 100</small></p>
@@ -139,8 +140,10 @@ import Bumper from '../../components/scroll/Bumper.astro';
       <div class="key" data-twin-skip><span>Can make light</span><span class="off">Can't</span></div>
       <figcaption>Animals seen in the open water off California, surface to 3,900 m. Martini &amp; Haddock, <i>Scientific Reports</i>, 2017.</figcaption>
     </figure>
+    <div class="sea-plate" data-sea="p-comb" style="--ph:48vh" aria-hidden="true" data-twin="A drawing: a comb jelly, a glass egg with two long tentacles trailing behind it. Rows of combs run down its sides, and a wave of every colour runs down each row as the combs beat."></div>
     <p class="lead">Down here, the only light is the light you make.</p>
     <p class="hint" data-twin="Tap the dark: in the midnight zone a tap on the page makes a point of light, the way three in four animals down here do.">Tap the dark</p>
+    <div class="sea-plate" data-sea="p-atolla" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: Atolla, the crown jelly, deep red: a dome set in a groove, a ring of lappets, stiff tentacles held up round the rim and one far longer than the rest trailing below. A faint wheel of blue light turns round its rim. A tap near it sets the wheel running fast and bright, which is its alarm."></div>
     <p class="lead">This is the work. Look around and feel the world around you. Reach deep and create the meaning in yourself. Test it. Dive deeper. Test it. Repeat.</p>
     <figure class="fig dive">
       <svg viewBox="0 0 360 232" role="img" aria-label="Dive profile: down to reach, up to test, deeper, up to test, deeper, up to test with others, then back to the dive">
@@ -166,9 +169,11 @@ import Bumper from '../../components/scroll/Bumper.astro';
       <figcaption>A dive computer would log this as a yo-yo profile: down, up, down again, deeper each time. Divers get warned off it. Meaning makers don't get a choice.</figcaption>
     </figure>
     <p>Then you test the meaning out in the world. With other men. With women. With children. Much of the time, those tests send you right back to the dive. Good. The trip back down is part of the work.</p>
+    <div class="sea-plate" data-sea="p-dragon" style="--ph:34vh" aria-hidden="true" data-twin="A drawing: a dragonfish, long and black, with fangs, a lit barbel hanging from its chin and two rows of small lamps along its belly. Under its eye is a red lamp, and red light goes out ahead of it."></div>
     <p>When the meaning holds and the myth is relatable, people form around it. Friends. Allies. Wives. Children. Tribes.</p>
     <p class="pull">The depth of the meaning is directly tied to the depth of the identity attached to it.</p>
     <p class="lead">Shallow meaning makes a costume. Deep meaning makes a man.</p>
+    <div class="sea-plate" data-sea="p-vamp" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: a vampire squid, dark red, with two fins like ears and a great pale blue eye. Its eight arms are joined by a cloak of web with soft spines down the inside and a lamp at each arm tip, and the cloak opens and closes as it swims."></div>
     <p>Now look at the tribes. In 1990, 3 in 100 American men said they had no close friends. By 2021 it was 15 in 100.</p>
     <figure class="fig" style="--mark:var(--biolum);--track:rgba(127,208,255,.13)">
       <div class="pair">
@@ -643,5 +648,6 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { mirror } from '../../scripts/scroll-art/sea/mirror';
   import { shallows } from '../../scripts/scroll-art/sea/shallows';
   import { twilight } from '../../scripts/scroll-art/sea/twilight';
-  mountSea([cover, mirror, water, shallows, twilight]);
+  import { midnight } from '../../scripts/scroll-art/sea/midnight';
+  mountSea([cover, mirror, water, shallows, twilight, midnight]);
 </script>
