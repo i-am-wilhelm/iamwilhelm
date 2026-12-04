@@ -60,12 +60,14 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     </header>
     <p class="lead">Men are mimics. We learn to be men by mirroring other men, years before we know we're doing it. The walk. The laugh. The way your father set his jaw when he was angry. It lives in you before you can spell it.</p>
     <p>Psychologists showed it with a puzzle box. Show a young chimpanzee and a three-year-old how to get a treat out, and throw in a few pointless moves: slide a bolt for no reason, tap the lid with a stick. Make the box see-through, so anyone can tell those moves do nothing. The chimp skips them. The child copies every single one.</p>
+    <div class="sea-plate" data-sea="p-box" aria-hidden="true" data-twin="A drawing: the clear puzzle box, a bolt lying across a hole in its lid and a door open in its front, the treat in plain sight behind the door. A chimpanzee's arm goes straight in at the door. A child's hand, above, taps the lid with the stick first."></div>
     <p>Scientists call it over-imitation. We are the animal that copies the useless steps too. It's how a culture survives a thousand years. It's also how idiocracy spreads in an afternoon.</p>
     <p>So the stories leaders tell carry real weight. The depth of the myth has to touch equally deep parts of the souls of the men matching it.</p>
     <p class="pull">Look at what we're matching now. Meme pages give us our dopamine. Leaders give us idiocracy, with orders. And people follow.</p>
     <p>The Greeks already told this story. Echo was a mountain nymph cursed so she could never speak first. All she could say were the last few words someone else had just said to her.<SplitText as="span" class="echo" ghosts={['said to her.', 'to her.', 'her.']} /></p>
     <p>She fell for Narcissus, a beautiful boy who could only love the face he found on the surface of a pool. Ancient writers heard <i>narkē</i> (<span class="gk" lang="grc">νάρκη</span>) in his name. Numbness. It's the root of our word <i>narcotic</i>.</p>
     <p>In Ovid's telling, Echo wastes away until only her voice is left. Narcissus wastes away at the edge of the pool. She repeats. He stares. Neither one ever goes in.</p>
+    <div class="sea-plate" data-sea="p-echo" style="--ph:52vh" aria-hidden="true" data-twin="A drawing: Narcissus kneels at the lip of a pool, propped on his arms and hung over the water, a narcissus nodding beside his hands. The water lights his face from below, and the lit patch has the shape of a screen. On the slope behind him Echo sits with her arms round her knees. She is solid only on the side that faces him. Her back thins to contour lines, and past them rings of sound go out."></div>
     <p>Meet the pick-me man. Echo with a phone. He mimics the memes and the energy of a page, then pines after the woman behind it, like the page and the woman are the same thing.</p>
     <p class="pull">Shallow parasociality. Low vibe stories create low vibe men.</p>
   </div>
@@ -361,6 +363,11 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 .mimics p{text-wrap:pretty}
 .mimics i,.mimics em{font-style:italic}
 
+/* plates: room for a drawing between two paragraphs. Folded away on a desk, where the drawing stands in the margin beside its line, unless marked wide. */
+.mimics .sea-plate{display:none;pointer-events:none}
+.mimics .sea-plate.wide{display:block;height:var(--pd,64vh)}
+@media (max-width:1143px){.mimics .sea-plate,.mimics .sea-plate.wide{display:block;height:var(--ph,44vh)}}
+
 /* type */
 .mimics .eyebrow{margin:0;font:600 .7rem/1.5 var(--font-mono);letter-spacing:.13em;text-transform:uppercase;opacity:.82}
 .mimics .lead{font-size:1.3rem;line-height:1.5}
@@ -621,5 +628,6 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { mountSea } from '../../scripts/scroll-art/sea/mount';
   import { water } from '../../scripts/scroll-art/sea/water';
   import { cover } from '../../scripts/scroll-art/sea/cover';
-  mountSea([cover, water]);
+  import { mirror } from '../../scripts/scroll-art/sea/mirror';
+  mountSea([cover, mirror, water]);
 </script>

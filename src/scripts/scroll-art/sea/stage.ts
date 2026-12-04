@@ -76,7 +76,7 @@ export function seen(S: Stage, b: Box | null, pad = 0.15): b is Box { return !!b
  */
 export function spot(S: Stage, plateName: string, lineName: string, side: number, h: number, dy = 0): Box | null {
   const p = anchors.get(plateName);
-  if (p && p.shown && p.h > 40) return { x: p.left, y: p.top - S.sy, w: p.w, h: p.h };
+  if (p && p.shown && p.h > 40) return { x: 0, y: p.top - S.sy, w: S.W, h: p.h };
   const a = anchors.get(lineName);
   if (!a || !a.shown || S.phone) return null;
   const w = Math.min(S.colL - 60, 430);
