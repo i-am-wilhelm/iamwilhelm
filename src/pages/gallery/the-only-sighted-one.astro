@@ -450,6 +450,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawMecone } from '../../scripts/scroll-art/sighted/mecone';
   import { drawFire } from '../../scripts/scroll-art/sighted/fire';
   import { drawValley } from '../../scripts/scroll-art/sighted/valley';
+  import { drawArrow, drawClosing } from '../../scripts/scroll-art/sighted/endings';
 
   type RGB = [number, number, number];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -615,6 +616,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 
     // the bird's day: down in rings, landed, gone at dusk
     drawFlight(S);
+    // the two endings
+    drawClosing(S);
+    drawArrow(S);
   }
 
   // ---------- rail ----------
