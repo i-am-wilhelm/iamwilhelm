@@ -15,6 +15,8 @@ import { street } from './street';
 import { patent } from './patent';
 import './scan';
 import { dust } from './dust';
+import { tab } from './tab';
+import { loop } from './loop';
 
 mountHero();
 host.DRAW.sig = sig;
@@ -22,4 +24,6 @@ host.DRAW.wifi = room;
 host.DRAW.isac = street;
 host.DRAW.token = patent;
 host.DRAW.dust = dust;
+host.DRAW.card = tab;
+host.DRAW.loop = loop;
 host.redraw();
