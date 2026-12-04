@@ -16,6 +16,7 @@ import { stair, STAIR } from './stair';
 import { phrase, reach } from '../kit';
 import { genie } from './genie';
 import { archive, fileCover, fileOver, fileUnder } from './file';
+import { quad } from './quad';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -62,6 +63,7 @@ function start() {
     folder.querySelector('.sheet')?.insertAdjacentHTML('afterend', fileOver());
     folder.querySelector('.cover')?.insertAdjacentHTML('afterbegin', fileCover());
   }
+  put('ix-quad', quad());
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
   document.addEventListener('iw:bumper', (e) => {
     const { name, p } = (e as CustomEvent).detail as { name: string; p: number };

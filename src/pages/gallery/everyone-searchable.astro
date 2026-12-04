@@ -264,19 +264,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="quad" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-quad" role="img" aria-label="A two-by-two chart of self-acceptance against accountability. The Integrated, high on both, come through bruised and whole. The Penitent, the Divided and the Shameless fill the other corners. The Hunted sit off the chart.">
-          <svg viewBox="0 0 640 680" aria-hidden="true">
-            <defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-soft)"/></marker></defs>
-            <line x1="40" y1="562" x2="40" y2="36" marker-end="url(#qa)"/>
-            <line x1="40" y1="562" x2="622" y2="562" marker-end="url(#qa)"/>
-            <text class="ax" x="22" y="300" text-anchor="middle" transform="rotate(-90 22 300)">Accountability to those you affected &#8594;</text>
-            <text class="ax" x="342" y="594" text-anchor="middle">Self-acceptance &#8594;</text>
-            <g class="q q-pen"><rect x="64" y="44" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="84" y="92">THE PENITENT</text><text class="ql" x="84" y="132">Made amends to everyone</text><text class="ql" x="84" y="156">but themselves.</text><text class="qv" x="84" y="258">FORGIVE YOURSELF FIRST</text></g></g>
-            <g class="q q-int"><rect x="348" y="44" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="368" y="92">THE INTEGRATED</text><text class="ql" x="368" y="132">Told their people first.</text><text class="ql" x="368" y="156">The file confirms what</text><text class="ql" x="368" y="180">love already absorbed.</text><text class="qv" x="368" y="258">BRUISED AND WHOLE</text></g></g>
-            <g class="q q-div"><rect x="64" y="300" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="84" y="348">THE DIVIDED</text><text class="ql" x="84" y="388">Avoided the mirror</text><text class="ql" x="84" y="412">and the apology.</text><text class="qv" x="84" y="514">FIRST HIT, HARDEST HIT</text></g></g>
-            <g class="q q-sha"><rect x="348" y="300" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="368" y="348">THE SHAMELESS</text><text class="ql" x="368" y="388">At peace with themselves,</text><text class="ql" x="368" y="412">careless of the harm.</text><text class="qv" x="368" y="514">BARELY DENTED</text></g></g>
-            <g class="q-hunt"><rect x="64" y="616" width="558" height="48" rx="6"/><circle cx="90" cy="640" r="7"/><text x="108" y="645">Off the chart: the Hunted, hiding to survive</text></g>
-          </svg>
+        <figure class="exhibit ex-quad" role="img" aria-label="A two-by-two chart of self-acceptance against accountability, with a person drawn in each quarter. The Integrated, high on both, stands upright before a standing mirror with a plaster on the brow and the whole of them in the glass: bruised and whole. The Penitent kneels with clasped hands, the mirror behind them. The Divided throws an arm across the eyes in front of a mirror cracked in two. The Shameless tilts the chin to a hand mirror with a paper underfoot. The Hunted sit off the chart: a figure with knees drawn up, back against a brick wall.">
+          <div class="ix-mount" id="ix-quad"></div>
         </figure>
       </div>
       <div class="steps">
@@ -800,22 +789,20 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .es .ex-file .eyes{transition:opacity .9s ease}
 .js .es .scene.at-3 .ex-file .eyes{opacity:0}
 
-/* VII. quadrants */
-.es .ex-quad{--ar:.941;--ex-w:640px}
-.es .ex-quad line{stroke:var(--ink-soft);stroke-width:1.4}
+/* VII. who comes through: a person in each quarter, each with their mirror */
+.es .ex-quad{--ar:.936;--ex-w:760px}
+.es .ex-quad .ax-l{stroke:var(--ink-soft);stroke-width:1.4}
 .es .ex-quad .ax{font-family:var(--typed);font-size:13.5px;letter-spacing:.04em;fill:var(--ink-soft)}
-.es .ex-quad .q rect{fill:none;stroke:var(--ink);stroke-width:1.4;transition:fill .6s ease,stroke .6s ease}
-.es .ex-quad .q-int rect{fill:color-mix(in srgb,var(--water) 13%,transparent);stroke:var(--water);stroke-width:2.4}
+.es .ex-quad .qr{fill:none;stroke:var(--ink);stroke-width:1.4;transition:fill .6s ease,stroke-width .6s ease}
+.es .ex-quad .q-int .qr{fill:var(--sheet);stroke-width:3.4}
 .es .ex-quad .qn{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.02em;fill:var(--ink)}
-.es .ex-quad .q-int .qn,.es .ex-quad .q-int .qv{fill:var(--water)}
-.es .ex-quad .ql{font-family:var(--body);font-size:17px;fill:var(--ink)}
+.es .ex-quad .ql{font-family:var(--body);font-size:16.5px;fill:var(--ink)}
 .es .ex-quad .qv{font-family:var(--typed);font-weight:700;font-size:13px;letter-spacing:.1em;fill:var(--stamp)}
 .es .ex-quad .qt,.es .ex-quad .q-hunt{transition:opacity .6s ease}
-.es .ex-quad .q-hunt rect{fill:none;stroke:var(--stamp);stroke-width:1.4;stroke-dasharray:6 6}
-.es .ex-quad .q-hunt circle{fill:var(--stamp)}
-.es .ex-quad .q-hunt text{font-family:var(--typed);font-size:14px;fill:var(--ink)}
-.js .es .scene:not(.at-2) .ex-quad .q-int .qt,.js .es .scene:not(.at-3) .ex-quad :is(.q-pen,.q-div,.q-sha) .qt{opacity:.14}
-.js .es .scene:not(.at-2) .ex-quad .q-int rect{fill:transparent;stroke:var(--ink);stroke-width:1.4}
+.es .ex-quad .hr-box{fill:none;stroke:var(--stamp);stroke-width:1.4;stroke-dasharray:6 6}
+.es .ex-quad .ht{font-family:var(--typed);font-size:14px;fill:var(--ink)}
+.js .es .scene:not(.at-2) .ex-quad .q-int .qt,.js .es .scene:not(.at-3) .ex-quad :is(.q-pen,.q-div,.q-sha) .qt{opacity:.16}
+.js .es .scene:not(.at-2) .ex-quad .q-int .qr{fill:transparent;stroke-width:1.4}
 .js .es .scene:not(.at-4) .ex-quad .q-hunt{opacity:0}
 
 /* VIII. stones */
