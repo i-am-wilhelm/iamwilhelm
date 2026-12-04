@@ -1,0 +1,23 @@
+---
+/**
+ * The scroll kit on an Astro scroll page: the pager (up and down buttons on
+ * a touch screen, the Up and Down keys and their prompt where there is a
+ * keyboard) and the bumper rules and script. Mounted once, at the end of
+ * the body, by Poem.astro and by the Descent page. Markup, rules and script
+ * are in src/lib/scroll-kit.ts, shared with the pages that src/lib/seen.ts
+ * and src/lib/futurist.ts mount as whole documents; a piece's settings are
+ * in src/config/scroll-kit.ts.
+ */
+import { scrollKit } from '../../lib/scroll-kit';
+
+interface Props {
+  /** The piece's slug under /gallery/. Default: read from the address. */
+  slug?: string;
+}
+const slug = Astro.props.slug ?? Astro.url.pathname.replace(/\/$/, '').split('/').pop();
+const kit = scrollKit(slug);
+---
+
+<style is:inline set:html={kit.css}></style>
+<Fragment set:html={kit.html} />
+<script is:inline set:html={kit.js}></script>

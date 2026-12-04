@@ -27,7 +27,11 @@
  *     the page's own line, or left off: SEEN_CRUMB_EXIT and
  *     SEEN_CRUMB_INLINE in src/config/seen.ts), and, after the page's own
  *     colophon, a foot with the trail, the piece's tags and the pieces
- *     filed near it (SEEN_NO_FOOT leaves it off).
+ *     filed near it (SEEN_NO_FOOT leaves it off);
+ *   - the scroll kit (src/lib/scroll-kit.ts): the pager's up and down
+ *     buttons and keys at the end of the body, and the bumpers' rules and
+ *     script, inert on a page with no bumpers (src/config/scroll-kit.ts
+ *     leaves the pager off a machine).
  *
  * Anything the function expects and does not find stops the build, so a
  * changed source file cannot ship half-mounted.
@@ -47,6 +51,7 @@ import {
 import { series as registry } from '../config/series';
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { filedNear, getPieces, type Piece } from './pieces';
+import { mountScrollKit } from './scroll-kit';
 import {
   breadcrumbScript,
   crumbExitHtml,
@@ -615,6 +620,7 @@ export async function seenDocument(slug: string): Promise<string> {
 
   html = liftControls(html, slug);
   html = await mountCrumbs(html, slug, piece);
+  html = mountScrollKit(html, slug);
 
   return html.replace(/^<!DOCTYPE html>\n/i, '');
 }

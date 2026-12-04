@@ -1,0 +1,32 @@
+---
+/**
+ * A bumper: a stretch of scroll with no text, set between two parts of a
+ * scroll page, where the page's art makes its move and the reader is slowed
+ * on the way into a jarring part. Rules and script come with the scroll kit
+ * (src/scroll-kit/bumpers.css, bumpers.js); docs/scrolly-standards.md says
+ * where a new piece puts them.
+ *
+ *   <Bumper />                               small, between two sections
+ *   <Bumper big name="lights-down" />        big, with a rest point
+ *   <Bumper big height="140vh" rest="80%" name="the-stamp" />
+ *
+ * The page's script listens for `iw:bumper` (detail: name, p from 0 to 1,
+ * state) to drive the move.
+ */
+interface Props {
+  /** A big bumper holds a jarring beat: a screen and more of scroll, with a rest point. */
+  big?: boolean;
+  /** Named in the `iw:bumper` event, so the page's art knows which move this is. */
+  name?: string;
+  /** Height (any CSS length). Default: 30vh small (36vh on a phone), 110vh big. */
+  height?: string;
+  /** Where a big bumper's rest point sits, as a share of its height. Default 88%. */
+  rest?: string;
+  /** False leaves the progress thread out (the art already shows the move). */
+  thread?: boolean;
+}
+const { big = false, name, height, rest, thread = true } = Astro.props;
+const style = [height && `--bh:${height}`, rest && `--rest:${rest}`].filter(Boolean).join(';') || undefined;
+---
+
+<div data-bumper={big ? 'big' : ''} data-bumper-name={name} data-bumper-thread={thread ? undefined : 'off'} style={style} aria-hidden="true" data-twin-skip></div>

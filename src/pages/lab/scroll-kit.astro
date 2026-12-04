@@ -1,0 +1,103 @@
+---
+/**
+ * /lab/scroll-kit: the workbench for the scroll kit (src/scroll-kit/), and
+ * the pattern a new scrolly starts from. Five short parts with a small
+ * bumper between two of them and two big bumpers into the loud beats; the
+ * lamp listens for `iw:bumper` and makes its move while the text holds
+ * still. The pager is the same one every scroll page carries: two buttons
+ * in the corner on a phone, the Up and Down keys with a mouse.
+ *
+ * Out of the index and the sitemap, like the rest of /lab/.
+ * docs/scrolly-standards.md is the written half of this page.
+ */
+import Bumper from '../../components/scroll/Bumper.astro';
+import ScrollKit from '../../components/scroll/ScrollKit.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Lab · Scroll kit</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="kitlab">
+    <div class="lamp" aria-hidden="true"><i></i></div>
+    <main>
+      <header>
+        <p class="k">Lab · Scroll kit</p>
+        <h1>Buttons, keys and bumpers</h1>
+        <p>On a phone, the two buttons in the corner walk this page a part at a time. With a keyboard, the Up and Down keys do the same.</p>
+      </header>
+
+      <section>
+        <p class="k">Part one</p>
+        <h2>A quiet part</h2>
+        <p>Two quiet parts sit next to each other with a small bumper between them: about a third of a screen with no text, where the art gets room to move.</p>
+      </section>
+
+      <Bumper name="drift" />
+
+      <section>
+        <p class="k">Part two</p>
+        <h2>Another quiet part</h2>
+        <p>The next part is loud: the lamp goes out. A big bumper stands in front of it, so the reader is slowed on the way in and the change happens under the thumb.</p>
+      </section>
+
+      <Bumper big name="lights-down" />
+
+      <section>
+        <p class="k">Part three</p>
+        <h2>Lights down</h2>
+        <p>The lamp went out across the bumper above, a screen and a little more of scroll with the text held still. A scroll that ends near the bumper's rest point settles on it; the buttons and keys land there too.</p>
+      </section>
+
+      <Bumper big name="lights-up" height="130vh" rest="80%" />
+
+      <section>
+        <p class="k">Part four</p>
+        <h2>Lights up</h2>
+        <p>And back, across a longer bumper with its rest point set earlier.</p>
+      </section>
+
+      <footer>
+        <p class="k">End</p>
+        <p>The rules are in <code>docs/scrolly-standards.md</code>.</p>
+      </footer>
+    </main>
+    <ScrollKit slug="lab-scroll-kit" />
+    <script is:inline>
+      /* The page's own art: one lamp, driven by the bumpers by name. */
+      (function () {
+        var lamp = document.querySelector('.lamp');
+        var lit = 1, drift = 0;
+        document.addEventListener('iw:bumper', function (e) {
+          var d = e.detail;
+          if (d.name === 'drift') drift = d.p;
+          if (d.name === 'lights-down') lit = 1 - d.p;
+          if (d.name === 'lights-up') lit = d.p;
+          lamp.style.setProperty('--lit', lit.toFixed(3));
+          lamp.style.setProperty('--drift', drift.toFixed(3));
+          document.body.style.setProperty('--lit', lit.toFixed(3));
+        });
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html,body.kitlab{margin:0;overflow-x:clip}
+  body.kitlab{--lit:1;background:color-mix(in srgb,#f4eee2 calc(var(--lit)*100%),#12100e);color:color-mix(in srgb,#1d1b18 calc(var(--lit)*100%),#f4eee2);font:1.0625rem/1.6 Georgia,'Times New Roman',serif;--bumper-ink:#c9a45c}
+  .kitlab main{max-width:38rem;margin:0 auto;padding:0 1.25rem}
+  .kitlab header,.kitlab section,.kitlab footer{min-height:72vh;display:flex;flex-direction:column;justify-content:center;gap:.6rem;padding-block:10vh}
+  .kitlab h1,.kitlab h2{font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+  .kitlab h1{font-size:clamp(2.2rem,7vw,3.6rem)}
+  .kitlab h2{font-size:clamp(1.6rem,4.6vw,2.2rem)}
+  .kitlab p{margin:0;max-width:56ch}
+  .kitlab .k{font:600 .7rem/1.3 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+  .kitlab code{font:600 .85em ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
+  .kitlab .lamp{position:fixed;top:14vh;right:max(8vw,24px);width:clamp(64px,14vw,120px);aspect-ratio:1;pointer-events:none;transform:translateY(calc(var(--drift,0)*22vh))}
+  .kitlab .lamp i{position:absolute;inset:0;border-radius:50%;border:3px solid #c9a45c;background:color-mix(in srgb,#c9a45c calc(var(--lit,1)*100%),transparent);box-shadow:0 0 calc(var(--lit,1)*60px) calc(var(--lit,1)*18px) rgba(201,164,92,.55)}
+</style>

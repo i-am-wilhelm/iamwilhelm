@@ -25,7 +25,10 @@
  *     the Gallery, set in a line of the page's own masthead (`back`);
  *   - the shared foot (ScrollFoot). The document comes back in two halves,
  *     split where the foot goes, and the page file renders the component
- *     between them; FOOT_CSS dresses it for each page.
+ *     between them; FOOT_CSS dresses it for each page;
+ *   - the scroll kit (src/lib/scroll-kit.ts): the pager's up and down
+ *     buttons and keys at the end of the body, and the bumpers' rules and
+ *     script, inert on a page with no bumpers.
  *
  * No wrapper element is added around the page.
  * Anything the function expects and does not find stops the build, so a
@@ -47,6 +50,7 @@ import { series as registry } from '../config/series';
 import { FEEDS, SITE_NAME, SITE_URL } from '../config/site';
 import { getPiece } from './pieces';
 import { breadcrumbScript, pieceTrail } from './crumbs';
+import { mountScrollKit } from './scroll-kit';
 
 const LATIN =
   'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
@@ -551,6 +555,7 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
 
   const [footWhat, footAfter] = FOOT_AFTER[slug];
   html = swap(html, footAfter, `${footAfter}${FOOT_MARK}`, footWhat, slug);
+  html = mountScrollKit(html, slug);
   const halves = html.replace(/^<!DOCTYPE html>\n/i, '').split(FOOT_MARK);
   return [halves[0], halves[1]];
 }

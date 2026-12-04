@@ -569,7 +569,12 @@ const s = series[piece.series];
      set them itself: its body face and smoothing, the fixed full-bleed .stage
      (here .stage is the search results area), and the centred main and
      flex sections of a poem column. */
-  body.es{overflow-x:visible;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+  body.es{overflow-x:clip;-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+  /* The stamp on the file swells past the right edge of a phone before it
+     lands, which made the phone lay the page out wider than itself (the top
+     bar and everything else pinned to the screen ran off the right). The
+     root clips sideways overflow; `clip` leaves the pinned exhibits sticking. */
+  html:has(> body.es){overflow-x:clip}
   .es main{position:static;z-index:auto;max-width:none;margin:0;padding:0}
   .es section{min-height:0;display:block;flex-direction:row;justify-content:normal;gap:normal;padding-block:0}
   .es .stage{width:auto;height:auto;z-index:auto;touch-action:auto}
