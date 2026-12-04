@@ -564,6 +564,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 <script>
   import { nave } from '../../scripts/scroll-art/pharmakon/nave';
   import { drawMoon } from '../../scripts/scroll-art/pharmakon/moon';
+  import { drawSmoke } from '../../scripts/scroll-art/pharmakon/smoke';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -782,16 +783,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 
     // fumigation
     const scol = mix(VENOM, GOLD, cur.gold > 0.05 ? cur.gold / Math.max(0.001, cur.gold + cur.venom) : 0);
-    for (const s of smoke) {
-      s.x += s.vx * dt * sm + Math.sin(t / 4000 + s.ph) * 0.00003 * dt * sm; s.y += s.vy * dt * sm;
-      if (s.y < -0.25) { s.y = 1.1; s.x = Math.random(); }
-      if (s.x < -0.2) s.x = 1.2;
-      if (s.x > 1.2) s.x = -0.2;
-      const r = s.r * Math.min(W, H) * (1 + 0.15 * Math.sin(t / 2600 + s.ph) * sm);
-      const g = ctx.createRadialGradient(s.x * W, s.y * H, 0, s.x * W, s.y * H, r);
-      g.addColorStop(0, rgb(scol, 0.075 * cur.smoke)); g.addColorStop(1, rgb(scol, 0));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, r, 0, 6.28); ctx.fill();
-    }
+    drawSmoke(K);
 
     // Her own flame, tended where he is not watching.
     flame(W * 0.16, H * 0.46, 5, GOLD, t, cur.own);
