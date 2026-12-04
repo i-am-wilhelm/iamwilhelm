@@ -563,6 +563,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 
 <script>
   import { nave } from '../../scripts/scroll-art/pharmakon/nave';
+  import { drawMoon } from '../../scripts/scroll-art/pharmakon/moon';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -746,6 +747,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     disc.addColorStop(1, rgb(mix(mcol, [240, 200, 150], 0.35), Math.min(1, cur.moon) * da));
     ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(mx, my, R, 0, 6.28); ctx.fill();
     ctx.fillStyle = rgb([7, 5, 14], 0.55 * da); ctx.fillRect(mx - 0.6, my - R, 1.2, R * 2); // the spine of the psalter
+    drawMoon(K);
 
     // The pool: the same heat the vials dissolve in.
     const py = poolY();
