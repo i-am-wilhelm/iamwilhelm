@@ -15,6 +15,7 @@ import { curtain, stage } from './time';
 import { stair, STAIR } from './stair';
 import { phrase, reach } from '../kit';
 import { genie } from './genie';
+import { archive, fileCover, fileOver, fileUnder } from './file';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -54,6 +55,13 @@ function start() {
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
   descend();
   put('ix-genie', genie());
+  put('ix-archive', archive());
+  const folder = $('.es .ex-file .folder');
+  if (folder) {
+    folder.insertAdjacentHTML('afterbegin', fileUnder());
+    folder.querySelector('.sheet')?.insertAdjacentHTML('afterend', fileOver());
+    folder.querySelector('.cover')?.insertAdjacentHTML('afterbegin', fileCover());
+  }
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
   document.addEventListener('iw:bumper', (e) => {
     const { name, p } = (e as CustomEvent).detail as { name: string; p: number };

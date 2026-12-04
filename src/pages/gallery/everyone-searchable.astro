@@ -230,7 +230,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="file" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-file" role="img" aria-label="An illustrated Stasi file on Vera Wollenberger. The informant code-named Donald turns out to be her husband. Then one file becomes a wall of files, one of them yours, stamped public.">
+        <figure class="exhibit ex-file" role="img" aria-label="An illustrated Stasi file on Vera Wollenberger, drawn as the object: a board folder with a string tie wound between two buttons, stamped Sealed, then opened on a typed sheet with a photograph clipped to it, a black bar across the man's eyes. The informant code-named Donald turns out to be her husband, and the bar comes off. Behind the folder two racks of files run down an aisle to a far wall. Then the folder goes back onto its shelf, the whole archive stands in full ink, one spine is tagged You, and the stamp across all of it says Public.">
+          <div class="ix-mount ix-arch" id="ix-archive" aria-hidden="true"></div>
           <div class="folder">
             <span class="tab">MfS &#183; Akte</span>
             <div class="sheet">
@@ -243,7 +244,6 @@ const s = series[piece.series];
             <div class="cover" aria-hidden="true"><span>Sealed</span></div>
             <p class="file-note">Illustration based on reporting about her file</p>
           </div>
-          <div class="wall" aria-hidden="true"></div>
           <div class="wall-stamp" aria-hidden="true"><span>Public</span></div>
         </figure>
       </div>
@@ -423,16 +423,7 @@ const s = series[piece.series];
 
   /* the crowd of a hundred is drawn by src/scripts/scroll-art/index/genie.ts */
 
-  function buildWall() {
-    var wall = document.querySelector('.wall');
-    if (!wall) return;
-    for (var i = 0; i < 48; i++) {
-      var f = document.createElement('span');
-      f.className = i === 27 ? 'wf you' : 'wf';
-      f.innerHTML = i === 27 ? '<i></i><b>You</b>' : '<i></i>';
-      wall.appendChild(f);
-    }
-  }
+  /* the archive is drawn by src/scripts/scroll-art/index/file.ts */
 
   function typeQuery(scene) {
     var el = scene.querySelector('.typed');
@@ -447,7 +438,6 @@ const s = series[piece.series];
     }, 90);
   }
 
-  buildWall();
 
   function activate(step) {
     var scene = step.closest('.scene');
@@ -783,20 +773,32 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .es .cover span{font-family:var(--display);font-weight:800;font-size:12cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-7deg)}
 .js .es .scene:not(.at-2) .ex-file .cover{transform:none;opacity:1}
 .es .file-note{position:absolute;left:0;right:0;bottom:-6.5cqw;text-align:center;font-size:2.5cqw;letter-spacing:.06em;color:var(--ink-soft)}
-.es .wall,.es .wall-stamp{display:none}
-.js .es .wall{position:absolute;inset:3% 1% 5%;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:3.4cqw 2.2cqw;padding-top:1.4cqw;transition:opacity .8s ease,transform .8s ease}
-.es .wf{position:relative;background:var(--folder);border-radius:.6cqw;display:grid;place-content:center;justify-items:center;gap:1cqw;transition:background-color .6s ease}
-.es .wf::before{content:"";position:absolute;top:-1.3cqw;left:12%;width:42%;height:1.6cqw;background:inherit;border-radius:.6cqw .6cqw 0 0}
-.es .wf i{display:block;width:6cqw;height:1.2cqw;background:var(--redact);opacity:.75}
-.es .wf b{font-size:2.3cqw;letter-spacing:.1em;text-transform:uppercase;color:var(--paper)}
-.es .wf.you{background:var(--ink)}
+.es .wall-stamp{display:none}
 .js .es .wall-stamp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
-.es .wall-stamp span{font-family:var(--display);font-weight:800;font-size:17cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:1cqw solid var(--stamp);padding:0 4cqw;transform:rotate(-9deg);background:color-mix(in srgb,var(--paper) 55%,transparent)}
-.js .es .scene:not(.at-4) .ex-file .wall{opacity:0;transform:scale(1.08)}
-.js .es .scene.at-4 .ex-file .folder{opacity:0;transform:scale(.5)}
+.es .wall-stamp span{font-family:var(--display);font-weight:800;font-size:17cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:1cqw solid var(--stamp);padding:0 4cqw;transform:rotate(-9deg);background:color-mix(in srgb,var(--paper) 62%,transparent)}
 .js .es .scene:not(.at-5) .ex-file .wall-stamp{opacity:0;transform:scale(1.25)}
-.js .es .scene:not(.at-5) .ex-file .wf.you{background:var(--folder)}
-.js .es .scene:not(.at-5) .ex-file .wf.you b{color:var(--ink)}
+.js .es .scene.at-4 .ex-file .folder{opacity:0;transform:scale(.06)}
+/* the file as an object, and the archive behind it */
+.ix-on .es .ex-file{--ar:.9;--ex-w:740px}
+.ix-on .es .folder{inset:8% 9% 10%;transform-origin:92% 62%}
+.ix-on .es .file-note{bottom:-10.5cqw;z-index:2}
+.es .ix-arch{inset:-2% -4%;opacity:.42;transition:opacity .9s ease}
+.js .es .scene.at-4 .ex-file .ix-arch{opacity:1}
+.es .ex-file .spine-you{fill:var(--folder);stroke:var(--ink);stroke-width:1.1;transition:fill .6s ease}
+.js .es .scene.at-5 .ex-file .spine-you{fill:var(--stamp)}
+.es .ex-file .you-tag{transition:opacity .6s ease}
+.js .es .scene:not(.at-4) .ex-file .you-tag{opacity:0}
+.es .ix-file-under{position:absolute;inset:-4.4% -4.7% -5%;width:auto;height:auto}
+.es .folder>.ix-file-under{width:109.4%;height:109.4%}
+.es .ix-file-over,.es .ix-file-cover{position:absolute;inset:0;pointer-events:none}
+.ix-on .es .sheet{box-shadow:none;z-index:1}
+.es .ix-file-over{z-index:2}
+.ix-on .es .stamp-sm{z-index:3}
+.ix-on .es .cover{inset:-1.4% -1.7%;z-index:4;box-shadow:1cqw 1.2cqw 0 color-mix(in srgb,var(--ink) 22%,transparent)}
+.ix-on .es .cover span{position:relative}
+.ix-on .es .folder .tab{z-index:0;top:-8.6cqw;border:1px solid var(--ink);border-bottom:0}
+.es .ex-file .eyes{transition:opacity .9s ease}
+.js .es .scene.at-3 .ex-file .eyes{opacity:0}
 
 /* VII. quadrants */
 .es .ex-quad{--ar:.941;--ex-w:640px}
