@@ -566,6 +566,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawMoon } from '../../scripts/scroll-art/pharmakon/moon';
   import { drawSmoke } from '../../scripts/scroll-art/pharmakon/smoke';
   import { drawVeil } from '../../scripts/scroll-art/pharmakon/veil';
+  import { fire } from '../../scripts/scroll-art/pharmakon/fires';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -689,14 +690,6 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   veilCtl.addEventListener('click', () => { placeHand(hand); tipVial(); });
   vialCtl.addEventListener('click', tipVial);
 
-  function flame(x: number, y: number, size: number, col: RGB, t: number, a: number) {
-    if (a <= 0.01) return;
-    const f = reduce ? 1 : 1 + 0.18 * Math.sin(t / 97) * Math.sin(t / 151) + 0.08 * Math.sin(t / 43);
-    const g = ctx.createRadialGradient(x, y, 0, x, y, size * 3.2 * f);
-    g.addColorStop(0, rgb(col, 0.85 * a)); g.addColorStop(0.2, rgb(col, 0.4 * a)); g.addColorStop(1, rgb(col, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, size * 3.2 * f, 0, 6.28); ctx.fill();
-    ctx.fillStyle = rgb(mix(col, [255, 255, 255], 0.55), a); ctx.beginPath(); ctx.arc(x, y - size * 0.3, size * 0.55 * f, 0, 6.28); ctx.fill();
-  }
 
   // One loop, one handle: a frame is booked in place of any already booked, never beside it.
   let running = true, raf = 0;
@@ -787,14 +780,14 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     drawSmoke(K);
 
     // Her own flame, tended where he is not watching.
-    flame(W * 0.16, H * 0.46, 5, GOLD, t, cur.own);
+    fire(K, W * 0.16, H * 0.46, 5, GOLD, cur.own, 1);
 
     // The second torch behind you, throwing light past the shoulder onto the path ahead.
     if (cur.torch > 0.01) {
       const tg = ctx.createRadialGradient(-W * 0.05, H * 1.02, 0, -W * 0.05, H * 1.02, W * 1.1);
       tg.addColorStop(0, rgb(EMBER, 0.42 * cur.torch)); tg.addColorStop(0.35, rgb(GOLD, 0.12 * cur.torch)); tg.addColorStop(1, rgb(GOLD, 0));
       ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
-      flame(-W * 0.02 + 14, H * 1.0 - 14, 7, EMBER, t, cur.torch);
+      fire(K, -W * 0.02 + 14, H * 1.0 - 14, 7, EMBER, cur.torch, 2);
     }
 
     // The hearth, built wide: two fires that move apart to make room.
@@ -803,8 +796,8 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       hg.addColorStop(0, rgb(EMBER, 0.45 * cur.hearth)); hg.addColorStop(0.5, rgb(GOLD, 0.1 * cur.hearth)); hg.addColorStop(1, rgb(GOLD, 0));
       ctx.fillStyle = hg; ctx.fillRect(0, 0, W, H);
       const sep = W * (0.05 + 0.22 * cur.hearth);
-      flame(W / 2 - sep, H * 0.9, 7, GOLD, t, cur.hearth);
-      flame(W / 2 + sep, H * 0.9, 7, mix(GOLD, VENOM, 0.35), t + 2000, cur.hearth);
+      fire(K, W / 2 - sep, H * 0.9, 7, GOLD, cur.hearth, 3);
+      fire(K, W / 2 + sep, H * 0.9, 7, mix(GOLD, VENOM, 0.35), cur.hearth, 4);
     }
 
     // The veil: gauze over the nave, thinnest around the hand that lifts it.
