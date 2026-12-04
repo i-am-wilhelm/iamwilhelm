@@ -567,6 +567,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawSmoke } from '../../scripts/scroll-art/pharmakon/smoke';
   import { drawVeil } from '../../scripts/scroll-art/pharmakon/veil';
   import { fire } from '../../scripts/scroll-art/pharmakon/fires';
+  import { drawPool } from '../../scripts/scroll-art/pharmakon/pool';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -749,13 +750,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     const pg = ctx.createLinearGradient(0, py, 0, H);
     pg.addColorStop(0, rgb(mix([10, 7, 22], VENOM, 0.18 * cur.venom), 0.9)); pg.addColorStop(1, rgb([2, 1, 6], 1));
     ctx.fillStyle = pg; ctx.fillRect(0, py, W, H - py);
-    // moonlight on the pool
-    for (let i = 0; i < 26; i++) {
-      const yy = py + 6 + i * ((H - py) / 26);
-      const wob = Math.sin(t / 900 + i * 0.8) * 10 * sm, wid = R * (0.5 + i * 0.06) * (0.7 + 0.3 * Math.sin(t / 700 + i) * sm);
-      ctx.fillStyle = rgb(mcol, (0.11 - i * 0.0035) * cur.moon * cur.pool);
-      ctx.fillRect(mx + wob - wid / 2, yy, wid, 1.5);
-    }
+    drawPool(K, stars, drops, t);
 
     // Drops: a vial tipped, a ring on the water, venom or antidote.
     if (!reduce && cur.drops > 0.5 && t - lastDrop > 1500 + Math.random() * 800) {
