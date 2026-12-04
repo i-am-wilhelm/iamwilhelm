@@ -151,10 +151,10 @@ function shoal(S: Stage) {
 
 type Pose = { beta: number[]; len: number[]; curl: number[]; tip: number; amp: number; k: number; uni: number; mantle: number; band: number; flat: number };
 const idx = [0, 1, 2, 3, 4, 5, 6, 7];
-const LION: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.66), len: idx.map((i) => 0.92 + 0.14 * hash(i)), curl: idx.map((i) => (i - 3.5) * 0.07), tip: 0.2, amp: 0.1, k: 1.2, uni: 0, mantle: 0, band: 1, flat: 0 };
+const LION: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.6), len: idx.map((i) => 0.95 + 0.16 * hash(i)), curl: idx.map((i) => -(i - 3.5) * 0.1), tip: 0.2, amp: 0.1, k: 1.2, uni: 0, mantle: 0, band: 1, flat: 0 };
 const SNAKE: Pose = { beta: idx.map((i) => (i === 0 ? 0.06 : i === 7 ? Math.PI - 0.06 : Math.PI / 2 + (i - 3.5) * 0.2)), len: idx.map((i) => (i === 0 || i === 7 ? 1.3 : 0.13)), curl: idx.map(() => 0), tip: 0, amp: 0.5, k: 1.6, uni: 0, mantle: Math.PI / 2, band: 1.25, flat: 0 };
-const SOLE: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.16), len: idx.map((i) => 0.95 - Math.abs(i - 3.5) * 0.045), curl: idx.map((i) => -(i - 3.5) * 0.2), tip: 0, amp: 0.09, k: 1.1, uni: 1, mantle: 0, band: 0.55, flat: 1 };
-const SELF: Pose = { beta: idx.map((i) => Math.PI / 2 + (i - 3.5) * 0.4), len: idx.map((i) => 0.78 + 0.3 * hash(i * 3)), curl: idx.map((i) => (i - 3.5) * 0.42), tip: 2.6, amp: 0.2, k: 0.8, uni: 0, mantle: -Math.PI / 2 - 0.5, band: 0.7, flat: 0 };
+const SOLE: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.2), len: idx.map((i) => 1.05 - Math.abs(i - 3.5) * 0.05), curl: idx.map((i) => -(i - 3.5) * 0.36), tip: 0, amp: 0.09, k: 1.1, uni: 1, mantle: 0, band: 0.34, flat: 1 };
+const SELF: Pose = { beta: idx.map((i) => Math.PI / 2 + (i - 3.5) * 0.4), len: idx.map((i) => 0.78 + 0.3 * hash(i * 3)), curl: idx.map((i) => (i - 3.5) * 0.42), tip: 2.6, amp: 0.2, k: 0.8, uni: 0, mantle: -Math.PI / 2 - 0.5, band: 0.92, flat: 0 };
 const POSES = [LION, SNAKE, SOLE, SELF];
 
 function blend(q: number): Pose {
@@ -202,14 +202,16 @@ function octopus(S: Stage, x: number, y: number, u: number, q: number, a: number
   /* the sand it works over, with the mouth of its burrow */
   if (sand) {
     const sa = clamp01(wSn + wSo + wSelf);
-    const sy = u * lerp(0.42, 0.95, wSelf);
+    const sy = u * lerp(0.28, 0.95, wSelf);
     c.fillStyle = lin(c, 0, sy - u * 0.1, 0, sy + u * 0.7, [[0, col('206,196,150', 0.5 * sa)], [1, col('206,196,150', 0)]]);
     c.beginPath(); c.ellipse(0, sy + u * 0.3, u * 2.0, u * 0.42, 0, 0, TAU); c.fill();
     c.strokeStyle = col('240,232,196', 0.34 * sa); c.lineWidth = 1;
     for (let i = 0; i < 7; i++) { const yy = sy + u * (0.12 + i * 0.07), w = u * (1.6 - i * 0.14); c.beginPath(); c.moveTo(-w, yy); c.quadraticCurveTo(0, yy - u * 0.05 + Math.sin(i * 2.3) * 5, w, yy + Math.sin(i) * 4); c.stroke(); }
-    if (wSn > 0.01) { c.fillStyle = col('6,30,40', 0.6 * wSn); c.beginPath(); c.ellipse(0, u * 0.44, u * 0.3, u * 0.07, 0, 0, TAU); c.fill(); }
+    if (wSn > 0.01) { c.fillStyle = col('6,30,40', 0.7 * wSn); c.beginPath(); c.ellipse(0, u * 0.3, u * 0.34, u * 0.09, 0, 0, TAU); c.fill(); c.strokeStyle = col('240,232,196', 0.6 * wSn); c.lineWidth = 1.5; c.beginPath(); c.ellipse(0, u * 0.3, u * 0.38, u * 0.11, 0, 0.1, Math.PI - 0.1); c.stroke(); }
   }
 
+  /* as a flatfish it lies low: the whole animal is pressed flat */
+  c.scale(1, lerp(1, 0.62, P.flat));
   /* the eight arms: where each runs, then its bands */
   const N = 22, glide = P.flat * Math.sin(t * 1.6) * 0.03;
   const arms = idx.map((i) => {
@@ -244,15 +246,20 @@ function octopus(S: Stage, x: number, y: number, u: number, q: number, a: number
   };
   /* as a flatfish the arms lie in one skin */
   if (wSo > 0.02) {
-    const hullPts: Pt[] = arms[0].concat(arms[7].slice().reverse());
-    c.fillStyle = col('150,104,70', 0.7 * wSo); c.fill(curve(hullPts, true, 0.1));
+    /* the mantle is the fish's snout: one outline from its tip round the outer arms and back */
+    const hullPts: Pt[] = ([[u * 0.8, 0], [u * 0.42, -u * 0.27]] as Pt[]).concat(arms[0].slice(3), arms[7].slice(3).reverse(), [[u * 0.42, u * 0.27]]);
+    const skin = curve(hullPts, true, 0.1);
+    c.fillStyle = col('4,26,36', 0.5 * wSo); c.save(); c.translate(0, 4); c.fill(skin); c.restore();
+    c.fillStyle = col('164,116,78', 0.95 * wSo); c.fill(skin); c.strokeStyle = col(CREAM, 0.8 * wSo); c.lineWidth = 1.2; c.stroke(skin);
   }
   for (const i of [1, 3, 5, 6]) drawArm(i);
 
   /* the mantle: a soft sac, banded, breathing */
   const br = 1 + Math.sin(t * 1.7) * 0.035, mx = Math.cos(P.mantle), my = Math.sin(P.mantle);
   c.save(); c.translate(mx * u * 0.36, my * u * 0.36); c.rotate(P.mantle);
-  const mw = u * 0.3, mh = u * lerp(0.2, 0.13, P.flat) * br;
+  /* down the burrow the mantle is out of sight */
+  c.scale(1 - 0.85 * wSn, 1 - 0.5 * wSn);
+  const mw = u * 0.3, mh = u * lerp(0.2, 0.16, P.flat) * br;
   const sac = curve([[-mw * 0.9, 0], [-mw * 0.5, -mh * 0.9], [mw * 0.3, -mh], [mw * 1.05, -mh * 0.5], [mw * 1.25, 0], [mw * 1.05, mh * 0.5], [mw * 0.3, mh], [-mw * 0.5, mh * 0.9]]);
   c.fillStyle = col('4,26,36', 0.6); c.save(); c.translate(0, 2); c.fill(sac); c.restore();
   c.fillStyle = lin(c, 0, -mh, 0, mh, [[0, `rgb(${BROWN.split(',').map((v) => Math.min(255, +v + 70)).join(',')})`], [1, `rgb(${BROWN})`]]); c.fill(sac);
