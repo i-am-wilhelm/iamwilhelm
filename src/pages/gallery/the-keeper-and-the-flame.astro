@@ -431,6 +431,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawBeam } from '../../scripts/scroll-art/keeper/beam';
   import { drawFlame } from '../../scripts/scroll-art/keeper/flame';
   import { drawSun, drawSunPath, toSun } from '../../scripts/scroll-art/keeper/dawn';
+  import { drawLens } from '../../scripts/scroll-art/keeper/lens';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -663,6 +664,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(L.x, L.y - 3, fr * 3, 0, 6.28); ctx.fill();
     drawFlame(K);
     drawGlazing(K);
+    drawLens(K);
 
     // Morning: the sun where the beam used to be.
     if (d > 0.01) {
