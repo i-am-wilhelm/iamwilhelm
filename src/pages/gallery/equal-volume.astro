@@ -388,6 +388,7 @@ body.ev section{min-height:0;display:block;gap:normal;padding-block:18vh 10vh}
 </style>
 
 <script>
+import { drawClay, drawRim, handBuilt } from '../../scripts/scroll-art/volume/vessel';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -615,15 +616,15 @@ function drawThreads() {
 }
 
 function drawVessel() {
-  const {w, h, cx, cy, y0} = vesselGeom();
-  const pts = bowl(cx, y0, w, h), N = pts.length - 1;
+  const G = vesselGeom(), {w, h, cx, cy, y0} = G;
+  const pts = handBuilt(bowl(cx, y0, w, h), w), N = pts.length - 1;
   const inner = pts.map(([x, y]) => [lerp(x, cx, .14), lerp(y, y0 + h * .3, .14)]);
   const sc = S.scatter, clay = [168, 103, 74], clayDk = [96, 58, 42];
   ctx.save();
   if (sc < .999) {
     ctx.globalAlpha = (1 - sc) * S.va * S.fa;
+    drawClay(ctx, pts, G);
     ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
-    ctx.fillStyle = rgb(clayDk, .78); ctx.fill();
     ctx.save(); ctx.clip();
     const ly = y0 + (1 - S.level) * h + Math.sin(S.t * 9) * 2 * S.ripple;
     const lg = ctx.createLinearGradient(0, ly, 0, y0 + h), warm = S.gold;
@@ -633,8 +634,7 @@ function drawVessel() {
     ctx.strokeStyle = 'rgba(240,232,210,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx - w / 2, ly); ctx.lineTo(cx + w / 2, ly); ctx.stroke();
     if (S.ripple > .01) { ctx.strokeStyle = `rgba(255,236,180,${.5 * S.ripple})`; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(cx, ly, w * .12 * k * (1.4 - S.ripple), 3 * k * (1.4 - S.ripple), 0, 0, Math.PI * 2); ctx.stroke(); } }
     ctx.restore();
-    ctx.strokeStyle = rgb(clay, .9); ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(cx, y0, w / 2, w * .07, 0, 0, Math.PI * 2); ctx.strokeStyle = rgb(clay, .8); ctx.stroke();
+    drawRim(ctx, pts, G);
     for (let k = 1; k < 6; k++) {
       const i = Math.round(k / 6 * N), [x, y] = pts[i], [ix, iy] = inner[i];
       const mid = [lerp(x, ix, .5) + (k % 2 ? 3 : -3), lerp(y, iy, .5)];
