@@ -13,6 +13,7 @@ import { sig } from './sig';
 import { room } from './room';
 import { street } from './street';
 import { patent } from './patent';
+import './scan';
 
 mountHero();
 host.DRAW.sig = sig;

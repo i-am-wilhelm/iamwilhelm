@@ -168,14 +168,20 @@ export function put(c: Ctx, p: Path2D, fill: string | null, strokeCol: string | 
 
 /* ---------- tone ---------- */
 export type Tone = (x: number, y: number) => number;
-/** The shade on a round form lit from the upper left: 0 in the light, 1 in the dark. */
+/**
+ * The shade on a round form lit from the upper left: 0 in the light, 1 in
+ * the dark. On the dark levels the ink is pale, so the marks go where the
+ * light falls instead, as on a white-line block.
+ */
 export function ball(cx: number, cy: number, r: number, lo = 0, hi = 1): Tone {
-  return (x, y) => clamp01(lo + (hi - lo) * (0.5 + ((x - cx) * 0.62 + (y - cy) * 0.74) / (r * 1.7)));
+  const n = night();
+  return (x, y) => { const v = lo + (hi - lo) * (0.5 + ((x - cx) * 0.62 + (y - cy) * 0.74) / (r * 1.7)); return clamp01(n ? lo + hi - v : v); };
 }
 /** Shade running from one point (0) to another (1). */
 export function ramp(x0: number, y0: number, x1: number, y1: number, lo = 0, hi = 1): Tone {
   const dx = x1 - x0, dy = y1 - y0, d = dx * dx + dy * dy || 1;
-  return (x, y) => lerp(lo, hi, clamp01(((x - x0) * dx + (y - y0) * dy) / d));
+  const n = night();
+  return (x, y) => { const v = clamp01(((x - x0) * dx + (y - y0) * dy) / d); return lerp(lo, hi, n ? 1 - v : v); };
 }
 type Hatch = { ang?: number; gap?: number; w?: number; a?: number; key?: Key; tone?: Tone; bow?: number; col?: string };
 /**

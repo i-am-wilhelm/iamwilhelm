@@ -5,7 +5,7 @@
  * drop from that. Under the twelve million, a field of heads to the
  * horizon.
  */
-import { C, DISP, L, TAU, ball, box, hash, hatch, layer, lerp, lw, put, still, stipple, tx } from './pen';
+import { C, DISP, L, TAU, ball, box, hash, hatch, layer, lerp, lw, mix, night, put, still, stipple, tx } from './pen';
 import type { Ctx, Scene } from './pen';
 import { CAST, figure, joints } from './people';
 import type { Pose } from './people';
@@ -56,14 +56,15 @@ function queue(c: Ctx) {
 
 /** Heads to the horizon: each row smaller, closer and paler than the one in front. */
 function field(c: Ctx) {
+  const dk = night();
   for (let j = 13; j >= 0; j--) {
-    const z = 1 / (1 + j * 0.42), y = 878 + 112 * z + 6, r = 17 * z, n = Math.ceil(940 / (r * 2.5)), a = 0.25 + 0.75 * z;
+    const z = 1 / (1 + j * 0.42), y = 868 + 92 * z, r = 17 * z, n = Math.ceil(940 / (r * 2.5)), a = 0.25 + 0.75 * z;
     for (let i = 0; i < n; i++) {
       const x = 30 + ((i + 0.5 * (j % 2) + hash(j * 31 + i) * 0.3) * 940) / n, yy = y + (hash(j * 7 + i * 3) - 0.5) * r * 0.5, tone = hash(j * 13 + i * 5);
       c.globalAlpha = a;
-      c.beginPath(); c.ellipse(x, yy + r * 1.9, r * 1.45, r * 0.9, 0, Math.PI, 0); c.fillStyle = C(tone > 0.5 ? 'ink' : 'sheet'); c.fill(); c.strokeStyle = C('ink'); c.lineWidth = lw(c, 1.2 * z + 0.4); c.stroke();
-      c.beginPath(); c.arc(x, yy, r, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.stroke();
-      if (r > 3) { c.beginPath(); c.arc(x, yy - r * 0.12, r, Math.PI * (1.02 - 0.2 * tone), Math.PI * (1.98 + 0.2 * tone)); c.lineTo(x, yy - r * (0.2 + 0.5 * hash(i + j))); c.closePath(); c.fillStyle = C('ink', 0.5 + 0.5 * hash(i * 9 + j)); c.fill(); }
+      c.beginPath(); c.ellipse(x, yy + r * 1.9, r * 1.45, r * 0.9, 0, Math.PI, 0); c.fillStyle = mix('sheet', 'ink', dk ? 0.12 + 0.3 * tone : tone > 0.5 ? 0.8 : 0.1); c.fill(); c.strokeStyle = C('ink'); c.lineWidth = lw(c, 1.2 * z + 0.4); c.stroke();
+      c.beginPath(); c.arc(x, yy, r, 0, TAU); c.fillStyle = dk ? mix('sheet', 'ink', 0.8) : C('sheet'); c.fill(); c.stroke();
+      if (r > 3) { c.beginPath(); c.arc(x, yy - r * 0.12, r, Math.PI * (1.02 - 0.2 * tone), Math.PI * (1.98 + 0.2 * tone)); c.lineTo(x, yy - r * (0.2 + 0.5 * hash(i + j))); c.closePath(); c.fillStyle = dk ? C('bg', 0.75 + 0.25 * hash(i * 9 + j)) : C('ink', 0.5 + 0.5 * hash(i * 9 + j)); c.fill(); }
     }
   }
   c.globalAlpha = 1;
@@ -74,7 +75,7 @@ function reading(c: Ctx) {
   /* the iris as it is, a ring */
   c.beginPath(); c.arc(794, 150, 84, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.strokeStyle = C('ink'); c.lineWidth = 2.6; c.stroke();
   fibres(c, 794, 150, 0, 84, true);
-  c.beginPath(); c.arc(794, 150, 26, 0, TAU); c.fillStyle = C('ink'); c.fill();
+  c.beginPath(); c.arc(794, 150, 26, 0, TAU); c.fillStyle = night() ? C('bg') : C('ink'); c.fill(); c.stroke();
   /* unrolled: the same fibres laid flat */
   c.fillStyle = C('sheet'); c.fillRect(x, 262, w, 56); fibres(c, x, 262, w, 56, false); c.strokeStyle = C('ink'); c.lineWidth = 2; c.strokeRect(x, 262, w, 56);
   /* and read off as a code */
