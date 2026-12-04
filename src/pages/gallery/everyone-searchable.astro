@@ -26,6 +26,7 @@ import SeriesMark from '../../components/scroll/SeriesMark.astro';
 import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 import { series } from '../../config/series';
 import { SITE_URL } from '../../config/site';
 import { getPiece } from '../../lib/pieces';
@@ -158,7 +159,7 @@ const s = series[piece.series];
   <div class="scene" data-scene="time" data-step="0">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-time" role="img" aria-label="A timeline under a sheer curtain: Ashley Madison's breach in 2015, Microsoft's patent for a chatbot of a specific person in 2020, the I-XRAY glasses in 2024, Texas suing TV makers in 2025, Meta's Name Tag plan in 2026, and next, the index.">
+        <figure class="exhibit ex-time" role="img" aria-label="A black curtain on a rod, stamped Private. As you scroll it turns out to be sheer, and the machinery stands behind it: a server rack with its door open and records on the floor, a patent pinned over a console with a face on its screen, a pair of camera glasses on a shop-window head, a television with an eye in it, a camera on a bracket with a name tag hanging from it, and a small cabinet of index drawers in red. Under them the timeline: Ashley Madison's breach in 2015, Microsoft's patent for a chatbot of a specific person in 2020, the I-XRAY glasses in 2024, Texas suing TV makers in 2025, Meta's Name Tag plan in 2026, and next, the index. At 2024 the stage becomes a street seen through the glasses: six passers-by, a red box on each face, and on each box a tag with a name and an address.">
           <ol class="tl">
             <li data-i="1"><span class="yr">2015</span><span class="ev">Ashley Madison breach exposes 32 million accounts</span></li>
             <li data-i="2"><span class="yr">2020</span><span class="ev">Microsoft is granted a patent for a chatbot of a specific person</span></li>
@@ -172,6 +173,7 @@ const s = series[piece.series];
       </div>
       <div class="steps">
         <div class="step" data-step="1"><div class="card"><p>We thought digital privacy was a blackout curtain. It was sheer the whole time. The data is already archived, and the machinery is already here.</p></div></div>
+        <Bumper big name="curtain" height="95vh" />
         <div class="step" data-step="2"><div class="card"><span class="yr">2015</span><p>Ashley Madison is breached and 32 million accounts spill. Five years later the extortion emails are still landing.</p></div></div>
         <div class="step" data-step="3"><div class="card"><span class="yr">2020</span><p>Microsoft is granted a patent for building a chatbot of a specific person out of their posts, messages, voice and photos. Living or dead.</p></div></div>
         <div class="step" data-step="4"><div class="card"><span class="yr">2024</span><p>Two Harvard students wire Meta's camera glasses to a face-search engine and an AI, then pull strangers' names and addresses off the street in real time.</p></div></div>
@@ -698,20 +700,44 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .js .es .scene:not(.at-3) .ex-net .hop{opacity:0;transition-delay:0s}
 @media (max-width:899px){.es .ex-net .t{font-size:22px}.es .ex-net .t.lab-sc{font-size:27px}.es .ex-net .t.sm{font-size:13px}.js .es .scene.at-3 .ex-net .lab-cut{font-size:22px}.es .ex-net .lab-cut{font-size:11px}}
 
-/* III. timeline */
-.es .ex-time{--ar:.88;--ex-w:600px}
-.es .tl{list-style:none;margin:0;padding:3cqw 4cqw;position:absolute;inset:0;display:grid;grid-template-rows:repeat(6,1fr)}
-.es .tl li{display:grid;grid-template-columns:20cqw minmax(0,1fr);align-items:center;gap:4cqw;border-top:1px solid var(--rule);position:relative;transition:opacity .5s ease}
-.es .tl li::after{content:"";position:absolute;left:21.6cqw;top:50%;width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
-.es .tl .yr{font-family:var(--display);font-weight:800;font-size:9cqw;line-height:1}
-.es .tl .ev{font-size:3.9cqw;line-height:1.25}
+/* III. the curtain, the machinery behind it, the street through the glasses, the timeline under them */
+.es .ex-time{--ar:.9;--ex-w:760px;--k:0}
+.es .ix-stage{position:absolute;left:0;right:0;top:1%;height:52%}
+.es .tl{list-style:none;margin:0;padding:0 2cqw;position:absolute;inset:55.5% 0 0;display:grid;grid-template-rows:repeat(6,1fr)}
+.es .tl li{display:grid;grid-template-columns:15cqw minmax(0,1fr);align-items:center;gap:5cqw;border-top:1px solid var(--rule);position:relative;transition:opacity .5s ease}
+.es .tl li::after{content:"";position:absolute;left:17.5cqw;top:50%;width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.es .tl .yr{font-family:var(--display);font-weight:800;font-size:6.4cqw;line-height:1}
+.es .tl .ev{font-size:3.2cqw;line-height:1.22}
 .es .tl-next .yr,.es .tl-next .ev{color:var(--stamp)}
 .es .tl-next::after{background:var(--stamp)!important}
-.es .curtain{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;opacity:.22;background:repeating-linear-gradient(90deg,var(--redact) 0 5cqw,color-mix(in srgb,var(--redact) 84%,var(--paper)) 5cqw 10cqw);transition:opacity 1.8s ease}
-.es .curtain span{font-family:var(--display);font-weight:800;font-size:13cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-8deg)}
-.js .es .scene:not(.at-1) .ex-time .curtain{opacity:.95}
-.js .es .ex-time li{opacity:.28}
+.js .es .ex-time li{opacity:.3}
 .js .es .scene.at-2 .ex-time li[data-i="1"],.js .es .scene.at-3 .ex-time li[data-i="2"],.js .es .scene.at-4 .ex-time li[data-i="3"],.js .es .scene.at-5 .ex-time li[data-i="4"],.js .es .scene.at-5 .ex-time li[data-i="5"],.js .es .scene.at-6 .ex-time li[data-i="6"]{opacity:1}
+.es .ex-time .lamp{fill:var(--ink);transition:fill .5s ease}
+.es .ex-time .t.yr{font-size:12px;letter-spacing:.14em;fill:var(--ink-soft)}
+.es .ex-time .t.yr.tr{fill:var(--stamp);font-weight:700}
+.es .ex-time .ixc{fill:var(--paper);stroke:var(--stamp);stroke-width:2}
+.es .ex-time .ixd{fill:var(--sheet);stroke:var(--stamp);stroke-width:1.3}
+.es .ex-time .ixl{fill:none;stroke:var(--stamp);stroke-width:1}
+.es .ex-time .gveil{fill:var(--paper);opacity:.86}
+.es .ex-time .gframe{fill:none;stroke:var(--ink);stroke-width:13;stroke-linejoin:round;stroke-linecap:round}
+.es .ex-time .t.tg{font-size:8px;letter-spacing:.06em;fill:var(--stamp);font-weight:700}
+.es .ex-time .mach,.es .ex-time .machinery,.es .ex-time .glasses{transition:opacity .8s ease}
+.es .ex-time .hud{transition:opacity .6s ease .8s}
+.es .ex-time .glasses{opacity:0}
+.js .es .scene.at-4:not(.at-5) .ex-time .glasses{opacity:1}
+.js .es .scene.at-4:not(.at-5) .ex-time .machinery{opacity:0}
+.js .es .scene:not(.at-4) .ex-time .hud{opacity:0;transition-delay:0s}
+.js .es .scene.at-2 .ex-time .mach{opacity:.26}
+.js .es .scene.at-2 .ex-time .mach.m-1,.js .es .scene.at-3 .ex-time .mach.m-2,.js .es .scene.at-4 .ex-time .mach.m-3,.js .es .scene.at-5 .ex-time .mach:is(.m-4,.m-5),.js .es .scene.at-6 .ex-time .mach.m-6{opacity:1}
+.js .es .scene.at-2 .ex-time .m-1 .lamp,.js .es .scene.at-3 .ex-time .m-2 .lamp,.js .es .scene.at-4 .ex-time .m-3 .lamp,.js .es .scene.at-5 .ex-time :is(.m-4,.m-5) .lamp{fill:var(--stamp)}
+.es .curtain{position:absolute;inset:-2.5% -2.5% -2%;pointer-events:none;display:grid;place-items:center}
+.es .curtain .ix-curtain{position:absolute;inset:0;width:100%;height:100%}
+.es .curtain .cb{fill:var(--redact);opacity:calc(1 - var(--k) * .95)}
+.es .curtain .cl{fill:none;stroke:var(--paper);stroke-width:1.3;opacity:.6}
+.es .curtain .lite{opacity:calc(1 - var(--k))}
+.es .curtain .dark{opacity:calc(var(--k) * .34)}
+.es .curtain span{position:relative;font-family:var(--display);font-weight:800;font-size:13cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-8deg);opacity:calc(1 - var(--k) * .86)}
+html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(90deg,var(--redact) 0 5cqw,color-mix(in srgb,var(--redact) 84%,var(--paper)) 5cqw 10cqw)}
 
 /* IV. stairs */
 .es .ex-stairs{--ar:1.143;--ex-w:660px}
@@ -888,6 +914,10 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .es .ix .rl{fill:none;stroke:var(--stamp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .es .ix .i.cut{stroke:var(--paper);stroke-width:1.1}
 .es .ix .nl{stroke:none}
+.es .ix .lm{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.es .ix .e-i{stroke:var(--ink)}.es .ix .e-p{stroke:var(--paper)}
+.es .ix .s-i{stroke:var(--ink)}.es .ix .s-sk,.es .ix .s-sh{stroke:var(--sheet)}.es .ix .s-pp{stroke:var(--paper)}.es .ix .s-fd{stroke:var(--folder)}.es .ix .s-r{stroke:var(--stamp)}
+.es .ix .s-g1{stroke:url(#ix-g1)}.es .ix .s-g2{stroke:url(#ix-g2)}.es .ix .s-g3{stroke:url(#ix-g3)}.es .ix .s-gf{stroke:url(#ix-gf)}.es .ix .s-gi{stroke:url(#ix-gi)}.es .ix .s-gr{stroke:url(#ix-gr)}
 .es .ix .ty{stroke-width:1;opacity:.5}
 .es .ix .t{font-family:var(--typed);font-size:13px;fill:var(--ink)}
 .es .ix .tr{fill:var(--stamp)}

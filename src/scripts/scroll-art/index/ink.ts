@@ -48,6 +48,17 @@ export function limb(x1: number, y1: number, r1: number, x2: number, y2: number,
   return `M${n(x1 + nx * r1)} ${n(y1 + ny * r1)}L${n(x2 + nx * r2)} ${n(y2 + ny * r2)}A${n(r2)} ${n(r2)} 0 0 1 ${n(x2 - nx * r2)} ${n(y2 - ny * r2)}L${n(x1 - nx * r1)} ${n(y1 - ny * r1)}A${n(r1)} ${n(r1)} 0 0 1 ${n(x1 + nx * r1)} ${n(y1 + ny * r1)}Z`;
 }
 
+/**
+ * A jointed limb as two round strokes, thick then thin, so the joint shows no
+ * seam: first its outline, then its own ink or hatch laid inside it.
+ */
+export function joint(a: Pt, b: Pt, c: Pt, w1: number, w2: number, cls: string) {
+  const d1 = `M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`, d2 = `M${n(b[0])} ${n(b[1])}L${n(c[0])} ${n(c[1])}`;
+  const edge = cls === 'i' ? 'lm e-p' : 'lm e-i', gap = cls === 'i' ? 1.6 : 2.4;
+  const st = (d: string, w: number, k: string) => `<path class="${k}" d="${d}" style="stroke-width:${n(w)}"/>`;
+  return st(d1, w1 + gap, edge) + st(d2, w2 + gap, edge) + st(d1, w1, 'lm s-' + cls) + st(d2, w2, 'lm s-' + cls);
+}
+
 /** An svg root in this page's ink. */
 export function svg(w: number, h: number, inner: string, cls = '', extra = '') {
   return `<svg class="ix ${cls}" viewBox="0 0 ${w} ${h}" aria-hidden="true" ${extra}>${inner}</svg>`;
@@ -150,13 +161,15 @@ export function person(x: number, y: number, h: number, dir: 1 | -1, pose: Pose 
     const shoe = garb.bare
       ? P(curve([[a[0] - dir * 0.16 * u, a[1] - 0.05 * u], [t[0], t[1] - 0.12 * u], [t[0] + dir * 0.05 * u, t[1] + 0.07 * u], [hh[0], hh[1] + 0.07 * u], [hh[0] - dir * 0.02 * u, a[1]]], true, 0.7), skin)
       : P(`M${n(a[0] - dir * 0.2 * u)} ${n(a[1] - 0.12 * u)}L${n(a[0] + dir * 0.22 * u)} ${n(a[1] - 0.1 * u)}Q${n(t[0])} ${n(t[1] - 0.2 * u)} ${n(t[0] + dir * 0.06 * u)} ${n(t[1] + 0.08 * u)}L${n(hh[0])} ${n(hh[1] + 0.08 * u)}Z`, 'i');
-    return P(limbS(hip, 0.4, kn, 0.3) + limbS(kn, 0.3, an, 0.17), cls) + shoe;
+    return joint(S(hip), S(kn), S([an[0], an[1] + 0.06]), 0.74 * u, 0.46 * u, cls) + shoe;
   };
   const drawArm = (A: { sh: Pt; el: Pt; ha: Pt; fa: number }, cls: string, sleeve = true) => {
     const hd: Pt = [A.ha[0] + Math.sin(A.fa) * 0.2, A.ha[1] - Math.cos(A.fa) * 0.2];
     const p = S(hd);
-    const hand = E(p[0], p[1], 0.21 * u, 0.15 * u, skin, `transform="rotate(${n((Math.atan2(-Math.cos(A.fa), dir * Math.sin(A.fa)) * 180) / Math.PI)} ${n(p[0])} ${n(p[1])})"`);
-    return hand + P(limbS(A.sh, 0.3, A.el, 0.23) + limbS(A.el, 0.23, A.ha, sleeve ? 0.17 : 0.13), cls);
+    const deg = (Math.atan2(-Math.cos(A.fa), dir * Math.sin(A.fa)) * 180) / Math.PI;
+    const hand = G(E(0.04 * u, 0, 0.2 * u, 0.13 * u, skin) + E(-0.02 * u, -0.1 * u * dir, 0.1 * u, 0.05 * u, skin), '', `transform="translate(${n(p[0])} ${n(p[1])}) rotate(${n(deg)})"`);
+    void sleeve;
+    return hand + joint(S(A.sh), S(A.el), S(A.ha), 0.54 * u, 0.4 * u, cls.split(' ')[0]);
   };
 
   /* the trunk and the garment as one closed shape, back side then front side */
@@ -189,7 +202,7 @@ export function person(x: number, y: number, h: number, dir: 1 | -1, pose: Pose 
     beard = P(curve([[0.38, 0.17], [0.46, 0.3], [0.36, 0.5 + b * 0.5], [0.16, 0.6 + b], [-0.06, 0.52 + b * 0.5], [-0.3, 0.3], [-0.3, 0.02], [-0.06, 0.26], [0.2, 0.22]].map((p) => hr(p[0], p[1])), true, 0.8), garb.beardCls ?? 'i');
   }
 
-  const g = drawArm(A2, top) + drawLeg(L2, legs) + drawLeg(L1, legs) + trunk + nk + head + hair + beard + drawArm(A1, top + ' cut');
+  const g = drawArm(A2, top) + drawLeg(L2, legs) + drawLeg(L1, legs) + trunk + nk + head + hair + beard + drawArm(A1, top);
   const tip = (A: { ha: Pt; fa: number }): Pt => S([A.ha[0] + Math.sin(A.fa) * 0.3, A.ha[1] - Math.cos(A.fa) * 0.3]);
   return { g, hand1: tip(A1), hand2: tip(A2), head: S(hc), neck: S(neck), hip: S(hip), u, foot1: S([hip[0] + L1.an[0], 0]), foot2: S([hip[0] + L2.an[0], 0]) };
 }
@@ -199,14 +212,14 @@ export function personFront(x: number, y: number, h: number, o: { top?: string; 
   const u = h / 7.6, s = o.sway ?? 0, top = o.top ?? 'i', legs = o.legs ?? 'i';
   const X = (v: number) => x + v * u, Y = (v: number) => y - v * u;
   const hipY = 3.85, shY = 6.25;
-  const legL = P(limb(X(-0.3), Y(hipY), 0.38 * u, X(-0.3 - s * 0.1), Y(2.0 + s * 0.12), 0.28 * u) + limb(X(-0.3 - s * 0.1), Y(2.0 + s * 0.12), 0.28 * u, X(-0.28), Y(0.3 + Math.max(0, s) * 0.3), 0.17 * u), legs)
+  const legL = joint([X(-0.3), Y(hipY)], [X(-0.3 - s * 0.1), Y(2.0 + s * 0.12)], [X(-0.28), Y(0.36 + Math.max(0, s) * 0.3)], 0.7 * u, 0.46 * u, legs)
     + E(X(-0.3), Y(0.12 + Math.max(0, s) * 0.3), 0.26 * u, 0.16 * u, 'i');
-  const legR = P(limb(X(0.3), Y(hipY), 0.38 * u, X(0.3 + s * 0.1), Y(2.0 - s * 0.12), 0.28 * u) + limb(X(0.3 + s * 0.1), Y(2.0 - s * 0.12), 0.28 * u, X(0.28), Y(0.3 + Math.max(0, -s) * 0.3), 0.17 * u), legs)
+  const legR = joint([X(0.3), Y(hipY)], [X(0.3 + s * 0.1), Y(2.0 - s * 0.12)], [X(0.28), Y(0.36 + Math.max(0, -s) * 0.3)], 0.7 * u, 0.46 * u, legs)
     + E(X(0.3), Y(0.12 + Math.max(0, -s) * 0.3), 0.26 * u, 0.16 * u, 'i');
   const hemY = o.kind === 'dress' ? 1.7 : o.kind === 'jacket' ? 3.5 : 2.5, hemW = o.kind === 'dress' ? 1.0 : 0.72;
   const trunk = P(curve([[X(-0.2), Y(6.5)], [X(-0.86), Y(shY)], [X(-0.74), Y(5.0)], [X(-0.6), Y(4.2)], [X(-hemW), Y(hemY)], [X(hemW), Y(hemY)], [X(0.6), Y(4.2)], [X(0.74), Y(5.0)], [X(0.86), Y(shY)], [X(0.2), Y(6.5)]], true, 0.7), top);
-  const armL = P(limb(X(-0.84), Y(shY - 0.1), 0.27 * u, X(-1.0 - s * 0.08), Y(4.95), 0.22 * u) + limb(X(-1.0 - s * 0.08), Y(4.95), 0.22 * u, X(-0.98 + s * 0.12), Y(3.85), 0.16 * u), top + ' cut') + E(X(-0.98 + s * 0.12), Y(3.62), 0.16 * u, 0.2 * u, 'sk');
-  const armR = P(limb(X(0.84), Y(shY - 0.1), 0.27 * u, X(1.0 - s * 0.08), Y(4.95), 0.22 * u) + limb(X(1.0 - s * 0.08), Y(4.95), 0.22 * u, X(0.98 + s * 0.12), Y(3.85), 0.16 * u), top + ' cut') + E(X(0.98 + s * 0.12), Y(3.62), 0.16 * u, 0.2 * u, 'sk');
+  const armL = joint([X(-0.84), Y(shY - 0.16)], [X(-1.0 - s * 0.08), Y(4.95)], [X(-0.98 + s * 0.12), Y(3.9)], 0.5 * u, 0.38 * u, top) + E(X(-0.98 + s * 0.12), Y(3.62), 0.16 * u, 0.2 * u, 'sk');
+  const armR = joint([X(0.84), Y(shY - 0.16)], [X(1.0 - s * 0.08), Y(4.95)], [X(0.98 + s * 0.12), Y(3.9)], 0.5 * u, 0.38 * u, top) + E(X(0.98 + s * 0.12), Y(3.62), 0.16 * u, 0.2 * u, 'sk');
   const bag = o.bag ? R(X(0.86), Y(3.6), 0.7 * u, 0.9 * u, 'sh', 'rx="2"') + P(`M${n(X(0.95))} ${n(Y(3.6))}Q${n(X(1.2))} ${n(Y(4.1))} ${n(X(1.45))} ${n(Y(3.6))}`, 'ln') : '';
   const neck = R(X(-0.17), Y(6.75), 0.34 * u, 0.4 * u, 'sk');
   const head = E(X(0), Y(7.08), 0.4 * u, 0.5 * u, 'sk');

@@ -11,7 +11,9 @@ import { mountDefs } from './ink';
 import { hero } from './hero';
 import { thing } from './search';
 import { net, NET_BOX } from './net';
+import { curtain, stage } from './time';
 
+const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
 
 function start() {
@@ -24,6 +26,16 @@ function start() {
   document.querySelectorAll('.es .ex-search .results li').forEach((li, i) => li.insertAdjacentHTML('afterbegin', thing(i)));
   const nt = put('net', net());
   nt?.setAttribute('viewBox', NET_BOX); nt?.classList.add('ix');
+  const time = $('.es .ex-time');
+  if (time) {
+    time.insertAdjacentHTML('afterbegin', `<div class="ix-stage">${stage()}</div>`);
+    time.querySelector('.curtain')?.insertAdjacentHTML('afterbegin', curtain());
+  }
+  /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
+  document.addEventListener('iw:bumper', (e) => {
+    const { name, p } = (e as CustomEvent).detail as { name: string; p: number };
+    if (name === 'curtain') time?.style.setProperty('--k', p.toFixed(3));
+  });
   document.documentElement.classList.add('ix-on');
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
