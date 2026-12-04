@@ -6,7 +6,7 @@
  * gauge at the edge of the page.
  */
 import { TAU, clamp01, hash, lerp, rpos, seg } from '../kit';
-import { rgba } from './scene';
+import { layer, rgba } from './scene';
 import type { Scene } from './scene';
 
 /** The organ's outline in a box one unit wide, centred, its long lobe to the viewer's left. */
@@ -33,14 +33,31 @@ export function liverAt(S: Scene): { x: number; y: number; w: number } {
   return { x: S.fx - S.u * lerp(0.14, 0.5, m), y: S.fy - S.u * lerp(1.5, 1.6, m), w: S.u * 0.5 * (1 + 2.3 * m) };
 }
 
+/** The organ changes only as the page is scrolled, so it is painted when its state has moved a step and kept until the next. */
 export function drawLiver(S: Scene) {
+  const P = S.P, there = 1 - seg(P.end, 0.3, 0.8);
+  if (there <= 0.01) return;
+  const { x, y, w } = liverAt(S), r = w * 0.62 + S.u * 0.3;
+  const m = clamp01(P.mirror);
+  const key = `${Math.round(clamp01(P.ember) * 120)}|${Math.round(there * 20)}|${Math.round(m * 60)}`;
+  layer(S, 'liver', key, paint, [x - r, y - r, r * 2, r * 2]);
+  /* the Timaeus: polished and bright, with small images playing across it */
+  if (m > 0.02) {
+    const { c } = S;
+    c.save(); c.globalAlpha = there * (S.tight ? 0.5 : 1);
+    c.translate(x, y); c.scale(rpos(w), rpos(w)); c.rotate(-0.12);
+    organ(c); c.clip(); images(S, m);
+    c.restore();
+  }
+}
+
+function paint(S: Scene) {
   const { c } = S, P = S.P;
   const there = 1 - seg(P.end, 0.3, 0.8);
-  if (there <= 0.01) return;
   const { x, y, w } = liverAt(S);
   const full = clamp01(P.ember), eaten = 1 - full;
   const m = clamp01(P.mirror);
-  const beat = S.held ? 1 : 0.92 + 0.08 * Math.sin(S.t * 1.1);
+  const beat = 1;
   c.save();
   /* on a phone it lies under the text, so it never comes up past half strength */
   c.globalAlpha = there * (S.tight ? 0.5 : 1);
@@ -75,8 +92,6 @@ export function drawLiver(S: Scene) {
   c.beginPath(); c.moveTo(0.1, -0.31); c.quadraticCurveTo(0.02, -0.1, 0.1, 0.12); c.stroke();
   c.strokeStyle = rgba(255, 236, 214, (0.35 + 0.5 * m) * full); c.lineWidth = 0.03 + 0.02 * m;
   c.beginPath(); c.moveTo(-0.4, -0.12); c.quadraticCurveTo(-0.3, -0.3, -0.04, -0.27); c.stroke();
-  /* the Timaeus: polished and bright, with small images playing across it */
-  if (m > 0.02) images(S, m);
   c.restore();
 
   /* the gall bladder, under the edge of the right lobe, while that edge is still there */

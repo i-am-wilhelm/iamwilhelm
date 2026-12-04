@@ -98,6 +98,32 @@ export function makeScene(c: CanvasRenderingContext2D, W: number, H: number, P: 
   };
 }
 
+/**
+ * A part of the picture that only changes when the reader scrolls is
+ * painted once into its own canvas and laid down from there until its
+ * key changes. If no second canvas can be had, it is painted directly.
+ */
+const layers = new Map<string, { cv: HTMLCanvasElement; key: string }>();
+export function layer(S: Scene, name: string, key: string, paint: (s: Scene) => void, box?: [number, number, number, number]) {
+  const dpr = S.c.getTransform().a || 1;
+  /* a part that keeps to one corner of the picture gets a canvas only as large as its box */
+  const bx = box ? Math.floor(box[0]) : 0, by = box ? Math.floor(box[1]) : 0, bw = box ? Math.ceil(box[2]) : S.W, bh = box ? Math.ceil(box[3]) : S.H;
+  if (!(bw >= 1 && bh >= 1 && bw < 8192 && bh < 8192)) return;
+  const w = Math.round(bw * dpr), h = Math.round(bh * dpr);
+  let L = layers.get(name);
+  if (!L) { L = { cv: document.createElement('canvas'), key: '' }; layers.set(name, L); }
+  const full = `${w}x${h}@${bx},${by}:${key}`;
+  if (L.key !== full) {
+    L.cv.width = w; L.cv.height = h;
+    const c2 = L.cv.getContext('2d');
+    if (!c2) { paint(S); return; }
+    c2.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
+    paint({ ...S, c: c2 });
+    L.key = full;
+  }
+  S.c.drawImage(L.cv, bx, by, bw, bh);
+}
+
 /** The massif as a closed path, for filling and for clipping. */
 export function cliffPath(S: Scene) {
   const { c, H, W } = S;

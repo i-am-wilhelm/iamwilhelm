@@ -10,6 +10,18 @@ import { valleyFloor } from './fire';
 import { rgba, ridgeY } from './scene';
 import type { Scene } from './scene';
 
+/** One soft round of warmth, painted once and stamped for every hearth. */
+function glow(): HTMLCanvasElement | null {
+  return memo('sighted-hearth-glow', () => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96;
+    const g2 = cv.getContext('2d'); if (!g2) return null;
+    const g = g2.createRadialGradient(48, 48, 0, 48, 48, 48);
+    g.addColorStop(0, 'rgba(255,170,84,1)'); g.addColorStop(0.35, 'rgba(255,130,60,0.36)'); g.addColorStop(1, 'rgba(255,120,50,0)');
+    g2.fillStyle = g; g2.fillRect(0, 0, 96, 96);
+    return cv;
+  });
+}
+
 type Hearth = { x: number; y: number; s: number; k: number };
 
 function hearths(S: Scene): Hearth[] {
@@ -29,6 +41,7 @@ export function drawValley(S: Scene) {
   const { c, u } = S, h = clamp01(S.P.hearths);
   if (h <= 0.005) return;
   const list = hearths(S), b = clamp01(S.P.blur), lit = h * list.length;
+  const sprite = glow();
   c.save();
   c.lineCap = 'round'; c.lineJoin = 'round';
   for (let i = 0; i < list.length; i++) {
@@ -37,9 +50,7 @@ export function drawValley(S: Scene) {
     const fl = S.held ? 1 : 0.86 + 0.14 * Math.sin(S.t * (2.6 + p.k * 3) + p.k * 40);
     /* the warmth: tight round a hearth that can be seen, wide and soft round one that cannot */
     const r = rpos(s * lerp(3.2, 8, b));
-    const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-    g.addColorStop(0, rgba(255, 170, 84, lerp(0.5, 0.2, b) * k * fl)); g.addColorStop(0.35, rgba(255, 130, 60, lerp(0.16, 0.1, b) * k * fl)); g.addColorStop(1, rgba(255, 120, 50, 0));
-    c.fillStyle = g; c.beginPath(); c.arc(p.x, p.y, r, 0, TAU); c.fill();
+    if (sprite && r > 0) { c.globalAlpha = clamp01(lerp(0.5, 0.24, b) * k * fl); c.drawImage(sprite, p.x - r, p.y - r, r * 2, r * 2); c.globalAlpha = 1; }
     const sharp = (1 - b) * k;
     if (sharp > 0.02) {
       c.fillStyle = rgba(255, 224, 170, sharp * fl * (S.tight ? 0.5 : 0.95));

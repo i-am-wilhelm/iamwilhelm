@@ -4,10 +4,13 @@
  * at dawn a rim of light on every edge that faces east.
  */
 import { clamp01, hash, lerp } from '../kit';
-import { cliffPath, mixc, rgba } from './scene';
+import { cliffPath, layer, mixc, rgba } from './scene';
 import type { Scene } from './scene';
 
-export function drawMassif(S: Scene) {
+/** The rock only changes with the light, so it is repainted when the light has moved a step and not every frame. */
+export function drawMassif(S: Scene) { layer(S, 'massif', String(Math.round(S.d * 80)), paint); }
+
+function paint(S: Scene) {
   const { c, W, H, d, dc } = S;
   const rock = mixc([3, 4, 8], [20, 22, 30], d * 0.55);
   c.fillStyle = rgba(rock[0], rock[1], rock[2], 1);

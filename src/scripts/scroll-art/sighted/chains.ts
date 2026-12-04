@@ -6,17 +6,17 @@
  */
 import { TAU, clamp01, lerp, rpos, seg } from '../kit';
 import { wrists } from './figure';
-import { rgba } from './scene';
+import { layer, rgba } from './scene';
 import type { Scene } from './scene';
 
-function chain(S: Scene, a: [number, number], b: [number, number], sag: number, a0: number, phase: number) {
+function chain(S: Scene, a: [number, number], b: [number, number], sag: number, a0: number, phase: number, tq: number) {
   const { c, u } = S;
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), link = Math.max(4.5, u * 0.095), n = Math.max(3, Math.round(len * (1 + sag * 0.3) / (link * 0.72)));
   const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + len * sag;
   const at = (k: number): [number, number] => [(1 - k) * (1 - k) * a[0] + 2 * k * (1 - k) * mx + k * k * b[0], (1 - k) * (1 - k) * a[1] + 2 * k * (1 - k) * my + k * k * b[1]];
   const e = clamp01(S.P.ember), ox = S.fx - S.u * 0.14, oy = S.fy - S.u * 1.5;
   /* the glint walks slowly up the chain and back */
-  const g = S.held ? 0.35 : 0.5 + 0.5 * Math.sin(S.t * 0.7 + phase);
+  const g = S.held ? 0.35 : 0.5 + 0.5 * Math.sin(tq * 0.7 + phase);
   c.lineWidth = Math.max(1.1, u * 0.022);
   for (let i = 0; i < n; i++) {
     const p = at((i + 0.5) / n), q = at((i + 0.9) / n), ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
@@ -45,17 +45,24 @@ function pin(S: Scene, x: number, y: number, dir: number) {
   c.restore();
 }
 
+/** The glint moves slowly, so the chains are repainted a dozen times a second at most, and not at all while nothing changes. */
+const STEP = 0.09;
 export function drawChains(S: Scene) {
-  const { c, u } = S, w = wrists(S);
+  const { fx, fy, u } = S, there = 1 - seg(S.P.end, 0.3, 0.8), tick = S.held ? 0 : Math.floor(S.t / STEP);
+  layer(S, 'chains', `${tick}|${Math.round(clamp01(S.P.ember) * 30)}|${Math.round(S.d * 30)}|${Math.round(there * 20)}`, paint, [fx - 1.75 * u, fy - 2.95 * u, 3.2 * u, 3.3 * u]);
+}
+
+function paint(S: Scene) {
+  const { c, u } = S, w = wrists(S), tq = Math.floor(S.t / STEP) * STEP;
   const there = 1 - seg(S.P.end, 0.3, 0.8);
   const base = 0.2 + 0.25 * S.d;
   pin(S, S.pinL[0], S.pinL[1], Math.PI); pin(S, S.pinR[0], S.pinR[1], 0);
   pin(S, S.fx + u * 0.62, S.fy - u * 0.02, Math.PI / 2);
   if (there > 0.01) {
     c.save(); c.globalAlpha = there;
-    chain(S, [w.l[0] - u * 0.04, w.l[1]], [S.pinL[0] + u * 0.1, S.pinL[1]], 0.2, base, 0);
-    chain(S, [w.r[0] + u * 0.03, w.r[1]], [S.pinR[0] - u * 0.1, S.pinR[1]], 0.22, base, 2.1);
-    chain(S, w.ankle, [S.fx + u * 0.62, S.fy - u * 0.16], 0.3, base, 4);
+    chain(S, [w.l[0] - u * 0.04, w.l[1]], [S.pinL[0] + u * 0.1, S.pinL[1]], 0.2, base, 0, tq);
+    chain(S, [w.r[0] + u * 0.03, w.r[1]], [S.pinR[0] - u * 0.1, S.pinR[1]], 0.22, base, 2.1, tq);
+    chain(S, w.ankle, [S.fx + u * 0.62, S.fy - u * 0.16], 0.3, base, 4, tq);
     /* the shackles */
     c.strokeStyle = rgba(176, 182, 202, (base + 0.3 * clamp01(S.P.ember)) * S.cap); c.lineWidth = Math.max(2, u * 0.05); c.lineCap = 'butt';
     c.beginPath(); c.moveTo(w.l[0] - u * 0.07, w.l[1] - u * 0.03); c.lineTo(w.l[0] + u * 0.05, w.l[1] + u * 0.06);
@@ -65,7 +72,7 @@ export function drawChains(S: Scene) {
     c.restore();
   } else {
     /* the ledge empty: the chains hang slack from their pins */
-    chain(S, [S.pinL[0] + u * 0.14, S.pinL[1]], [S.pinL[0] + u * 0.2, S.pinL[1] + u * 0.9], 0, base * 0.8, 0);
-    chain(S, [S.pinR[0] - u * 0.14, S.pinR[1]], [S.pinR[0] - u * 0.2, S.pinR[1] + u * 0.8], 0, base * 0.8, 2);
+    chain(S, [S.pinL[0] + u * 0.14, S.pinL[1]], [S.pinL[0] + u * 0.2, S.pinL[1] + u * 0.9], 0, base * 0.8, 0, tq);
+    chain(S, [S.pinR[0] - u * 0.14, S.pinR[1]], [S.pinR[0] - u * 0.2, S.pinR[1] + u * 0.8], 0, base * 0.8, 2, tq);
   }
 }

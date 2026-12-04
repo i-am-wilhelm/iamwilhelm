@@ -6,13 +6,19 @@
  */
 import { clamp01, hash, lerp, rpos, seg, smooth } from '../kit';
 import { leaving } from './flight';
-import { mixc, rgba } from './scene';
+import { layer, mixc, rgba } from './scene';
 import type { Scene } from './scene';
 
 /** Kafka: the rock grows shut over the place where he was. */
 export function drawClosing(S: Scene) {
-  const { c, fx, fy, u, d, dc } = S, k = seg(S.P.end, 0.45, 1);
+  const { fx, fy, u } = S, k = seg(S.P.end, 0.45, 1);
   if (k <= 0.005) return;
+  /* it moves only with the scroll: painted when it has moved a step, then kept */
+  layer(S, 'closing', `${Math.round(k * 200)}|${Math.round(S.d * 40)}`, paintClosing, [fx - 1.9 * u, fy - 3.8 * u, 3.5 * u, 4.0 * u]);
+}
+
+function paintClosing(S: Scene) {
+  const { c, fx, fy, u, d, dc } = S, k = seg(S.P.end, 0.45, 1);
   const xl = fx - 1.5 * u, xr = fx + 1.0 * u, top = fy - 3.1 * u, mid = lerp(xl, xr, 0.46);
   const rock = mixc([3, 4, 8], [16, 18, 25], d * 0.55);
   c.save();
@@ -62,14 +68,19 @@ export function drawClosing(S: Scene) {
 
 /** Hesiod: the arrow, loosed from below on the mortal side, climbing to the bird. */
 export function drawArrow(S: Scene) {
-  const { c, W, H, u } = S, e = clamp01(S.P.end), a = seg(e, 0.12, 0.5);
+  const e = clamp01(S.P.end), a = seg(e, 0.12, 0.5);
   if (a <= 0.01) return;
+  layer(S, 'arrow', `${Math.round(e * 300)}|${Math.round(clamp01(S.P.eagle) * 300)}`, paintArrow);
+}
+
+function paintArrow(S: Scene) {
+  const { c, W, H, u } = S, e = clamp01(S.P.end), a = seg(e, 0.12, 0.5);
   const bird = leaving(S, seg(clamp01(S.P.eagle), 0.6, 1));
   const p0: [number, number] = [W * 0.05, H * 0.9], p2: [number, number] = [bird[0], bird[1]];
   const p1: [number, number] = [lerp(p0[0], p2[0], 0.35), lerp(p0[1], p2[1], 0.5) - H * 0.12];
   const at = (q: number): [number, number] => [(1 - q) * (1 - q) * p0[0] + 2 * q * (1 - q) * p1[0] + q * q * p2[0], (1 - q) * (1 - q) * p0[1] + 2 * q * (1 - q) * p1[1] + q * q * p2[1]];
-  /* it is caught most of the way there, and creeps a little closer while the reader stays */
-  const q = lerp(0.2, 0.78, smooth(e)) + (S.held ? 0 : 0.03 * Math.sin(S.t * 0.6));
+  /* it is caught most of the way there */
+  const q = lerp(0.2, 0.78, smooth(e));
   const [x, y] = at(q), [bx, by] = at(q - 0.01), ang = Math.atan2(y - by, x - bx);
   const L = Math.max(34, u * 0.86), cap = S.cap;
   c.save();
@@ -80,7 +91,7 @@ export function drawArrow(S: Scene) {
   c.stroke(); c.setLineDash([]);
   c.translate(x, y); c.rotate(ang);
   c.lineCap = 'round'; c.lineJoin = 'round';
-  c.shadowColor = rgba(255, 210, 140, 0.7 * a); c.shadowBlur = u * 0.14;
+  c.shadowColor = rgba(255, 210, 140, 0.7 * a); c.shadowBlur = S.tight ? 0 : u * 0.14;
   c.strokeStyle = rgba(240, 214, 164, 0.95 * a * cap * 1.5); c.lineWidth = Math.max(1.4, u * 0.022);
   c.beginPath(); c.moveTo(-L, 0); c.lineTo(0, 0);
   /* the fletching: three vanes at the nock */

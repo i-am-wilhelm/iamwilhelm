@@ -7,6 +7,7 @@
  */
 import { clamp01, lerp, seg, smooth } from '../kit';
 import { eaglePerch, eagleSoar } from './eagle';
+import { layer } from './scene';
 import type { Scene } from './scene';
 
 const LAND = 0.44, LIFT = 0.6;
@@ -57,8 +58,12 @@ export function drawFlight(S: Scene) {
     /* landed: wings settle, the head goes down to the liver and works */
     const settle = seg(t, LAND, LAND + 0.04), rise = seg(t, LIFT - 0.05, LIFT);
     const open = Math.max(1 - settle * 0.8, rise);
-    const peck = S.held ? 0.2 : 0.14 + 0.12 * Math.sin(S.t * 5.2);
-    eaglePerch(c, px, py - rise * u * 0.25, u * 0.95, open, settle * (1 - rise) * peck, S.held ? 1 : S.t * 12, alpha, rim);
+    /* it works in twelve poses a second, each painted once and kept: a feeding bird is all small curves */
+    const tq = S.held ? 0 : Math.floor(S.t * 12) / 12, bs = u * 0.95;
+    const peck = S.held ? 0.2 : 0.14 + 0.12 * Math.sin(tq * 5.2);
+    layer(S, 'eagle', `${tq}|${Math.round(open * 40)}|${Math.round(rise * 40)}|${Math.round(alpha * 20)}|${rim.toFixed(2)}`,
+      (L) => eaglePerch(L.c, px, py - rise * u * 0.25, bs, open, settle * (1 - rise) * peck, S.held ? 1 : tq * 12, alpha, rim),
+      [px - bs * 2.6, py - bs * 4.2, bs * 5.2, bs * 4.6]);
   } else {
     const q = seg(t, LIFT, 1), a = away(q), b = away(Math.min(1, q + 0.004));
     const beat = S.held ? 1.1 : S.t * lerp(9, 3, q);

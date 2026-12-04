@@ -5,8 +5,8 @@
  * painter's silhouette: one dark mass, lit along its edge by the ember in
  * his side and by the dawn.
  */
-import { clamp01, lerp, seg } from '../kit';
-import { rgba } from './scene';
+import { clamp01, lerp, memo, seg } from '../kit';
+import { layer, rgba } from './scene';
 import type { Scene } from './scene';
 
 /** A limb: two joints and the thickness at each. */
@@ -24,11 +24,19 @@ export function wrists(S: Scene): { l: [number, number]; r: [number, number]; an
   return { l: [fx - 0.94 * u, fy - 2.42 * u], r: [fx + 0.86 * u, fy - 2.48 * u], ankle: [fx + 0.22 * u, fy - 0.1 * u] };
 }
 
+/** He does not move, and the light on him only changes with the scroll: painted when that has moved a step. */
 export function drawFigure(S: Scene) {
+  const { fx, fy, u } = S, there = 1 - seg(S.P.end, 0.3, 0.8);
+  if (there <= 0.01) return;
+  layer(S, 'figure', `${Math.round(clamp01(S.P.ember) * 40)}|${Math.round(S.d * 40)}|${Math.round(there * 20)}`, paint, [fx - 1.3 * u, fy - 2.8 * u, 2.5 * u, 2.95 * u]);
+}
+
+function paint(S: Scene) {
   const { c, fx, fy, u, d } = S, P = S.P;
   const there = 1 - seg(P.end, 0.3, 0.8);
-  if (there <= 0.01) return;
   const X = (v: number) => fx + v * u, Y = (v: number) => fy + v * u;
+  /* his outline does not move, so it is built once for a given screen */
+  const parts = memo(`sighted-figure-${S.W}x${S.H}`, () => {
   const parts: Path2D[] = [];
   const L = (x1: number, y1: number, r1: number, x2: number, y2: number, r2: number) => parts.push(limb(X(x1), Y(y1), r1 * u, X(x2), Y(y2), r2 * u));
 
@@ -62,6 +70,9 @@ export function drawFigure(S: Scene) {
   head.bezierCurveTo(X(-0.14), Y(-2.02), X(0.0), Y(-2.1), X(0.06), Y(-2.22));
   head.bezierCurveTo(X(0.13), Y(-2.36), X(0.1), Y(-2.48), X(-0.02), Y(-2.5));
   head.closePath(); parts.push(head);
+
+  return parts;
+  });
 
   /* the lit edge first, then the mass over it: only the outline of the whole keeps the light */
   const e = clamp01(P.ember);

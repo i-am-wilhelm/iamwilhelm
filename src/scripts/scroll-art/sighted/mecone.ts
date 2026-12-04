@@ -6,7 +6,7 @@
  * one slit in it the good meat.
  */
 import { TAU, clamp01, rpos, seg } from '../kit';
-import { rgba } from './scene';
+import { layer, rgba } from './scene';
 import type { Scene } from './scene';
 
 /** A long bone: a shaft with a knuckle of two knobs at each end. */
@@ -19,11 +19,22 @@ function bone(c: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y
   c.fill();
 }
 
+/** Where the two portions lie, and their unit. */
+function place(S: Scene) {
+  return { s: S.u * (S.tight ? 0.6 : 0.62), cx: S.tight ? S.W * 0.36 : S.W * 0.25, gy: S.tight ? S.H * 0.95 : S.H * 0.925 };
+}
+
+/** Nothing here moves on its own: it is painted as the reader scrolls it in, and then kept. */
 export function drawMecone(S: Scene) {
-  const { c, W, H, u } = S, m = clamp01(S.P.mecone);
+  const m = clamp01(S.P.mecone);
   if (m <= 0.02) return;
-  const s = u * (S.tight ? 0.6 : 0.62);
-  const cx = S.tight ? W * 0.36 : W * 0.25, gy = S.tight ? H * 0.95 : H * 0.925;
+  const { s, cx, gy } = place(S), pad = S.u * 0.4;
+  layer(S, 'mecone', String(Math.round(m * 60)), paint, [cx - 2.6 * s - pad, gy - 1.1 * s - pad, 5.2 * s + pad * 2, 1.3 * s + pad * 2]);
+}
+
+function paint(S: Scene) {
+  const { c, u } = S, m = clamp01(S.P.mecone);
+  const { s, cx, gy } = place(S);
   const a1 = seg(m, 0, 0.6), a2 = seg(m, 0.3, 1), cap = S.cap;
   c.save();
   c.lineJoin = 'round';
@@ -52,7 +63,7 @@ export function drawMecone(S: Scene) {
   fat.closePath();
   const g = c.createLinearGradient(lx, gy - s, lx, gy);
   g.addColorStop(0, rgba(255, 246, 214, 0.95 * a1 * cap)); g.addColorStop(1, rgba(232, 184, 104, 0.9 * a1 * cap));
-  c.shadowColor = rgba(255, 220, 150, 0.7 * a1); c.shadowBlur = u * 0.22;
+  c.shadowColor = rgba(255, 220, 150, 0.7 * a1); c.shadowBlur = S.tight ? 0 : u * 0.22;
   c.fillStyle = g; c.fill(fat);
   c.shadowBlur = 0;
   c.strokeStyle = rgba(255, 250, 232, 0.9 * a1 * cap); c.lineWidth = Math.max(1, s * 0.035);
@@ -83,7 +94,7 @@ export function drawMecone(S: Scene) {
   slit.quadraticCurveTo(rx - 0.08 * s, gy - 0.74 * s, rx + 0.34 * s, gy - 0.44 * s);
   slit.quadraticCurveTo(rx - 0.1 * s, gy - 0.3 * s, rx - 0.46 * s, gy - 0.5 * s);
   slit.closePath();
-  c.shadowColor = rgba(230, 70, 50, 0.8 * a2); c.shadowBlur = u * 0.16;
+  c.shadowColor = rgba(230, 70, 50, 0.8 * a2); c.shadowBlur = S.tight ? 0 : u * 0.16;
   c.fillStyle = rgba(206, 56, 46, 0.95 * a2 * cap * 1.3); c.fill(slit);
   c.shadowBlur = 0;
   c.strokeStyle = rgba(255, 170, 140, 0.6 * a2 * cap); c.lineWidth = Math.max(1, s * 0.03);
