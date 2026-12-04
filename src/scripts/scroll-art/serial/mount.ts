@@ -10,7 +10,9 @@
 import { host } from './pen';
 import { mountHero } from './hero';
 import { sig } from './sig';
+import { room } from './room';
 
 mountHero();
 host.DRAW.sig = sig;
+host.DRAW.wifi = room;
 host.redraw();
