@@ -425,6 +425,18 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
 </style>
 
 <script>
+  import { scene } from '../../scripts/scroll-art/keeper/scene';
+  import { drawSea } from '../../scripts/scroll-art/keeper/sea';
+  import { drawGlazing, drawTower } from '../../scripts/scroll-art/keeper/tower';
+  import { drawBeam } from '../../scripts/scroll-art/keeper/beam';
+  import { drawFlame } from '../../scripts/scroll-art/keeper/flame';
+  import { drawSun, drawSunPath, toSun } from '../../scripts/scroll-art/keeper/dawn';
+  import { drawLens } from '../../scripts/scroll-art/keeper/lens';
+  import { drawShips } from '../../scripts/scroll-art/keeper/ships';
+  import { drawWeather } from '../../scripts/scroll-art/keeper/weather';
+  import { drawPanes } from '../../scripts/scroll-art/keeper/panes';
+  import { drawRam } from '../../scripts/scroll-art/keeper/ram';
+  import { drawStairs } from '../../scripts/scroll-art/keeper/stairs';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -536,15 +548,20 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   const mix = (c1: RGB, c2: RGB, t: number): RGB => c1.map((v, i) => Math.round(lerp(v, c2[i], t))) as RGB;
   const rgb = (c: RGB, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-  let running = true;
+  // One loop, one handle: coming back to the tab books a frame in place of any already booked, never beside it.
+  let running = true, raf = 0;
+  const book = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
-    if (running) { lastT = 0; requestAnimationFrame(frame); }
+    if (running) { lastT = 0; book(); }
   });
 
   function frame(t: number) {
     if (!running) return;
-    const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+    // The next frame is booked before this one is drawn, and a draw call that throws costs one frame, never the loop.
+    book();
+    try {
+    const dt = Math.max(0, Math.min(0.05, (t - lastT) / 1000 || 0)); lastT = t;
     for (const k in target) {
       const key = k as keyof State;
       cur[key] = lerp(cur[key], target[key], Math.min(1, dt * 1.6));
@@ -560,6 +577,9 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
         theta += diff * Math.min(1, dt * 4);
       } else theta += sweepRate * dt;
     } else if (steer !== null) theta = steer;
+    if (!reduce && d > 0.01 && !(steer !== null && t < steerUntil)) theta += toSun(theta, lantern(), W, H, d, dt);
+    // What the drawings beside this page are handed, once a frame.
+    const K = scene(ctx, W, H, t, dt, cur, theta, lantern());
 
     // sky
     const skyTop = mix([5, 7, 13], [191, 184, 170], d);
@@ -577,6 +597,8 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       ctx.fillStyle = `rgba(246,231,178,${0.9 * tw * (1 - d)})`;
       ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.28); ctx.fill();
     }
+    drawRam(K);
+    drawSun(K);
 
     // sea
     const seaTop = mix(mix([8, 13, 24], [34, 12, 16], cur.red * 0.3), [170, 170, 165], d);
@@ -584,6 +606,9 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     g = ctx.createLinearGradient(0, horizon, 0, H);
     g.addColorStop(0, rgb(seaTop)); g.addColorStop(1, rgb(seaBot));
     ctx.fillStyle = g; ctx.fillRect(0, horizon, W, H - horizon);
+    drawSea(K);
+    drawSunPath(K);
+    drawShips(K);
 
     const L = lantern();
     const flameCol = mix([246, 231, 178], [255, 58, 28], cur.red);
@@ -596,6 +621,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       const a = theta + (i / spokes) * Math.PI * 2;
       const alpha = i === 0 ? bAlpha : bAlpha * cur.wheel * 0.55;
       const halfW = i === 0 ? 0.055 : 0.02;
+      if (i === 0) { drawBeam(K, a, alpha); continue; }
       const bg = ctx.createLinearGradient(L.x, L.y, L.x + Math.cos(a) * reach, L.y + Math.sin(a) * reach);
       bg.addColorStop(0, rgb(flameCol, alpha * 1.6)); bg.addColorStop(0.35, rgb(flameCol, alpha)); bg.addColorStop(1, rgb(flameCol, 0));
       ctx.fillStyle = bg;
@@ -631,14 +657,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     const tw = Math.max(10, W * 0.028);
     const towerCol = mix([3, 4, 7], [52, 46, 42], d);
     ctx.fillStyle = rgb(towerCol);
-    ctx.beginPath();
-    ctx.moveTo(L.x - tw * 0.7, horizon + 6);
-    ctx.lineTo(L.x + tw * 0.7, horizon + 6);
-    ctx.lineTo(L.x + tw * 0.45, L.y + 10);
-    ctx.lineTo(L.x - tw * 0.45, L.y + 10);
-    ctx.closePath(); ctx.fill();
-    ctx.fillRect(L.x - tw * 0.6, L.y - 8, tw * 1.2, 18); // gallery
-    ctx.fillRect(L.x - tw * 0.3, L.y - 20, tw * 0.6, 12); // lantern room cap
+    drawTower(K);
     // headland: a slope from the sea floor up to the tower's foot
     ctx.beginPath(); ctx.moveTo(L.x - W * 0.55, H); ctx.quadraticCurveTo(L.x - W * 0.3, H * 0.86, L.x - W * 0.22, horizon + 14); ctx.quadraticCurveTo(L.x - W * 0.1, horizon - 12, L.x + W * 0.08, horizon - 6); ctx.lineTo(W, horizon - 6); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
 
@@ -650,7 +669,12 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     fg.addColorStop(0.18, rgb(flameCol, 0.5 * (1 - d * 0.5)));
     fg.addColorStop(1, rgb(flameCol, 0));
     ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(L.x, L.y - 3, fr * 3, 0, 6.28); ctx.fill();
-    ctx.fillStyle = rgb(mix(flameCol, [255, 255, 255], 0.6)); ctx.beginPath(); ctx.arc(L.x, L.y - 3, 2.2 * beat, 0, 6.28); ctx.fill();
+    drawFlame(K);
+    drawStairs(K);
+    drawGlazing(K);
+    drawLens(K);
+    drawWeather(K);
+    drawPanes(K);
 
     // Morning: the sun where the beam used to be.
     if (d > 0.01) {
@@ -658,7 +682,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       sg.addColorStop(0, `rgba(255,176,106,${0.55 * d})`); sg.addColorStop(1, 'rgba(255,176,106,0)');
       ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
     }
-    requestAnimationFrame(frame);
+    } catch (e) { try { ctx.reset(); } catch (e2) {} ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
   }
-  requestAnimationFrame(frame);
+  book();
 </script>
