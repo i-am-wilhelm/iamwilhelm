@@ -20,6 +20,7 @@ import { loop } from './loop';
 import { because } from './because';
 import './charged';
 import { hope } from './hope';
+import { eyes } from './eye';
 
 mountHero();
 host.DRAW.sig = sig;
@@ -31,4 +32,5 @@ host.DRAW.card = tab;
 host.DRAW.loop = loop;
 host.DRAW.because = because;
 host.DRAW.hope = hope;
+host.DRAW.eyes = eyes;
 host.redraw();
