@@ -220,13 +220,18 @@ import Bumper from '../../components/scroll/Bumper.astro';
       <h2>The Storyteller</h2>
     </header>
     <p>The deepest water on Earth is named for the underworld. Hadal, from Hades.</p>
+    <div class="sea-plate" data-sea="p-hadal" style="--ph:36vh" aria-hidden="true" data-twin="A drawing: two hadal snailfish, pale pink and soft, thin enough to see into, with one fin running right round the tail. Beside them a swarm of amphipods, curled like commas. The walls of the trench have begun to come in from both edges of the page."></div>
     <p>The Greeks had a word for the hero's trip down there, <i>katabasis</i> (<span class="gk" lang="grc">κατάβασις</span>), the going-down. Orpheus went down for love. Heracles went down for a three-headed dog. Odysseus sailed to the edge of the dead to ask for directions home. The ones who came back up carried something the living couldn't get any other way.</p>
+    <div class="sea-plate" data-sea="p-relics" style="--ph:48vh" aria-hidden="true" data-twin="A drawing: three things left on ledges of the trench wall, each with a little gold light of its own. A lyre with a tortoise shell for a belly, one string still sounding, for Orpheus. A lion's skin hung over the rock with a knotted club beside it, for Heracles. An oar planted blade up, for Odysseus."></div>
     <p class="lead">That's the storyteller. He brings it all together. The meaning maker. The one willing to reach the deepest inside himself, check what he finds against the world and against society, and then relate it, the widest and the deepest at once.</p>
     <p>The leader and the mimic both carry a mirror. The mimic points his at you, to take your story. The leader points his at the world and shows it back to you accurately and justly, so you can find your own place in it.</p>
+    <div class="sea-plate" data-sea="p-mirrors" style="--ph:42vh" aria-hidden="true" data-twin="A drawing: two hand mirrors. The mimic's is held in a banded octopus arm and faces the reader; the reader's head and shoulders are in the glass, and lines of text are drawn down out of it into the handle. The leader's is held in a man's hand and turned on the world; in it are a level horizon, the sun on it and a sea, and its light goes out toward the reader."></div>
     <p class="pull">A true leader's story sends you into your own dive. Orders are what a leader hands out when his story isn't deep enough to move you.</p>
     <p>For tens of thousands of years before anyone wrote a word down, the story was the archive, the law, the map and the medicine. A people that loses its stories forgets who it is. Someone else is always happy to tell it.</p>
   </div>
 </section>
+
+<div class="water night bump" style="--from:#000000;--to:#000000" data-twin="A stretch with no words, the bottom: the bathyscaphe Trieste comes down between the walls of the trench onto a floor of pale ooze. A long float like a hull, a steel sphere slung under it with one small lit window, two hoppers of ballast, a lamp on a boom throwing a beam ahead. Her guide chain touches first, and the silt goes up round her as she lands."><Bumper big name="the-bottom" thread={false} /></div>
 
 <section class="bottom water night" data-depth="10935,10935" data-ink="night" data-zone="Challenger Deep" style="--from:#000000;--to:#000000">
   <div class="col">
@@ -656,7 +661,8 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { midnight } from '../../scripts/scroll-art/sea/midnight';
   import { diver } from '../../scripts/scroll-art/sea/diver';
   import { abyss } from '../../scripts/scroll-art/sea/abyss';
+  import { hadal } from '../../scripts/scroll-art/sea/hadal';
   import { mountFriends } from '../../scripts/scroll-art/sea/friends';
   mountFriends();
-  mountSea([diver, cover, mirror, water, shallows, twilight, midnight, abyss]);
+  mountSea([diver, cover, mirror, water, shallows, twilight, midnight, abyss, hadal]);
 </script>
