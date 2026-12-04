@@ -442,6 +442,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { makeScene } from '../../scripts/scroll-art/sighted/scene';
   import type { P } from '../../scripts/scroll-art/sighted/scene';
   import { drawMassif } from '../../scripts/scroll-art/sighted/massif';
+  import { drawSky } from '../../scripts/scroll-art/sighted/sky';
 
   type RGB = [number, number, number];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -570,6 +571,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       }
     }
 
+    drawSky(S);
 
     const glow = ctx.createRadialGradient(W * 0.18, hor, 0, W * 0.18, hor, Math.max(W, H) * 0.55);
     glow.addColorStop(0, `rgba(233,184,94,${(0.3 * dc).toFixed(3)})`);
