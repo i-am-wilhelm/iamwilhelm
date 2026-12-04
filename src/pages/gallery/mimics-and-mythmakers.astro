@@ -251,6 +251,7 @@ import Bumper from '../../components/scroll/Bumper.astro';
     </header>
     <p class="lead">Coming back up, you see the surface for what it is.</p>
     <p>Plato described prisoners chained in place since childhood, facing a wall, watching shadows thrown by things carried along behind them. They handed out honors to whoever was quickest to name the passing shadows and best at guessing which would come next. Twenty-four centuries later, we put the cave in your pocket.</p>
+    <div class="sea-plate wide" data-sea="p-cave" style="--pd:60vh;--ph:44vh" aria-hidden="true" data-twin="A drawing: Plato's cave. A row of prisoners sits chained by the neck and the ankle, facing a wall. Behind them is a low parapet, and behind that people walk past holding shapes up on poles: a horse, a jar, a man. A fire behind them all throws the shadows of the shapes on the wall. Far up at one side is a hole full of daylight, and the one who got loose stands at it shading his eyes. As the drawing goes by, the wall squares off into a phone's screen, the shadows line up on it as a feed, and its cold light falls on the prisoners' faces."></div>
     <p>When one of them got loose, saw the sun, and came back down to tell the others, they laughed at him. Plato wrote that if they could get their hands on whoever tried to free them, they'd kill him.</p>
     <p class="pull">People are strapped to a world that is going to break their minds if they can't keep up with an accurate story about reality.</p>
     <p class="lead">Look at what we're keeping up with.</p>
@@ -286,6 +287,8 @@ import Bumper from '../../components/scroll/Bumper.astro';
 </section>
 
 <div class="surfacing" data-depth="40,0" data-phase="up" data-ink="split" style="--from:#3a2a22;--to:#e4c48c" aria-hidden="true"></div>
+
+<div class="water day bump day" style="--from:#e4c48c;--to:#e4c48c" data-twin="A stretch with no words, breaking the surface: Snell's window, gold now and with the Twins still in it, widens until it is the whole view. Then the waterline goes down past the eye. Above it is the sea from above again at dawn: a level horizon, the sun coming over it with its glitter on the swell, Castor and Pollux going out in the light, and the diver's head in the water, looking at it."><Bumper big name="breaking-the-surface" thread={false} /></div>
 
 <section class="final water day" data-depth="0,0" data-phase="up" data-ink="day" style="--from:#e4c48c;--to:#f1ddb3">
   <div class="col">
@@ -662,7 +665,8 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { diver } from '../../scripts/scroll-art/sea/diver';
   import { abyss } from '../../scripts/scroll-art/sea/abyss';
   import { hadal } from '../../scripts/scroll-art/sea/hadal';
+  import { ascent } from '../../scripts/scroll-art/sea/ascent';
   import { mountFriends } from '../../scripts/scroll-art/sea/friends';
   mountFriends();
-  mountSea([diver, cover, mirror, water, shallows, twilight, midnight, abyss, hadal]);
+  mountSea([diver, cover, mirror, water, shallows, twilight, midnight, abyss, hadal, ascent]);
 </script>

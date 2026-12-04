@@ -1,0 +1,283 @@
+/**
+ * The way up.
+ *
+ * Plato's cave, in one wide plate: the wall, the row of prisoners chained
+ * by neck and ankle and facing it, the low parapet behind them, the people
+ * who carry shapes along it (a horse, a jar, a man), the fire that throws
+ * the shadows, and the passage up to daylight with the one who got loose
+ * on it. As the plate goes by, the wall squares off into a lit screen and
+ * the shadows that crossed it line up as a feed.
+ *
+ * Then the dawn. Near the top of the ascent Snell's window comes back
+ * overhead, gold this time, with the Twins still in it. It widens until
+ * it is the whole view, the waterline goes down past the eye, and there is
+ * the sea from above again: a level horizon, the sun coming over it, the
+ * Twins going out in the light, and the diver's head in the swell.
+ */
+import { TAU, clamp01, hash, lerp, noise, seg, smooth } from '../kit';
+import { flame } from '../flame';
+import { constellation } from '../constellation';
+import { boxOf, col, curve, glow, limb, lin, markEl, plate, poly, seen } from './stage';
+import type { Pt, Stage } from './stage';
+import { bump } from './mount';
+import type { Part } from './mount';
+
+/* ---- the cave ----------------------------------------------------------- */
+
+const HORSE: Pt[] = [[-0.5, -0.02], [-0.42, -0.3], [-0.5, -0.5], [-0.42, -0.56], [-0.3, -0.36], [0.12, -0.38], [0.26, -0.72], [0.4, -0.86], [0.44, -0.74], [0.58, -0.62], [0.54, -0.52], [0.4, -0.56], [0.34, -0.3], [0.36, 0.0], [0.4, 0.42], [0.3, 0.42], [0.24, 0.04], [0.14, -0.02], [0.12, 0.42], [0.02, 0.42], [0.02, 0.0], [-0.22, 0.0], [-0.26, 0.42], [-0.36, 0.42], [-0.34, 0.02], [-0.42, 0.42], [-0.52, 0.42]];
+const JAR: Pt[] = [[-0.1, -0.5], [0.1, -0.5], [0.08, -0.36], [0.26, -0.3], [0.3, -0.12], [0.16, -0.16], [0.3, 0.0], [0.24, 0.26], [0.08, 0.42], [0.12, 0.5], [-0.12, 0.5], [-0.08, 0.42], [-0.24, 0.26], [-0.3, 0.0], [-0.16, -0.16], [-0.3, -0.12], [-0.26, -0.3], [-0.08, -0.36]];
+const MAN: Pt[] = [[-0.07, -0.5], [0.07, -0.5], [0.09, -0.36], [0.05, -0.3], [0.18, -0.26], [0.36, -0.42], [0.42, -0.36], [0.22, -0.14], [0.14, -0.14], [0.14, 0.1], [0.18, 0.5], [0.06, 0.5], [0, 0.16], [-0.06, 0.5], [-0.18, 0.5], [-0.14, 0.1], [-0.14, -0.14], [-0.26, 0.02], [-0.34, -0.02], [-0.18, -0.26], [-0.05, -0.3], [-0.09, -0.36]];
+const SHAPES = [HORSE, JAR, MAN];
+const shape = (k: number, s: number): Path2D => (k === 1 ? curve(SHAPES[k].map(([x, y]) => [x * s, y * s] as Pt), true, 0.12) : poly(SHAPES[k].map(([x, y]) => [x * s, y * s] as Pt)));
+
+function cave(S: Stage) {
+  const b = boxOf(S, 'p-cave');
+  if (!b || b.h < 40 || !seen(S, b)) return;
+  const { c, W, H, t } = S;
+  const a = smooth(clamp01((H * 0.98 - b.y) / (H * 0.3)));
+  if (a <= 0.01) return;
+  /* how far the wall has turned into a screen */
+  const q = smooth(seg((H * 0.9 - b.y) / (H * 0.9), 0.5, 0.86));
+  const span = S.phone ? 11.2 : 12.6, u = Math.min((W * 0.95) / span, b.h / 5.5), U = (v: number) => v * u;
+  const cx = S.phone ? W * 0.5 + U(0.6) : W * 0.5, gy = b.y + b.h * 0.9;
+  const tt = S.still ? 3 : t;
+  c.save(); c.translate(cx, gy); c.globalAlpha = a; c.lineJoin = 'round'; c.lineCap = 'round';
+
+  /* the roof and the floor, and the firelight in the room */
+  const fx = 4.25, fy = -0.42;
+  glow(c, U(fx), U(fy - 0.5), U(5.2), '255,150,60', 0.2 * (1 - 0.4 * q));
+  const roof: Pt[] = [[U(-6.3), U(-4.5)], [U(-4), U(-4.75)], [U(-1.5), U(-4.95)], [U(1.5), U(-4.7)], [U(3.6), U(-4.35)], [U(4.6), U(-4.5)]];
+  c.strokeStyle = col('170,120,80', 0.5); c.lineWidth = 1.3; c.stroke(curve(roof, false));
+  c.strokeStyle = col('170,120,80', 0.45); c.beginPath(); c.moveTo(U(-6.3), U(0.12)); c.lineTo(U(6.3), U(0.12)); c.stroke();
+  c.fillStyle = lin(c, 0, U(0.12), 0, U(0.6), [[0, col('90,60,40', 0.3)], [1, col('90,60,40', 0)]]); c.fillRect(U(-6.3), U(0.12), U(12.6), U(0.5));
+
+  /* the way out: a ramp up to a ragged hole full of day, and the one who got loose */
+  if (!S.phone) {
+    glow(c, U(5.6), U(-4.0), U(1.5), '214,236,255', 0.4);
+    /* day comes down the passage in one shaft */
+    c.fillStyle = lin(c, U(5.6), U(-4), U(4.2), U(-1.2), [[0, col('214,236,255', 0.22)], [1, col('214,236,255', 0)]]); c.beginPath(); c.moveTo(U(5.25), U(-4.2)); c.lineTo(U(5.95), U(-3.7)); c.lineTo(U(4.9), U(-1.0)); c.lineTo(U(3.6), U(-1.6)); c.closePath(); c.fill();
+    const hole = poly([[U(5.2), U(-4.3)], [U(5.42), U(-4.52)], [U(5.66), U(-4.44)], [U(5.8), U(-4.58)], [U(6.02), U(-4.3)], [U(5.96), U(-4.04)], [U(6.1), U(-3.84)], [U(5.86), U(-3.62)], [U(5.56), U(-3.7)], [U(5.36), U(-3.56)], [U(5.16), U(-3.86)], [U(5.28), U(-4.06)]]);
+    c.fillStyle = 'rgb(226,242,255)'; c.fill(hole);
+    c.strokeStyle = col('170,120,80', 0.5); c.lineWidth = 1.3; c.beginPath(); c.moveTo(U(4.9), U(0.1)); c.quadraticCurveTo(U(6.2), U(-1.2), U(5.3), U(-2.2)); c.quadraticCurveTo(U(4.7), U(-3.0), U(5.3), U(-3.6)); c.stroke();
+    c.save(); c.translate(U(-0.25), U(0.62));
+    const man: Path2D[] = [limb(U(5.36), U(-2.9), U(0.075), U(5.42), U(-2.48), U(0.07)), limb(U(5.4), U(-2.5), U(0.06), U(5.3), U(-2.12), U(0.045)), limb(U(5.42), U(-2.5), U(0.06), U(5.5), U(-2.12), U(0.045)), limb(U(5.36), U(-2.86), U(0.04), U(5.5), U(-3.0), U(0.03)), limb(U(5.5), U(-3.0), U(0.03), U(5.42), U(-3.1), U(0.028))];
+    const hd = new Path2D(); hd.arc(U(5.33), U(-3.06), U(0.075), 0, TAU); man.push(hd);
+    c.strokeStyle = col('214,236,255', 0.9); c.lineWidth = 1.6; for (const p of man) c.stroke(p);
+    c.fillStyle = 'rgb(16,12,10)'; for (const p of man) c.fill(p);
+    c.restore();
+  }
+
+  /* the wall: a slab of rock that squares off into a screen */
+  const wx = -4.75, wy = -2.15, ww = 1.28, wh = 2.0, rr = 0.26;
+  const slab = new Path2D();
+  for (let i = 0; i < 72; i++) {
+    const an = (i / 72) * TAU, co = Math.cos(an), si = Math.sin(an);
+    /* a rounded rectangle, by angle, pushed out of true while it is still rock */
+    const k = Math.min((ww - rr * 0.3) / Math.max(1e-3, Math.abs(co)), (wh - rr * 0.3) / Math.max(1e-3, Math.abs(si))), rough = 1 + (hash(i * 3.7) - 0.5) * 0.2 * (1 - q) + 0.12 * (1 - q);
+    const px = U(wx + co * k * rough), py = U(wy + si * k * rough);
+    if (i) slab.lineTo(px, py); else slab.moveTo(px, py);
+  }
+  slab.closePath();
+  glow(c, U(wx), U(wy), U(3.6), '170,214,255', 0.26 * q);
+  c.fillStyle = lin(c, U(wx - ww), 0, U(wx + ww), 0, [[0, 'rgb(70,46,28)'], [1, 'rgb(146,100,58)']]); c.fill(slab);
+  c.fillStyle = lin(c, 0, U(wy - wh), 0, U(wy + wh), [[0, col('226,242,252', q)], [1, col('150,204,240', q)]]); c.fill(slab);
+  c.save(); c.clip(slab);
+  /* the shadows: crossing in file while it is a wall, running up it as a feed once it is a screen */
+  for (let i = 0; i < 3; i++) {
+    const f = (tt * 0.05 + i / 3) % 1;
+    const sx = lerp(lerp(wx + ww + 0.7, wx - ww - 0.7, f), wx, q), sy = lerp(wy - 0.1, lerp(wy + wh + 0.8, wy - wh - 0.8, f), q), sz = lerp(1.5, 1.05, q);
+    c.save(); c.translate(U(sx), U(sy));
+    if (q > 0.02) {
+      c.strokeStyle = col('20,50,80', 0.55 * q); c.lineWidth = 1.2; c.beginPath(); c.roundRect(U(-1.02), U(-0.74), U(2.04), U(1.62), U(0.12)); c.stroke();
+      c.fillStyle = col('20,50,80', 0.45 * q); c.fillRect(U(-0.86), U(0.64), U(0.9), U(0.05)); c.beginPath(); c.arc(U(0.8), U(0.66), U(0.06), 0, TAU); c.fill();
+    }
+    c.fillStyle = col(q > 0.5 ? '12,34,56' : '24,14,8', 0.82); c.fill(shape(i, U(sz)));
+    c.restore();
+  }
+  /* their own heads, along the foot of the wall */
+  c.fillStyle = col('24,14,8', 0.6 * (1 - q));
+  for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(U(wx - 0.9 + i * 0.6), U(wy + wh - 0.02), U(0.2), U(0.42), 0, Math.PI, TAU); c.fill(); }
+  c.restore();
+  c.strokeStyle = col(q > 0.5 ? '20,30,40' : '200,150,100', 0.5 + 0.4 * q); c.lineWidth = lerp(1.3, U(0.07), q); c.stroke(slab);
+  if (q > 0.3) { c.fillStyle = col('20,30,40', q); c.beginPath(); c.roundRect(U(wx - 0.26), U(wy - wh + 0.07), U(0.52), U(0.09), U(0.045)); c.fill(); }
+
+  /* the fire's light going over the parapet to the wall */
+  c.fillStyle = lin(c, U(fx), 0, U(wx + ww), 0, [[0, col('255,170,90', 0.12 * (1 - q))], [1, col('255,170,90', 0.02 * (1 - q))]]);
+  c.beginPath(); c.moveTo(U(fx), U(fy - 0.5)); c.lineTo(U(wx + ww), U(wy - wh * 0.9)); c.lineTo(U(wx + ww), U(wy + wh * 0.9)); c.closePath(); c.fill();
+
+  /* the carriers behind the parapet, each with a shape held up on a pole */
+  const pl = 0.55, pr = 3.2;
+  for (let i = 0; i < 3; i++) {
+    const f = (tt * 0.05 + i / 3) % 1, px = lerp(pr + 0.3, pl - 0.3, f), bob = Math.abs(Math.sin(tt * 2.4 + i * 2)) * 0.04;
+    if (px < pl - 0.1 || px > pr + 0.1) continue;
+    const parts: Path2D[] = [limb(U(px), U(-0.9), U(0.26), U(px), U(-1.2 - bob), U(0.2)), limb(U(px + 0.12), U(-1.2 - bob), U(0.07), U(px - 0.06), U(-1.86 - bob), U(0.055))];
+    const hd = new Path2D(); hd.arc(U(px - 0.03), U(-1.55 - bob), U(0.15), 0, TAU); parts.push(hd);
+    c.strokeStyle = col('255,170,90', 0.8); c.lineWidth = 1.6; for (const p of parts) c.stroke(p);
+    c.beginPath(); c.moveTo(U(px - 0.06), U(-1.86 - bob)); c.lineTo(U(px - 0.06), U(-2.5 - bob)); c.stroke();
+    c.fillStyle = 'rgb(38,25,16)'; for (const p of parts) c.fill(p);
+    c.save(); c.translate(U(px - 0.06), U(-2.86 - bob)); const sp = shape(i, U(0.74)); c.stroke(sp); c.fill(sp); c.restore();
+  }
+  const par = new Path2D(); par.rect(U(pl), U(-1.02), U(pr - pl), U(1.12));
+  c.fillStyle = lin(c, 0, U(-1.02), 0, U(0.1), [[0, 'rgb(58,40,26)'], [1, 'rgb(26,18,12)']]); c.fill(par);
+  c.strokeStyle = 'rgba(10,6,4,.6)'; c.lineWidth = 1; c.beginPath();
+  for (let r = 0; r < 3; r++) { c.moveTo(U(pl), U(-0.66 + r * 0.36)); c.lineTo(U(pr), U(-0.66 + r * 0.36)); for (let k = 0; k < 6; k++) { const bx = pl + 0.2 + k * 0.46 + (r % 2) * 0.22; if (bx < pr) { c.moveTo(U(bx), U(-1.02 + r * 0.36)); c.lineTo(U(bx), U(-0.66 + r * 0.36)); } } }
+  c.stroke();
+  c.strokeStyle = col('255,180,100', 0.8); c.lineWidth = 1.4; c.beginPath(); c.moveTo(U(pl), U(-1.02)); c.lineTo(U(pr), U(-1.02)); c.lineTo(U(pr), U(0.1)); c.stroke();
+
+  /* the fire on its hearth */
+  c.fillStyle = 'rgb(40,28,20)'; for (let i = 0; i < 5; i++) { c.beginPath(); c.ellipse(U(fx - 0.5 + i * 0.25), U(fy + 0.36 - 0.05 * (i % 2)), U(0.2), U(0.14), 0, 0, TAU); c.fill(); }
+  glow(c, U(fx), U(fy - 0.1), U(0.95), '255,206,120', 0.85);
+  flame(c, U(fx), U(fy + 0.3), U(1.5), S.still ? 0 : t, { a: 1, halo: 1.8, seed: 5 });
+  flame(c, U(fx - 0.3), U(fy + 0.32), U(0.9), S.still ? 0 : t, { a: 0.9, halo: 0, seed: 9 });
+  flame(c, U(fx + 0.32), U(fy + 0.32), U(1.0), S.still ? 0 : t, { a: 0.9, halo: 0, seed: 2 });
+
+  /* the prisoners: seated, facing the wall, a ring at every neck and ankle and one chain through them all */
+  const n = 4, necks: Pt[] = [], ankles: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const x = -2.9 + i * 0.68, sway = Math.sin(tt * 0.5 + i * 1.7) * 0.012;
+    const parts: Path2D[] = [limb(U(x), U(-0.2), U(0.21), U(x - 0.1 + sway), U(-1.0), U(0.19)), limb(U(x), U(-0.2), U(0.16), U(x - 0.56), U(-0.46), U(0.12)), limb(U(x - 0.56), U(-0.46), U(0.11), U(x - 0.72), U(-0.02), U(0.08)), limb(U(x - 0.72), U(0.0), U(0.07), U(x - 0.92), U(0.02), U(0.055)), limb(U(x - 0.12), U(-0.96), U(0.085), U(x - 0.46), U(-0.54), U(0.065))];
+    const hx = x - 0.17 + sway, hy = -1.36;
+    const hd = new Path2D(); hd.ellipse(U(hx), U(hy), U(0.165), U(0.185), 0, 0, TAU); parts.push(hd);
+    parts.push(limb(U(x - 0.12 + sway), U(-1.1), U(0.08), U(hx + 0.02), U(hy + 0.12), U(0.075)));
+    c.strokeStyle = col('255,170,90', 0.85 * (1 - 0.3 * q)); c.lineWidth = 1.8; for (const p of parts) c.stroke(p);
+    c.fillStyle = lin(c, U(x - 0.9), 0, U(x + 0.25), 0, [[0, 'rgb(20,14,10)'], [1, 'rgb(64,40,22)']]); for (const p of parts) c.fill(p);
+    /* the cold light of the screen on the face and the shins */
+    if (q > 0.02) { c.strokeStyle = col('170,214,255', 0.95 * q); c.lineWidth = 1.8; c.beginPath(); c.ellipse(U(hx), U(hy), U(0.165), U(0.185), 0, Math.PI * 0.62, Math.PI * 1.38); c.moveTo(U(x - 0.67), U(-0.46)); c.lineTo(U(x - 0.8), U(-0.06)); c.stroke(); }
+    necks.push([hx + 0.05, hy + 0.2]); ankles.push([x - 0.74, -0.04]);
+  }
+  c.strokeStyle = col('214,200,180', 0.85); c.lineWidth = 1.4;
+  for (const [nx, ny] of necks) { c.beginPath(); c.ellipse(U(nx), U(ny), U(0.11), U(0.04), -0.2, 0, TAU); c.stroke(); }
+  for (const [ax, ay] of ankles) { c.beginPath(); c.ellipse(U(ax), U(ay), U(0.04), U(0.085), 0.2, 0, TAU); c.stroke(); }
+  c.setLineDash([U(0.05), U(0.045)]); c.lineWidth = 1.6; c.beginPath();
+  necks.forEach(([nx, ny], i) => { if (i) c.quadraticCurveTo(U(nx - 0.2), U(ny + 0.2), U(nx + 0.1), U(ny + 0.02)); else c.moveTo(U(nx + 0.1), U(ny + 0.02)); c.moveTo(U(nx + 0.1), U(ny + 0.02)); });
+  const last = necks[n - 1]; c.moveTo(U(last[0] + 0.1), U(last[1])); c.quadraticCurveTo(U(last[0] + 0.5), U(-0.9), U(last[0] + 0.62), U(0.06));
+  for (let i = 0; i < n - 1; i++) { c.moveTo(U(ankles[i][0]), U(0.05)); c.quadraticCurveTo(U(ankles[i][0] + 0.3), U(0.14), U(ankles[i + 1][0]), U(0.05)); }
+  c.stroke(); c.setLineDash([]);
+  c.restore();
+}
+
+/* ---- the dawn ----------------------------------------------------------- */
+
+const GEM = '255,250,236';
+
+/** Snell's window again, gold. `g` is how far it has opened into the whole view. */
+function goldWindow(S: Stage, a: number, g: number) {
+  if (a <= 0.01) return;
+  const { c, W, H, t } = S;
+  const base = Math.min(W * (S.phone ? 0.6 : 0.36), H * 0.66), rx = base * (1 + 3.4 * g * g), ry = rx * lerp(0.4, 0.9, g);
+  const cx = W / 2, cy = lerp(H * 0.17, H * 0.4, g);
+  c.save(); c.translate(cx, cy); c.scale(1, ry / rx);
+  const ring = c.createRadialGradient(0, 0, rx * 0.96, 0, 0, rx * 2.2);
+  ring.addColorStop(0, col('30,16,10', 0.6 * a * (1 - g))); ring.addColorStop(0.35, col('30,16,10', 0.24 * a * (1 - g))); ring.addColorStop(1, col('30,16,10', 0));
+  c.fillStyle = ring; c.beginPath(); c.arc(0, 0, rx * 2.2, 0, TAU); c.fill();
+  const rim = new Path2D();
+  for (let i = 0; i <= 72; i++) { const th = (i / 72) * TAU, r = rx * (1 + 0.022 * Math.sin(th * 7 + t * 1.1) + 0.014 * Math.sin(th * 13 - t * 1.7)); if (i) rim.lineTo(Math.cos(th) * r, Math.sin(th) * r); else rim.moveTo(Math.cos(th) * r, Math.sin(th) * r); }
+  rim.closePath();
+  /* the whole sky is in it: still night on one side, the dawn on the other */
+  const sky = c.createLinearGradient(0, -rx, 0, rx);
+  sky.addColorStop(0, col('44,50,92', 0.9 * a)); sky.addColorStop(lerp(0.4, 0.12, g), col('132,104,124', 0.9 * a)); sky.addColorStop(lerp(0.72, 0.3, g), col('240,190,124', 0.94 * a)); sky.addColorStop(1, col('255,238,200', 0.98 * a));
+  c.fillStyle = sky; c.fill(rim);
+  c.save(); c.clip(rim);
+  c.strokeStyle = col('255,250,230', 0.3 * a); c.lineWidth = 2;
+  for (let i = 0; i < 9; i++) {
+    const yy = -rx + (i + 0.5) * rx * 0.24 + Math.sin(t * 0.5 + i) * rx * 0.03;
+    c.beginPath(); for (let k = 0; k <= 48; k++) { const x = -rx + (k / 24) * rx, y2 = yy + Math.sin((k / 48) * 9 + i * 2.1 + t * 0.7) * rx * 0.05; if (k) c.lineTo(x, y2); else c.moveTo(x, y2); } c.stroke();
+  }
+  c.restore();
+  c.strokeStyle = col('255,244,214', 0.85 * a * (1 - g)); c.lineWidth = 2.2; c.stroke(rim);
+  c.restore();
+  /* the Twins, still out, high in the window where the sky is darkest */
+  constellation(c, 'gemini', cx - rx * 0.3, cy - ry * 0.86, rx * 0.6, ry * 0.42, 1, { rgb: GEM, a: a * 0.9 * (1 - g), t: S.still ? 0 : t, lines: 0.4 });
+}
+
+/** The window comes back as the end of the ascent's copy comes up the screen. */
+function windowAlpha(S: Stage) { const z = boxOf(S, 'zone-up'); return z && S.up ? smooth(clamp01((S.H * 1.7 - (z.y + z.h)) / (S.H * 0.9))) : 0; }
+/** How far it has opened into the whole view: it starts once the words are gone and is done as the bumper begins. */
+function opened(S: Stage) { const z = boxOf(S, 'zone-up'); return z ? smooth(clamp01((S.H * 0.22 - (z.y + z.h)) / (S.H * 0.6))) : 0; }
+/** How far the end of the ascent's copy has gone off the top: the window stands in front once the words are out of its way. */
+function clear(S: Stage) { const z = boxOf(S, 'zone-up'); return z ? clamp01((S.H * 0.22 - (z.y + z.h)) / (S.H * 0.2)) : 0; }
+
+function wipeAt(S: Stage, p: number) { return lerp(-40, S.H + 40, smooth(seg(p, 0.3, 0.62))); }
+
+function dawn(S: Stage) {
+  const b = boxOf(S, 'bump-surface');
+  if (!b || b.y > S.H * 1.1 || b.y + b.h < -S.H * 0.2) return;
+  const { c, W, H, t } = S, p = bump('breaking-the-surface');
+  const wy = wipeAt(S, p);
+  if (wy <= -30) return;
+  const wave = (x: number) => wy + Math.sin(x * 0.021 + t * 2.1) * 7 + Math.sin(x * 0.0063 - t * 1.2) * 13;
+  const bottom = b.y + b.h, hz = bottom - H * 0.33, seaH = bottom - hz, top = -20;
+  c.save();
+  /* only what is above the waterline, which is going down past the eye */
+  c.beginPath(); c.moveTo(0, top); c.lineTo(W, top);
+  for (let x = W; x >= 0; x -= 12) c.lineTo(x, Math.max(top, wave(x)));
+  c.lineTo(0, Math.max(top, wave(0))); c.closePath(); c.clip();
+
+  /* the sky before sunrise, the Twins going out in it */
+  c.fillStyle = lin(c, 0, hz - H * 0.82, 0, hz, [[0, 'rgb(46,56,96)'], [0.45, 'rgb(128,108,132)'], [0.8, 'rgb(232,176,124)'], [1, 'rgb(255,226,168)']]); c.fillRect(0, top, W, hz - top + 1);
+  const gw = S.phone ? W * 0.56 : Math.min(W * 0.26, 380);
+  constellation(c, 'gemini', S.phone ? W * 0.06 : W * 0.1, H * 0.05, gw, H * 0.2, 1, { rgb: GEM, a: 0.95 * (1 - smooth(seg(p, 0.7, 0.98))), t: S.still ? 0 : t, lines: 0.45, w: 0.9 });
+  /* the sun coming over the edge of the sea */
+  const sr = Math.min(H * 0.075, W * 0.12), sx = W * 0.5, sy = hz + sr * (0.7 - 1.0 * smooth(seg(p, 0.55, 1)));
+  glow(c, sx, hz, sr * 7, '255,214,150', 0.5);
+  c.save(); c.beginPath(); c.rect(0, top, W, hz - top); c.clip(); c.fillStyle = 'rgb(255,248,226)'; c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill(); c.restore();
+
+  /* the sea from above, going off to a level horizon; it thins into the page at the foot */
+  c.fillStyle = lin(c, 0, hz, 0, bottom, [[0, 'rgb(206,150,92)'], [0.3, 'rgb(218,170,108)'], [1, 'rgba(228,196,140,0)']]); c.fillRect(0, hz, W, seaH);
+  c.strokeStyle = 'rgba(96,56,26,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, hz); c.lineTo(W, hz); c.stroke();
+  const rows = S.phone ? 13 : 17;
+  for (let i = 1; i < rows; i++) {
+    const f = i / rows, y = hz + f * f * seaH, amp = 1 + f * 5, fade = 1 - smooth(seg(f, 0.7, 1));
+    c.strokeStyle = col('96,56,26', (0.2 + 0.3 * f) * fade); c.lineWidth = 0.8 + f * 1.1; c.beginPath();
+    let pen = false;
+    for (let x = -10; x <= W + 10; x += 9) {
+      const on = noise(x * (0.012 - f * 0.006) + i * 7.3 + t * 0.12) > 0.42, yy = y + Math.sin(x * (0.04 - f * 0.02) + i * 2.2 + t * (0.5 + f)) * amp;
+      if (on && Math.abs(x - sx) > sr * (0.5 + f * 2.2)) { if (pen) c.lineTo(x, yy); else c.moveTo(x, yy); pen = true; } else pen = false;
+    }
+    c.stroke();
+    /* the glitter under the sun, wider as it comes toward the eye */
+    const gwid = sr * (0.9 + f * 4.4);
+    for (let k = 0; k < 7; k++) { const gx = sx + (hash(i * 9.1 + k * 3.3) - 0.5) * gwid * 2, gl = (6 + hash(k + i) * 16) * (0.5 + f), tw = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7 + k * 2.1); c.fillStyle = col('255,250,226', (0.85 - 0.3 * f) * tw * fade); c.fillRect(gx - gl / 2, y + (hash(k * 5.5 + i) - 0.5) * 4, gl, 1.4 + f * 1.4); }
+  }
+
+  /* the diver's head in the swell, looking at it */
+  const up = smooth(seg(p, 0.56, 0.84)), r = Math.min(H * 0.034, W * 0.07), hx = sx + (S.phone ? W * 0.26 : H * 0.3), hy = hz + seaH * 0.46;
+  if (up > 0.01) {
+    for (let i = 0; i < 3; i++) { const q = S.still ? (i + 0.6) / 3 : (t * 0.22 + i / 3) % 1; c.strokeStyle = col('96,56,26', 0.5 * (1 - q) * up); c.lineWidth = 1.2; c.beginPath(); c.ellipse(hx, hy, r * (1.3 + q * 4.6), r * (0.3 + q * 1.0), 0, 0, TAU); c.stroke(); }
+    c.save(); c.beginPath(); c.rect(hx - r * 4, hy - r * 5, r * 8, r * 5 + Math.sin(t * 1.4) * 1.5); c.clip();
+    const rise = (1 - up) * r * 2.6, parts: Path2D[] = [];
+    const hood = new Path2D(); hood.ellipse(hx, hy - r * 1.0 + rise, r, r * 1.14, 0, 0, TAU); parts.push(hood);
+    parts.push(curve([[hx - r * 0.7, hy - r * 0.3 + rise], [hx - r * 2.0, hy + r * 0.3 + rise], [hx - r * 2.3, hy + r * 1.6 + rise], [hx + r * 2.3, hy + r * 1.6 + rise], [hx + r * 2.0, hy + r * 0.3 + rise], [hx + r * 0.7, hy - r * 0.3 + rise]], true, 0.14));
+    c.strokeStyle = col('255,236,190', 0.95); c.lineWidth = 2.2; for (const q of parts) c.stroke(q);
+    c.fillStyle = 'rgb(14,22,28)'; for (const q of parts) c.fill(q);
+    /* the mask strap round the back of the hood, the valve of the cylinder behind one shoulder */
+    c.strokeStyle = 'rgba(206,232,240,.75)'; c.lineWidth = 1.4; c.beginPath(); c.ellipse(hx, hy - r * 1.02 + rise, r * 0.99, r * 0.3, 0, 0.15, Math.PI - 0.15); c.stroke();
+    c.fillStyle = 'rgb(14,22,28)'; c.strokeStyle = col('255,236,190', 0.9); c.lineWidth = 1.4; c.beginPath(); c.roundRect(hx + r * 0.9, hy - r * 0.9 + rise, r * 0.5, r * 0.9, r * 0.12); c.fill(); c.stroke();
+    c.restore();
+    c.strokeStyle = col('255,250,230', 0.8 * up); c.lineWidth = 1.5; c.beginPath(); c.ellipse(hx, hy, r * 1.5, r * 0.26, 0, 0, TAU); c.stroke();
+  }
+  c.restore();
+  /* the waterline itself: a bright lip, the water still running off the glass under it */
+  if (wy < H + 30) {
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x <= W; x += 12) { if (x) c.lineTo(x, wave(x)); else c.moveTo(x, wave(x)); } c.stroke();
+    c.fillStyle = lin(c, 0, wy - 20, 0, wy + 70, [[0, 'rgba(255,250,236,0)'], [0.3, 'rgba(255,250,236,.55)'], [1, 'rgba(255,250,236,0)']]);
+    c.beginPath(); c.moveTo(0, wave(0)); for (let x = 12; x <= W; x += 12) c.lineTo(x, wave(x)); c.lineTo(W, wy + 70); c.lineTo(0, wy + 70); c.closePath(); c.fill();
+  }
+}
+
+export const ascent: Part = {
+  setup() {
+    plate('p-cave'); markEl('zone-up', 'section.zone.up'); markEl('bump-surface', '[data-bumper-name="breaking-the-surface"]');
+  },
+  back(S) {
+    const a = windowAlpha(S);
+    if (a > 0.01) goldWindow(S, a * 0.6 * (1 - clear(S)), 0);
+  },
+  front(S) {
+    cave(S);
+    const a = windowAlpha(S), k = clear(S);
+    const sb = boxOf(S, 'bump-surface');
+    if (a > 0.01 && k > 0.01 && sb && sb.y + sb.h > S.H * 0.86 && bump('breaking-the-surface') < 0.64) goldWindow(S, a * k, opened(S));
+    dawn(S);
+  },
+};
