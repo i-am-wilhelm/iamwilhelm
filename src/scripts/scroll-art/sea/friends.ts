@@ -18,7 +18,7 @@ export function mountFriends() {
     cv.setAttribute('aria-hidden', 'true');
     el.appendChild(cv);
     mountPlate(cv, (c, w, h, p, t) => {
-      const len = Math.max(8, w * 0.074), cx = w * 0.4, cy = h * 0.54, rx = w * 0.3, ry = h * 0.3;
+      const len = Math.max(8, w * 0.07), cx = w * 0.5, cy = h * 0.5, rx = w * 0.24, ry = h * 0.22;
       const out = smooth(p);
       for (let i = 99; i >= 0; i--) {
         const alone = i < n;
@@ -28,13 +28,13 @@ export function mountFriends() {
         let x = sx, y = sy, rot = Math.sin(t * 1.1 + i) * 0.08, dir = 1;
         if (alone) {
           /* its place apart: out past the edge of the shoal, each on its own heading */
-          const b = (i / n) * TAU * 0.83 - 1.1 + (hash(i * 5.3) - 0.5) * 0.3, far = 1.36 + hash(i * 2.9) * 0.34;
-          const ox = cx + Math.cos(b) * rx * far * 1.25 + w * 0.06 + Math.sin(t * 0.5 + i) * 2.5, oy = cy + Math.sin(b) * ry * far * 1.2 + Math.cos(t * 0.4 + i) * 2;
+          const b = (i / n) * TAU + 0.5 + (hash(i * 5.3) - 0.5) * 0.25, far = 0.82 + hash(i * 2.9) * 0.18;
+          const ox = Math.max(len, Math.min(w - len, cx + Math.cos(b) * w * 0.47 * far + Math.sin(t * 0.5 + i) * 2.5)), oy = Math.max(len * 0.6, Math.min(h - len * 0.6, cy + Math.sin(b) * h * 0.47 * far + Math.cos(t * 0.4 + i) * 2));
           x = lerp(sx, ox, out); y = lerp(sy, oy, out);
           dir = Math.cos(b) >= 0 ? 1 : -1; rot = lerp(rot, Math.sin(b) * 0.5 * dir, out);
         }
         c.save(); c.translate(x, y); c.rotate(rot); c.scale(-dir * len * (alone ? 1.12 : 1), len * (alone ? 1.12 : 1));
-        if (alone) { c.fillStyle = col(BIO, 0.2 * out); c.beginPath(); c.arc(0, 0, 0.75, 0, TAU); c.fill(); }
+        if (alone) { c.fillStyle = col(BIO, 0.13 * out); c.beginPath(); c.ellipse(0, 0, 0.8, 0.42, 0, 0, TAU); c.fill(); }
         c.fillStyle = alone ? col(BIO, lerp(0.4, 1, out)) : col('127,208,255', 0.3 + 0.12 * hash(i * 7.7));
         c.fill(path);
         c.restore();
