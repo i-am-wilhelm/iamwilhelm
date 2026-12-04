@@ -116,11 +116,14 @@ import Bumper from '../../components/scroll/Bumper.astro';
     <p>The Greeks used one word for both halves of this, <i>zēlos</i> (<span class="gk" lang="grc">ζῆλος</span>). It meant wanting to be like a man, and it meant wanting what he has. Emulation and envy in the same breath.</p>
     <p>René Girard spent a career on that knot. We borrow our desires from the people we watch. When two men want the same thing, imitation curdles into rivalry.</p>
     <p>A swapper studies what you want, then wants it louder. He hands your reflection back with a few edits, and if you aren't anchored in your own depth, you'll take the edited copy and call it yours.</p>
+    <div class="sea-plate" data-sea="p-swap" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: three hatchetfish, each as deep as a hatchet blade and as thin, with tube eyes that look straight up and a comb of lamps along the keel. Their flanks are mirrors. Each turns slowly on its own axis, and when a flank faces the reader it shows lines of the page back with a few of them moved."></div>
     <p class="pull">Every idea lives in the collective unconscious. If the man it shows up for won't use it, it finds someone who will. Swappers feed on destinies left floating in the shallows.</p>
   </div>
 </section>
 
-<section class="zone water night" data-depth="1000,4000" data-ink="night" style="--from:#0a2a39;--to:#04121c">
+<div class="water night bump" style="--from:#0a2a39;--to:#0a2a39" data-twin="A stretch with no words, the last of the sun: the glow overhead closes like an eye and is gone. Then a siphonophore, one long chain of swimming bells and curtains of stinging thread, draws itself across the dark, the first light made down here."><Bumper big name="last-of-the-sun" thread={false} /></div>
+
+<section class="zone water night" data-zone-id="midnight" data-depth="1000,4000" data-ink="night" style="--from:#0a2a39;--to:#04121c">
   <div class="col flow">
     <header class="zone-head">
       <p class="eyebrow">Midnight zone · 1,000–4,000 m</p>
@@ -639,5 +642,6 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   import { cover } from '../../scripts/scroll-art/sea/cover';
   import { mirror } from '../../scripts/scroll-art/sea/mirror';
   import { shallows } from '../../scripts/scroll-art/sea/shallows';
-  mountSea([cover, mirror, water, shallows]);
+  import { twilight } from '../../scripts/scroll-art/sea/twilight';
+  mountSea([cover, mirror, water, shallows, twilight]);
 </script>
