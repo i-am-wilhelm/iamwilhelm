@@ -22,6 +22,7 @@ import { dogFront, dogHoles, dogTick } from './dog';
 import { belt, goldSun } from './sun';
 import { nightBoat } from './dawn';
 import { oneMountain } from './section';
+import { summitGold, summitSky } from './summit';
 
 const art: Record<string, unknown> = {
   ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, wanderersBack, wanderersFront, dogFront, goldSun,
@@ -29,7 +30,8 @@ const art: Record<string, unknown> = {
   back(s: number) { caveBack(s); },
   front(s: number, fogA: number) { caveFront(s, fogA); psyche(s, fogA); belt(s, fogA); },
   holes(s: number, holes: Hole[]) { lampHoles(s, holes); whaleHoles(s, holes); othersHoles(s, holes); dogHoles(s, holes); },
-  over(s: number, dawn: number, morning: number) { nightBoat(s, dawn, morning); oneMountain(s, dawn, morning); },
+  over(s: number, dawn: number, morning: number) { nightBoat(s, dawn, morning); oneMountain(s, dawn, morning); summitGold(s, dawn, morning); },
+  under(s: number, dawn: number, morning: number) { summitSky(s, dawn, morning); },
 };
 (window as unknown as { __teeth: unknown }).__teeth = art;
 env().repaint();
