@@ -10,7 +10,7 @@ import type { Ctx, Scene } from './pen';
 import { CAST, STAND, figure } from './people';
 
 const NAMES = ['SENSE', 'COMPARE', 'REWARD', 'BEHAVE'], WORDS = ['SCRIP', 'STOPWATCH', 'LEVER', 'POINTS', 'DONGLE'];
-const BX: [number, number, number, number] = [-90, -80, 180, 160];
+const BX: [number, number, number, number] = [-98, -98, 200, 184];
 
 /* ---------- the four stations, each drawn round its own centre ---------- */
 function gauge(c: Ctx) {
@@ -26,6 +26,7 @@ function gauge(c: Ctx) {
 }
 function balance(c: Ctx) {
   const INK = C('ink');
+  cast(c, -62, 70, 66);
   const base = new Path2D('M-46 62 L46 62 L38 48 L-38 48 Z'); put(c, base, C('sheet'), INK, 2.4); hatch(c, base, [-46, 48, 46, 62], { ang: 0.9, gap: 4, tone: () => 0.7 });
   const post = new Path2D('M-6 48 L-4 -44 L4 -44 L6 48 Z'); put(c, post, C('sheet'), INK, 2.2); hatch(c, post, [-6, -44, 6, 48], { ang: 1.5, gap: 3.5, tone: ramp(-6, 0, 6, 0, 0, 1) });
   c.beginPath(); c.arc(0, -48, 7, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
@@ -33,28 +34,72 @@ function balance(c: Ctx) {
   c.lineWidth = lw(c, 1.2); c.beginPath(); c.arc(0, -48, 62, Math.PI * 0.42, Math.PI * 0.58); c.stroke();
   c.beginPath(); for (let i = -3; i <= 3; i++) { const a = Math.PI / 2 + i * 0.08; c.moveTo(58 * Math.cos(a), -48 + 58 * Math.sin(a)); c.lineTo(64 * Math.cos(a), -48 + 64 * Math.sin(a)); } c.stroke();
 }
-function hopper(c: Ctx) {
-  const INK = C('ink');
-  const fun = new Path2D('M-56 -62 L56 -62 L16 6 L16 30 L-16 30 L-16 6 Z'); put(c, fun, C('sheet'), INK, 2.6);
-  hatch(c, fun, [-56, -62, 56, 30], { ang: 1.1, gap: 4.5, tone: ramp(-40, 0, 56, 0, 0, 1) });
-  /* what it is full of */
-  c.save(); c.clip(fun); c.strokeStyle = INK; c.lineWidth = lw(c, 1.3); c.fillStyle = C('sheet');
-  for (let i = 0; i < 26; i++) { const x = -44 + (i % 9) * 11 + (Math.floor(i / 9) % 2) * 5, y = -56 + Math.floor(i / 9) * 11; c.beginPath(); c.ellipse(x, y, 7, 4, 0, 0, TAU); c.fill(); c.stroke(); }
-  c.restore(); put(c, fun, null, INK, 2.6);
-  /* the tray it pays into */
-  const tray = new Path2D('M-44 52 L44 52 L36 68 L-36 68 Z'); put(c, tray, C('sheet'), INK, 2.2); hatch(c, tray, [-44, 52, 44, 68], { ang: 0.9, gap: 4, tone: () => 0.6 });
+/** The shadow a piece of apparatus throws on what it stands on. */
+function cast(c: Ctx, x0: number, x1: number, y: number) {
+  const sh = new Path2D(); sh.ellipse((x0 + x1) / 2, y, (x1 - x0) / 2, 6, 0, 0, TAU);
+  hatch(c, sh, [x0, y - 6, x1, y + 6], { ang: 0, gap: 2.6, tone: (x) => 1 - Math.abs(x - (x0 + x1) / 2) / ((x1 - x0) * 0.56) });
 }
+function rivets(c: Ctx, pts: number[][], r = 2.4) {
+  c.fillStyle = C('sheet'); c.strokeStyle = C('ink'); c.lineWidth = lw(c, 1.2);
+  pts.forEach((p) => { c.beginPath(); c.arc(p[0], p[1], r, 0, TAU); c.fill(); c.stroke(); });
+}
+/* the hopper: a riveted bin on a stand, a slide gate at its throat, a chute down to the tray */
+const CH0 = [4, 22], CH1 = [52, 48];
+function hopper(c: Ctx) {
+  const INK = C('ink'), SHEET = C('sheet');
+  cast(c, -70, 92, 76);
+  /* the stand */
+  c.strokeStyle = INK; c.lineWidth = 4; L(c, -42, -36, -52, 70); L(c, 42, -36, 50, 70);
+  c.lineWidth = 2; L(c, -47, 30, 47, 30); L(c, -44, -8, 20, 30);
+  const foot = new Path2D(); foot.rect(-62, 68, 124, 7); put(c, foot, SHEET, INK, 2); hatch(c, foot, [-62, 68, 62, 75], { ang: 0, gap: 2.5, tone: () => 0.8 });
+  /* the heap standing over the rim */
+  c.strokeStyle = INK; c.lineWidth = lw(c, 1.3); c.fillStyle = SHEET;
+  [[-30, -73], [-14, -75], [2, -74], [18, -75], [32, -73], [-20, -79], [-4, -80], [12, -80], [24, -78]].forEach((p) => { c.beginPath(); c.ellipse(p[0], p[1], 9, 4.5, 0, 0, TAU); c.fill(); c.stroke(); });
+  /* the bin */
+  const fun = new Path2D('M-58 -66 L58 -66 L17 -4 L17 14 L-17 14 L-17 -4 Z'); put(c, fun, SHEET, INK, 2.6);
+  hatch(c, fun, [-58, -66, 58, 14], { ang: 1.1, gap: 4, tone: ramp(-44, 0, 58, 0, 0.05, 1) });
+  hatch(c, fun, [-58, -66, 58, 14], { ang: -0.5, gap: 5, w: 0.9, tone: ramp(10, 0, 58, 0, 0, 0.9) });
+  c.strokeStyle = INK; c.lineWidth = lw(c, 1.4); L(c, -38, -36, 38, -36); L(c, -17, -4, 17, -4);
+  const rim = new Path2D(); rim.rect(-63, -72, 126, 9); put(c, rim, SHEET, INK, 2.2); hatch(c, rim, [-63, -72, 63, -63], { ang: 0, gap: 2.6, tone: (x, y) => (y > -67 ? 0.8 : 0) });
+  rivets(c, [-52, -36, -20, -4, 12, 28, 44].map((x) => [x, -58 + Math.abs(x) * 0]).concat([[-30, -30], [-12, -30], [8, -30], [26, -30]]));
+  /* the slide gate, with its pull */
+  const gate = new Path2D(); gate.rect(-24, 12, 62, 7); put(c, gate, SHEET, INK, 1.8); hatch(c, gate, [-24, 12, 38, 19], { ang: 0, gap: 2.4, tone: () => 0.7 });
+  c.beginPath(); c.arc(43, 15.5, 5.5, 0, TAU); c.fillStyle = SHEET; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+  /* the chute: a trough seen from the side, a lip on its far edge */
+  const chute = new Path2D(`M${CH0[0] - 16} ${CH0[1] + 2} L${CH1[0] + 4} ${CH1[1] + 10} L${CH1[0] + 10} ${CH1[1] + 2} L${CH0[0] - 4} ${CH0[1] - 9} Z`); put(c, chute, SHEET, INK, 2.2);
+  hatch(c, chute, [-12, 12, 64, 60], { ang: 0.52, gap: 3, tone: ramp(0, 14, 20, 50, 0.2, 0.95) });
+  /* the tray it pays into */
+  const tray = new Path2D('M28 56 L92 56 L84 74 L36 74 Z'); put(c, tray, SHEET, INK, 2.4); hatch(c, tray, [28, 56, 92, 74], { ang: 0.9, gap: 3.5, tone: ramp(28, 0, 92, 0, 0.2, 1) });
+  c.strokeStyle = INK; c.lineWidth = 3; L(c, 24, 56, 96, 56);
+}
+/* the lever: a handle on its pivot in a bracket, a link from its tail to a counter with numbered wheels */
+const PV = [34, 4];
 function leverBox(c: Ctx) {
-  const INK = C('ink');
-  const bx = new Path2D(); bx.rect(-50, -2, 100, 62); put(c, bx, C('sheet'), INK, 2.6);
-  hatch(c, bx, [-50, -2, 50, 60], { ang: 0.9, gap: 5, tone: ramp(-50, -2, 50, 60, 0.05, 0.9) });
-  c.fillStyle = C('bg'); c.fillRect(-8, 6, 16, 30); c.strokeStyle = INK; c.lineWidth = lw(c, 1.5); c.strokeRect(-8, 6, 16, 30);
-  [[-38, 8], [38, 8], [-38, 50], [38, 50]].forEach((p) => { c.beginPath(); c.arc(p[0], p[1], 3, 0, TAU); c.stroke(); });
+  const INK = C('ink'), SHEET = C('sheet');
+  cast(c, -90, 84, 70);
+  const base = new Path2D(); base.rect(-84, 46, 160, 18); put(c, base, SHEET, INK, 2.4);
+  hatch(c, base, [-84, 46, 76, 64], { ang: 0, gap: 3, tone: (x, y) => (y > 52 ? 0.85 : 0.25) });
+  rivets(c, [[-76, 52], [68, 52]]);
+  /* the bracket the pin sits in */
+  const br = new Path2D(`M${PV[0] - 24} 46 L${PV[0] - 8} ${PV[1] - 8} L${PV[0] + 8} ${PV[1] - 8} L${PV[0] + 24} 46 Z`); put(c, br, SHEET, INK, 2.4);
+  hatch(c, br, [PV[0] - 24, PV[1] - 8, PV[0] + 24, 46], { ang: 1.2, gap: 3.5, tone: ramp(PV[0] - 20, 0, PV[0] + 24, 0, 0.05, 1) });
+  const win = new Path2D(`M${PV[0] - 9} 38 L${PV[0] - 3} 20 L${PV[0] + 3} 20 L${PV[0] + 9} 38 Z`); put(c, win, C('bg'), INK, 1.4);
+  /* the stop the handle comes back to */
+  c.fillStyle = INK; c.fillRect(PV[0] + 26, 30, 8, 16);
+  /* the counter: a case, a window, four wheels */
+  const cs = new Path2D(); cs.roundRect(-82, 2, 82, 44, 4); put(c, cs, SHEET, INK, 2.4);
+  hatch(c, cs, [-82, 2, 0, 46], { ang: 0.9, gap: 4, tone: ramp(-82, 2, 0, 46, 0.1, 0.95) });
+  const wn = new Path2D(); wn.rect(-76, 10, 68, 28); put(c, wn, SHEET, INK, 1.8);
+  hatch(c, wn, [-76, 10, -8, 38], { ang: 0, gap: 2.2, w: 0.9, tone: (x, y) => { const v = Math.abs(y - 24) / 14; return v > 0.62 ? v : 0; } });
+  c.strokeStyle = INK; c.lineWidth = lw(c, 1.4); for (let k = 1; k < 4; k++) L(c, -76 + k * 17, 10, -76 + k * 17, 38);
+  rivets(c, [[-79, 5], [-3, 5], [-79, 43], [-3, 43]], 1.8);
+  /* the crank on the side of the counter the link drives */
+  c.beginPath(); c.arc(4, 24, 6, 0, TAU); c.fillStyle = SHEET; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
 }
 const STN = [gauge, balance, hopper, leverBox];
 
 /** The moving part of each station; `g` is 1 as the reading passes. */
-function moving(c: Ctx, i: number, g: number, t: number) {
+function moving(c: Ctx, i: number, g: number, t: number, n = 47) {
   const INK = C('ink');
   if (i === 0) {
     const a = Math.PI * 0.85 + (0.25 + 0.6 * g) * Math.PI * 1.3;
@@ -73,20 +118,29 @@ function moving(c: Ctx, i: number, g: number, t: number) {
       else { c.beginPath(); c.arc(px, py + 36, 8, 0, TAU); c.fillStyle = C('acc'); c.fill(); }
     });
   } else if (i === 2) {
-    const n = 3;
-    for (let k = 0; k < n; k++) {
-      const u = still ? 0.3 + k * 0.3 : (t * 1.1 + k / n) % 1;
+    const m = 3, tok = (x: number, y: number) => { c.beginPath(); c.ellipse(x, y, 8, 4.2, 0.2, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.strokeStyle = INK; c.lineWidth = lw(c, 1.5); c.stroke(); };
+    /* what has been paid out, lying in the tray */
+    [[46, 51], [62, 50], [76, 51], [54, 46], [69, 45]].forEach((p) => tok(p[0], p[1]));
+    for (let k = 0; k < m; k++) {
+      const u = still ? 0.25 + k * 0.3 : (t * 1.1 + k / m) % 1;
       if (g < 0.08 && !still) continue;
-      c.globalAlpha *= still ? 1 : Math.min(1, g * 2);
-      c.beginPath(); c.ellipse((k - 1) * 5, 30 + u * u * 20, 7, 4, 0, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.strokeStyle = INK; c.lineWidth = lw(c, 1.5); c.stroke();
-      c.globalAlpha /= still ? 1 : Math.min(1, g * 2);
+      const al = still ? 1 : Math.min(1, g * 2), v = u * u;
+      c.globalAlpha *= al; tok(CH0[0] - 2 + (CH1[0] - CH0[0] + 8) * v, CH0[1] - 4 + (CH1[1] - CH0[1] - 6) * v); c.globalAlpha /= al;
     }
-    for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(-18 + k * 12, 50 - (k % 2) * 3, 7, 4, 0, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.strokeStyle = INK; c.lineWidth = lw(c, 1.5); c.stroke(); }
   } else {
-    const a = -0.5 + 0.62 * g;
-    c.save(); c.translate(0, 20); c.rotate(a);
-    c.strokeStyle = INK; c.lineWidth = 6; L(c, 0, 0, 0, -78); c.beginPath(); c.arc(0, -84, 11, 0, TAU); c.fillStyle = INK; c.fill();
+    const a = -0.6 + 0.66 * g, tail: [number, number] = [PV[0] - 22 * Math.sin(a + Math.PI), PV[1] + 22 * Math.cos(a)];
+    /* the link from the tail of the handle to the counter's crank */
+    const cr: [number, number] = [4 - 5 * Math.cos(g * 1.4), 24 + 5 * Math.sin(g * 1.4)];
+    c.strokeStyle = INK; c.lineWidth = 2.6; L(c, tail[0], tail[1], cr[0], cr[1]);
+    c.fillStyle = INK; c.beginPath(); c.arc(cr[0], cr[1], 2.6, 0, TAU); c.fill(); c.beginPath(); c.arc(tail[0], tail[1], 3, 0, TAU); c.fill();
+    c.save(); c.translate(PV[0], PV[1]); c.rotate(a);
+    c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 7; L(c, 0, 22, 0, -76); c.lineWidth = 2; c.strokeStyle = C('sheet'); L(c, 0, 10, 0, -60); c.lineCap = 'butt';
+    c.beginPath(); c.arc(0, -84, 12, 0, TAU); c.fillStyle = INK; c.fill(); c.beginPath(); c.arc(-4, -88, 3, 0, TAU); c.fillStyle = C('sheet'); c.fill();
     c.restore();
+    c.beginPath(); c.arc(PV[0], PV[1], 5.5, 0, TAU); c.fillStyle = C('sheet'); c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke();
+    /* the count on the wheels */
+    const digs = String(10000 + (n % 10000)).slice(1);
+    for (let k = 0; k < 4; k++) tx(c, digs[k], -67.5 + k * 17, 31, 20, INK, { a: 'center', w: 700 });
   }
 }
 
@@ -136,8 +190,8 @@ export function loop(c: Ctx, s: Scene, t: number) {
     let d = (ph - na) % TAU; if (d < 0) d += TAU; if (d > Math.PI) d -= TAU;
     const g = still ? (i === 0 ? 0.7 : 0.25) : gs(d, 0.2, 0.42);
     c.save(); c.translate(nx, ny);
-    layer(c, 'loop.st' + i, 's', BX, STN[i]);
-    moving(c, i, g, t);
+    layer(c, 'loop.st' + i, 't', BX, STN[i]);
+    moving(c, i, g, t, still ? 47 : 47 + Math.max(0, Math.floor((ph - Math.PI + 0.2) / TAU) + 1));
     /* its name, set outside the ring */
     c.font = '700 26px ' + MONO; const w = c.measureText(NAMES[i]).width + 24, lx = i === 1 ? 20 : i === 3 ? -20 : 0, ly = i === 0 ? -92 : i === 2 ? 100 : 98;
     c.fillStyle = C('bg'); c.fillRect(lx - w / 2, ly - 22, w, 34);
