@@ -449,6 +449,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawLiver, liverAt } from '../../scripts/scroll-art/sighted/liver';
   import { drawMecone } from '../../scripts/scroll-art/sighted/mecone';
   import { drawFire } from '../../scripts/scroll-art/sighted/fire';
+  import { drawValley } from '../../scripts/scroll-art/sighted/valley';
 
   type RGB = [number, number, number];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -588,6 +589,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     ctx.fillStyle = sc; ctx.fillRect(0, 0, W, H);
 
     // what happens below him: the hearths, the fire coming down, the portions at Mecone
+    drawValley(S);
     drawFire(S);
     drawMecone(S);
 
