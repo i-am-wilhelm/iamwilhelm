@@ -393,6 +393,7 @@ import { drawCracks } from '../../scripts/scroll-art/volume/cracks';
 import { drawShards } from '../../scripts/scroll-art/volume/shards';
 import { drawGold } from '../../scripts/scroll-art/volume/kintsugi';
 import { drawLittleOne } from '../../scripts/scroll-art/volume/littleone';
+import { drawHands } from '../../scripts/scroll-art/volume/hands';
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv = document.getElementById('stage'), ctx = cv.getContext('2d');
@@ -595,29 +596,6 @@ function drawPanels(m, rects) {
   });
 }
 
-/* the taking: a thread of gold lifting out of the vessel into a mirror */
-function drawThreads() {
-  const {cx, y0, w} = vesselGeom();
-  const rects = panelRects();
-  for (const th of S.threads) {
-    const r = rects[th.p], ex = r.x + r.w / 2, ey = r.y + r.h * .55;
-    const sx = cx + (th.p < 3 ? -w * .3 : w * .3), sy = y0 + 4;
-    const mx = (sx + ex) / 2, my = Math.min(sy, ey) - H * .18;
-    const q = (t) => [(1 - t) * (1 - t) * sx + 2 * (1 - t) * t * mx + t * t * ex, (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * my + t * t * ey];
-    const head = Math.min(1, th.t), tail = Math.max(0, th.t - .35);
-    ctx.save(); ctx.lineCap = 'round';
-    for (let s = tail; s < head; s += .02) {
-      const [x1, y1] = q(s), [x2, y2] = q(Math.min(head, s + .02));
-      const a = (s - tail) / (head - tail || 1);
-      ctx.strokeStyle = `rgba(232,200,110,${.15 + .75 * a})`; ctx.lineWidth = .8 + 1.8 * a;
-      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    }
-    const [hx, hy] = q(head);
-    ctx.fillStyle = 'rgba(255,236,180,.95)'; ctx.shadowColor = 'rgba(212,168,75,.9)'; ctx.shadowBlur = 10;
-    ctx.beginPath(); ctx.arc(hx, hy, 2.2, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-}
 
 function drawVessel() {
   const G = vesselGeom(), {w, h, cx, cy, y0} = G;
@@ -697,7 +675,7 @@ function frame(now) {
   drawPanels(m, rects);
   if (S.floor > .01) { ctx.strokeStyle = `rgba(212,168,75,${.55 * S.floor})`; ctx.lineWidth = 1; const fy = narrow() && keysTop > 0 ? shardFloor() : H * .84; ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(W * S.floor, fy); ctx.stroke(); }
   drawVessel();
-  drawThreads();
+  drawHands(ctx, S.threads, rects, vesselGeom(), {H, cap: narrow() ? .5 : 1});
   drawLittleOne(ctx, S.lo.x * W, S.lo.y * H, S.lo.h, S.lo.a, S.t, narrow());
   drawFigure(S.el.x * W, S.el.y * H, S.el.h, S.el.a, false);
   ctx.restore();
