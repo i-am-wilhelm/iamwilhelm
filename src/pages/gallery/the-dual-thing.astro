@@ -712,6 +712,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { sky } from '../../scripts/scroll-art/dual/sky';
   import { drawEgg } from '../../scripts/scroll-art/dual/egg';
   import { drawSprings } from '../../scripts/scroll-art/dual/springs';
+  import { drawToys } from '../../scripts/scroll-art/dual/toys';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- scroll-driven parameters ---------- */
@@ -1183,6 +1184,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       c.stroke();
     }
 
+    drawToys(K);
     drawSprings(K);
     /* ===== particles ===== */
     let wE = P.egg * (1 - P.field * 0.5), wF = P.field * 0.5, wA = P.ash, wB = P.breath, wW = P.wheel, wBo = P.bottle, wSh = P.sheath;
