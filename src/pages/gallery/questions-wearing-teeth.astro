@@ -1372,7 +1372,7 @@ function draw() {
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
     (A.carvings || carvings)(s); (A.lintel || lintel)(s, true); dustFront(s); A.eyesFront(s); (A.masksFront || masksFront)(s); (A.shadowFront || shadowFront)(s); (A.gapFront || gapFront)(s); (A.wanderersFront || wanderersFront)(s); (A.dogFront || dogFront)(s); if (A.front) A.front(s, fogA);
-    if (A.lamp) A.lamp(s, fogA); else if (fogA > .05) { ctx.globalCompositeOperation = 'lighter'; glow(S.hand.x, S.hand.y, M * .05, [255, 196, 120], .85 * fogA); ctx.fillStyle = 'rgba(255,240,206,' + (.9 * fogA).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(S.hand.x, S.hand.y, Math.max(1.5, M * .006), 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    A.lamp(s, fogA);
   }
   (A.goldSun || goldSun)(s, morning);
   if (A.over) A.over(s, dawn, morning);
