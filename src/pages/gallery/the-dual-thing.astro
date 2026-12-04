@@ -720,6 +720,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawChild } from '../../scripts/scroll-art/dual/child';
   import { mountLeaves } from '../../scripts/scroll-art/dual/leaf';
   import { drawTunic } from '../../scripts/scroll-art/dual/tunic';
+  import { drawStele } from '../../scripts/scroll-art/dual/stele';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- scroll-driven parameters ---------- */
@@ -1191,6 +1192,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       c.stroke();
     }
 
+    drawStele(K);
     drawTunic(K);
     drawToys(K);
     drawChild(K);
