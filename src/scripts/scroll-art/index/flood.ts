@@ -87,7 +87,7 @@ export function mountFlood(coda: HTMLElement | null, scene: HTMLElement | null =
     if (level <= 0.002) { if (!flooded) loop.stop(); running = flooded; return; }
     const sy = H * (1 - level);
     const under = clamp01((level - SURF) / (TOP - SURF)); /* 0 at the surface, 1 well under */
-    const deep = coda ? clamp01((H - coda.getBoundingClientRect().top) / (H * 0.7)) : 0;
+    const deep = coda ? clamp01((H - coda.getBoundingClientRect().top) / (H * 0.14)) : 0;
     const wave = (x: number) => sy + Math.sin(x * 0.012 + t * 1.1) * 5 + Math.sin(x * 0.031 - t * 0.8) * 2.6;
     const water = (alpha: number) => {
       const g = c.createLinearGradient(0, sy, 0, sy + H * 1.1);
