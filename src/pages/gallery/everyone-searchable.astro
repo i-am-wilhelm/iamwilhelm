@@ -81,6 +81,7 @@ const s = series[piece.series];
   <p class="kicker"><span><SeriesMark id="everyone-searchable" /></span><span><Byline before="By" /></span><span>November 2026</span></p>
   <h1 class="title"><span>Everyone,</span><span class="second">Searchable</span></h1>
   <p class="dek">Every human life is about to become searchable through a god-level AI. It will break the searcher before it breaks the searched, and the one move that holds is to get known before you get searched.</p>
+  <figure class="ix-fig ix-hero-fig" id="ix-hero" role="img" aria-label="Behind the title, a wall of card-catalogue drawers runs off in perspective. One drawer is pulled out, labelled YOU, and one card stands up in it with your name typed on it and two lines blacked out."></figure>
   <blockquote class="epigraph"><p>That which ye have spoken in the ear in closets shall be proclaimed upon the housetops.</p><cite>Luke 12:3</cite></blockquote>
   <p class="cue">Scroll to open the file</p>
 </header>
@@ -553,6 +554,9 @@ const s = series[piece.series];
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.open) { toc.removeAttribute('open'); toc.querySelector('summary').focus(); } });
 })();
 </script>
+<script>
+  import '../../scripts/scroll-art/index/mount';
+</script>
 </Poem>
 
 <style is:global>
@@ -888,6 +892,45 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
   .es .moves .mn{font-size:34px}
   .es .bar-title{display:none}
 }
+/* ---- December 2026: the redrawn page (src/scripts/scroll-art/index/) ----
+   Printed evidence: ink on this paper, black with the one red, tone made with
+   hatching and halftone. The drawings are SVG built by the modules; these are
+   their inks and the steps they take with the copy. */
+.es .ix{display:block;width:100%;height:100%;overflow:visible}
+.es .ix-fig{margin:0}
+.es .ix .i{fill:var(--ink)}
+.es .ix .ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.es .ix .w1{stroke-width:.8}.es .ix .w2{stroke-width:2.4}.es .ix .w3{stroke-width:3.6}
+.es .ix .o{stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
+.es .ix .sh{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.es .ix .pp{fill:var(--paper);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.es .ix .fd{fill:var(--folder);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round}
+.es .ix .sk{fill:var(--sheet);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round}
+.es .ix .h1{fill:url(#ix-h1)}.es .ix .h2{fill:url(#ix-h2)}.es .ix .h3{fill:url(#ix-h3)}.es .ix .h4{fill:url(#ix-h4)}
+.es .ix .hr{fill:url(#ix-hr)}.es .ix .hp{fill:url(#ix-hp)}.es .ix .hv{fill:url(#ix-hv)}.es .ix .hh{fill:url(#ix-hh)}
+.es .ix .d1{fill:url(#ix-d1)}.es .ix .d2{fill:url(#ix-d2)}.es .ix .d3{fill:url(#ix-d3)}.es .ix .dp{fill:url(#ix-dp)}
+.es .ix :is(.g1,.g2,.g3,.gf,.gi,.gr){stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.es .ix .g1{fill:url(#ix-g1)}.es .ix .g2{fill:url(#ix-g2)}.es .ix .g3{fill:url(#ix-g3)}.es .ix .gf{fill:url(#ix-gf)}.es .ix .gi{fill:url(#ix-gi)}.es .ix .gr{fill:url(#ix-gr);stroke:var(--stamp)}
+.es .ix .r{fill:var(--stamp)}
+.es .ix .rl{fill:none;stroke:var(--stamp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.es .ix .i.cut{stroke:var(--paper);stroke-width:1.1}
+.es .ix .nl{stroke:none}
+.es .ix .ty{stroke-width:1;opacity:.5}
+.es .ix .t{font-family:var(--typed);font-size:13px;fill:var(--ink)}
+.es .ix .tr{fill:var(--stamp)}
+
+/* the hero: the wall of drawers behind the title */
+.es .hero{position:relative}
+.es .hero>:not(.ix-hero-fig){position:relative;z-index:1}
+.es .ix-hero-fig{position:absolute;z-index:0;top:var(--bar);right:calc((100% - 100vw) / 2);width:min(1000px,70vw);height:min(100% - var(--bar),100vh - var(--bar));pointer-events:none;overflow:hidden}
+.es .hero-wall{mask:url(#ix-hero-m)}
+.es .hero-card{transform:translateY(34px);opacity:0;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .5s,opacity .5s ease .5s}
+.ix-on .es .hero-card{transform:none;opacity:1}
+@media (max-width:899px){
+  .es .hero-wall{mask:none}
+  .es .ix-hero-fig{position:relative;top:auto;right:auto;width:auto;height:min(78vw,340px);margin:28px -24px 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+}
+
 @media (prefers-reduced-motion:reduce){
   html:has(> body.es){scroll-behavior:auto}
   :is(.es,.es *),:is(.es,.es *)::before,:is(.es,.es *)::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
