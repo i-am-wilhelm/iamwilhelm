@@ -10,7 +10,7 @@ import { clamp01, guardLoop, lerp, reduce, smooth } from '../kit';
 
 type Leaf = { x: number; w: number; h: number; card: boolean; ph: number; rot: number; late: number; fall: number; lines: number[] };
 
-export function mountFlood(coda: HTMLElement | null) {
+export function mountFlood(coda: HTMLElement | null, scene: HTMLElement | null = null) {
   const cv = document.createElement('canvas');
   cv.className = 'ix-flood'; cv.setAttribute('aria-hidden', 'true');
   document.body.appendChild(cv);
@@ -77,7 +77,11 @@ export function mountFlood(coda: HTMLElement | null) {
     wasFlood = flooded;
     if (reduce) level = tg;
     else if (tg > level) { if (t - since > 1.15 || level > 0.02) level = Math.min(tg, level + dt * (level < SURF ? 0.5 : 2.2) + (tg - level) * dt * 1.2); }
-    else if (tg < level) level = Math.max(tg, level - dt * 1.8);
+    else if (tg < level) {
+      /* it drains while the bearer's scene is in view; reached from anywhere else, the page is simply dry */
+      const r = scene ? scene.getBoundingClientRect() : null;
+      level = r && (r.bottom < 0 || r.top > window.innerHeight) ? tg : Math.max(tg, level - dt * 1.8);
+    }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.clearRect(0, 0, W, H);
     if (level <= 0.002) { if (!flooded) loop.stop(); running = flooded; return; }

@@ -73,7 +73,7 @@ function start() {
   }
   put('ix-quad', quad());
   put('ix-vessel', vessel());
-  const flood = mountFlood(document.getElementById('coda'));
+  const flood = mountFlood(document.getElementById('coda'), $('.es [data-scene="vessel"]'));
   const st = put('ix-stones', stones());
   dropStones(st, 0);
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
