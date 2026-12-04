@@ -24,7 +24,14 @@ import { emit } from '../events';
 import { probeVoice, type VoiceController } from './audio';
 import { COUPLETS, LITANY, LOOK, RETURN, SIXTH, TAKE } from './cues';
 import { buildGates, type Gate } from './gates';
-import { mountHall, mountNarcissus } from './canvases';
+import { mountHall } from '../scroll-art/unseen/hall';
+import { mountNarcissus } from '../scroll-art/unseen/band';
+import { mountPomegranate } from '../scroll-art/unseen/plates';
+import { mountStem } from '../scroll-art/unseen/plates';
+import { throne } from '../scroll-art/unseen/throne';
+import { mountLedger } from '../scroll-art/unseen/plates';
+import { mountHalfYear } from '../scroll-art/unseen/plates';
+import { mountHouse } from '../scroll-art/unseen/plates';
 import { runMetamorphosis } from './metamorphosis';
 import { mountMirror } from './mirror';
 
@@ -81,6 +88,15 @@ export async function mountUnseen(): Promise<void> {
   if (elysium) elysium.hidden = true;
   if (ret) ret.hidden = true;
 
+  // ---- The drawings set into the poem's gaps ----------------------------
+  const lineWith = (scope: HTMLElement | null, words: string) =>
+    Array.from(scope?.querySelectorAll<HTMLElement>('.couplet') ?? []).find((p) => (p.textContent || '').includes(words)) ?? null;
+  const fruit = front ? mountPomegranate(front) : null;
+  mountLedger(lineWith(coupletsSection, 'I keep the ledger'));
+  mountStem(metaLines, (c, x, y, u, p) => throne(c, x, y, u, { mass: false, mirror: false, p, a: 0.8 }));
+  mountHalfYear(lineWith(ret, 'Six seeds. Six months.'));
+  mountHouse(lineWith(ret, 'one house, no audience, no rain'));
+
   // ---- Narcissus at the door ------------------------------------------
   const narcissus = front ? mountNarcissus(front) : null;
   if (front && narcissus) {
@@ -88,7 +104,8 @@ export async function mountUnseen(): Promise<void> {
     cap.className = 'eyebrow eyebrow--faint';
     cap.textContent = 'Narcissus, pressed. The rumor of her. Left at the door.';
     front.appendChild(cap);
-    const onScroll = () => narcissus.setFade(Math.min(1, window.scrollY / (window.innerHeight * 1.2)));
+    /* standing while it is in the lower half of the window; pressed as it climbs out of the top */
+    const onScroll = () => narcissus.setFade((window.innerHeight * 0.4 - narcissus.canvas.getBoundingClientRect().top) / (window.innerHeight * 0.45));
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
@@ -140,6 +157,7 @@ export async function mountUnseen(): Promise<void> {
   const gateFor = (n: number) => gates.find((g) => g.n === n) ?? null;
 
   function take(n: number) {
+    fruit?.take(n);
     if (n < 6) {
       const p = partFor(n);
       show(p);
@@ -221,6 +239,7 @@ export async function mountUnseen(): Promise<void> {
       g.markTaken();
     }
     for (const p of parts) show(p);
+    for (let n = 1; n <= 6; n++) fruit?.take(n);
     void runMeta(true);
     if (straight) straight.hidden = true;
   }

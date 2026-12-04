@@ -318,7 +318,7 @@ const { id, title, dateLabel, dedication } = Astro.props;
   .descent .narcissus {
     display: block;
     width: 100%;
-    height: auto;
+    height: clamp(120px, 24vw, 190px);
     max-width: 100%;
     margin: 1.4rem 0 0.2rem;
   }
@@ -533,8 +533,13 @@ const { id, title, dateLabel, dedication } = Astro.props;
   .descent .seed.taken {
     pointer-events: none;
     cursor: default;
-    transform: scale(0.6);
+    transform: scale(0.84);
   }
+  /* a taken seed leaves the page; its stain stays where it sat */
+  .descent .seed .stain { opacity: 0; transition: opacity 1400ms ease 200ms; }
+  .descent .seed .aril, .descent .seed .stone, .descent .seed .rim, .descent .seed .wet, .descent .seed .shine { transition: opacity 600ms ease; }
+  .descent .seed.taken .aril, .descent .seed.taken .stone, .descent .seed.taken .rim, .descent .seed.taken .wet { opacity: 0; }
+  .descent .seed.taken .stain { opacity: 1; }
   .descent .seed.taken .aril {
     fill: var(--seed-deep);
   }
@@ -612,16 +617,15 @@ const { id, title, dateLabel, dedication } = Astro.props;
     text-align: center;
   }
   .descent .hall-of-asphodel {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: 2px;
+    /* full-bleed: the island measures the window and sets these two */
+    width: var(--hall-w, 100%);
+    margin-left: var(--hall-x, 0px);
+    max-width: none;
+    flex: none;
+    height: clamp(520px, 92vh, 1100px);
+    height: clamp(520px, 92svh, 1100px);
     background: #000;
     overflow: hidden;
-  }
-  @media (min-width: 600px) {
-    .descent .hall-of-asphodel {
-      aspect-ratio: 4 / 5;
-    }
   }
   .descent .hall-of-asphodel canvas {
     display: block;
@@ -648,8 +652,11 @@ const { id, title, dateLabel, dedication } = Astro.props;
     margin: 0 auto;
     aspect-ratio: 3 / 4;
     background: var(--glass);
-    border: 1px solid #1b1a20;
+    border: 1px solid rgba(217, 210, 199, 0.46);
     box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+      inset 0 0 0 7px #08070b,
+      inset 0 0 0 8px rgba(217, 210, 199, 0.2),
       inset 0 0 60px rgba(0, 0, 0, 0.9),
       0 30px 60px -30px rgba(0, 0, 0, 0.9);
     overflow: hidden;
@@ -692,6 +699,21 @@ const { id, title, dateLabel, dedication } = Astro.props;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.6));
     pointer-events: none;
   }
+
+  /* the hall's lights, dim in the glass, turned as a mirror turns them */
+  .descent .seat-mirror__lights { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: scaleX(-1); transition: opacity 3.2s ease 0.6s; pointer-events: none; }
+  .descent .seat-mirror.on .seat-mirror__lights { opacity: 0.6; }
+
+  /* ---- Drawings set into the gaps (src/scripts/scroll-art/unseen) ------ */
+  .descent .unseen-plate { display: block; pointer-events: none; }
+  .descent .unseen-plate--fruit { width: 100%; height: clamp(150px, 26vh, 230px); margin: 0 0 1.2rem; }
+  .descent .couplet.has-art { position: relative; isolation: isolate; }
+  .descent .unseen-plate--ledger { position: absolute; left: -0.6rem; top: -1.7rem; width: calc(100% + 1.2rem); height: calc(100% + 3.4rem); z-index: -1; }
+  .descent .meta-lines.has-stem { position: relative; isolation: isolate; }
+  .descent .unseen-plate--stem { --stem-g: 24px; position: absolute; top: 0; left: calc(-1 * var(--stem-g)); width: calc(100% + var(--stem-g)); height: 100%; z-index: -1; }
+  @media (min-width: 900px) { .descent .unseen-plate--stem { --stem-g: 4.5rem; } }
+  .descent .unseen-plate--ring { width: 100%; height: clamp(120px, 20vh, 170px); margin: 0 0 1.4rem; }
+  .descent .unseen-plate--house { width: 100%; height: clamp(130px, 22vh, 190px); margin: 0.4rem 0 0.2rem; }
 
   /* No script: everything is on the page, nothing is gated. */
   html.no-js .descent .reveal,
