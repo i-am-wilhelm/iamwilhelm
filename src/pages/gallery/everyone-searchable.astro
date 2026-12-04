@@ -318,23 +318,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="vessel" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-vessel" role="img" aria-label="A Greek water jar, the vessel of Aquarius, tips over and pours until the page floods.">
-          <svg viewBox="0 0 520 620" aria-hidden="true">
-            <defs><clipPath id="vclip"><path d="M226 92H294C294 100 290 104 286 106C283 124 282 140 286 156C334 172 374 208 376 262C378 334 344 412 302 466L314 494H206L218 466C176 412 142 334 144 262C146 208 186 172 234 156C238 140 237 124 234 106C230 104 226 100 226 92Z"/></clipPath></defs>
-            <rect class="flood-rect" x="0" y="0" width="520" height="620"/>
-            <g class="vessel">
-              <path class="handle" d="M370 226C412 220 414 292 374 302"/>
-              <path class="handle" d="M150 226C108 220 106 292 146 302"/>
-              <path class="vbody" d="M226 92H294C294 100 290 104 286 106C283 124 282 140 286 156C334 172 374 208 376 262C378 334 344 412 302 466L314 494H206L218 466C176 412 142 334 144 262C146 208 186 172 234 156C238 140 237 124 234 106C230 104 226 100 226 92Z"/>
-              <g clip-path="url(#vclip)">
-                <rect class="vwater" x="120" y="300" width="280" height="220"/>
-                <path class="band" d="M140 236H396M140 268H396M140 252q8 -9 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0"/>
-              </g>
-              <path class="voutline" d="M226 92H294C294 100 290 104 286 106C283 124 282 140 286 156C334 172 374 208 376 262C378 334 344 412 302 466L314 494H206L218 466C176 412 142 334 144 262C146 208 186 172 234 156C238 140 237 124 234 106C230 104 226 100 226 92Z"/>
-            </g>
-            <path class="stream" d="M436 190C470 216 486 400 478 620" pathLength="1"/>
-            <text class="vcap" x="260" y="604" text-anchor="middle">AQUARIUS &#183; THE WATER-BEARER</text>
-          </svg>
+        <figure class="exhibit ex-vessel" role="img" aria-label="A robed water-bearer walks with a Greek water jar on the shoulder: a black hydria with three handles and a meander round it. At the second card the constellation Aquarius comes out above in ink, drawn from its real stars, with Sadalmelik, Sadalsuud, Skat and the Water Jar named. At the third the street behind lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth the bearer tips the jar, teal water and small cards pour out of it, and the water rises up the page.">
+          <div class="ix-mount" id="ix-vessel"></div>
         </figure>
       </div>
       <div class="steps">
@@ -820,22 +805,30 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
 .es .ix-pan.both .back,.es .ix-pan.both .open{opacity:1}
 .es .ix-pan.both .shut{opacity:0}
 
-/* IX. vessel */
-.es .ex-vessel{--ar:.839;--ex-w:520px}
-.es .ex-vessel .vbody{fill:var(--sheet)}
-.es .ex-vessel .voutline,.es .ex-vessel .handle{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:stroke 1s ease 1.4s}
-.es .ex-vessel .vwater{fill:var(--water);transform:translateY(240px);transition:transform 1.1s ease .7s}
-.es .ex-vessel .band{fill:none;stroke:var(--ink);stroke-width:2;transition:stroke 1s ease 1.4s}
-.es .ex-vessel .vessel{transform-box:view-box;transform-origin:260px 300px;transform:rotate(58deg);transition:transform 1.4s cubic-bezier(.65,0,.35,1)}
-.es .ex-vessel .stream{fill:none;stroke:color-mix(in srgb,var(--water) 62%,#ffffff);stroke-width:14;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1s ease-in 1s}
-.es .ex-vessel .flood-rect{fill:var(--water);transform-box:view-box;transform-origin:50% 100%;transition:transform 1.6s ease 1.5s}
+/* IX. the water-bearer */
+.es .ex-vessel{--ar:.816;--ex-w:640px}
 .es .ex-vessel .vcap{font-family:var(--typed);font-size:14px;letter-spacing:.12em;fill:var(--foam);transition:fill 1s ease 1.4s}
-.js .es .scene:not(.at-4) .ex-vessel .vessel{transform:none}
-.js .es .scene:not(.at-4) .ex-vessel .vwater{transform:none}
-.js .es .scene:not(.at-4) .ex-vessel .stream{stroke-dashoffset:1}
-.js .es .scene:not(.at-4) .ex-vessel .flood-rect{transform:scaleY(0)}
+.es .ex-vessel .star-t{font-family:var(--typed);font-size:11px;letter-spacing:.05em;fill:var(--ink-soft)}
+.es .ex-vessel .hdl{stroke-width:7}
+.es .ex-vessel .win{fill:var(--ink);stroke:var(--ink);stroke-width:1;transition:fill .7s ease}
+.es .ex-vessel .win.lit{fill:var(--sheet)}
+.es .ex-vessel .nb,.es .ex-vessel .aq,.es .ex-vessel .street{transition:opacity .9s ease}
+.es .ex-vessel .carry{opacity:0;transition:opacity .5s ease}
+.es .ex-vessel .pour{transition:opacity .5s ease .1s}
+.es .ex-vessel .stream{fill:none;stroke:var(--water);stroke-width:17;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .5s}
+.es .ex-vessel .stream-l{fill:none;stroke:color-mix(in srgb,var(--water) 45%,#ffffff);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .6s}
+.es .ex-vessel .spill{transition:opacity .6s ease 1s}
+.es .ex-vessel svg{transition:opacity 1.2s ease 2s}
+.es.flood .ex-vessel svg{opacity:.55}
+.js .es .scene:not(.at-2) .ex-vessel .aq{opacity:0}
+.js .es .scene:not(.at-3) .ex-vessel .street{opacity:.0}
+.js .es .scene:not(.at-3) .ex-vessel .win.lit{fill:var(--ink)}
+.js .es .scene:not(.at-3) .ex-vessel .nb{opacity:0}
+.js .es .scene:not(.at-4) .ex-vessel .carry{opacity:1}
+.js .es .scene:not(.at-4) .ex-vessel .pour{opacity:0}
+.js .es .scene:not(.at-4) .ex-vessel :is(.stream,.stream-l){stroke-dashoffset:1}
+.js .es .scene:not(.at-4) .ex-vessel .spill{opacity:0}
 .js .es .scene:not(.at-4) .ex-vessel .vcap{fill:var(--ink-soft)}
-.js .es .scene.at-4 .ex-vessel :is(.voutline,.handle,.band){stroke:var(--foam)}
 
 /* coda */
 .es .coda{background:var(--water);color:var(--foam);padding:clamp(80px,16vh,180px) max(24px,4vw) 64px}

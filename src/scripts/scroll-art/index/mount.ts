@@ -19,6 +19,7 @@ import { archive, fileCover, fileOver, fileUnder } from './file';
 import { quad } from './quad';
 import { dropStones, stones } from './stones';
 import { panopticon } from './panopticon';
+import { vessel } from './vessel';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -70,6 +71,7 @@ function start() {
     folder.querySelector('.cover')?.insertAdjacentHTML('afterbegin', fileCover());
   }
   put('ix-quad', quad());
+  put('ix-vessel', vessel());
   const st = put('ix-stones', stones());
   dropStones(st, 0);
   /* the moves that follow the thumb: each bumper hands its progress to the exhibit it belongs to */
