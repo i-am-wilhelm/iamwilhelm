@@ -17,6 +17,15 @@ export const SKY: Record<string, Figure> = {
     stars: [[1.892, 19.29, 3.9], [1.911, 20.81, 2.6], [2.12, 23.46, 2.0], [2.833, 27.26, 3.6]],
     lines: [[0, 1], [1, 2], [2, 3]],
   },
+  /* the Twins: Castor and his line down to Tejat and Propus, Pollux and his down to Alhena */
+  gemini: {
+    stars: [
+      [7.577, 31.89, 1.6], [7.755, 28.03, 1.15], /* 0 Castor, 1 Pollux */
+      [7.186, 30.25, 4.4], [6.732, 25.13, 3.0], [6.383, 22.51, 2.9], [6.248, 22.51, 3.3], /* 2 tau, 3 Mebsuta, 4 Tejat, 5 Propus */
+      [7.599, 26.9, 4.1], [7.335, 21.98, 3.5], [7.068, 20.57, 3.8], [6.629, 16.4, 1.9], /* 6 upsilon, 7 Wasat, 8 Mekbuda, 9 Alhena */
+    ],
+    lines: [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [1, 6], [6, 7], [7, 8], [8, 9]],
+  },
   /* the Fishes: the northern fish, the two cords knotted at Alrescha, the Circlet */
   pisces: {
     stars: [

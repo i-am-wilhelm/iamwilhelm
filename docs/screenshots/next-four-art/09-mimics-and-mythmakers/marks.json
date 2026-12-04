@@ -28,8 +28,11 @@
   { "name": "trieste-descending", "sel": "[data-bumper-name=the-bottom]", "at": 0.1 },
   { "name": "trieste", "sel": "[data-bumper-name=the-bottom]", "at": -0.42 },
   { "name": "the-bottom", "text": "Now come up. Bring it with you.", "at": 0.6 },
-  { "name": "cave", "text": "Twenty-four centuries later", "at": 0.22 },
+  { "name": "cave", "text": "Twenty-four centuries later", "at": 0.3 },
+  { "name": "cave-screen", "text": "Twenty-four centuries later", "at": 0.02 },
   { "name": "dawn-window", "text": "who controls the past controls the future", "at": 0.55 },
+  { "name": "surfacing", "sel": ".surfacing", "at": 0.1 },
+  { "name": "waterline", "sel": "[data-bumper-name=breaking-the-surface]", "at": 0.02 },
   { "name": "breaking-surface", "sel": "[data-bumper-name=breaking-the-surface]", "at": -0.42 },
   { "name": "act-like-it", "text": "Act like it.", "at": 0.55 }
 ]
