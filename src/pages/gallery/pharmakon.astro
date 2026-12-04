@@ -573,6 +573,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawMedea } from '../../scripts/scroll-art/pharmakon/medea';
   import { drawSkin } from '../../scripts/scroll-art/pharmakon/skin';
   import { drawSpine } from '../../scripts/scroll-art/pharmakon/spine';
+  import { drawAltars } from '../../scripts/scroll-art/pharmakon/altars';
   type RGB = [number, number, number];
   const cv = document.getElementById('nave') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
@@ -783,6 +784,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
     drawSmoke(K);
     drawMedea(K);
     drawSpine(K);
+    drawAltars(K);
 
     // Her own flame, tended where he is not watching.
     fire(K, W * 0.16, H * 0.46, 5, GOLD, cur.own, 1);
