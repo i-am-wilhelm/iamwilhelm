@@ -435,6 +435,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { drawShips } from '../../scripts/scroll-art/keeper/ships';
   import { drawWeather } from '../../scripts/scroll-art/keeper/weather';
   import { drawPanes } from '../../scripts/scroll-art/keeper/panes';
+  import { drawRam } from '../../scripts/scroll-art/keeper/ram';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -595,6 +596,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       ctx.fillStyle = `rgba(246,231,178,${0.9 * tw * (1 - d)})`;
       ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 6.28); ctx.fill();
     }
+    drawRam(K);
     drawSun(K);
 
     // sea
