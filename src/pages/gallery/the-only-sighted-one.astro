@@ -444,6 +444,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   import { drawMassif } from '../../scripts/scroll-art/sighted/massif';
   import { drawSky } from '../../scripts/scroll-art/sighted/sky';
   import { drawFigure } from '../../scripts/scroll-art/sighted/figure';
+  import { drawChains } from '../../scripts/scroll-art/sighted/chains';
 
   type RGB = [number, number, number];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -607,6 +608,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     // the bound figure, on the shoulder of the massif
     const fx = S.fx, fy = S.fy;
     const u = S.u;
+    drawChains(S);
     drawFigure(S);
     // the organ, lit
     const pulse = P.still > 0.5 || reduce ? 1 : 0.9 + 0.1 * Math.sin(time * 0.0011);
