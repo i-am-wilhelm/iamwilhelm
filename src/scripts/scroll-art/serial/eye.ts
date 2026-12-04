@@ -115,7 +115,7 @@ function irisDisc(c: Ctx, i: number) {
       c.stroke();
     } else {
       /* a ragged frill of short pale ends, not a drawn line */
-      c.strokeStyle = 'rgba(255,246,226,.4)'; c.lineWidth = 0.8; c.beginPath();
+      c.strokeStyle = 'rgba(255,246,226,.3)'; c.lineWidth = 0.8; c.beginPath();
       for (let k = 0; k < n * 2; k++) { if (hash(Math.floor(k / 14) * 3 + sd * 5) > 0.85) continue; const a = (k / (n * 2)) * TAU + (hash(k + sd) - 0.5) * 0.02, r = rr(Math.floor(k / 2) % n), p = P(a, r - 3 - hash(k * 3 + sd) * 7), q = P(a + (hash(k * 5 + sd) - 0.5) * 0.02, r + hash(k * 7 + sd) * 1.5); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); }
       c.stroke();
     }
@@ -253,8 +253,8 @@ export function drawEye(c: Ctx, i: number, bl: number, t: number, o: EyeOpt = {}
 /** When this eye blinks: 0 open, 1 shut. Each has its own interval. */
 function blink(i: number, t: number) {
   if (still) return 0;
-  const per = 3.3 + hash(i * 7 + 1) * 3.4, u = (t + hash(i * 3) * per) % per;
-  return u < 0.09 ? ease(u / 0.09) : u < 0.26 ? 1 - ease((u - 0.09) / 0.17) : 0;
+  const per = 4.6 + hash(i * 7 + 1) * 4.4, u = (t + hash(i * 3 + 2) * per) % per;
+  return u < 0.07 ? ease(u / 0.07) : u < 0.21 ? 1 - ease((u - 0.07) / 0.14) : 0;
 }
 
 function irisCode(c: Ctx, x: number, y: number, r0: number, r1: number, nr: number, ns: number, seed: number) {
