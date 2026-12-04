@@ -457,56 +457,6 @@ const s = series[piece.series];
   /* ---------- exhibits ---------- */
   var DRAW = {};
 
-  /* V. the floor */
-  var MOTES = [];
-  (function () { for (var i = 0; i < 240; i++) MOTES.push([rnd(i) * 1000, rnd(i + 500) * 1000, .9 + rnd(i + 900) * 2.3, rnd(i + 1300) * TAU, .3 + rnd(i + 1700)]); })();
-  function meter(c, x, y, label, f) {
-    tx(c, label, x, y + 22, 24, C('ink'), { w: 700 });
-    c.strokeStyle = C('ink'); c.lineWidth = 2; c.strokeRect(x + 110, y, 220, 28);
-    c.fillStyle = C('acc'); c.fillRect(x + 113, y + 3, 214 * f, 22);
-  }
-  DRAW.dust = function (c, s, t) {
-    var k2 = s.at(2), k3 = s.at(3), k4 = s.at(4), p2 = k2 * (1 - k4), p3 = k3 * (1 - k4), i, m, x, y, tw;
-    for (i = 0; i < MOTES.length; i++) {
-      m = MOTES[i];
-      x = (m[0] + Math.sin(t * .13 * m[4] + m[3]) * 40 + t * 4 * m[4]) % 1000;
-      y = (m[1] + Math.cos(t * .11 * m[4] + m[3]) * 30 + t * 2.2 * m[4]) % 1000;
-      tw = .35 + .65 * Math.abs(Math.sin(t * .8 * m[4] + m[3]));
-      c.fillStyle = C('ink', tw * (1 - .55 * k4)); c.beginPath(); c.arc(x, y, m[2], 0, TAU); c.fill();
-      if (k3 > .01 && i % 3 === 0) { c.strokeStyle = C('acc', .55 * k3 * (1 - .6 * k4)); c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 9 + m[2] * 2, 0, TAU); c.stroke(); }
-    }
-    c.strokeStyle = C('ink', .8); c.lineWidth = 2; L(c, 60, 930, 210, 930); L(c, 60, 920, 60, 940); L(c, 210, 920, 210, 940);
-    tx(c, '1 mm', 226, 938, 24, C('soft'));
-    if (p2 > .01) {
-      var cx = 500, cy = 480, a = 150, dx = a * .866, dy = a * .5;
-      c.save(); c.globalAlpha = p2;
-      c.fillStyle = C('bg', .82); c.beginPath(); c.moveTo(cx, cy - a); c.lineTo(cx + dx, cy - dy); c.lineTo(cx + dx, cy + dy); c.lineTo(cx, cy + a); c.lineTo(cx - dx, cy + dy); c.lineTo(cx - dx, cy - dy); c.closePath(); c.fill();
-      c.strokeStyle = C('ink'); c.lineWidth = 3; c.stroke();
-      L(c, cx, cy, cx + dx, cy - dy); L(c, cx, cy, cx - dx, cy - dy); L(c, cx, cy, cx, cy + a);
-      tx(c, '1997 · BERKELEY → DARPA', cx, cy - a - 36, 28, C('acc'), { a: 'center', w: 700 });
-      tx(c, '1 mm³', cx, cy + a + 58, 42, C('ink'), { a: 'center', w: 700 });
-      tx(c, 'sensor + radio + computer + power', cx, cy + a + 98, 22, C('soft'), { a: 'center' });
-      c.restore();
-    }
-    if (p3 > .01) {
-      c.save(); c.globalAlpha = p3;
-      meter(c, 610, 60, 'POWER', .06); meter(c, 610, 112, 'RANGE', .03);
-      tx(c, 'the same two walls', 940, 176, 22, C('soft'), { a: 'right' });
-      c.restore();
-    }
-    if (k4 > .01) {
-      var wd;
-      c.save(); c.globalAlpha = k4;
-      tx(c, 'CAN', 80, 350, 86, C('ink', .35), { f: DISP, w: 800 });
-      tx(c, 'IS BEING DESIGNED TO', 80, 460, 86, C('ink', .35), { f: DISP, w: 800 });
-      tx(c, 'HAS BEEN IMAGINED', 80, 570, 86, C('acc'), { f: DISP, w: 800 });
-      wd = c.measureText('HAS BEEN IMAGINED').width;
-      c.strokeStyle = C('acc'); c.lineWidth = 6; L(c, 80, 594, 80 + wd * ease(sub(s.k[4], .3, 1)), 594);
-      tx(c, 'you are here', 80, 640, 24, C('soft'));
-      c.restore();
-    }
-  };
-
   /* VI. the punch card */
   DRAW.card = function (c, s, t) {
     var k3 = s.at(3), k4 = s.at(4), i, j, b, a, X = 50, Y = 250, W = 900, H = 460, CARD = '#e8dcc0', CI = '42,37,32';

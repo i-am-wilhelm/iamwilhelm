@@ -14,10 +14,12 @@ import { room } from './room';
 import { street } from './street';
 import { patent } from './patent';
 import './scan';
+import { dust } from './dust';
 
 mountHero();
 host.DRAW.sig = sig;
 host.DRAW.wifi = room;
 host.DRAW.isac = street;
 host.DRAW.token = patent;
+host.DRAW.dust = dust;
 host.redraw();

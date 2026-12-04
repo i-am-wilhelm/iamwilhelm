@@ -11,7 +11,7 @@
  * A plate that does not move is cut once into a layer and laid down from
  * there until the palette or the canvas changes.
  */
-import { TAU, clamp01, hash, lerp } from '../kit';
+import { TAU, clamp01, hash, lerp, noise } from '../kit';
 
 export type Ctx = CanvasRenderingContext2D;
 export type Key = 'ink' | 'soft' | 'acc' | 'ok' | 'sheet' | 'bg';
@@ -46,7 +46,7 @@ function q(v: number[]) { return (v[0] >> 4) + '.' + (v[1] >> 4) + '.' + (v[2] >
 export function palKey() { const p = host.pal; return q(p.ink) + q(p.bg) + q(p.sheet) + q(p.acc); }
 
 /* ---------- small helpers ---------- */
-export { TAU, clamp01, hash, lerp };
+export { TAU, clamp01, hash, lerp, noise };
 export function sub(v: number, a: number, b: number) { return clamp01((v - a) / (b - a)); }
 export function ease(t: number) { t = clamp01(t); return t * t * (3 - 2 * t); }
 export function gs(u: number, m: number, s: number) { const d = (u - m) / s; return Math.exp(-d * d); }
