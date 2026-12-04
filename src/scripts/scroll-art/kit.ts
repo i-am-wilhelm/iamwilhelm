@@ -160,6 +160,34 @@ export function memo<T>(key: string, build: () => T): T {
   return made.get(key) as T;
 }
 
+/**
+ * A drawing that only changes now and then is painted once into a small
+ * canvas of its own and laid down from there until its key changes. Small
+ * curved paths redrawn sixty times a second are what cost a phone its
+ * frames; this keeps them to the frames where something moved. `box` is
+ * the part of the picture it covers, in the caller's units. If no second
+ * canvas can be had, it is painted straight onto `c`.
+ */
+const caches = new Map<string, { cv: HTMLCanvasElement; key: string }>();
+export function cache(c: CanvasRenderingContext2D, name: string, key: string, box: [number, number, number, number], paint: (c2: CanvasRenderingContext2D) => void) {
+  const dpr = c.getTransform().a || 1;
+  const bx = Math.floor(box[0]), by = Math.floor(box[1]), bw = Math.ceil(box[2]), bh = Math.ceil(box[3]);
+  if (!(bw >= 1 && bh >= 1 && bw < 8192 && bh < 8192)) return;
+  const w = Math.round(bw * dpr), h = Math.round(bh * dpr);
+  let L = caches.get(name);
+  if (!L) { L = { cv: document.createElement('canvas'), key: '' }; caches.set(name, L); }
+  const full = `${w}x${h}@${bx},${by}:${key}`;
+  if (L.key !== full) {
+    L.cv.width = w; L.cv.height = h;
+    const c2 = L.cv.getContext('2d');
+    if (!c2) { paint(c); return; }
+    c2.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
+    paint(c2);
+    L.key = full;
+  }
+  c.drawImage(L.cv, bx, by, bw, bh);
+}
+
 /* ------------------------------------------------------------------ */
 /* the scroll                                                          */
 /* ------------------------------------------------------------------ */
