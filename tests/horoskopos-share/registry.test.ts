@@ -75,8 +75,8 @@ test('anon: the label is nowhere', () => {
     const d = derive(natal, m.id, f[m.id], [a], 'anon');
     if (!d.content) continue;
     const text = everything(d.content) + m.embed(d.content) + JSON.stringify(m.card(d.content));
-    /* : the daily read prints the weekday, and "Friday" is not her name */
-    assert.ok(!/Kahlo|Frida/.test(text), `${m.id} names the chart`);
+    /* the word boundary matters: the daily read prints the weekday, and Friday is not her name */
+    assert.ok(!/Kahlo|Frida\b/.test(text), `${m.id} names the chart`);
     assert.equal(d.content.owner, '');
   }
 });
