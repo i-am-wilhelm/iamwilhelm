@@ -2,7 +2,7 @@
  * IX, the code, then the colour. One eye, drawn to be looked back at: the
  * iris with its own collarette, crypts, furrows and flecks, the pupil, a
  * window caught in it, the white with its corner, and the lids, lashes,
- * crease and brow of the person it belongs to. Nine people, nine different
+ * and crease of the person it belongs to. Nine people, nine different
  * eyes. They blink, each in their own time, and look about a little.
  *
  * Everything is drawn in a space where the iris has a radius of 100 and
@@ -26,30 +26,29 @@ const WHO = ['MOM', 'THE BARBER', 'COACH', 'YOUR BROTHER', 'YOU', 'NEXT DOOR', '
 
 type Trait = {
   open: number; hood: number; tilt: number; lash: number; nl: number; crow: number; bags: number;
-  brow: number; arch: number; browA: number;
   cr: number; teeth: number; crypts: number; furrows: number; spots: number; limbal: number; light: number; pupil: number;
   ring: number[] | null; ringA: number; white: number[]; arcus?: number;
 };
 /* who each of them is, as far as an eye says it */
 const TR: Trait[] = [
-  /* mom: brown, soft lines at the corner, a fine arched brow */
-  { open: 0.92, hood: 20, tilt: -2, lash: 20, nl: 34, crow: 3, bags: 2, brow: 0.3, arch: 1, browA: 0.75, cr: 0.46, teeth: 26, crypts: 4, furrows: 3, spots: 1, limbal: 0.4, light: 0.36, pupil: 0.29, ring: [96, 52, 18], ringA: 0.35, white: [244, 238, 228] },
-  /* the barber: grey-green under a heavy lid and a bushy brow */
-  { open: 0.8, hood: 10, tilt: 3, lash: 12, nl: 22, crow: 3, bags: 2, brow: 1, arch: 0.4, browA: 0.85, cr: 0.5, teeth: 34, crypts: 9, furrows: 2, spots: 3, limbal: 0.45, light: 0.6, pupil: 0.27, ring: [196, 176, 96], ringA: 0.4, white: [240, 232, 218] },
-  /* coach: green with a gold ring, a level brow */
-  { open: 0.9, hood: 15, tilt: -4, lash: 14, nl: 26, crow: 2, bags: 1, brow: 0.75, arch: 0.25, browA: 0.9, cr: 0.44, teeth: 22, crypts: 7, furrows: 4, spots: 2, limbal: 0.5, light: 0.5, pupil: 0.3, ring: [206, 170, 70], ringA: 0.5, white: [245, 240, 232] },
+  /* mom: brown, soft lines at the corner */
+  { open: 0.92, hood: 20, tilt: -2, lash: 20, nl: 34, crow: 3, bags: 2, cr: 0.46, teeth: 26, crypts: 4, furrows: 3, spots: 1, limbal: 0.4, light: 0.36, pupil: 0.29, ring: [96, 52, 18], ringA: 0.35, white: [244, 238, 228] },
+  /* the barber: grey-green under a heavy lid */
+  { open: 0.8, hood: 10, tilt: 3, lash: 12, nl: 22, crow: 3, bags: 2, cr: 0.5, teeth: 34, crypts: 9, furrows: 2, spots: 3, limbal: 0.45, light: 0.6, pupil: 0.27, ring: [196, 176, 96], ringA: 0.4, white: [240, 232, 218] },
+  /* coach: green with a gold ring */
+  { open: 0.9, hood: 15, tilt: -4, lash: 14, nl: 26, crow: 2, bags: 1, cr: 0.44, teeth: 22, crypts: 7, furrows: 4, spots: 2, limbal: 0.5, light: 0.5, pupil: 0.3, ring: [206, 170, 70], ringA: 0.5, white: [245, 240, 232] },
   /* your brother: blue, full of crypts, a pale ring at the pupil */
-  { open: 1, hood: 22, tilt: -3, lash: 15, nl: 28, crow: 0, bags: 0, brow: 0.6, arch: 0.6, browA: 0.8, cr: 0.5, teeth: 30, crypts: 14, furrows: 1, spots: 0, limbal: 0.6, light: 0.7, pupil: 0.31, ring: [226, 226, 200], ringA: 0.42, white: [246, 243, 238] },
+  { open: 1, hood: 22, tilt: -3, lash: 15, nl: 28, crow: 0, bags: 0, cr: 0.5, teeth: 30, crypts: 14, furrows: 1, spots: 0, limbal: 0.6, light: 0.7, pupil: 0.31, ring: [226, 226, 200], ringA: 0.42, white: [246, 243, 238] },
   /* you: hazel, amber at the centre and green at the rim */
-  { open: 1, hood: 24, tilt: -5, lash: 20, nl: 34, crow: 0, bags: 0, brow: 0.55, arch: 0.8, browA: 0.85, cr: 0.52, teeth: 28, crypts: 8, furrows: 3, spots: 2, limbal: 0.5, light: 0.5, pupil: 0.3, ring: [176, 98, 28], ringA: 0.6, white: [246, 242, 235] },
+  { open: 1, hood: 24, tilt: -5, lash: 20, nl: 34, crow: 0, bags: 0, cr: 0.52, teeth: 28, crypts: 8, furrows: 3, spots: 2, limbal: 0.5, light: 0.5, pupil: 0.3, ring: [176, 98, 28], ringA: 0.6, white: [246, 242, 235] },
   /* next door: grey, the oldest eye here, a pale arc at the rim */
-  { open: 0.86, hood: 12, tilt: 4, lash: 13, nl: 20, crow: 4, bags: 3, brow: 0.5, arch: 0.5, browA: 0.45, cr: 0.48, teeth: 38, crypts: 6, furrows: 2, spots: 1, limbal: 0.2, light: 0.66, pupil: 0.25, ring: [206, 200, 180], ringA: 0.3, white: [238, 231, 216], arcus: 0.4 },
-  /* the new guy: amber, wide open, a dark straight brow */
-  { open: 1.04, hood: 26, tilt: -6, lash: 14, nl: 26, crow: 0, bags: 0, brow: 0.9, arch: 0.3, browA: 0.95, cr: 0.42, teeth: 20, crypts: 5, furrows: 4, spots: 0, limbal: 0.55, light: 0.45, pupil: 0.3, ring: [250, 200, 96], ringA: 0.35, white: [246, 242, 236] },
+  { open: 0.86, hood: 12, tilt: 4, lash: 13, nl: 20, crow: 4, bags: 3, cr: 0.48, teeth: 38, crypts: 6, furrows: 2, spots: 1, limbal: 0.2, light: 0.66, pupil: 0.25, ring: [206, 200, 180], ringA: 0.3, white: [238, 231, 216], arcus: 0.4 },
+  /* the new guy: amber, wide open */
+  { open: 1.04, hood: 26, tilt: -6, lash: 14, nl: 26, crow: 0, bags: 0, cr: 0.42, teeth: 20, crypts: 5, furrows: 4, spots: 0, limbal: 0.55, light: 0.45, pupil: 0.3, ring: [250, 200, 96], ringA: 0.35, white: [246, 242, 236] },
   /* an old friend: nearly black, the furrows showing, laugh lines */
-  { open: 0.94, hood: 18, tilt: -2, lash: 18, nl: 30, crow: 3, bags: 1, brow: 0.7, arch: 0.7, browA: 0.95, cr: 0.45, teeth: 24, crypts: 2, furrows: 5, spots: 0, limbal: 0.3, light: 0.28, pupil: 0.29, ring: [40, 20, 8], ringA: 0.4, white: [242, 236, 226] },
+  { open: 0.94, hood: 18, tilt: -2, lash: 18, nl: 30, crow: 3, bags: 1, cr: 0.45, teeth: 24, crypts: 2, furrows: 5, spots: 0, limbal: 0.3, light: 0.28, pupil: 0.29, ring: [40, 20, 8], ringA: 0.4, white: [242, 236, 226] },
   /* your kid: sea green, big and round, long lashes, a dark rim */
-  { open: 1.16, hood: 30, tilt: -4, lash: 26, nl: 40, crow: 0, bags: 0, brow: 0.3, arch: 0.6, browA: 0.5, cr: 0.5, teeth: 26, crypts: 10, furrows: 1, spots: 0, limbal: 0.75, light: 0.62, pupil: 0.34, ring: [200, 226, 190], ringA: 0.4, white: [240, 244, 246] },
+  { open: 1.16, hood: 30, tilt: -4, lash: 26, nl: 40, crow: 0, bags: 0, cr: 0.5, teeth: 26, crypts: 10, furrows: 1, spots: 0, limbal: 0.75, light: 0.62, pupil: 0.34, ring: [200, 226, 190], ringA: 0.4, white: [240, 244, 246] },
 ];
 
 const rgb = (v: number[], a = 1) => 'rgba(' + Math.round(v[0]) + ',' + Math.round(v[1]) + ',' + Math.round(v[2]) + ',' + a + ')';
@@ -110,11 +109,16 @@ function irisDisc(c: Ctx, i: number) {
   /* the collarette: the frill between the two zones, never the same twice */
   for (let pass = 0; pass < 2; pass++) {
     const n = T.teeth * 6, rr = (k: number) => { const a = (k / n) * TAU, tooth = Math.sin((k / 6) * TAU * (0.5 + 0.0 * a) + hash(Math.floor(k / 6) + sd) * 2); return 100 * (T.cr + 0.03 * tooth * (0.3 + hash(Math.floor(k / 3) + sd * 3)) + 0.03 * Math.sin(a * 3 + sd) + 0.018 * Math.sin(a * 7 + sd * 2) + 0.01 * Math.sin(a * 17 + sd)) + (pass ? 0 : 2.2); };
-    c.strokeStyle = pass ? 'rgba(255,246,226,.3)' : 'rgba(18,10,5,.22)'; c.lineWidth = pass ? 1.1 : 1.6; c.beginPath();
-    /* broken here and there, as it is */
-    let pen = false;
-    for (let k = 0; k <= n; k++) { const gap = hash(Math.floor(k / 9) * 3 + sd * 5) > 0.82, p = P((k / n) * TAU, rr(k % n)); if (gap) { pen = false; continue; } if (!pen) { c.moveTo(p[0], p[1]); pen = true; } else c.lineTo(p[0], p[1]); }
-    c.stroke();
+    if (!pass) {
+      c.strokeStyle = 'rgba(18,10,5,.17)'; c.lineWidth = 1.5; c.beginPath();
+      for (let k = 0; k <= n; k++) { const p = P((k / n) * TAU, rr(k % n)); if (!k) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }
+      c.stroke();
+    } else {
+      /* a ragged frill of short pale ends, not a drawn line */
+      c.strokeStyle = 'rgba(255,246,226,.4)'; c.lineWidth = 0.8; c.beginPath();
+      for (let k = 0; k < n * 2; k++) { if (hash(Math.floor(k / 14) * 3 + sd * 5) > 0.85) continue; const a = (k / (n * 2)) * TAU + (hash(k + sd) - 0.5) * 0.02, r = rr(Math.floor(k / 2) % n), p = P(a, r - 3 - hash(k * 3 + sd) * 7), q = P(a + (hash(k * 5 + sd) - 0.5) * 0.02, r + hash(k * 7 + sd) * 1.5); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); }
+      c.stroke();
+    }
   }
   /* flecks of pigment */
   for (let k = 0; k < T.spots; k++) { const p = P(hash(k * 31 + sd) * TAU, 52 + hash(k * 37 + sd) * 32); c.fillStyle = 'rgba(74,40,14,.72)'; c.beginPath(); c.ellipse(p[0], p[1], 2.6 + hash(k + sd) * 3.4, 2 + hash(k * 3 + sd) * 2.4, hash(k * 5) * 3, 0, TAU); c.fill(); }
@@ -169,7 +173,7 @@ function bez(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): number[] {
     3 * m * m * (p1[0] - p0[0]) + 6 * m * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]), 3 * m * m * (p1[1] - p0[1]) + 6 * m * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1])];
 }
 
-export type EyeOpt = { brow?: number; up?: number; cache?: string; bare?: boolean };
+export type EyeOpt = { up?: number; cache?: string; bare?: boolean };
 /**
  * One person's eye, in the space where the iris is 100 across its radius.
  * `bl` is the blink, 0 open to 1 shut. `bare` leaves the lids off and
@@ -243,19 +247,6 @@ export function drawEye(c: Ctx, i: number, bl: number, t: number, o: EyeOpt = {}
   for (let k = 0; k < T.bags; k++) { c.globalAlpha = A * (0.5 - k * 0.1); c.beginPath(); c.moveTo(-112 + k * 10, 66 + k * 13); c.quadraticCurveTo(0, 150 + k * 17, 116 - k * 8, 56 + k * 13); c.stroke(); }
   c.globalAlpha = A * 0.6;
   for (let k = 0; k < T.crow; k++) { const a = -0.5 + (k / Math.max(1, T.crow - 1)) * 1.0 + (T.crow === 1 ? 0.5 : 0), x0 = Ld.b[0] + 12, y0 = Ld.b[1] + (k - (T.crow - 1) / 2) * 7, len = 24 + hash(k + i) * 16; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(x0 + Math.cos(a) * len * 0.5, y0 + Math.sin(a) * len * 0.5 - 3, x0 + Math.cos(a) * len, y0 + Math.sin(a) * len); c.stroke(); }
-  /* the brow, hair by hair: the lower hairs brushed up and out, the upper ones down and out, meeting along its ridge */
-  const ba = o.brow ?? 1;
-  if (ba > 0.01) {
-    const n = Math.round(150 + T.brow * 170);
-    c.globalAlpha = A * ba * T.browA; c.fillStyle = INK; c.beginPath();
-    for (let k = 0; k < n; k++) {
-      const u = Math.pow((k + hash(k * 3 + i * 5)) / n, 1.15), v = hash(k * 7 + i * 3), th = (9 + T.brow * 13) * (0.5 + 0.9 * Math.sin(Math.PI * Math.min(1, 0.18 + u * 0.95))) * (1 - u * 0.45);
-      const x = -140 + u * 296, ridge = -(124 + T.hood * 0.5 + T.open * 24) - T.arch * 34 * Math.sin(Math.PI * Math.min(1, u * 1.25)) + u * u * 30, y = ridge + (v - 0.5) * th * 2;
-      const flow = lerp(-1.05, 0.3, Math.pow(u, 0.75)), ang = flow + (v > 0.5 ? -0.3 : 0.42) * (0.4 + u * 0.6) + (hash(k * 11 + i) - 0.5) * 0.24, len = (13 + T.brow * 9) * (1.15 - 0.5 * u) * (0.7 + hash(k * 13 + i) * 0.5);
-      hair(x, y, ang, len, 0.55 + T.brow * 0.5, v > 0.5 ? 0.08 : -0.08);
-    }
-    c.fill();
-  }
   c.globalAlpha = A;
 }
 
@@ -284,7 +275,7 @@ export function eyes(c: Ctx, s: Scene, t: number) {
       const a = ease(sub(s.k[3], 0.2 + hash(i) * 0.3, 0.75 + hash(i) * 0.25)); if (a <= 0.01) continue;
       const g = GRID(i);
       c.save(); c.globalAlpha = a; c.translate(g[0], g[1]); c.scale(0.9 * (0.85 + 0.15 * a), 0.9 * (0.85 + 0.15 * a));
-      drawEye(c, i, blink(i, t), t, { brow: 0 });
+      drawEye(c, i, blink(i, t), t);
       c.restore();
     }
   }
@@ -304,7 +295,7 @@ export function eyes(c: Ctx, s: Scene, t: number) {
     const rev = ease(sub(s.k[2], 0, 0.7)), lidA = ease(sub(s.k[2], 0.45, 1)), up = 296 / R;
     c.save(); c.translate(cx, cy); c.scale(R / 100, R / 100);
     if (lidA < 0.99) { c.save(); c.globalAlpha = 1 - lidA; c.beginPath(); c.arc(0, 0, 30 + 70 * rev + 0.5, 0, TAU); c.clip(); drawEye(c, 4, 0, t, { bare: true, up }); c.restore(); }
-    if (lidA > 0.01) { c.globalAlpha = lidA; drawEye(c, 4, blink(4, t), t, { brow: 0, up }); }
+    if (lidA > 0.01) { c.globalAlpha = lidA; drawEye(c, 4, blink(4, t), t, { up }); }
     c.restore();
     if (k3 < 0.99) { c.globalAlpha = k2 * (1 - k3); tx(c, 'HAZEL', 500, 922, 116, C('ink'), { f: DISP, w: 800, a: 'center' }); c.globalAlpha = 1; }
   }

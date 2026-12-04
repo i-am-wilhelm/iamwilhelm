@@ -20,9 +20,10 @@ import { loop } from './loop';
 import { because } from './because';
 import './charged';
 import { hope } from './hope';
-import { eyes } from './eye';
+import { eyes, mountCoda } from './eye';
 
 mountHero();
+mountCoda();
 host.DRAW.sig = sig;
 host.DRAW.wifi = room;
 host.DRAW.isac = street;
