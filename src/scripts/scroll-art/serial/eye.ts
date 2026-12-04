@@ -87,15 +87,15 @@ function irisDisc(c: Ctx, i: number) {
     /* some fibres fork on the way out */
     if (hash(k * 19 + sd) > 0.72) { const p = P(a0 + wob * 0.4, lerp(r0, r1, 0.5)), m = P(a0 + wob * 0.9, lerp(r0, r1, 0.75)), q = P(a0 + wob + (hash(k) - 0.5) * 0.09, r1 * 0.96); c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(m[0], m[1], q[0], q[1]); c.stroke(); }
   }
-  /* contraction furrows: broken arcs in the outer zone */
+  /* contraction furrows: broken arcs near the rim, none of them a true circle */
   for (let f = 0; f < T.furrows; f++) {
-    const r = 66 + ((f + 0.5) * 27) / T.furrows + (hash(f + sd) - 0.5) * 4;
+    const r = 75 + ((f + 0.5) * 20) / T.furrows + (hash(f + sd) - 0.5) * 4;
     let a = hash(f * 3 + sd) * TAU;
-    for (let q = 0; q < 6; q++) {
-      const span = 0.3 + hash(f * 7 + q + sd) * 0.55;
-      c.strokeStyle = 'rgba(12,7,4,.13)'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, r, a, a + span); c.stroke();
-      c.strokeStyle = 'rgba(255,242,218,.08)'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, 0, r + 1.8, a, a + span); c.stroke();
-      a += span + 0.3 + hash(f * 11 + q + sd) * 0.7;
+    for (let q = 0; q < 5; q++) {
+      const span = 0.16 + hash(f * 7 + q + sd) * hash(f * 5 + q + sd) * 0.8, wob = (dr: number) => { c.beginPath(); for (let j = 0; j <= 10; j++) { const u = j / 10, an = a + span * u, p = P(an, r + dr + 1.3 * Math.sin(an * 9 + f * 2) + 0.8 * Math.sin(an * 23 + sd) - 2.6 * Math.sin(u * Math.PI)); if (j) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); } c.stroke(); };
+      c.strokeStyle = 'rgba(12,7,4,' + (0.08 + hash(f * 13 + q + sd) * 0.09).toFixed(2) + ')'; c.lineWidth = 0.8 + hash(f * 17 + q + sd) * 0.8; wob(0);
+      c.strokeStyle = 'rgba(255,242,218,.055)'; c.lineWidth = 0.8; wob(1.9);
+      a += span + 0.35 + hash(f * 11 + q + sd) * 0.9;
     }
   }
   /* crypts: small pits where the front layer is missing, most of them just outside the collarette */
@@ -106,25 +106,40 @@ function irisDisc(c: Ctx, i: number) {
     c.fillStyle = rgb(mul(col[2], 0.3), 0.78); c.fill();
     c.strokeStyle = 'rgba(255,244,222,.34)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(s0[0], s0[1], p1[0], p1[1]); c.stroke();
   }
-  /* the collarette: the frill between the two zones, never the same twice */
-  for (let pass = 0; pass < 2; pass++) {
-    const n = T.teeth * 6, rr = (k: number) => { const a = (k / n) * TAU, tooth = Math.sin((k / 6) * TAU * (0.5 + 0.0 * a) + hash(Math.floor(k / 6) + sd) * 2); return 100 * (T.cr + 0.03 * tooth * (0.3 + hash(Math.floor(k / 3) + sd * 3)) + 0.03 * Math.sin(a * 3 + sd) + 0.018 * Math.sin(a * 7 + sd * 2) + 0.01 * Math.sin(a * 17 + sd)) + (pass ? 0 : 2.2); };
-    if (!pass) {
-      c.strokeStyle = 'rgba(18,10,5,.17)'; c.lineWidth = 1.5; c.beginPath();
-      for (let k = 0; k <= n; k++) { const p = P((k / n) * TAU, rr(k % n)); if (!k) c.moveTo(p[0], p[1]); else c.lineTo(p[0], p[1]); }
-      c.stroke();
-    } else {
-      /* a ragged frill of short pale ends, not a drawn line */
-      c.strokeStyle = 'rgba(255,246,226,.3)'; c.lineWidth = 0.8; c.beginPath();
-      for (let k = 0; k < n * 2; k++) { if (hash(Math.floor(k / 14) * 3 + sd * 5) > 0.85) continue; const a = (k / (n * 2)) * TAU + (hash(k + sd) - 0.5) * 0.02, r = rr(Math.floor(k / 2) % n), p = P(a, r - 3 - hash(k * 3 + sd) * 7), q = P(a + (hash(k * 5 + sd) - 0.5) * 0.02, r + hash(k * 7 + sd) * 1.5); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); }
-      c.stroke();
-    }
+  /* the collarette: an irregular zig-zag where the two zones meet, a thick fibre running out from each point of it */
+  {
+    const base = (an: number) => 100 * (T.cr + 0.03 * Math.sin(an * 3 + sd) + 0.018 * Math.sin(an * 7 + sd * 2));
+    const zz: Pt[] = []; let an = hash(sd) * 0.2, k = 0;
+    while (an < TAU - 0.03) { const amp = 2.9 * (0.3 + 1.2 * hash(k * 3 + sd * 5)); zz.push([an, base(an) + (k % 2 ? -amp * 0.8 : amp)]); an += (TAU / (T.teeth * 2)) * (0.4 + 1.2 * hash(k * 7 + sd * 3)); k++; }
+    if (zz.length % 2) zz.pop();
+    /* each side of each tooth is its own soft, slightly bent stroke; some are missing, so it never closes into an outline */
+    const line = (dr: number, col: string, al: number, w: number) => { zz.forEach((z, j) => { const h = hash(j * 21 + sd * 7); if (h > 0.8) return; const y = zz[(j + 1) % zz.length], a1 = y[0] < z[0] ? y[0] + TAU : y[0], p = P(z[0], z[1] + dr), q = P(a1, y[1] + dr), m = P((z[0] + a1) / 2 + (hash(j * 5 + sd) - 0.5) * 0.02, (z[1] + y[1]) / 2 + dr + (hash(j * 9 + sd) - 0.5) * 2.4); c.strokeStyle = col + (al * (0.35 + h)).toFixed(3) + ')'; c.lineWidth = w * (0.6 + hash(j * 3 + sd) * 0.8); c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(m[0], m[1], q[0], q[1]); c.stroke(); }); };
+    line(2.1, 'rgba(18,10,5,', 0.2, 1.7);
+    zz.forEach((z, j) => {
+      if (j % 2) return;
+      const h1 = hash(j * 5 + sd), len = 8 + h1 * h1 * 46, wob = (hash(j * 11 + sd) - 0.5) * 0.14, al = 0.08 + hash(j * 13 + sd) * 0.17, w = 0.7 + hash(j * 9 + sd) * 1.3;
+      /* drawn twice, the second time only its root, so it thins as it goes out */
+      [1, 0.45].forEach((part, pass) => {
+        c.strokeStyle = 'rgba(255,244,222,' + al.toFixed(3) + ')'; c.lineWidth = pass ? w * 0.9 : w * 0.55; c.beginPath();
+        for (let q = 0; q <= 8; q++) { const u = (q / 8) * part, p = P(z[0] + wob * u * u + 0.012 * Math.sin(u * 7 + j), Math.min(98, z[1] + len * u)); if (q) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }
+        c.stroke();
+      });
+      /* and a short dark cleft beside some of them */
+      if (hash(j * 17 + sd) > 0.55) { const p = P(z[0] + 0.03, z[1] + 2), q = P(z[0] + 0.03 + wob * 0.4, z[1] + len * 0.5); c.strokeStyle = 'rgba(16,9,5,.2)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); }
+    });
+    line(0, 'rgba(255,246,226,', 0.3, 1);
+    /* the pleats of the pupillary zone running in from it */
+    c.strokeStyle = 'rgba(255,246,226,.2)'; c.lineWidth = 0.7; c.beginPath();
+    zz.forEach((z, j) => { const p = P(z[0], z[1] - 1.5), q = P(z[0] + (hash(j + sd) - 0.5) * 0.03, 31 + hash(j * 3 + sd) * (z[1] - 38)); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); });
+    c.stroke();
   }
   /* flecks of pigment */
   for (let k = 0; k < T.spots; k++) { const p = P(hash(k * 31 + sd) * TAU, 52 + hash(k * 37 + sd) * 32); c.fillStyle = 'rgba(74,40,14,.72)'; c.beginPath(); c.ellipse(p[0], p[1], 2.6 + hash(k + sd) * 3.4, 2 + hash(k * 3 + sd) * 2.4, hash(k * 5) * 3, 0, TAU); c.fill(); }
   /* the dark rim, and in an old eye the pale arc inside it */
   const g2 = c.createRadialGradient(0, 0, 80, 0, 0, 100); g2.addColorStop(0, 'rgba(8,6,6,0)'); g2.addColorStop(1, 'rgba(8,6,6,' + T.limbal + ')');
   c.fillStyle = g2; c.beginPath(); c.arc(0, 0, 100, 0, TAU); c.fill();
+  const g3 = c.createRadialGradient(0, 0, 87, 0, 0, 100); g3.addColorStop(0, 'rgba(10,8,10,0)'); g3.addColorStop(0.7, 'rgba(10,8,10,' + (0.2 + T.limbal * 0.3).toFixed(2) + ')'); g3.addColorStop(1, 'rgba(10,8,10,' + (0.3 + T.limbal * 0.45).toFixed(2) + ')');
+  c.fillStyle = g3; c.beginPath(); c.arc(0, 0, 100, 0, TAU); c.fill();
   if (T.arcus) { c.strokeStyle = 'rgba(224,228,236,' + T.arcus + ')'; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, 93, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 94, Math.PI * 0.15, Math.PI * 0.85); c.stroke(); }
   /* the ruff at the pupil's edge */
   c.strokeStyle = 'rgba(16,8,4,.62)'; c.lineWidth = 1.5; c.beginPath();
@@ -165,7 +180,8 @@ function ball(c: Ctx, i: number) {
 /* ---------- the lids ---------- */
 type Lids = { a: Pt; b: Pt; u1: Pt; u2: Pt; l1: Pt; l2: Pt };
 function lids(T: Trait, bl: number): Lids {
-  return { a: [-152, 14], b: [138, -8 + T.tilt], u1: [-85, lerp(-112 * T.open, 116, bl)], u2: [70, lerp(-118 * T.open, 120, bl)], l1: [70, 118 + (T.open - 1) * 20], l2: [-80, 122 + (T.open - 1) * 20] };
+  const up = 16 * bl, l1: Pt = [70, 118 + (T.open - 1) * 20 - up], l2: Pt = [-80, 122 + (T.open - 1) * 20 - up];
+  return { a: [-152, 14], b: [138, -8 + T.tilt], u1: [lerp(-85, l2[0], bl), lerp(-112 * T.open, l2[1], bl)], u2: [lerp(70, l1[0], bl), lerp(-118 * T.open, l1[1], bl)], l1, l2 };
 }
 function bez(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): number[] {
   const m = 1 - t, a = m * m * m, b = 3 * m * m * t, d = 3 * m * t * t, e = t * t * t;
@@ -192,8 +208,9 @@ export function drawEye(c: Ctx, i: number, bl: number, t: number, o: EyeOpt = {}
   const upper = new Path2D(); upper.moveTo(Ld.a[0], Ld.a[1]); upper.bezierCurveTo(Ld.u1[0], Ld.u1[1], Ld.u2[0], Ld.u2[1], Ld.b[0], Ld.b[1]);
   c.save();
   if (o.bare) { c.beginPath(); c.arc(0, 0, 100, 0, TAU); c.clip(); gx = gy = 0; } else c.clip(almond);
+  if (bl < 0.985) {
   c.save(); c.translate(gx, gy);
-  layer(c, (o.cache || 'eye.ball') + i, 'b', [-176, -136, 352, 272], (g) => ball(g, i), o.up || 1);
+  layer(c, (o.cache || 'eye.ball') + i, 'c', [-176, -136, 352, 272], (g) => ball(g, i), o.up || 1);
   /* the pupil, never quite still */
   const pr = 100 * T.pupil * (1 + (still ? 0 : 0.07 * Math.sin(t * 0.9 + i * 2.3)));
   c.fillStyle = 'rgb(9,8,8)'; c.beginPath(); c.arc(0, 0, pr, 0, TAU); c.fill();
@@ -208,8 +225,11 @@ export function drawEye(c: Ctx, i: number, bl: number, t: number, o: EyeOpt = {}
   if (!o.bare) {
     /* the shadow the upper lid and its lashes throw on the ball */
     c.lineCap = 'round'; c.strokeStyle = 'rgba(24,16,12,.075)'; [52, 40, 29, 19, 11, 6].forEach((w) => { c.lineWidth = w; c.stroke(upper); });
+    /* a deeper shade where it lies across the top of the iris */
+    c.save(); c.beginPath(); c.arc(gx, gy, 100, 0, TAU); c.clip(); c.strokeStyle = 'rgba(16,10,8,.085)'; [104, 74, 46].forEach((w) => { c.lineWidth = w; c.stroke(upper); }); c.restore();
     /* and the wet line along the lower lid */
     c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(Ld.b[0] - 30, Ld.b[1] + 22); c.bezierCurveTo(Ld.l1[0], Ld.l1[1] - 4.5, Ld.l2[0], Ld.l2[1] - 4.5, Ld.a[0] + 34, Ld.a[1] + 20); c.stroke();
+  }
   }
   c.restore();
   if (o.bare) { c.strokeStyle = INK; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 100, 0, TAU); c.stroke(); return; }
@@ -219,9 +239,17 @@ export function drawEye(c: Ctx, i: number, bl: number, t: number, o: EyeOpt = {}
   c.lineWidth = 4.4; c.stroke(upper);
   c.lineWidth = 1.7; c.beginPath(); c.moveTo(Ld.b[0], Ld.b[1]); c.bezierCurveTo(Ld.l1[0], Ld.l1[1], Ld.l2[0], Ld.l2[1], Ld.a[0], Ld.a[1]); c.stroke();
   c.globalAlpha = A * 0.5; c.lineWidth = 1; c.beginPath(); c.moveTo(Ld.b[0] - 12, Ld.b[1] + 12); c.bezierCurveTo(Ld.l1[0], Ld.l1[1] + 9, Ld.l2[0], Ld.l2[1] + 9, Ld.a[0] + 18, Ld.a[1] + 12); c.stroke();
-  /* the crease above, and two lines to turn the lid between them */
-  const hd = T.hood * (1 - bl * 0.55);
-  c.globalAlpha = A * 0.85; c.lineWidth = 1.7; c.beginPath(); c.moveTo(Ld.a[0] + 14, Ld.a[1] - 16); c.bezierCurveTo(-85, Ld.u1[1] - hd - 10, 70, Ld.u2[1] - hd - 8, Ld.b[0] + 8, Ld.b[1] - 10 - hd * 0.3); c.stroke();
+  /* the crease above stays where it is; the lid comes down from under it */
+  const hd = T.hood, O = lids(T, 0);
+  c.globalAlpha = A * 0.85; c.lineWidth = 1.7; c.beginPath(); c.moveTo(Ld.a[0] + 14, Ld.a[1] - 16); c.bezierCurveTo(-85, O.u1[1] - hd - 10 + 14 * bl, 70, O.u2[1] - hd - 8 + 14 * bl, Ld.b[0] + 8, Ld.b[1] - 10 - hd * 0.3); c.stroke();
+  if (bl > 0.03) {
+    /* the skin of the lid: a tone over it, and the lines that turn it round the ball */
+    const sk = new Path2D(); sk.moveTo(O.a[0], O.a[1]); sk.bezierCurveTo(O.u1[0], O.u1[1], O.u2[0], O.u2[1], O.b[0], O.b[1]); sk.bezierCurveTo(Ld.u2[0], Ld.u2[1], Ld.u1[0], Ld.u1[1], Ld.a[0], Ld.a[1]); sk.closePath();
+    c.globalAlpha = A * 0.05; c.fillStyle = INK; c.fill(sk);
+    c.lineWidth = 1.1;
+    [0.3, 0.62].forEach((u, j) => { c.globalAlpha = A * bl * (0.34 - j * 0.1); c.beginPath(); c.moveTo(Ld.a[0] + 26 + j * 10, lerp(O.a[1], Ld.a[1], u) - 4 + 6 * j); c.bezierCurveTo(lerp(O.u1[0], Ld.u1[0], u), lerp(O.u1[1], Ld.u1[1], u), lerp(O.u2[0], Ld.u2[0], u), lerp(O.u2[1], Ld.u2[1], u), Ld.b[0] - 24 - j * 10, lerp(O.b[1], Ld.b[1], u) - 2 + 6 * j); c.stroke(); });
+    c.globalAlpha = A; c.lineWidth = 4.4; c.stroke(upper);
+  }
   /* lashes: each one a tapered hair, curling up and outward from the upper lid, in loose clumps */
   c.globalAlpha = A; c.fillStyle = INK; c.beginPath();
   const hair = (x: number, y: number, ang: number, len: number, w: number, curl: number) => {
@@ -252,7 +280,7 @@ export function drawEye(c: Ctx, i: number, bl: number, t: number, o: EyeOpt = {}
 
 /** When this eye blinks: 0 open, 1 shut. Each has its own interval. */
 function blink(i: number, t: number) {
-  if (still) return 0;
+  if (still || t < 0) return 0;
   const per = 4.6 + hash(i * 7 + 1) * 4.4, u = (t + hash(i * 3 + 2) * per) % per;
   return u < 0.07 ? ease(u / 0.07) : u < 0.21 ? 1 - ease((u - 0.07) / 0.14) : 0;
 }
@@ -267,6 +295,11 @@ function irisCode(c: Ctx, x: number, y: number, r0: number, r1: number, nr: numb
 const GRID = (i: number): Pt => [184 + (i % 3) * 320, 170 + Math.floor(i / 3) * 302];
 
 export function eyes(c: Ctx, s: Scene, t: number) {
+  /* nobody blinks in the first seconds after they arrive: they are being looked at */
+  const st = s as unknown as { t2?: number; t3?: number };
+  if (s.at(2) < 0.5) st.t2 = undefined; else if (st.t2 == null) st.t2 = t;
+  if (s.at(3) < 0.5) st.t3 = undefined; else if (st.t3 == null) st.t3 = t;
+  const tb = t - Math.max(st.t2 ?? 1e9, st.t3 ?? -1e9) - 6;
   const k2 = s.at(2), k3 = s.at(3), cx = lerp(516, GRID(4)[0], k3), cy = lerp(450, GRID(4)[1], k3), R = lerp(296, 90, k3);
   /* the other eight, each arriving in its own time */
   if (k3 > 0.01) {
@@ -275,7 +308,7 @@ export function eyes(c: Ctx, s: Scene, t: number) {
       const a = ease(sub(s.k[3], 0.2 + hash(i) * 0.3, 0.75 + hash(i) * 0.25)); if (a <= 0.01) continue;
       const g = GRID(i);
       c.save(); c.globalAlpha = a; c.translate(g[0], g[1]); c.scale(0.9 * (0.85 + 0.15 * a), 0.9 * (0.85 + 0.15 * a));
-      drawEye(c, i, blink(i, t), t);
+      drawEye(c, i, blink(i, tb), t);
       c.restore();
     }
   }
@@ -295,7 +328,7 @@ export function eyes(c: Ctx, s: Scene, t: number) {
     const rev = ease(sub(s.k[2], 0, 0.7)), lidA = ease(sub(s.k[2], 0.45, 1)), up = 296 / R;
     c.save(); c.translate(cx, cy); c.scale(R / 100, R / 100);
     if (lidA < 0.99) { c.save(); c.globalAlpha = 1 - lidA; c.beginPath(); c.arc(0, 0, 30 + 70 * rev + 0.5, 0, TAU); c.clip(); drawEye(c, 4, 0, t, { bare: true, up }); c.restore(); }
-    if (lidA > 0.01) { c.globalAlpha = lidA; drawEye(c, 4, blink(4, t), t, { up }); }
+    if (lidA > 0.01) { c.globalAlpha = lidA; drawEye(c, 4, blink(4, tb), t, { up }); }
     c.restore();
     if (k3 < 0.99) { c.globalAlpha = k2 * (1 - k3); tx(c, 'HAZEL', 500, 922, 116, C('ink'), { f: DISP, w: 800, a: 'center' }); c.globalAlpha = 1; }
   }
