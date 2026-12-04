@@ -16,6 +16,7 @@
  * lip comes up. Each of the page's three controls quiets its own head, and
  * when all three are down he lies down and the way through shows behind him.
  */
+import { bump } from './bump';
 import { env } from './env';
 import type { Hole, RGB } from './env';
 import { TAU, bell, blob, clamp, glow, hash, lerp, limb, lit, mix, oval, rgb } from './pen';
@@ -139,8 +140,16 @@ const mixP = (a: Pt[], b: Pt[], t: number) => a.map((p, i) => L3(p, b[i], t));
 
 let off: HTMLCanvasElement | null = null;
 export function dogFront(s: number) {
-  const a = IN(s); if (a < 0.01) return;
-  const e = env(), main = e.ctx;
+  const a = IN(s), e = env(), main = e.ctx;
+  /* in the bumper before him: six eyes open in the dark, one pair at a time, before there is a dog to see */
+  const bp = s < 8.5 ? bump['the-dog'] || 0 : 0;
+  if (bp > 0.01 && a < 0.9) {
+    const P = e.dogPos(), D = P.D, at: [number, number][] = [[-0.5, -0.24], [-0.51, -0.61], [-0.31, -0.95]], T = e.reduce ? 0 : e.T;
+    main.save(); main.globalCompositeOperation = 'lighter';
+    at.forEach((q, k) => { const o = clamp((bp - 0.12 - k * 0.22) / 0.2) * (1 - a), bl = ((T * 0.6 + k * 1.3) % 4.2) < 0.12 ? 0.15 : 1; if (o < 0.01) return; for (const dx of [0, 0.075]) { const x = P.x + (q[0] + dx) * D, y = P.y + (q[1] - dx * 0.2) * D; glow(main, x, y, D * 0.06, [255, 54, 28], 0.7 * o * bl); main.fillStyle = rgb([255, 206, 170], 0.95 * o * bl); main.beginPath(); main.ellipse(x, y, D * 0.014, D * 0.008, 0, 0, TAU); main.fill(); } });
+    main.restore();
+  }
+  if (a < 0.01) return;
   /* while he is arriving or leaving he is drawn whole to one side and laid down at once, so nothing shows through him */
   if (a < 0.995) {
     if (!off) off = document.createElement('canvas');

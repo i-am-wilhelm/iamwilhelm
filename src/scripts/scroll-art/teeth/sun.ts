@@ -14,6 +14,7 @@
 import { env } from './env';
 import type { RGB } from './env';
 import { phrase, reach } from '../kit';
+import { bump } from './bump';
 import { TAU, blob, glow, hash, lerp, limb, lit, mix, rgb, ss } from './pen';
 import type { Pt } from './pen';
 
@@ -48,7 +49,7 @@ export function goldSun(s: number, morning: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, T = e.reduce ? 0 : e.T;
   const bs = e.blackSun(), lt = Math.max(S.dig, ss(9.95, 10.4, s)), lift = ss(9.95, 10.95, s), le = 1 - Math.pow(1 - lift, 2.2);
   const sx = e.wide ? 0.74 * W : 0.7 * W, sy = H * (e.wide ? 0.36 : 0.3);
-  const x = lerp(bs.x, sx, ss(9.95, 10.7, s)), y = lerp(bs.y - S.dig * bs.r * 0.7, sy, le), r = lerp(bs.r, M * 0.085, lift);
+  const x = lerp(bs.x, sx, ss(9.95, 10.7, s)), y = lerp(bs.y - S.dig * bs.r * 0.7 - (bump['the-lift'] || 0) * bs.r * 1.75, sy, le), r = lerp(bs.r, M * 0.085, lift);
   const core: RGB = lt < 0.33 ? mix([7, 4, 5], [120, 20, 12], lt / 0.33) : lt < 0.66 ? mix([120, 20, 12], [240, 110, 40], (lt - 0.33) / 0.33) : mix([240, 110, 40], [255, 214, 120], (lt - 0.66) / 0.34);
   const c2 = mix(core, [255, 248, 226], morning * 0.75), fire = mix([255, 70, 30], [255, 208, 120], lt);
   const floorY = e.floorAt(bs.x, s, 1);
@@ -99,7 +100,7 @@ export function belt(s: number) {
   if (s < 8.8 || s > 10.1) return;
   const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, T = e.reduce ? 0 : e.T;
   if (rB === undefined) rB = phrase(document.querySelector('#will'), "There's a strip of your brain");
-  const a = reach(rB ?? null, 0.95, 0.6) * (1 - ss(9.86, 10.02, s)); if (a < 0.01) return;
+  const a = reach(rB ?? null, 0.95, 0.6) * (1 - ss(9.86, 10.02, s)) * (1 - Math.min(1, (bump['the-lift'] || 0) * 5)); if (a < 0.01) return;
   const bs = e.blackSun(), u = M * (e.wide ? 0.15 : 0.19), cx = e.wide ? bs.x + M * 0.02 : W * 0.5, cy = e.wide ? H * 0.36 : H * 0.3;
   const dig = S.dig;
   const P = (x: number, y: number): Pt => [x * u, y * u];

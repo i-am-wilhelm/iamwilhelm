@@ -51,6 +51,7 @@ import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
 import CrumbExit from '../../components/scroll/CrumbExit.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 import { getPiece } from '../../lib/pieces';
 import { pieceTrail } from '../../lib/crumbs';
 const piece = await getPiece('questions-wearing-teeth');
@@ -152,6 +153,8 @@ const piece = await getPiece('questions-wearing-teeth');
   </div>
 </section>
 
+<Bumper big name="the-fall" />
+
 <section class="sec" data-s="3" id="ceiling" aria-labelledby="h-ceiling">
   <div class="col">
     <header class="sec-head">
@@ -185,6 +188,8 @@ const piece = await getPiece('questions-wearing-teeth');
     </div>
   </div>
 </section>
+
+<Bumper big name="the-lintel" height="90vh" />
 
 <section class="sec" data-s="4" id="room-1" aria-labelledby="h-room1">
   <div class="col">
@@ -326,6 +331,8 @@ const piece = await getPiece('questions-wearing-teeth');
   </div>
 </section>
 
+<Bumper big name="the-dog" />
+
 <section class="sec" data-s="8" id="dog" aria-labelledby="h-dog">
   <div class="col">
     <header class="sec-head">
@@ -408,6 +415,8 @@ const piece = await getPiece('questions-wearing-teeth');
     </div>
   </div>
 </section>
+
+<Bumper big name="the-lift" height="90vh" />
 
 <section class="sec" data-s="10" id="sunrise" aria-labelledby="h-sunrise">
   <div class="col">
@@ -881,7 +890,7 @@ function resize() {
 
 /* ---------- the story clock ---------- */
 const secs = $$('[data-s]'); let geo = [];
-function measure() { const y = window.scrollY; geo = secs.map(el => { const r = el.getBoundingClientRect(); return { top: r.top + y, h: Math.max(1, r.height), n: +el.dataset.s }; }); }
+function measure() { const y = window.scrollY; geo = secs.map(el => { const r = el.getBoundingClientRect(); return { top: r.top + y, h: Math.max(1, r.height), n: +el.dataset.s }; }); /* a bumper belongs to the part before it: the story keeps moving through the empty stretch */ for (let k = 0; k < geo.length - 1; k++) geo[k].h = Math.max(geo[k].h, geo[k + 1].top - geo[k].top); }
 function storyAt(y) { let i = 0; for (let k = 0; k < geo.length; k++) if (y >= geo[k].top) i = k; const g = geo[i]; return g ? g.n + clamp((y - g.top) / g.h) : 0; }
 
 /* ---------- drawing helpers ---------- */

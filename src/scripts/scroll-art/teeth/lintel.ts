@@ -7,6 +7,7 @@
  */
 import { env } from './env';
 import { phrase, reach } from '../kit';
+import { bump } from './bump';
 import { clamp, hash, rgb, ss } from './pen';
 
 const WORDS = 'VOCATVS ATQVE NON VOCATVS DEVS ADERIT';
@@ -26,6 +27,8 @@ export function lintel(s: number, front: boolean) {
   const e = env(), c = e.ctx, g = geom(), { cx, fy, w, top, lh, pw } = g, L = e.lampPos(), lr = e.lampR(s);
   const x0 = cx - w / 2, x1 = cx + w / 2, lt = top - lh;
   c.save(); c.globalAlpha = a;
+  /* in the bumper after it the reader walks at the doorway: it comes on until its dark is all there is */
+  const zp = bump['the-lintel'] || 0; if (zp > 0) { const z = 1 + 2.6 * zp * zp, py = (top + fy) / 2 + (fy - top) * 0.2; c.translate(cx, py); c.scale(z, z); c.translate(-cx, -py); }
   if (!front) {
     /* the way through: darker than the dark */
     const dg = c.createLinearGradient(0, top, 0, fy); dg.addColorStop(0, 'rgb(2,1,3)'); dg.addColorStop(1, 'rgb(12,8,10)');
