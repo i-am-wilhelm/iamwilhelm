@@ -120,10 +120,10 @@ before. One PR and one preview per page.
 
 `dual-thing-plasma` is in main (PR #65, merged 2026-12-03), so this page may start.
 
-- [ ] Egg: a faint ovoid shell so the crack has something to split.
-- [ ] The landscape of the tablet in the two springs section: a white cypress, the spring on the left with the dead crowding it, the lake of Memory on the right with guards in front.
-- [ ] The toys of Zagreus: top, bull-roarer, jointed doll, apples, tuft of wool, mirror, as fine line drawings lighting one by one as Clement's list is read.
-- [ ] The child at the mirror: a small seated figure whose reflection separates into pieces while he studies it.
-- [ ] The gold leaf: the tablet drawn as hammered gold foil, and as an ivy leaf for Pelinna, the Greek already on the page scratched in letter by letter.
-- [ ] The tunic: a garment outline wrapping the breath in the chitōn section, working with the sheath.
-- [ ] The marker: a small grave stele in the sōma sēma section.
+- [x] Egg: a faint ovoid shell so the crack has something to split. (`c30d2a4`)
+- [x] The landscape of the tablet in the two springs section: a white cypress, the spring on the left with the dead crowding it, the lake of Memory on the right with guards in front. (`2a22427`)
+- [x] The toys of Zagreus: top, bull-roarer, jointed doll, apples, tuft of wool, mirror, as fine line drawings lighting one by one as Clement's list is read. (`4e1d7ed`)
+- [x] The child at the mirror: a small seated figure whose reflection separates into pieces while he studies it. (`b93e92e`)
+- [x] The gold leaf: the tablet drawn as hammered gold foil, and as an ivy leaf for Pelinna, the Greek already on the page scratched in letter by letter. (`fbd598f`)
+- [x] The tunic: a garment outline wrapping the breath in the chitōn section, working with the sheath. (`a8b44e5`)
+- [x] The marker: a small grave stele in the sōma sēma section. (`6a8a480`)
