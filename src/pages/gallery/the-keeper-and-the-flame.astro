@@ -428,6 +428,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
   import { scene } from '../../scripts/scroll-art/keeper/scene';
   import { drawSea } from '../../scripts/scroll-art/keeper/sea';
   import { drawGlazing, drawTower } from '../../scripts/scroll-art/keeper/tower';
+  import { drawBeam } from '../../scripts/scroll-art/keeper/beam';
   const cv = document.getElementById('sea') as HTMLCanvasElement;
   const ctx = cv.getContext('2d')!;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -607,6 +608,7 @@ import BureauStamp from '../../components/scroll/BureauStamp.astro';
       const a = theta + (i / spokes) * Math.PI * 2;
       const alpha = i === 0 ? bAlpha : bAlpha * cur.wheel * 0.55;
       const halfW = i === 0 ? 0.055 : 0.02;
+      if (i === 0) { drawBeam(K, a, alpha); continue; }
       const bg = ctx.createLinearGradient(L.x, L.y, L.x + Math.cos(a) * reach, L.y + Math.sin(a) * reach);
       bg.addColorStop(0, rgb(flameCol, alpha * 1.6)); bg.addColorStop(0.35, rgb(flameCol, alpha)); bg.addColorStop(1, rgb(flameCol, 0));
       ctx.fillStyle = bg;
