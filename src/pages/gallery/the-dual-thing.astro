@@ -28,7 +28,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   genre="Essay"
   bodyClass="essay dual"
 >
-  <canvas id="sky" class="stage" aria-hidden="true" data-twin="A fixed canvas behind the essay is the sky of the Orphic account, drawn with the physics of plasma: a dipole field around the egg and a streamer for its crack, a pinch for the swallowing, an auroral curtain over the mirror, a branched bolt and a red sprite over the ash of the Titans, a magnetic bottle for the guard post, a rising current for the breath, a sheath for the tunic, two springs, and a torus wound by one line that a single particle leaves, each section setting the picture's state. A rail at the edge names the soul's state, unborn to released."></canvas>
+  <canvas id="sky" class="stage" aria-hidden="true" data-twin="A fixed canvas behind the essay is the sky of the Orphic account, drawn with the physics of plasma: a dipole field around an egg whose faint shell parts in two along the streamer that cracks it, a pinch for the swallowing, an auroral curtain over the mirror, where the toys Clement lists stand in a row and light one by one beside a child on a throne whose reflection drifts apart in pieces, a branched bolt and a red sprite over the ash of the Titans, a magnetic bottle for the guard post with a small grave stele under it, a rising current for the breath, a sheath for the tunic with an empty chiton hanging inside it, two springs, a white cypress and the crowding dead by the left one and two guards before the lake on the right, and a torus wound by one line that a single particle leaves, each section setting the picture's state. Two small plates in the column show the gold leaf, as a creased sheet of hammered foil and as Pelinna's ivy leaf, each with the Greek beside it scratched in letter by letter. A rail at the edge names the soul's state, unborn to released."></canvas>
 
   <aside id="rail" aria-hidden="true">
     <span class="gk" lang="grc">κύκλος</span>
@@ -105,6 +105,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
           <p class="eyebrow"><span class="gk" lang="grc">ΓΕΝΕΣΙΣ</span><span class="tr">genesis</span><span class="gl">the shared word</span><span class="law">F = q (E + v × B)</span></p>
           <p class="t lede rise pre">The wheel the Orphics wanted off is the <span class="gk" lang="grc">κύκλος γενέσεως</span>, the circle of becoming. When the Alexandrian translators put the Hebrew <em>Bereshit</em> into Greek, the title they gave it was that word. Genesis. Then, at the hinge of the second chapter: <span class="gk" lang="grc">Αὕτη ἡ βίβλος γενέσεως οὐρανοῦ καὶ γῆς</span>. This is the book of the genesis of heaven and earth. The problem and the book carry one name.</p>
           <p class="t rise pre">Read the next verses in the Septuagint with Orphic eyes and the anatomy matches. God forms the human <span class="gk" lang="grc">χοῦν ἀπὸ τῆς γῆς</span>, dust from the earth, breathes into his face <span class="gk" lang="grc">πνοὴν ζωῆς</span>, a breath of life, and the man <span class="gk" lang="grc">ἐγένετο</span>, became, a living soul. Dust first. Breath second, and from outside. An earth part and a heaven part, in that order, joined by the verb of becoming.</p>
+          <canvas class="leaf" data-leaf="tablet" aria-hidden="true"></canvas>
           <p class="t rise pre">The gold tablets buried with initiates in Italy and Crete give the soul one sentence to say at the gate: <span class="gk" lang="grc">Γῆς παῖς εἰμι καὶ Οὐρανοῦ ἀστερόεντος, αὐτὰρ ἐμοὶ γένος οὐράνιον</span>. I am a child of Earth and starry Heaven, but my race is of Heaven. Dust from the earth and a breath from somewhere else. Two books, two tongues, one anatomy. I make no claim about who read whom. I point out that when a Greek reader of either book reached the word for a human being, the word underneath it was the same.</p>
         </div>
       </section>
@@ -153,6 +154,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
             <div class="ending">
               <h3>Thurii and Pelinna</h3>
               <p>The soul reports in: <span class="gk" lang="grc">κύκλου δ&rsquo; ἐξέπταν βαρυπενθέος ἀργαλέοιο</span>. I have flown out of the heavy, grievous circle. I have stepped with quick feet onto the longed-for crown. I have sunk beneath the lap of the Mistress, the queen under the earth. The answer comes back: happy and blessed one, you shall be a god instead of a mortal.</p>
+              <canvas class="leaf" data-leaf="ivy" aria-hidden="true"></canvas>
               <p>At Pelinna the tablet is shaped like an ivy leaf and says it plainer: <span class="gk" lang="grc">νῦν ἔθανες καὶ νῦν ἐγένου</span>. Now you died and now you came to be, thrice blessed, on this day. Tell Persephone that Bacchios himself released you. A kid, I fell into milk. Death is filed under the same verb as birth.</p>
             </div>
             <div class="ending">
@@ -558,6 +560,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   }
 
   /* the tablet */
+  .dual .leaf { display: block; width: min(100%, 25rem); height: 9.5rem; margin: 2rem 0 1.4rem; }
+  .dual .leaf[data-leaf='ivy'] { width: min(100%, 13rem); height: 12.5rem; margin: 1.4rem auto 1rem; }
   .dual .tablet {
     margin: 2.4rem 0 0;
     max-width: 40ch;
@@ -709,6 +713,14 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 </style>
 
 <script>
+  import { sky } from '../../scripts/scroll-art/dual/sky';
+  import { drawEgg } from '../../scripts/scroll-art/dual/egg';
+  import { drawSprings } from '../../scripts/scroll-art/dual/springs';
+  import { drawToys } from '../../scripts/scroll-art/dual/toys';
+  import { drawChild } from '../../scripts/scroll-art/dual/child';
+  import { mountLeaves } from '../../scripts/scroll-art/dual/leaf';
+  import { drawTunic } from '../../scripts/scroll-art/dual/tunic';
+  import { drawStele } from '../../scripts/scroll-art/dual/stele';
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- scroll-driven parameters ---------- */
@@ -964,6 +976,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     const SX = W > 900 ? W * 0.72 : W * 0.5; /* the stage: sharp features stand clear of the column on wide screens */
     const horizon = H * 0.62;
     const rot = T * 0.11;
+    /* what the drawings beside this page are handed, once a frame */
+    const K = sky(c, W, H, T, P, { SX, R, horizon, lethe: letheBias, memory: goldPulse });
 
     c.globalCompositeOperation = 'lighter';
 
@@ -975,6 +989,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       rg.addColorStop(1, 'rgba(227,184,90,0)');
       c.fillStyle = rg; c.fillRect(0, 0, W, H);
     }
+    drawEgg(K);
 
     /* ===== the dipole field: lines closing on themselves, no beginning, no end ===== */
     if (P.field > 0.02) {
@@ -1177,6 +1192,11 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       c.stroke();
     }
 
+    drawStele(K);
+    drawTunic(K);
+    drawToys(K);
+    drawChild(K);
+    drawSprings(K);
     /* ===== particles ===== */
     let wE = P.egg * (1 - P.field * 0.5), wF = P.field * 0.5, wA = P.ash, wB = P.breath, wW = P.wheel, wBo = P.bottle, wSh = P.sheath;
     const sum = wE + wF + wA + wB + wW + wBo + wSh;
@@ -1396,4 +1416,5 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   });
 
   requestAnimationFrame(frame);
+  mountLeaves();
 </script>
