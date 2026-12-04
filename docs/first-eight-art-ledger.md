@@ -88,17 +88,17 @@ before. One PR and one preview per page.
 
 ## 6. The Keeper and the Flame (`art/06-keeper-and-flame`)
 
-- [ ] Sea: slow swell lines, a visible horizon, foam where the water meets the headland.
-- [ ] Tower: gallery rail, lantern-room glazing bars, a door, a few lit window slits, carried through the night scenes.
-- [ ] Beam: volumetric falloff and drifting haze motes inside the cone.
-- [ ] Flame: a wick and flame shape inside the glow, pulsing on the heartbeat timing already coded.
-- [ ] Dawn: a sun disc lifting off the horizon, the beam fading into it.
-- [ ] The lens: a Fresnel bullseye around the flame, its rings catching light as the wheel of suns opens. The Seen piece How to Throw a Flame Twenty Miles has the ring geometry.
-- [ ] Ships: two or three hull lights crossing the horizon, each brightening as the beam passes ("the ships will know you only as the shining").
-- [ ] Weather: a fog bank, rain streaks and a rougher sea for "arrive like weather" and "storms that drown the lamps of open country".
-- [ ] Salt-fogged panes: at "She lives in the glass heart of the tower", a close view through wet glass with the red flame behind it.
-- [ ] The Ram: Aries drawn into the stars at "a ram's heart".
-- [ ] The stairs: a spiral stair cutaway inside the tower for the liturgy lines, one tread lighting per command.
+- [x] Sea: slow swell lines, a visible horizon, foam where the water meets the headland. (`bcccc52`)
+- [x] Tower: gallery rail, lantern-room glazing bars, a door, a few lit window slits, carried through the night scenes. (`bff1892`)
+- [x] Beam: volumetric falloff and drifting haze motes inside the cone. (`68133a3`)
+- [x] Flame: a wick and flame shape inside the glow, pulsing on the heartbeat timing already coded. (`709f464`)
+- [x] Dawn: a sun disc lifting off the horizon, the beam fading into it. (`dd670f5`)
+- [x] The lens: a Fresnel bullseye around the flame, its rings catching light as the wheel of suns opens. The Seen piece How to Throw a Flame Twenty Miles has the ring geometry. (`dfa79f7`)
+- [x] Ships: two or three hull lights crossing the horizon, each brightening as the beam passes ("the ships will know you only as the shining"). (`701fe7b`)
+- [x] Weather: a fog bank, rain streaks and a rougher sea for "arrive like weather" and "storms that drown the lamps of open country". (`f60680e`)
+- [x] Salt-fogged panes: at "She lives in the glass heart of the tower", a close view through wet glass with the red flame behind it. (`1fefb1a`)
+- [x] The Ram: Aries drawn into the stars at "a ram's heart". (`7bbfcc3`)
+- [x] The stairs: a spiral stair cutaway inside the tower for the liturgy lines, one tread lighting per command. (`f8c6642`)
 
 ## 7. PHARMAKON (`art/07-pharmakon`)
 
