@@ -19,10 +19,12 @@
   { "name": "hunted", "text": "One group sits off the chart", "at": 0.42, "wait": 2200 },
   { "name": "accuser", "text": "Look at the god being built", "at": 0.42, "wait": 2200 },
   { "name": "stones", "text": "In John 8, the accusers", "at": 0.3, "wait": 3200 },
+  { "name": "stones-fall", "text": "In John 8, the accusers", "at": 0.3, "act": "window.scrollBy(0, 620)", "wait": 2600 },
   { "name": "stones-left", "text": "walk the third way", "at": 0.45, "wait": 3600 },
   { "name": "panopticon", "text": "Guard your rough-draft room", "at": 0.6, "wait": 2400 },
   { "name": "bearer", "text": "Total knowledge, paired", "at": 0.45, "wait": 2400 },
   { "name": "street", "text": "Meet your neighbors now", "at": 0.45, "wait": 2400 },
   { "name": "flood", "text": "This is the age of Aquarius", "at": 0.12, "wait": 3400 },
+  { "name": "under", "text": "This is the age of Aquarius", "at": 0.12, "act": "window.scrollBy(0, 760)", "wait": 4200 },
   { "name": "coda", "sel": ".coda-line", "at": 0.3, "wait": 2400 }
 ]
