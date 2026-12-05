@@ -97,6 +97,12 @@ function part(c: C2, pts: Pt[], t: number): Pt {
   c.stroke(); return end;
 }
 
+/** Paint the cutaway while the reader is still in the dark, so it costs nothing when it is wanted. */
+export function tickSection(s: number) {
+  if (s < 7.5 || s > 10.3) return;
+  const e = env(), { bx, by, wd, hd } = box();
+  layer.ensure([e.W, e.H].join(), [bx - wd * 0.62, by - hd * 1.08, wd * 1.24, hd * 1.2], Math.min(2, e.DPR), (lc) => paint(lc, bx, by, wd, hd));
+}
 export function oneMountain(s: number) {
   if (s < 10.3) return;
   const e = env(), c = e.ctx, T = e.reduce ? 0 : e.T;

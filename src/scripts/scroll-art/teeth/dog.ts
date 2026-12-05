@@ -34,13 +34,23 @@ export function dogTick(s: number, dt: number) {
 }
 
 /** A lit edge, and then the turn of the form: the side toward the lamp takes a broad low light that dies across the body. */
+let formCv: HTMLCanvasElement | null = null;
+/** The warm side of a round body, painted once and stamped wherever a body turns to the lamp. */
+function formDisc() {
+  if (formCv) return formCv;
+  formCv = document.createElement('canvas'); formCv.width = formCv.height = 128;
+  const c = formCv.getContext('2d'); if (!c) return formCv;
+  const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, rgb([170, 92, 58], 0.5)); g.addColorStop(0.5, rgb([110, 52, 40], 0.2)); g.addColorStop(1, 'rgba(60,24,24,0)');
+  c.fillStyle = g; c.fillRect(0, 0, 128, 128); return formCv;
+}
 function mass(c: C2, p: Path2D, dark: RGB, L: Light, cx: number, cy: number, R: number, th: number, amt = 1) {
   lit(c, p, dark, L, cx, cy, th, 0.3);
   let dx = L.x - cx, dy = L.y - cy; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
   c.save(); c.clip(p);
-  const g = c.createRadialGradient(cx + dx * R * 0.9, cy + dy * R * 0.9, 0, cx + dx * R * 0.9, cy + dy * R * 0.9, R * 1.5);
-  g.addColorStop(0, rgb([170, 92, 58], 0.5 * amt * (L.a ?? 1))); g.addColorStop(0.5, rgb([110, 52, 40], 0.2 * amt * (L.a ?? 1))); g.addColorStop(1, 'rgba(60,24,24,0)');
-  c.fillStyle = g; c.fillRect(cx - R * 3, cy - R * 3, R * 6, R * 6); c.restore();
+  const k = clamp(amt * (L.a ?? 1)), ga = c.globalAlpha, r = R * 1.5;
+  if (k > 0.01) { c.globalAlpha = ga * k; c.drawImage(formDisc(), cx + dx * R * 0.9 - r, cy + dy * R * 0.9 - r, r * 2, r * 2); c.globalAlpha = ga; }
+  c.restore();
 }
 const tri = (c: C2, a: Pt, b: Pt, d: Pt) => { c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(d[0], d[1]); c.closePath(); c.fill(); };
 const L3 = (a: Pt, b: Pt, t: number): Pt => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];

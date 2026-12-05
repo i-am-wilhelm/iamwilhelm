@@ -287,11 +287,13 @@ const LA = new Layer(), LB = new Layer();
 function boxNow() { const e = env(), px = e.wide ? e.W * 0.1 : e.W * 0.3, py = e.H * 0.08; return [-px, -py, e.W + px * 2, e.H + py * 2]; }
 function ensure(L: Layer, comp: 'day' | 'dawn', pal: string) {
   const e = env(), dpr = Math.min(e.DPR, e.wide ? 1.25 : 1.5), box = boxNow();
-  L.ensure(comp + ':' + pal + ':' + e.W + 'x' + e.H, box, dpr, (c) => paint(c, comp, PAL[pal], box));
+  const key = comp + ':' + pal + ':' + e.W + 'x' + e.H; if (L.key === key) return;
+  L.ensure(key, box, dpr, (c) => paint(c, comp, PAL[pal], box)); L.trim();
 }
 /** Paint the framing that is about to be needed while the reader is still under the ground. */
 export function tickMassif(s: number) {
   const dawnC = s > 5, comp = dawnC ? 'dawn' : 'day';
+  if (s < 1.6 && LA.key && !LB.key) ensure(LB, 'day', 'dusk');
   if (s > 2.9 && s < 9.6) {
     const e = env(), want = comp + ':' + (dawnC ? 'dawn' : 'day') + ':' + e.W + 'x' + e.H;
     if (LA.key !== want) ensure(LA, comp, dawnC ? 'dawn' : 'day'); else ensure(LB, comp, dawnC ? 'morn' : 'dusk');
@@ -309,7 +311,10 @@ export function ridges(s: number, dusk: number, dawn: number, morning: number, d
     const fillTo = (fn: (u: number) => number, bb: number[], col: RGB) => { c.beginPath(); c.moveTo(X0, Y1); for (let x = X0; x <= X1 + 8; x += 8) c.lineTo(x, e.rY(fn, C.cam, bb[0], bb[1], x)); c.lineTo(X1 + 8, Y1); c.closePath(); c.fillStyle = rgb(col); c.fill(); };
     fillTo(F2, C.f2, mix(P.f2, Q.f2, t)); fillTo(F1, C.f1, mix(P.f1, Q.f1, t)); fillTo(e.near, C.n, mix(mix(P.forest, P.forestL, 0.2), mix(Q.forest, Q.forestL, 0.2), t));
   }
-  LA.draw(c, 1); if (t > 0.004) LB.draw(c, t);
+  /* while it turns the picture is moving too fast to need smoothing, and the one underneath is not drawn once it is covered */
+  const sm = c.imageSmoothingEnabled; if (X0 < box[0] - 1) c.imageSmoothingEnabled = false;
+  if (t < 0.996) LA.draw(c, 1); if (t > 0.004) LB.draw(c, t >= 0.996 ? 1 : t);
+  c.imageSmoothingEnabled = sm;
   if (dawnComp) return;
   cornice(c, s, dusk);
 

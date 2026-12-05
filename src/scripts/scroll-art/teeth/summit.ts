@@ -29,11 +29,8 @@ export function summitGold(s: number, _dawn: number, morning: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, sx = (e.wide ? 0.74 : 0.7) * W, sy = H * (e.wide ? 0.36 : 0.3);
   c.save();
   /* the colour of gold laid over the picture's own lights and darks, strongest toward the sun */
-  c.globalCompositeOperation = 'color';
-  const lg = c.createRadialGradient(sx, sy, 0, sx, sy, Math.hypot(W, H) * 0.9); lg.addColorStop(0, rgb([255, 200, 96], 0.9 * g)); lg.addColorStop(0.45, rgb([250, 186, 84], 0.72 * g)); lg.addColorStop(1, rgb([236, 160, 76], 0.3 * g));
-  c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'multiply'; c.fillStyle = rgb([255, 206, 122], 0.86 * g); c.fillRect(0, 0, W, H);
   c.globalCompositeOperation = 'lighter';
-  const rg = c.createRadialGradient(sx, sy, 0, sx, sy, M * 1.1); rg.addColorStop(0, rgb([255, 220, 140], 0.16 * g)); rg.addColorStop(1, rgb([255, 200, 110], 0)); c.fillStyle = rg; c.fillRect(0, 0, W, H);
   /* gold leaf coming down through the light, slowly */
   if (!e.reduce) for (let i = 0; i < 36; i++) {
     const t = (e.T * (0.018 + 0.02 * hash(i)) + hash(i * 3.7)) % 1, x = (hash(i * 9.1) + Math.sin(e.T * 0.3 + i) * 0.02) * W, y = t * H, tw = 0.5 + 0.5 * Math.sin(e.T * (2 + hash(i) * 3) + i * 4);

@@ -110,19 +110,23 @@ function carve(c: C2, f: Face, dx: number, dy: number) {
   c.restore();
 }
 const DIRS: [number, number][] = [[0, 0], [1, 0], [0, 1], [-1, 0], [0, -1]];
-const sprites: Layer[] = [];
+const sprites: Layer[] = [], own: Layer[] = [];
 function sprite(kind: number, d: number) {
   const i = kind * 5 + d; let L = sprites[i];
   if (!L) { L = sprites[i] = new Layer(); if (!faces[kind]) faces[kind] = face(kind); L.ensure('m', [0, 0, U * SW, U * SH], 1.5, (c) => { c.translate(U * SW / 2, U * 1.05); c.scale(U, U); carve(c, faces[kind], DIRS[d][0], DIRS[d][1]); }); }
   return L;
 }
 
+/** The faces are carved a few at a time on the way to the room, so none of that work lands on the doorstep. */
+let carved = 0;
+export function tickMasks(s: number) { if (s > 3 && s < 4.2 && carved < KINDS * 5) { sprite(carved % KINDS, Math.floor(carved / KINDS)); carved++; } }
 export function masksBack() { /* the faces are drawn once, in front of the dark, by whatever light reaches them */ }
 export function masksFront(s: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, T = e.reduce ? 0 : e.T;
   const a = bell(s, 3.98, 4.2, 4.85, 5.1); if (a < 0.01) return;
   const st = S.rooms[0], chewP = e.ap(st.tc, 1), rise = e.ap(st.ts, 2.4), gold = e.ap(st.ts, 0.5), drop = e.ap(st.ts, 0.8);
   const L = e.lampPos(), fx = e.figureX(s), fy = e.floorAt(fx, s, 1) - Math.min(H * 0.16, M * 0.21) * 0.55;
+  let fresh = e.reduce ? 99 : 5;
   e.masks.forEach((m, i) => {
     let al = a * (m.extra ? chewP : 1) * (1 - rise); if (al < 0.02) return;
     const x = m.x * W, y = m.y * H + Math.sin(T * 0.6 + m.ph) * M * 0.004 - rise * H * 0.45 * (0.6 + 0.4 * Math.sin(m.ph));
@@ -131,12 +135,23 @@ export function masksFront(s: number) {
     /* it turns a little toward the lamp, as a face follows you across a room */
     const rot = m.rot * 0.6 + clamp(ddx / (W * 0.5), -1, 1) * 0.16 + rise * Math.sin(m.ph) * 0.8, kind = i % KINDS;
     const cr = Math.cos(-rot), sr = Math.sin(-rot), lx = (ddx * cr - ddy * sr) / d, ly = (ddx * sr + ddy * cr) / d;
-    const u = m.sz, put = (dir: number, al2: number) => { if (al2 < 0.02) return; const Lr = sprite(kind, dir); if (!Lr.cv) return; c.globalAlpha = clamp(al2); c.drawImage(Lr.cv, -u * SW / 2, -u * 1.05, u * SW, u * SH); };
-    c.save(); c.translate(x, y); c.rotate(rot);
-    const reachA = al * (0.1 + 0.9 * near), w = [Math.max(0, lx), Math.max(0, ly), Math.max(0, -lx), Math.max(0, -ly)];
+    const u = m.sz, reach = 0.1 + 0.9 * near, w = [Math.max(0, lx), Math.max(0, ly), Math.max(0, -lx), Math.max(0, -ly)];
     let p = 0; for (let k = 1; k < 4; k++) if (w[k] > w[p]) p = k;
-    let q = -1; for (let k = 0; k < 4; k++) if (k !== p && w[k] > 0.001 && (q < 0 || w[k] > w[q])) q = k;
-    put(0, al * 0.8); put(p + 1, reachA); if (q >= 0) put(q + 1, reachA * (w[q] / (w[p] + w[q])));
+    let q = -1; for (let k = 0; k < 4; k++) if (k !== p && w[k] > 0.22 && (q < 0 || w[k] > w[q])) q = k;
+    const wq = q >= 0 ? w[q] / (w[p] + w[q]) : 0;
+    const lay = (t: C2, rc: number, wc: number, k: number) => {
+      const put = (dir: number, al2: number) => { const im = sprite(kind, dir).img; if (!im || al2 < 0.02) return; t.globalAlpha = clamp(al2); t.drawImage(im, -u * SW / 2, -u * 1.05, u * SW, u * SH); };
+      if (rc < 0.93) put(0, k * 0.8); put(p + 1, k * rc); if (wc > 0.02) put(q + 1, k * rc * wc);
+    };
+    c.save(); c.translate(x, y);
+    if (rise < 0.001) {
+      /* each face as it stands is kept, and painted again only when the lamp has moved enough to change it */
+      const qr = Math.round(rot / 0.03), qn = Math.round(near * 10), qw = Math.round(wq * 5), Lm = own[i] || (own[i] = new Layer());
+      /* only a few are painted again in any one frame; the rest wait a frame as they were */
+      const key = [Math.round(u * 10), qr, qn, p, q, qw].join();
+      if (Lm.key !== key && fresh-- > 0) Lm.ensure(key, [-1.3 * u, -1.35 * u, 2.6 * u, 3.1 * u], Math.min(e.DPR, 1.4), (t) => { t.rotate(qr * 0.03); lay(t, 0.1 + 0.9 * (qn / 10), qw / 5, 1); });
+      Lm.draw(c, al); c.rotate(rot);
+    } else { c.rotate(rot); lay(c, reach, wq, al); }
     c.globalAlpha = 1;
     /* the embers in the eye holes */
     const blink = ((T * 0.7 + m.ph * 3) % 5.5) < 0.12 ? 0.1 : 1;

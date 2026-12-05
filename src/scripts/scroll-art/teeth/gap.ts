@@ -12,7 +12,7 @@
 import { env } from './env';
 import type { RGB } from './env';
 import { figure } from './figure';
-import { TAU, bell, clamp, glow, hash, lerp, mix, noise, rgb } from './pen';
+import { Layer, TAU, bell, clamp, glow, hash, lerp, mix, noise, rgb } from './pen';
 import type { Pt } from './pen';
 
 const RINGS = 9, SEG = 56;
@@ -28,6 +28,47 @@ function ring(i: number, cx: number, cy: number, r: number): Pt[] {
 }
 const trace = (c: CanvasRenderingContext2D | Path2D, p: Pt[]) => { p.forEach((q, j) => (j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); };
 
+/** The ledges as the lamp finds them from one side: painted once per direction of the light. */
+const ringsL = new Layer();
+function paintRings(c: CanvasRenderingContext2D, rings: Pt[][], gx: number, gy: number, gR: number, dx: number, dy: number, chewP: number, seekP: number, M: number) {
+  const d = 1, kOf = (i: number) => 1 / (1 + i * 0.3), cyOf = (k: number) => gy + (1 - k) * gR * 0.2;
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  /* cracks running out from the lip into the wall */
+  for (let j = 0; j < 9; j++) {
+    const th = (j / 9) * TAU + hash(j * 5.1) * 0.5, p0 = rings[0][Math.floor((th / TAU) * SEG) % SEG]; let x = p0[0], y = p0[1], d = th;
+    const len = gR * (0.15 + 0.3 * hash(j * 2.3));
+    c.beginPath(); c.moveTo(x, y);
+    for (let q = 0; q < 5; q++) { d += (hash(j * 7 + q) - 0.5) * 0.9; x += Math.cos(d) * len / 5; y += Math.sin(d) * len / 5; c.lineTo(x, y); }
+    c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = Math.max(1, M * 0.004 * (1 - j % 3 * 0.25)); c.stroke();
+    c.strokeStyle = rgb([168, 128, 104], 0.18); c.lineWidth = 0.8; c.save(); c.translate(1.2, 1.2); c.stroke(); c.restore();
+  }
+  for (let i = 0; i < RINGS; i++) {
+    const deep = i >= 3 ? 1 - seekP : 1; if (deep < 0.01) break;
+    const light = (i ? 0.62 : 0.2) * Math.exp(-i * 0.42) * (1 - 0.5 * chewP), base = mix([4, 3, 8], mix(ROCK[i % ROCK.length], [120, 100, 200], 0.1 + i * 0.03), light);
+    const p = new Path2D(); trace(p, rings[i]);
+    c.globalAlpha = deep;
+    /* the lamp side of each ledge is in its own shadow; the far side takes the light */
+    const r = gR * kOf(i) * 1.1;
+    const g = c.createLinearGradient(gx - (dx / d) * r, gy - (dy / d) * r, gx + (dx / d) * r, gy + (dy / d) * r);
+    g.addColorStop(0, rgb(mix(base, [0, 0, 4], 0.75))); g.addColorStop(0.55, rgb(base)); g.addColorStop(1, rgb(mix(base, [255, 196, 140], Math.min(0.5, 0.9 * light))));
+    c.fillStyle = g; c.fill(p);
+    /* bedding: thin lines of the strata across the face of the ledge */
+    if (i < 5) {
+      c.save(); c.clip(p); c.strokeStyle = rgb([0, 0, 0], 0.22); c.lineWidth = 1; c.beginPath();
+      for (let q = -6; q <= 6; q++) { const yy = cyOf(kOf(i)) + q * r * 0.17 + Math.sin(i * 3 + q) * 3; c.moveTo(gx - r * 1.2, yy); c.quadraticCurveTo(gx, yy + r * 0.06 * Math.sin(q + i), gx + r * 1.2, yy + r * 0.05); }
+      c.stroke(); c.restore();
+    }
+    /* the edge itself: a hard dark line, and a lit one on the side facing the lamp */
+    c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = Math.max(1, M * 0.004 * kOf(i)); c.stroke(p);
+    c.strokeStyle = rgb(mix([255, 206, 150], [176, 150, 255], 0.3 + 0.07 * i), 0.7 * (i ? light : 0.75)); c.lineWidth = Math.max(0.8, M * (i ? 0.0035 : 0.006) * kOf(i));
+    c.beginPath(); const R0 = rings[i];
+    for (let j = 0; j < SEG; j++) { const q0 = R0[j], q1 = R0[(j + 1) % SEG], nx = q0[0] - gx, ny = q0[1] - gy, nl = Math.hypot(nx, ny) || 1; if ((nx * dx + ny * dy) / (nl * d) > 0.15) { c.moveTo(q0[0], q0[1]); c.lineTo(q1[0], q1[1]); } }
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+  if (seekP < 0.99) { const pit = new Path2D(); trace(pit, rings[RINGS]); c.fillStyle = 'rgb(0,0,2)'; c.fill(pit); }
+}
+
 export function gapFront(s: number) {
   const a = bell(s, 5.85, 6.1, 6.85, 7.1); if (a < 0.01) return;
   const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, T = e.reduce ? 0 : e.T, st = S.rooms[2];
@@ -41,42 +82,12 @@ export function gapFront(s: number) {
   /* the ledges, from the lip inward; each sits a little lower, so the shaft goes down as well as in */
   const kOf = (i: number) => 1 / (1 + i * 0.3), cyOf = (k: number) => gy + (1 - k) * gR * 0.2;
   const rings: Pt[][] = [];
-  for (let i = 0; i <= RINGS; i++) { const k = kOf(i); rings.push(ring(i, gx, cyOf(k), gR * k * (1 + 0.012 * beat * (i ? 1 : 0)) * (i ? 1 : 1.13))); }
-  /* cracks running out from the lip into the wall */
-  for (let j = 0; j < 9; j++) {
-    const th = (j / 9) * TAU + hash(j * 5.1) * 0.5, p0 = rings[0][Math.floor((th / TAU) * SEG) % SEG]; let x = p0[0], y = p0[1], d = th;
-    const len = gR * (0.2 + 0.4 * hash(j * 2.3));
-    c.beginPath(); c.moveTo(x, y);
-    for (let q = 0; q < 5; q++) { d += (hash(j * 7 + q) - 0.5) * 0.9; x += Math.cos(d) * len / 5; y += Math.sin(d) * len / 5; c.lineTo(x, y); }
-    c.strokeStyle = 'rgba(0,0,0,.85)'; c.lineWidth = Math.max(1, M * 0.004 * (1 - j % 3 * 0.25)); c.stroke();
-    c.strokeStyle = rgb([168, 128, 104], 0.18); c.lineWidth = 0.8; c.save(); c.translate(1.2, 1.2); c.stroke(); c.restore();
-  }
-  for (let i = 0; i < RINGS; i++) {
-    const deep = i >= 3 ? 1 - seekP : 1; if (deep < 0.01) break;
-    const light = (i ? 0.62 : 0.2) * Math.exp(-i * 0.42) * (1 - 0.5 * chewP), base = mix([4, 3, 8], mix(ROCK[i % ROCK.length], [120, 100, 200], 0.1 + i * 0.03), light);
-    const p = new Path2D(); trace(p, rings[i]);
-    c.globalAlpha = a * deep;
-    /* the lamp side of each ledge is in its own shadow; the far side takes the light */
-    const dx = gx - L.x, dy = gy - L.y, d = Math.hypot(dx, dy) || 1, r = gR * kOf(i) * 1.1;
-    const g = c.createLinearGradient(gx - (dx / d) * r, gy - (dy / d) * r, gx + (dx / d) * r, gy + (dy / d) * r);
-    g.addColorStop(0, rgb(mix(base, [0, 0, 4], 0.75))); g.addColorStop(0.55, rgb(base)); g.addColorStop(1, rgb(mix(base, [255, 196, 140], Math.min(0.5, 0.9 * light))));
-    c.fillStyle = g; c.fill(p);
-    /* bedding: thin lines of the strata across the face of the ledge */
-    if (i < 5) {
-      c.save(); c.clip(p); c.strokeStyle = rgb([0, 0, 0], 0.22); c.lineWidth = 1; c.beginPath();
-      for (let q = -6; q <= 6; q++) { const yy = cyOf(kOf(i)) + q * r * 0.17 + Math.sin(i * 3 + q) * 3; c.moveTo(gx - r * 1.2, yy); c.quadraticCurveTo(gx, yy + r * 0.06 * Math.sin(q + i), gx + r * 1.2, yy + r * 0.05); }
-      c.stroke(); c.restore();
-    }
-    /* the edge itself: a hard dark line, and a lit one on the side facing the lamp */
-    c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = Math.max(1, M * 0.004 * kOf(i)); c.stroke(p);
-    c.strokeStyle = rgb(mix([255, 206, 150], [176, 150, 255], 0.3 + 0.07 * i), (0.6 + 0.35 * beat) * (i ? light : 0.75)); c.lineWidth = Math.max(0.8, M * (i ? 0.0035 : 0.006) * kOf(i));
-    c.beginPath(); const R0 = rings[i];
-    for (let j = 0; j < SEG; j++) { const q0 = R0[j], q1 = R0[(j + 1) % SEG], nx = q0[0] - gx, ny = q0[1] - gy, nl = Math.hypot(nx, ny) || 1; if ((nx * dx + ny * dy) / (nl * d) > 0.15) { c.moveTo(q0[0], q0[1]); c.lineTo(q1[0], q1[1]); } }
-    c.stroke();
-  }
+  for (let i = 0; i <= RINGS; i++) { const k = kOf(i); rings.push(ring(i, gx, cyOf(k), gR * k * (i ? 1 : 1.13))); }
+  const la = Math.round((Math.atan2(gy - L.y, gx - L.x) / TAU) * 32), qs = Math.round(seekP * 16) / 16, qc = Math.round(chewP * 8) / 8;
+  ringsL.ensure([W, H, Math.round(gR), la, qs, qc].join(), [gx - gR * 1.62, gy - gR * 1.62, gR * 3.24, gR * 3.24], e.DPR, (lc) => paintRings(lc, rings, gx, gy, gR, Math.cos((la / 32) * TAU), Math.sin((la / 32) * TAU), qc, qs, M));
+  c.save(); c.translate(gx, gy); c.scale(1 + 0.012 * beat, 1 + 0.012 * beat); c.translate(-gx, -gy); ringsL.draw(c); c.restore();
   c.globalAlpha = a;
   /* past the last ledge */
-  if (seekP < 0.99) { const pit = new Path2D(); trace(pit, rings[RINGS]); c.fillStyle = 'rgb(0,0,2)'; c.fill(pit); }
   if (seekP > 0.01) {
     const sky = new Path2D(); trace(sky, rings[3]);
     c.save(); c.clip(sky); c.globalAlpha = a * seekP;

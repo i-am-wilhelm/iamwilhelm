@@ -19,17 +19,36 @@ export const rpos = (v: number) => (v > 0 && isFinite(v) ? v : 0);
 type C2 = CanvasRenderingContext2D;
 export type Pt = [number, number];
 
-/** A soft round light, added to what is there. */
+/**
+ * A soft round light, added to what is there. Small ones are stamped from a
+ * disc painted once per colour, so a room full of embers makes no gradients.
+ */
+const discs = new Map<string, HTMLCanvasElement>();
+function disc(col: RGB) {
+  const r = Math.round(col[0] / 6) * 6, g = Math.round(col[1] / 6) * 6, b = Math.round(col[2] / 6) * 6, key = r + ',' + g + ',' + b;
+  let cv = discs.get(key); if (cv) return cv;
+  if (discs.size > 160) discs.clear();
+  cv = document.createElement('canvas'); cv.width = cv.height = 96;
+  const c = cv.getContext('2d'); if (!c) return cv;
+  const q: RGB = [r, g, b], gr = c.createRadialGradient(48, 48, 0, 48, 48, 48);
+  gr.addColorStop(0, rgb(q, 1)); gr.addColorStop(0.32, rgb(q, 0.36)); gr.addColorStop(1, rgb(q, 0));
+  c.fillStyle = gr; c.fillRect(0, 0, 96, 96); discs.set(key, cv); return cv;
+}
 export function glow(c: C2, x: number, y: number, r: number, col: RGB, a: number) {
   r = rpos(r); if (a <= 0.002 || r <= 0) return;
+  if (r <= 150 && a <= 1) { const ga = c.globalAlpha; c.globalAlpha = ga * a; c.drawImage(disc(col), x - r, y - r, r * 2, r * 2); c.globalAlpha = ga; return; }
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, rgb(col, a)); g.addColorStop(0.32, rgb(col, a * 0.36)); g.addColorStop(1, rgb(col, 0));
   c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-/** A painted layer on a canvas of its own, repainted only when its key changes. */
+/**
+ * A painted layer on a canvas of its own, repainted only when its key
+ * changes. Once it has stood unchanged for a few frames it is kept as a
+ * bitmap as well, which is the cheapest thing there is to draw from.
+ */
 export class Layer {
-  cv: HTMLCanvasElement | null = null; key = ''; box = [0, 0, 1, 1];
+  cv: HTMLCanvasElement | null = null; key = ''; box = [0, 0, 1, 1]; bmp: ImageBitmap | null = null; n = 0; skip = 0;
   ensure(key: string, box: number[], dpr: number, paint: (c: C2) => void) {
     if (this.key === key) return;
     if (!this.cv) this.cv = document.createElement('canvas');
@@ -37,12 +56,31 @@ export class Layer {
     this.cv.width = Math.max(1, Math.round(box[2] * dpr)); this.cv.height = Math.max(1, Math.round(box[3] * dpr));
     const c = this.cv.getContext('2d'); if (!c) return;
     c.setTransform(dpr, 0, 0, dpr, -box[0] * dpr, -box[1] * dpr);
-    paint(c); this.key = key;
+    paint(c); this.key = key; this.n = 0; this.skip = 0;
+    if (this.bmp) { this.bmp.close(); this.bmp = null; }
+  }
+  get img(): HTMLCanvasElement | ImageBitmap | null {
+    if (!this.cv || !this.key) return null;
+    if (this.bmp) return this.bmp;
+    if (++this.n === 4 && typeof createImageBitmap === 'function') {
+      const k = this.key;
+      createImageBitmap(this.cv).then((b) => { if (this.key === k && !this.bmp) this.bmp = b; else b.close(); }).catch(() => {});
+    }
+    return this.cv;
+  }
+  /** Find how much of the top of the layer is empty, so that part is never drawn. */
+  trim() {
+    const cv = this.cv, c = cv && cv.getContext('2d'); if (!cv || !c) return;
+    let y = 0;
+    for (; y < cv.height; y += 8) { const d = c.getImageData(0, y, cv.width, 1).data; let hit = false; for (let i = 3; i < d.length; i += 16) if (d[i]) { hit = true; break; } if (hit) break; }
+    this.skip = Math.max(0, y - 8);
   }
   draw(c: C2, a = 1, dx = 0, dy = 0) {
-    if (a <= 0.003 || !this.cv || !this.key) return;
-    const g = c.globalAlpha; c.globalAlpha = g * clamp(a);
-    c.drawImage(this.cv, this.box[0] + dx, this.box[1] + dy, this.box[2], this.box[3]); c.globalAlpha = g;
+    const im = a > 0.003 ? this.img : null; if (!im) return;
+    const g = c.globalAlpha, b = this.box, sk = this.skip, k = b[3] / im.height; c.globalAlpha = g * clamp(a);
+    if (sk > 0) c.drawImage(im, 0, sk, im.width, im.height - sk, b[0] + dx, b[1] + dy + sk * k, b[2], (im.height - sk) * k);
+    else c.drawImage(im, b[0] + dx, b[1] + dy, b[2], b[3]);
+    c.globalAlpha = g;
   }
 }
 

@@ -71,7 +71,7 @@ const piece = await getPiece('questions-wearing-teeth');
 >
 <a class="skip" href="#text" data-twin-skip>Skip to the text</a>
 <CrumbExit trail={pieceTrail(piece)} className="poem-exit" />
-<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="world" aria-hidden="true" data-twin="A fixed canvas behind the essay draws the whole journey as one picture that follows the scroll: a mountain by day, a fall at dusk, a cave seen by the light of one lamp, and the same mountain at sunrise. Each part below says what it shows there."></canvas>
 <div class="grain" aria-hidden="true"></div>
 
 <div class="hud" id="hud" data-og-hide>
@@ -103,6 +103,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </header>
 
 <section class="sec" data-s="1" id="climb" aria-labelledby="h-climb">
+  <div hidden data-twin="A snow mountain with ridges, bedded rock, a snow line with gullies, a tree line and scree, and far ranges fading behind it. A trail switches back up it past cairns, and the five levels of the pyramid are marked on survey stakes. Cumulus drift past a sun with a corona, choughs circle on the wing, and a climber with a pack and a pole bends into the slope with his breath showing, then stands upright at the top."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The climb</p>
@@ -135,6 +136,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="2" id="plunge" aria-labelledby="h-plunge">
+  <div hidden data-twin="At the line Then the ground goes, a cornice cracks off the summit and the climber falls with his rope trailing while the mountain turns over. The birds fold into bats. An empty stretch of scroll follows in which he is still falling."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The plunge</p>
@@ -156,6 +158,7 @@ const piece = await getPiece('questions-wearing-teeth');
 <Bumper big name="the-fall" />
 
 <section class="sec" data-s="3" id="ceiling" aria-labelledby="h-ceiling">
+  <div hidden data-twin="A cave ceiling of rock in two depths: stalactites wet on the side toward the lamp, one of them dripping, bats hanging between them, and pairs of eyes in the dark, each with the hint of a head round it, a wolf, an owl, something horned, something hooded. The walker carries a clay lamp with a live flame. Beside the story of Psyche she leans over the sleeper, his wing folded behind him, the lamp tipped and a drop of oil about to fall. Ahead is a doorway of dressed stone, and VOCATVS ATQVE NON VOCATVS DEVS ADERIT is cut into its lintel one letter at a time, lit from below. In the empty stretch after it the doorway comes on until its dark fills the screen."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The threshold</p>
@@ -192,6 +195,7 @@ const piece = await getPiece('questions-wearing-teeth');
 <Bumper big name="the-lintel" height="90vh" />
 
 <section class="sec" data-s="4" id="room-1" aria-labelledby="h-room1">
+  <div hidden data-twin="Carved masks cover the wall, six kinds in the manner of Greek theatre masks: the tragic one, the comic one, the bearded father, the smooth one for work, the young one for the person you wanted, and the one fixed in a smile. Each is lit from the side the lamp is on and has an ember in each eye hole that follows the lamp. Asked the first question, more of them appear. Asked the second, they drop their eyes, turn gold and drift up like ash."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">Room I · <span lang="la">Nigredo</span>, the blackening</p>
@@ -224,6 +228,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="5" id="room-2" aria-labelledby="h-room2">
+  <div hidden data-twin="The inside of a whale: a spine overhead, pairs of ribs springing from it and getting smaller down the nave, sinew strung from rib to rib, baleen hanging in at the top. On the far wall is a huge dark shape with red eyes, breathing. It is the walker's own shadow, thrown by his lamp. Asked the first question it grows. Asked the second, its eyes close and its edge turns gold."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">Room II · <span lang="la">Albedo</span>, the whitening</p>
@@ -259,6 +264,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="6" id="room-3" aria-labelledby="h-room3">
+  <div hidden data-twin="A shaft broken through the rock: a split lip the lamp still reaches, then ledge under ledge of strata going down out of the light to black. A stone goes over the edge and keeps falling. Asked the first question the dark closes in. Asked the second, the bottom of the shaft is a night sky, and three groups of its stars join into constellations."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">Room III · <span lang="la">Citrinitas</span>, the yellowing</p>
@@ -291,6 +297,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="7" id="others" aria-labelledby="h-others">
+  <div hidden data-twin="Three scenes on the cave floor. A lame man bent over a crutch beside a lame donkey whose load of sticks has slipped. A dead man afloat in a dark river with one arm raised, and the ferry going away behind him. Two old women at an upright loom. The walker has two honey cakes and two coins in his free hand. Where a light is left, a lantern stands on the ground beside that scene and the people in it lift their heads. In the empty stretch after this part, three pairs of red eyes open in the dark one at a time."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">On the road</p>
@@ -334,6 +341,7 @@ const piece = await getPiece('questions-wearing-teeth');
 <Bumper big name="the-dog" />
 
 <section class="sec" data-s="8" id="dog" aria-labelledby="h-dog">
+  <div hidden data-twin="A mastiff the size of the room, chained to a ring in the rock, with three necks rising from one pair of shoulders, snakes for a mane and a serpent for a tail. The lowest head, Depression, hangs almost to the floor with its eye half shut. The middle head, Rumination, works its jaw on a bone. The highest, Cynicism, has its lip lifted clear of its teeth. He is lit along the edge that faces the lamp and his shadow lies long behind him. Scrolled toward, the tail wags. Scrolled back from, every lip comes up. Honey, a song and two guiding lights each quiet one head, and when all three are down he lies down and a crack of light shows behind him."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The guardian</p>
@@ -381,6 +389,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="9" id="will" aria-labelledby="h-will">
+  <div hidden data-twin="A black disc half sunk in the floor, with a corona of uneven streamers, a bright thread round its edge and red light lying along the ground. Beside the neuroscience is a head in profile, cut away to the brain, with the cingulate drawn as a leather belt round the middle of it, buckled at the front and labelled CINGULUM. Holding the Dig button cinches the belt a hole tighter and turns the black sun red, then orange, then gold. In the empty stretch after this part the sun comes up out of the floor."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The deepest room · <span lang="la">Rubedo</span>, the reddening</p>
@@ -419,6 +428,7 @@ const piece = await getPiece('questions-wearing-teeth');
 <Bumper big name="the-lift" height="90vh" />
 
 <section class="sec" data-s="10" id="sunrise" aria-labelledby="h-sunrise">
+  <div hidden data-twin="The ceiling lifts away, the bats open into birds, and Capricornus stands in the last of the night and goes out star by star. Beside the Egyptian paragraph a hill is cut open on a painted frieze: a row of stars, a river, twelve gates numbered in Egyptian strokes, and the sun's boat passing through them one by one with a serpent coming on behind it. On top of the hill a scarab rolls a small sun up the slope. Beside the next paragraph a mountain stands under the sun, cut through from summit to foot, with every room of the cave inside it, and one line is drawn up its outside, down through the rooms and straight back up the middle."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The return</p>
@@ -442,6 +452,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec final" data-s="11" id="summit" aria-label="The summit">
+  <div hidden data-twin="The walker stands on the summit with his arms up. The sun is high with a ring of Latin round it, AVRVM NOSTRVM NON EST AVRVM VVLGI, gold leaf drifts down through the light, and everything in the picture is gold."></div>
   <div class="col">
     <p class="eyebrow">The summit · 2,918 m · sunrise</p>
     <p class="bigp">Stick to the plan.</p>
@@ -900,7 +911,6 @@ function glow(x, y, r, col, a) {
   g.addColorStop(0, rgba(col, a)); g.addColorStop(.32, rgba(col, a * .36)); g.addColorStop(1, rgba(col, 0));
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
-function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 const COMP = { day: { cam: .5, n: [1.03, .857], f1: [.98, .78], f2: [.93, .75] }, dawn: { cam: .56, n: [1.42, .8], f1: [1.08, .4], f2: [1.0, .3] } };
 function rY(fn, cam, b, sc, x) { const u = cam + (x - W / 2) / (W * ZOOM); return b * H - fn(u) * sc * H; }
 function caveCam(s) { return .5 + Math.max(0, s - 3) * .3; }
@@ -1123,7 +1133,7 @@ function draw() {
   A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    (A.carvings || carvings)(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); A.dogFront(s); if (A.front) A.front(s, fogA);
+    carvings(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); A.dogFront(s); if (A.front) A.front(s, fogA);
     A.lamp(s, fogA);
   }
   A.goldSun(s, morning);

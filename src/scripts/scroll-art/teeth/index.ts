@@ -9,24 +9,24 @@
 import { env } from './env';
 import type { Hole } from './env';
 import { ridges, tickMassif, trailAt } from './massif';
-import { clouds, daySun, flockDraw } from './sky';
+import { clouds, daySun, flockDraw, tickClouds } from './sky';
 import { figure } from './figure';
 import { caveBack, caveFront, caveShell, eyesFront, wall } from './cave';
 import { lamp, lampHoles, psyche } from './lamp';
 import { lintel } from './lintel';
-import { masksBack, masksFront } from './masks';
+import { masksBack, masksFront, tickMasks } from './masks';
 import { ribs, shadowFront, whaleHoles } from './whale';
 import { gapFront } from './gap';
 import { othersHoles, wanderersBack, wanderersFront } from './others';
 import { dogFront, dogHoles, dogTick } from './dog';
 import { belt, goldSun } from './sun';
 import { nightBoat } from './dawn';
-import { oneMountain } from './section';
+import { oneMountain, tickSection } from './section';
 import { summitGold, summitSky } from './summit';
 
 const art: Record<string, unknown> = {
   ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, wanderersBack, wanderersFront, dogFront, goldSun,
-  tick(s: number, dt: number) { tickMassif(s, dt); dogTick(s, dt); },
+  tick(s: number, dt: number) { tickMassif(s, dt); tickClouds(s, dt); tickMasks(s, dt); dogTick(s, dt); tickSection(s, dt); },
   back(s: number) { caveBack(s); },
   front(s: number, fogA: number) { caveFront(s, fogA); psyche(s, fogA); belt(s, fogA); },
   holes(s: number, holes: Hole[]) { lampHoles(s, holes); whaleHoles(s, holes); othersHoles(s, holes); dogHoles(s, holes); },

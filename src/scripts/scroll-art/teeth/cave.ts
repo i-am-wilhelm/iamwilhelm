@@ -12,8 +12,8 @@ import { TAU, bell, clamp, glow, hash, lerp, mix, rgb, ss } from './pen';
 type C2 = CanvasRenderingContext2D;
 
 /* ---------- the far wall ---------- */
-let rock: CanvasPattern | null = null;
-function rockPattern(c: C2) {
+let rock: HTMLCanvasElement | null = null;
+function rockTile() {
   if (rock) return rock;
   const cv = document.createElement('canvas'), n = 384; cv.width = cv.height = n;
   const g = cv.getContext('2d'); if (!g) return null;
@@ -34,17 +34,22 @@ function rockPattern(c: C2) {
     g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1.1; g.stroke();
   }
   for (let k = 0; k < 500; k++) { g.fillStyle = hash(k) > 0.5 ? 'rgba(0,0,0,.16)' : 'rgba(255,220,180,.05)'; g.fillRect(hash(k * 1.3) * n, hash(k * 2.9) * n, 1 + hash(k * 5) * 2.4, 1 + hash(k * 7) * 1.6); }
-  rock = c.createPattern(cv, 'repeat');
+  rock = cv;
   return rock;
 }
 /** Rock on the wall behind everything, painted only where a light can show it. */
 export function wall(s: number, wallA: number) {
   const e = env(), c = e.ctx, { W, M } = e;
   if (wallA < 0.3 || s > 10.4) return;
-  const p = rockPattern(c); if (!p) return;
-  const L = e.lampPos(), lr = e.lampR(s) * 1.15, shift = -(e.caveCam(s) - 0.5) * W * e.ZOOM * 0.7;
-  c.save(); c.globalAlpha = wallA; c.fillStyle = p; c.translate(shift, 0);
-  const patch = (x: number, y: number, r: number) => c.fillRect(x - r - shift, y - r, r * 2, r * 2);
+  const p = rockTile(); if (!p) return;
+  const L = e.lampPos(), lr = e.lampR(s) * 1.15, shift = Math.round(-(e.caveCam(s) - 0.5) * W * e.ZOOM * 0.7), n = p.width;
+  c.save(); c.globalAlpha = wallA;
+  /* whole tiles laid edge to edge, only the ones a light falls on */
+  const patch = (x: number, y: number, r: number) => {
+    c.save(); c.beginPath(); c.rect(Math.round(x - r), Math.round(y - r), Math.round(r * 2), Math.round(r * 2)); c.clip();
+    for (let ty = Math.floor((y - r) / n) * n; ty < y + r; ty += n) for (let tx = Math.floor((x - r - shift) / n) * n + shift; tx < x + r; tx += n) c.drawImage(p, tx, ty);
+    c.restore();
+  };
   patch(L.x, L.y, lr);
   if (Math.hypot(e.S.hand.x - L.x, e.S.hand.y - L.y) > lr * 0.5) patch(e.S.hand.x, e.S.hand.y, M * 0.2);
   c.restore();
@@ -67,7 +72,9 @@ function hangingBat(c: C2, x: number, y: number, sz: number, sway: number, lit: 
 export function caveShell(s: number, cC: number, cF: number, X0: number, X1: number, Y0: number, Y1: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, cam = e.caveCam(s), U = W * e.ZOOM, step = Math.max(3, W / 300);
   const L = e.lampPos(), lr = e.lampR(s), T = e.reduce ? 0 : e.T;
-  const edge = (a: number) => { const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, lr * 1.7); g.addColorStop(0, rgb([255, 214, 160], 0.85 * a)); g.addColorStop(0.5, rgb([255, 190, 130], 0.4 * a)); g.addColorStop(1, rgb([255, 190, 130], 0.1 * a)); return g; };
+  const edge = (a: number) => { const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, lr * 1.7); g.addColorStop(0, rgb([255, 214, 160], 0.85 * a)); g.addColorStop(0.5, rgb([255, 190, 130], 0.4 * a)); g.addColorStop(1, rgb([255, 190, 130], 0)); return g; };
+  /* the lit edge is only drawn as far as the lamp reaches */
+  const near = (fn: (x: number) => number) => { c.beginPath(); for (let x = Math.max(X0, L.x - lr * 1.7), i = 0; x <= Math.min(X1, L.x + lr * 1.7); x += step, i++) { if (i) c.lineTo(x, fn(x)); else c.moveTo(x, fn(x)); } };
   if (cC > 0.001) {
     const lift = (1 - cC) * H * 0.75;
     /* a further row of teeth, behind and paler */
@@ -78,7 +85,7 @@ export function caveShell(s: number, cC: number, cF: number, X0: number, X1: num
     c.beginPath(); c.moveTo(X0, Y0); for (let x = X0; x <= X1 + step; x += step) c.lineTo(x, cy(x)); c.lineTo(X1 + step, Y0); c.closePath();
     const gc = c.createLinearGradient(0, -lift, 0, H * 0.36 - lift); gc.addColorStop(0, 'rgb(5,4,6)'); gc.addColorStop(1, 'rgb(44,31,31)');
     c.fillStyle = gc; c.fill();
-    c.strokeStyle = edge(cC * 0.45); c.lineWidth = 1.2; c.stroke();
+    near(cy); c.strokeStyle = edge(cC * 0.45); c.lineWidth = 1.2; c.stroke();
     /* each tooth has a wet side, the one the lamp is on */
     for (let i = 0; i < e.CSP.length; i++) {
       const p = e.CSP[i], xt = (p.c - cam) * U + W / 2; if (xt < -60 || xt > W + 60) continue;
@@ -107,7 +114,7 @@ export function caveShell(s: number, cC: number, cF: number, X0: number, X1: num
     c.beginPath(); c.moveTo(X0, Y1); for (let x = X0; x <= X1 + step; x += step) c.lineTo(x, fy(x)); c.lineTo(X1 + step, Y1); c.closePath();
     const gf = c.createLinearGradient(0, H * 0.7 + drop, 0, H + drop); gf.addColorStop(0, 'rgb(52,36,33)'); gf.addColorStop(1, 'rgb(8,6,8)');
     c.fillStyle = gf; c.fill();
-    c.strokeStyle = edge(cF * 0.3); c.lineWidth = 1.2; c.stroke();
+    near(fy); c.strokeStyle = edge(cF * 0.3); c.lineWidth = 1.2; c.stroke();
     for (let i = 0; i < e.FSP.length; i++) {
       const p = e.FSP[i], xt = (p.c - cam) * U + W / 2; if (xt < -60 || xt > W + 60) continue;
       const yt = fy(xt), d = Math.hypot(xt - L.x, yt - L.y), lit = clamp(1.15 - d / (lr * 1.5)); if (lit <= 0.02) continue;

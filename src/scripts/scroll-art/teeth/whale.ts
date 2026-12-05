@@ -13,13 +13,14 @@
 import { env } from './env';
 import type { Hole, RGB } from './env';
 import { bodyPath, walkPose } from './figure';
-import { TAU, bell, clamp, glow, hash, lerp, mix, rgb } from './pen';
+import { Layer, TAU, bell, clamp, glow, hash, lerp, mix, rgb } from './pen';
 import type { Pt } from './pen';
 
 const N = 8, KFAR = 0.56;
 const IN = (s: number) => bell(s, 4.85, 5.1, 5.85, 6.1);
+let fixY: number | null = null;
 function nave() {
-  const e = env(), { W, H } = e, cx = e.wide ? 0.7 * W : 0.5 * W, fY = e.floorAt(cx, e.S.s, 1), vy = H * 0.52;
+  const e = env(), { W, H } = e, cx = e.wide ? 0.7 * W : 0.5 * W, fY = fixY ?? e.floorAt(cx, e.S.s, 1), vy = H * 0.52;
   const span = e.wide ? 0.4 * W : 0.78 * W, apex = -H * 0.04;
   /* a point of the near frame, pulled toward the vanishing point by depth k */
   const at = (k: number, px: number, py: number): Pt => [cx + (px - cx) * k, vy + (py - vy) * k];
@@ -35,14 +36,13 @@ function ribLine(side: number, k: number, n = 16): Pt[] {
 }
 function archPath(p: Path2D, k: number) { const l = ribLine(-1, k), r = ribLine(1, k); p.moveTo(l[l.length - 1][0], l[l.length - 1][1]); for (let i = l.length - 2; i >= 0; i--) p.lineTo(l[i][0], l[i][1]); for (const q of r) p.lineTo(q[0], q[1]); p.closePath(); }
 
-export function ribs(s: number) {
-  const a = IN(s); if (a < 0.01) return;
-  const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, { cx, fY, vy, apex, at } = nave();
-  const seekP = e.ap(S.rooms[1].ts, 2.0), L = e.lampPos(), R = Math.max(W, H) * (e.wide ? 0.55 : 0.8);
+/** The nave as it would look with the lamp everywhere: painted once, and again only when the floor or the gold moves. */
+const naveL = new Layer();
+function paintNave(c: CanvasRenderingContext2D, seekP: number) {
+  const e = env(), { M } = e, { cx, fY, apex, at } = nave();
   const bone = mix([226, 212, 184], [246, 204, 120], seekP);
-  /* light as the lamp gives it: full near the flame, almost nothing at the edge of the room */
-  const lampFill = (near: RGB, far: RGB, depth: number) => { const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, R); g.addColorStop(0, rgb(mix(far, near, depth))); g.addColorStop(0.5, rgb(mix(far, near, depth * 0.5))); g.addColorStop(1, rgb(far)); return g; };
-  c.save(); c.globalAlpha = a; c.lineCap = 'round'; c.lineJoin = 'round';
+  const lampFill = (near: RGB, far: RGB, depth: number) => rgb(mix(far, near, depth));
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
   for (let i = N - 1; i >= 0; i--) {
     const k = kOf(i), kb = i === N - 1 ? k : kOf(i + 1), depth = 0.3 + 0.7 * (1 - i / (N - 1)) ** 1.2;
     /* the wall between this rib and the one behind: wet, dark red, and the floor running back */
@@ -84,9 +84,22 @@ export function ribs(s: number) {
       c.fillStyle = 'rgba(0,0,0,.4)'; c.beginPath(); c.ellipse(v[0], v[1] - u * 0.25, u * 1.1, u * 0.42, 0, 0, TAU); c.fill();
     }
   }
-  void vy;
   c.restore();
 }
+export function ribs(s: number) {
+  const a = IN(s); if (a < 0.01) return;
+  const e = env(), c = e.ctx, { W, H } = e, { fY, cx, span } = nave();
+  const seekP = e.ap(e.S.rooms[1].ts, 2.0), L = e.lampPos(), R = Math.max(W, H) * (e.wide ? 0.55 : 0.8);
+  /* the floor rides up and down a little as he walks: the painting is kept for a floor nearby and moved to fit */
+  const fq = Math.round(fY / 24) * 24;
+  naveL.ensure([W, H, fq, Math.round(seekP * 12)].join(), [Math.max(0, Math.floor(cx - span * 1.2)), -20, Math.ceil(Math.min(W, cx + span * 1.2)) - Math.max(0, Math.floor(cx - span * 1.2)), H + 40], e.DPR, (lc) => { fixY = fq; try { paintNave(lc, Math.round(seekP * 12) / 12); } finally { fixY = null; } });
+  naveL.draw(c, a, 0, fY - fq);
+  /* light as the lamp gives it: full near the flame, almost nothing at the edge of the room */
+  const dark = new Path2D(); archPath(dark, 1.025);
+  const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, R); g.addColorStop(0, 'rgba(6,3,6,0)'); g.addColorStop(0.5, 'rgba(6,3,6,.5)'); g.addColorStop(1, 'rgba(6,3,6,.84)');
+  c.save(); c.globalAlpha = a; c.clip(dark); c.fillStyle = g; c.fillRect(Math.max(0, cx - span * 1.2), 0, span * 2.4, H); c.restore();
+}
+
 
 export function whaleHoles(s: number, holes: Hole[]) {
   const a = IN(s); if (a < 0.01) return;

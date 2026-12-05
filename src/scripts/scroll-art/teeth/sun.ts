@@ -15,7 +15,7 @@ import { env } from './env';
 import type { RGB } from './env';
 import { phrase, reach } from '../kit';
 import { bump } from './bump';
-import { TAU, blob, glow, hash, lerp, limb, lit, mix, rgb, ss } from './pen';
+import { Layer, TAU, blob, glow, hash, lerp, limb, lit, mix, rgb, ss } from './pen';
 import type { Pt } from './pen';
 
 const RING = 'AVRVM · NOSTRVM · NON · EST · AVRVM · VVLGI · ';
@@ -44,6 +44,19 @@ function mandala(x: number, y: number, r: number, a: number) {
   c.restore();
 }
 
+/** The corona: streamers of unequal length, longest along one axis as a real one is. Painted once for each step of its heat. */
+const coronaL = new Layer();
+function paintCorona(c: CanvasRenderingContext2D, r: number, lt: number) {
+  const fire = mix([255, 70, 30], [255, 208, 120], lt);
+  c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 40; i++) {
+    const an = (i / 40) * TAU + hash(i * 3.1) * 0.12, eq = Math.abs(Math.cos(an - 0.35));
+    const len = r * (0.7 + 3.4 * hash(i * 7.7) * (0.25 + 0.75 * eq * eq) + 1.1 * lt), w = 0.03 + 0.07 * hash(i * 1.9);
+    const x0 = Math.cos(an) * r * 0.96, y0 = Math.sin(an) * r * 0.96, x1 = Math.cos(an) * (r + len), y1 = Math.sin(an) * (r + len);
+    const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, rgb(mix(fire, [255, 240, 220], 0.35), 0.5)); g.addColorStop(0.35, rgb(fire, 0.2)); g.addColorStop(1, rgb(fire, 0));
+    c.fillStyle = g; c.beginPath(); c.moveTo(Math.cos(an - w) * r * 0.97, Math.sin(an - w) * r * 0.97); c.lineTo(x1, y1); c.lineTo(Math.cos(an + w) * r * 0.97, Math.sin(an + w) * r * 0.97); c.closePath(); c.fill();
+  }
+}
 export function goldSun(s: number, morning: number) {
   const vis = ss(8.85, 9.15, s); if (vis < 0.01) return;
   const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, T = e.reduce ? 0 : e.T;
@@ -66,16 +79,11 @@ export function goldSun(s: number, morning: number) {
   if (lift < 0.25) { const clipB = lerp(floorY, H * 2, lift * 4); c.beginPath(); c.rect(0, 0, W, clipB); c.clip(); }
   c.globalCompositeOperation = 'lighter';
   glow(c, x, y, r * lerp(2.2, 7, Math.max(lt * 0.7, lift)), mix([255, 80, 36], [255, 204, 116], lt), (0.2 + 0.5 * lt) * vis);
-  if (lift > 0.15) glow(c, x, y, M * 1.2, [255, 196, 116], 0.42 * ss(10.15, 10.9, s) * (1 - morning * 0.45));
+  if (lift > 0.15) glow(c, x, y, M * 0.95, [255, 200, 118], 0.46 * ss(10.15, 10.9, s) * (1 - morning * 0.45) + 0.2 * ss(10.95, 11.45, s));
   /* the corona: streamers of unequal length, longest along one axis as a real one is */
-  const ca = vis * (1 - morning * 0.55), turn = T * 0.012;
-  for (let i = 0; i < 40; i++) {
-    const an = (i / 40) * TAU + hash(i * 3.1) * 0.12 + turn, eq = Math.abs(Math.cos(an - 0.35)), sh = 0.9 + 0.1 * Math.sin(T * 0.8 + i * 1.7);
-    const len = r * (0.7 + 3.4 * hash(i * 7.7) * (0.25 + 0.75 * eq * eq) + 1.1 * lt) * sh, w = 0.03 + 0.07 * hash(i * 1.9);
-    const x0 = x + Math.cos(an) * r * 0.96, y0 = y + Math.sin(an) * r * 0.96, x1 = x + Math.cos(an) * (r + len), y1 = y + Math.sin(an) * (r + len);
-    const g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, rgb(mix(fire, [255, 240, 220], 0.35), 0.5 * ca)); g.addColorStop(0.35, rgb(fire, 0.2 * ca)); g.addColorStop(1, rgb(fire, 0));
-    c.fillStyle = g; c.beginPath(); c.moveTo(x + Math.cos(an - w) * r * 0.97, y + Math.sin(an - w) * r * 0.97); c.lineTo(x1, y1); c.lineTo(x + Math.cos(an + w) * r * 0.97, y + Math.sin(an + w) * r * 0.97); c.closePath(); c.fill();
-  }
+  const ca = vis * (1 - morning * 0.55), r0 = M * 0.085, ql = Math.round(lt * 14) / 14, breathe = 1 + 0.012 * Math.sin(T * 0.8);
+  coronaL.ensure([Math.round(r0), ql].join(), [-r0 * 6.4, -r0 * 6.4, r0 * 12.8, r0 * 12.8], Math.min(e.DPR, 1.5), (lc) => paintCorona(lc, r0, ql));
+  c.save(); c.translate(x, y); c.scale((r / r0) * breathe, (r / r0) * breathe); coronaL.draw(c, ca); c.restore();
   /* prominences: loops of fire standing off the limb */
   c.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
