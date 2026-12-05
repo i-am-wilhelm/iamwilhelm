@@ -158,30 +158,65 @@ function lyre(c: CanvasRenderingContext2D, x: number, y: number, h: number, t: n
   c.restore();
 }
 
+/**
+ * The skin of the Nemean lion, flayed and left: draped over the edge of a
+ * ledge, the hind end lying on the rock, the forelegs and the head hanging
+ * down in front. The head is an empty mask, the eyes two holes, the lower
+ * jaw hanging loose under it. Same line and bronze as the lyre.
+ */
 function lionSkin(c: CanvasRenderingContext2D, x: number, y: number, h: number, a: number) {
   c.save(); c.translate(x, y); c.globalAlpha = a; c.lineJoin = 'round'; c.lineCap = 'round';
-  const U = (v: number) => v * h;
-  glow(c, 0, U(0.3), U(0.9), GOLD, 0.1);
-  /* the pelt hung over the edge: forepaws, hind paws, the tail between */
-  const half: Pt[] = [[0.26, -0.02], [0.33, 0.2], [0.46, 0.4], [0.42, 0.5], [0.3, 0.44], [0.24, 0.34], [0.22, 0.62], [0.34, 0.86], [0.3, 0.96], [0.18, 0.9], [0.1, 0.7], [0.04, 0.74], [0.05, 1.02]];
-  const pts: Pt[] = [...half.map(([px, py]) => [U(px), U(py)] as Pt), [0, U(1.12)], ...half.slice().reverse().map(([px, py]) => [U(-px), U(py)] as Pt)];
-  const pelt = curve(pts, true, 0.13);
-  c.fillStyle = lin(c, 0, 0, 0, U(1.1), [[0, 'rgb(136,96,44)'], [1, 'rgb(56,36,16)']]); c.fill(pelt);
-  c.strokeStyle = col(GOLD, 0.9); c.lineWidth = 1.4; c.stroke(pelt);
-  c.strokeStyle = col('30,18,8', 0.6); c.lineWidth = 1; c.beginPath(); c.moveTo(0, U(0.1)); c.lineTo(0, U(0.72));
-  for (const sd of [-1, 1]) for (const [px, py] of [[0.4, 0.47], [0.29, 0.93]] as Pt[]) for (let j = -1; j <= 1; j++) { c.moveTo(U(sd * (px + j * 0.03)), U(py - 0.05)); c.lineTo(U(sd * (px + j * 0.035)), U(py)); }
+  const U = (v: number) => v * h, P = (pts: Pt[], closed = true, k = 0.14) => curve(pts.map(([px, py]) => [U(px), U(py)] as Pt), closed, k);
+  const edge = col(GOLD, 0.92), hide = lin(c, 0, 0, 0, U(1.05), [[0, 'rgb(150,108,52)'], [0.5, 'rgb(104,72,32)'], [1, 'rgb(52,34,16)']]);
+  glow(c, 0, U(0.45), U(0.9), GOLD, 0.1);
+  /* what lies on the rock: the hind end seen along the ledge, one hind leg out to the side, the tail over the edge */
+  const tail = P([[-0.3, -0.05], [-0.5, -0.05], [-0.6, 0.02], [-0.63, 0.22], [-0.6, 0.4]], false);
+  c.strokeStyle = edge; c.lineWidth = U(0.034); c.stroke(tail); c.strokeStyle = 'rgb(96,66,30)'; c.lineWidth = U(0.02); c.stroke(tail);
+  const tuft = P([[-0.6, 0.38], [-0.56, 0.48], [-0.6, 0.6], [-0.65, 0.48]]);
+  c.fillStyle = 'rgb(60,38,16)'; c.fill(tuft); c.strokeStyle = edge; c.lineWidth = 1.2; c.stroke(tuft);
+  const hind = P([[0.26, -0.09], [0.5, -0.1], [0.66, -0.06], [0.74, 0.0], [0.66, 0.03], [0.5, -0.01], [0.32, 0.01]]);
+  c.fillStyle = 'rgb(84,58,26)'; c.fill(hind); c.stroke(hind);
+  const lying = P([[-0.36, 0.0], [-0.3, -0.1], [0.0, -0.12], [0.3, -0.1], [0.36, 0.0]], true, 0.1);
+  c.fillStyle = 'rgb(96,66,30)'; c.fill(lying); c.strokeStyle = edge; c.lineWidth = 1.3; c.stroke(lying);
+  /* what hangs: the shoulders, the two forelegs gone limp, the neck narrowing to the mask */
+  const hang = P([[-0.36, 0.0], [-0.38, 0.14], [-0.46, 0.34], [-0.5, 0.66], [-0.47, 0.9], [-0.5, 1.0], [-0.42, 1.05], [-0.35, 0.99], [-0.35, 0.8], [-0.31, 0.5], [-0.24, 0.36], [-0.17, 0.44], [0.17, 0.44], [0.24, 0.34], [0.3, 0.48], [0.33, 0.7], [0.32, 0.8], [0.38, 0.9], [0.46, 0.86], [0.44, 0.76], [0.47, 0.58], [0.44, 0.3], [0.37, 0.12], [0.36, 0.0]], true, 0.12);
+  c.fillStyle = hide; c.fill(hang); c.strokeStyle = edge; c.lineWidth = 1.4; c.stroke(hang);
+  /* the fold over the edge, the seam down the back, the lie of the hair, the claws */
+  c.strokeStyle = col('30,18,8', 0.6); c.lineWidth = 1; c.beginPath();
+  c.moveTo(U(-0.34), U(0.03)); c.quadraticCurveTo(0, U(0.07), U(0.34), U(0.03)); c.moveTo(0, U(-0.1)); c.lineTo(0, U(0.4));
+  for (let i = 0; i < 26; i++) { const px = (hash(i * 3.7) - 0.5) * 0.62, py = 0.08 + hash(i * 5.3) * 0.3; c.moveTo(U(px), U(py)); c.lineTo(U(px + px * 0.06), U(py + 0.05)); }
+  for (const [px, py, sd] of [[-0.42, 0.72, -1], [0.39, 0.56, 1]] as [number, number, number][]) for (let i = 0; i < 5; i++) { c.moveTo(U(px + (hash(i * 2.1 + sd) - 0.5) * 0.08), U(py - 0.3 + i * 0.07)); c.lineTo(U(px + (hash(i * 4.3 + sd) - 0.5) * 0.08), U(py - 0.24 + i * 0.07)); }
   c.stroke();
-  c.fillStyle = 'rgb(52,32,14)'; c.beginPath(); c.ellipse(0, U(1.1), U(0.035), U(0.06), 0, 0, TAU); c.fill();
-  /* the head laid on top: the mane, the ears, the empty eyes */
-  c.fillStyle = 'rgb(78,48,20)'; c.strokeStyle = col(GOLD, 0.85); c.lineWidth = 1.3; c.beginPath();
-  for (let i = 0; i <= 32; i++) { const an = (i / 32) * TAU, r = U(0.25 + 0.035 * Math.sin(an * 9)); c.lineTo(Math.cos(an) * r, U(-0.13) + Math.sin(an) * r); }
-  c.closePath(); c.fill(); c.stroke();
-  c.fillStyle = 'rgb(150,108,52)'; for (const sd of [-1, 1]) { c.beginPath(); c.arc(U(sd * 0.13), U(-0.28), U(0.05), 0, TAU); c.fill(); c.stroke(); }
-  const facep = curve([[0, U(-0.3)], [U(0.13), U(-0.24)], [U(0.14), U(-0.1)], [U(0.08), U(0.02)], [0, U(0.05)], [U(-0.08), U(0.02)], [U(-0.14), U(-0.1)], [U(-0.13), U(-0.24)]], true);
-  c.fillStyle = lin(c, 0, U(-0.3), 0, U(0.05), [[0, 'rgb(164,120,60)'], [1, 'rgb(110,76,34)']]); c.fill(facep); c.stroke(facep);
-  c.fillStyle = 'rgb(8,6,4)'; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(U(sd * 0.065), U(-0.16), U(0.032), U(0.014), sd * 0.35, 0, TAU); c.fill(); }
-  c.beginPath(); c.moveTo(U(-0.035), U(-0.06)); c.lineTo(U(0.035), U(-0.06)); c.lineTo(0, U(-0.02)); c.closePath(); c.fill();
-  c.strokeStyle = 'rgba(8,6,4,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, U(-0.02)); c.lineTo(0, U(0.01)); c.moveTo(U(-0.05), U(0.02)); c.quadraticCurveTo(0, U(0.0), U(0.05), U(0.02)); c.stroke();
+  c.strokeStyle = col('255,236,200', 0.85); c.lineWidth = 1.2; c.beginPath();
+  for (const [px, py] of [[-0.43, 1.03], [0.39, 0.88]] as Pt[]) for (let j = -1; j <= 1; j++) { c.moveTo(U(px + j * 0.035), U(py - 0.02)); c.lineTo(U(px + j * 0.045), U(py + 0.05)); }
+  c.stroke();
+  /* the mane, lank, hanging either side of the mask */
+  const mane = P([[-0.19, 0.42], [0.19, 0.42], [0.28, 0.6], [0.27, 0.86], [0.2, 1.04], [0.15, 0.9], [0.1, 0.8], [-0.1, 0.8], [-0.16, 0.92], [-0.22, 1.08], [-0.28, 0.86], [-0.29, 0.6]], true, 0.12);
+  c.fillStyle = 'rgb(66,42,18)'; c.fill(mane); c.strokeStyle = edge; c.lineWidth = 1.3; c.stroke(mane);
+  c.strokeStyle = col(GOLD, 0.45); c.lineWidth = 1; c.beginPath();
+  for (let i = 0; i < 16; i++) { const sd = i % 2 ? 1 : -1, f = hash(i * 2.9), x0 = sd * (0.1 + f * 0.14), y0 = 0.46 + hash(i * 7.1) * 0.1; c.moveTo(U(x0), U(y0)); c.quadraticCurveTo(U(x0 + sd * 0.07), U(y0 + 0.2), U(sd * (0.16 + f * 0.1)), U(0.8 + hash(i * 4.7) * 0.2)); }
+  c.stroke();
+  /* the mask: flat, a little askew, the ears fallen, the eyes two holes, the muzzle empty */
+  c.save(); c.translate(0, U(0.68)); c.rotate(0.07);
+  const face = P([[0, -0.2], [0.09, -0.19], [0.15, -0.23], [0.19, -0.15], [0.16, -0.06], [0.17, 0.04], [0.11, 0.14], [0.09, 0.22], [0, 0.25], [-0.09, 0.22], [-0.11, 0.14], [-0.17, 0.04], [-0.16, -0.06], [-0.2, -0.13], [-0.15, -0.22], [-0.09, -0.19]], true, 0.13);
+  c.fillStyle = lin(c, 0, U(-0.2), 0, U(0.25), [[0, 'rgb(160,116,56)'], [1, 'rgb(96,66,30)']]); c.fill(face); c.strokeStyle = edge; c.lineWidth = 1.4; c.stroke(face);
+  c.fillStyle = 'rgb(6,5,4)';
+  c.fill(P([[-0.13, -0.05], [-0.08, -0.085], [-0.035, -0.04], [-0.08, -0.02]], true, 0.2)); c.fill(P([[0.13, -0.06], [0.08, -0.09], [0.035, -0.045], [0.085, -0.03]], true, 0.2));
+  c.fill(P([[-0.04, 0.12], [0.04, 0.12], [0.012, 0.165], [-0.012, 0.165]], true, 0.08));
+  c.strokeStyle = col('30,18,8', 0.7); c.lineWidth = 1; c.beginPath();
+  c.moveTo(U(-0.02), U(-0.16)); c.lineTo(U(-0.015), U(0.1)); c.moveTo(U(0.02), U(-0.16)); c.lineTo(U(0.015), U(0.1)); c.moveTo(0, U(0.165)); c.lineTo(0, U(0.23));
+  for (const sd of [-1, 1]) for (let j = 0; j < 3; j++) { c.moveTo(U(sd * 0.05), U(0.17 + j * 0.02)); c.lineTo(U(sd * 0.1), U(0.16 + j * 0.025)); }
+  c.stroke();
+  /* the upper teeth, then the lower jaw, come away and hanging by one side */
+  c.fillStyle = 'rgb(236,220,190)';
+  for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(U(sd * 0.075), U(0.225)); c.lineTo(U(sd * 0.05), U(0.3)); c.lineTo(U(sd * 0.035), U(0.235)); c.closePath(); c.fill(); }
+  c.translate(U(0.02), U(0.27)); c.rotate(0.3);
+  const jaw = P([[-0.085, 0.0], [-0.08, 0.1], [-0.03, 0.17], [0.04, 0.16], [0.08, 0.08], [0.075, 0.0], [0.04, 0.05], [-0.04, 0.05]], true, 0.14);
+  c.fillStyle = 'rgb(18,10,6)'; c.fill(P([[-0.085, 0.0], [-0.04, 0.05], [0.04, 0.05], [0.075, 0.0], [0.05, -0.06], [-0.06, -0.06]], true, 0.1));
+  c.fillStyle = 'rgb(110,76,34)'; c.fill(jaw); c.strokeStyle = edge; c.lineWidth = 1.3; c.stroke(jaw);
+  c.fillStyle = 'rgb(236,220,190)';
+  for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(U(sd * 0.072), U(0.01)); c.lineTo(U(sd * 0.055), U(-0.05)); c.lineTo(U(sd * 0.04), U(0.04)); c.closePath(); c.fill(); }
+  c.restore();
   c.restore();
 }
 
@@ -231,14 +266,14 @@ function relics(S: Stage) {
     ledge(c, W, W * 0.36, gy, a); oar(c, W * 0.88, gy, h * 0.7, 0.06, a);
     /* a spur of rock for the skin to hang on */
     c.fillStyle = col('46,58,70', 0.95 * a); c.beginPath(); c.ellipse(W * 0.6, gy - h * 0.34, h * 0.13, h * 0.06, 0, 0, TAU); c.fill(); c.fillRect(W * 0.6 - h * 0.05, gy - h * 0.34, h * 0.1, h * 0.36);
-    club(c, W * 0.74, gy, h * 0.36, 0.2, a); lionSkin(c, W * 0.6, gy - h * 0.37, h * 0.27, a);
+    lionSkin(c, W * 0.6, gy - h * 0.39, h * 0.3, a); club(c, W * 0.63, gy - h * 0.4, h * 0.3, 0.5, a);
     return;
   }
   const y0 = topOf(S, 'relics');
   if (y0 < -700 || y0 > S.H + 300) return;
   const l = S.colL, r = S.colR;
   ledge(c, 0, l - 74, y0 + 96, a); lyre(c, l - 178, y0 + 96, 178, t, a);
-  ledge(c, W, r + 90, y0 + 150, a); club(c, r + 300, y0 + 152, 190, -0.34, a); lionSkin(c, r + 170, y0 + 148, 150, a);
+  ledge(c, W, r + 90, y0 + 150, a); lionSkin(c, r + 170, y0 + 150, 170, a); club(c, r + 190, y0 + 146, 190, 0.5, a);
   ledge(c, 0, l - 130, y0 + 340, a); oar(c, l - 250, y0 + 340, 185, -0.06, a);
 }
 

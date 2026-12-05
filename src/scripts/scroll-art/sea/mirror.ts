@@ -12,7 +12,7 @@
  * solid only on the side that faces him; behind, she thins to contour
  * lines, and past those to rings of sound going out.
  */
-import { TAU, clamp01, hash, line, seg, smooth, stroke } from '../kit';
+import { TAU, clamp01, hash, lerp, seg, smooth } from '../kit';
 import { narcissus } from '../narcissus';
 import { INK, col, curve, glow, limb, lin, mark, plate, poly, reach, seen, spot } from './stage';
 import type { Pt, Stage } from './stage';
@@ -43,31 +43,62 @@ function drawBox(S: Stage, x: number, y: number, u: number, a: number) {
   c.fillStyle = lin(c, tx, ty - 0.26 * u, tx, ty + 0.26 * u, [[0, '#ffb24a'], [1, '#c8501c']]); c.beginPath(); c.arc(tx, ty, 0.24 * u, 0, TAU); c.fill();
   c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(tx - 0.08 * u, ty - 0.1 * u, 0.07 * u, 0.045 * u, -0.6, 0, TAU); c.fill();
 
-  /* the chimpanzee's arm: in at the door, to the treat, nothing else */
-  const fl = Math.sin(t * 1.1) * 0.03;
-  const arm: Path2D[] = [limb(-1.5 * u, 4.9 * u, 0.5 * u, 0.2 * u, 2.72 * u, 0.3 * u)];
-  const palm = new Path2D(); palm.ellipse(0.66 * u, 2.36 * u, 0.5 * u, 0.33 * u, -0.5, 0, TAU); arm.push(palm);
+  /* the chimpanzee's arm: in at the door, straight to the treat, nothing else */
+  const fl = S.still ? 0 : Math.sin(t * 1.1) * 0.03;
+  const E: Pt = [-1.5, 4.9], Wr: Pt = [0.22, 2.74];
+  const dl = Math.hypot(1.96, -0.72), dx = 1.96 / dl, dy = -0.72 / dl, nx = -dy, ny = dx;
+  const at = (f: number, s: number): Pt => [(Wr[0] + dx * f + nx * s) * u, (Wr[1] + dy * f + ny * s) * u];
+  const turn = (vx: number, vy: number, an: number): Pt => [vx * Math.cos(an) - vy * Math.sin(an), vx * Math.sin(an) + vy * Math.cos(an)];
+  const SKIN = 'rgb(84,66,62)', HIDE = 'rgb(30,26,27)';
+  const forearm = limb(E[0] * u, E[1] * u, 0.54 * u, Wr[0] * u, Wr[1] * u, 0.3 * u);
+  /* the hand, hairless: a long narrow back, four long fingers of three joints curling on the treat, a short thumb set low by the wrist */
+  const hand: Path2D[] = [limb(...at(0.02, 0), 0.26 * u, ...at(0.74, 0), 0.3 * u)];
+  const joints: Pt[] = [], tips: [Pt, number][] = [];
   for (let i = 0; i < 4; i++) {
-    const kx = 1.08 + i * 0.03, ky = 2.02 + i * 0.12, mx = kx + 0.5, my = ky - 0.14 + i * 0.03 + fl, ex = mx + 0.36, ey = my + 0.06 + fl;
-    arm.push(limb(kx * u, ky * u, 0.11 * u, mx * u, my * u, 0.095 * u), limb(mx * u, my * u, 0.095 * u, ex * u, ey * u, 0.075 * u));
+    const off = -0.21 + i * 0.14, len = [0.92, 1, 0.96, 0.8][i];
+    let [px, py] = at(0.78, off), an = (i - 1.5) * 0.05;
+    const seg3 = [0.42, 0.32, 0.24], wd = [0.105, 0.092, 0.08, 0.066];
+    for (let j = 0; j < 3; j++) {
+      an += 0.12 + 0.1 * j + fl * (j + 1);
+      const [vx, vy] = turn(dx, dy, an), qx = px + vx * seg3[j] * len * u, qy = py + vy * seg3[j] * len * u;
+      hand.push(limb(px, py, wd[j] * u, qx, qy, wd[j + 1] * u));
+      joints.push([px, py]);
+      px = qx; py = qy;
+      if (j === 2) tips.push([[px, py], an]);
+    }
   }
-  arm.push(limb(0.5 * u, 2.56 * u, 0.12 * u, 0.98 * u, 2.72 * u, 0.085 * u));
-  c.fillStyle = col('255,255,255', 0.9); c.save(); c.translate(-0.05 * u, -0.05 * u); for (let i = 1; i < arm.length; i++) c.fill(arm[i]); c.restore();
-  /* the arm comes up out of nothing: only the hand and wrist are whole */
-  const fade = lin(c, -1.5 * u, 4.9 * u, 0.2 * u, 2.72 * u, [[0, 'rgba(24,30,34,0)'], [0.55, 'rgba(24,30,34,1)'], [1, 'rgba(24,30,34,1)']]);
-  c.fillStyle = fade; c.fill(arm[0]);
-  c.fillStyle = 'rgb(24,30,34)'; for (let i = 1; i < arm.length; i++) c.fill(arm[i]);
-  /* the coat of the forearm, and the bare knuckles */
-  c.strokeStyle = fade; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath();
-  const ax = 1.7, ay = -2.18, al = Math.hypot(ax, ay), nx = -ay / al, ny = ax / al;
-  for (let i = 0; i < 60; i++) {
-    const f = hash(i * 1.7) * 0.94, r = (0.5 - 0.2 * f) * u, sgn = i % 2 ? 1 : -1, back = 0.1 + hash(i * 5.1) * 0.12;
-    const bx = (-1.5 + ax * f) * u + nx * sgn * r * 0.96, by = (4.9 + ay * f) * u + ny * sgn * r * 0.96;
-    c.moveTo(bx, by); c.lineTo(bx + (nx * sgn * 0.09 - (ax / al) * back) * u, by + (ny * sgn * 0.09 - (ay / al) * back) * u);
+  { const [px, py] = at(0.2, 0.25); const [vx, vy] = turn(dx, dy, 0.75), mx = px + vx * 0.24 * u, my = py + vy * 0.24 * u; const [wx, wy2] = turn(dx, dy, 0.45);
+    hand.push(limb(px, py, 0.12 * u, mx, my, 0.095 * u), limb(mx, my, 0.095 * u, mx + wx * 0.2 * u, my + wy2 * 0.2 * u, 0.075 * u)); }
+  /* a light edge under everything, so it stands off the page */
+  c.fillStyle = col('255,255,255', 0.9); c.save(); c.translate(-0.05 * u, -0.05 * u); for (const p of hand) c.fill(p); c.restore();
+  /* the arm comes in from off the plate: it is whole from the elbow side of the wrist on */
+  const fade = (rgb: string) => lin(c, E[0] * u, E[1] * u, Wr[0] * u, Wr[1] * u, [[0.1, 'rgba(' + rgb + ',0)'], [0.36, 'rgba(' + rgb + ',1)'], [1, 'rgba(' + rgb + ',1)']]);
+  c.fillStyle = fade('30,26,27'); c.fill(forearm);
+  /* the coat: every hair lies the same way, back toward the elbow, and stands a little off the edge */
+  const ax = Wr[0] - E[0], ay = Wr[1] - E[1], al = Math.hypot(ax, ay), ux = ax / al, uy = ay / al, px2 = -uy, py2 = ux;
+  c.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) {
+    c.strokeStyle = pass ? fade('134,116,108') : fade('14,12,14'); c.lineWidth = pass ? 0.9 : 1.3; c.beginPath();
+    for (let i = 0; i < (pass ? 70 : 90); i++) {
+      const f = 0.2 + hash(i * 1.7 + pass * 31) * 0.72, r = lerp(0.54, 0.3, f), s = (hash(i * 3.9 + pass * 17) * 2 - 1) * (pass ? 0.8 : 1.0), ln = 0.2 + hash(i * 5.1 + pass) * 0.2;
+      const bx = (E[0] + ax * f + px2 * s * r) * u, by = (E[1] + ay * f + py2 * s * r) * u;
+      c.moveTo(bx, by); c.lineTo(bx + (-ux * ln + px2 * s * 0.07) * u, by + (-uy * ln + py2 * s * 0.07) * u);
+    }
+    c.stroke();
   }
+  /* the bare wrist and hand */
+  c.strokeStyle = col('16,14,16', 0.95); c.lineWidth = 2.2; c.lineJoin = 'round'; for (const p of hand) c.stroke(p);
+  c.fillStyle = SKIN; for (const p of hand) c.fill(p);
+  c.strokeStyle = 'rgba(16,14,16,.45)'; c.lineWidth = 0.9; for (let i = 1; i < hand.length; i++) c.stroke(hand[i]);
+  /* where the coat stops at the wrist: a ragged cuff of hair over the skin */
+  c.strokeStyle = HIDE; c.lineWidth = 1.3; c.beginPath();
+  for (let i = 0; i < 14; i++) { const s = (i / 13 - 0.5) * 0.6, [bx, by] = at(-0.06, s), ln = 0.1 + hash(i * 2.3) * 0.12; c.moveTo(bx, by); c.lineTo(bx + dx * ln * u, by + dy * ln * u); }
   c.stroke();
-  c.strokeStyle = 'rgba(190,170,160,.7)'; c.lineWidth = 1;
-  for (let i = 0; i < 4; i++) { c.beginPath(); c.arc((1.1 + i * 0.03) * u, (2.02 + i * 0.12) * u, 0.07 * u, -2.2, -0.4); c.stroke(); }
+  /* the knuckles, pale and creased, and the nails */
+  c.strokeStyle = 'rgba(206,180,166,.8)'; c.lineWidth = 1;
+  joints.forEach(([jx, jy], i) => { const r = (i % 3 === 0 ? 0.085 : 0.06) * u; c.beginPath(); c.arc(jx, jy, r, -2.5, -0.5); c.stroke(); if (i % 3 === 0) { c.beginPath(); c.arc(jx, jy, r * 0.55, -2.5, -0.5); c.stroke(); } });
+  c.fillStyle = 'rgba(214,196,184,.85)';
+  for (const [[tx2, ty2], an] of tips) { c.beginPath(); c.ellipse(tx2, ty2 - 0.015 * u, 0.055 * u, 0.035 * u, Math.atan2(dy, dx) + an, 0, TAU); c.fill(); }
 
   /* the front of the box, with its door swung open, and the top with its bolt */
   const front = quad([P(0, 0), P(BW, 0), P(BW, BH), P(0, BH)]);
@@ -201,46 +232,82 @@ function drawNarcissus(S: Stage, x: number, y: number, u: number, a: number) {
 
 /* ---- Echo -------------------------------------------------------------- */
 
-const ECHO: Pt[] = [[0.72, -3.52], [1.12, -3.36], [1.25, -3.08], [1.42, -2.86], [1.27, -2.7], [1.2, -2.5], [0.98, -2.38], [0.94, -2.16], [1.1, -1.9], [1.3, -1.62], [1.7, -1.74], [2.05, -1.72], [2.26, -1.5], [2.24, -0.9], [2.3, -0.2], [2.3, 0.42], [2.8, 0.68], [2.35, 0.84], [1.8, 0.8], [1.2, 0.72], [0.6, 0.4], [-0.1, 0.32], [-0.5, -0.1], [-0.3, -1.0], [-0.34, -1.9], [-0.14, -2.6], [0.24, -3.3]];
+const SLOPE: Pt[] = [[-5.2, -1.3], [-2.5, -0.3], [-0.6, 0.25], [1, 0.72], [3.2, 0.95], [5.4, 1.9]];
+function slopeY(x: number) {
+  for (let i = 1; i < SLOPE.length; i++) if (x <= SLOPE[i][0]) return lerp(SLOPE[i - 1][1], SLOPE[i][1], clamp01((x - SLOPE[i - 1][0]) / (SLOPE[i][0] - SLOPE[i - 1][0])));
+  return SLOPE[SLOPE.length - 1][1];
+}
+/** How high her drawn-up legs stand off the slope at x: the hip, the long rise to the knee, the shin falling to the foot. */
+function legs(x: number) {
+  if (x < 0.15 || x > 2.95) return 0;
+  if (x < 0.6) return smooth((x - 0.15) / 0.45) * 0.95;
+  if (x < 2.08) return lerp(0.95, 2.62, (x - 0.6) / 1.48);
+  if (x < 2.46) return lerp(2.62, 0.32, smooth((x - 2.08) / 0.38));
+  return 0.32 * (1 - smooth((x - 2.46) / 0.49));
+}
 
+/**
+ * Echo, seated in profile on the slope with her knees drawn up and her
+ * head turned to him, drawn in line. From the feet upward the line gives
+ * out: her legs are the top one of a stack of contour lines that flatten,
+ * one under the other, into the hillside. Only her mouth is still solid,
+ * and the rings of sound going out of it toward him.
+ */
 function drawEcho(S: Stage, x: number, y: number, u: number, a: number) {
   const { c, t } = S;
   c.save(); c.translate(x, y); c.globalAlpha = a;
-  const U = (v: number) => v * u;
+  const U = (v: number) => v * u, P = (pts: Pt[], closed = false) => curve(pts.map(([px, py]) => [U(px), U(py)] as Pt), closed, 0.16);
   /* the slope she sits on, falling toward the pool */
-  const slope = curve([[U(-5.2), U(-1.3)], [U(-2.5), U(-0.3)], [U(-0.6), U(0.25)], [U(1), U(0.72)], [U(3.2), U(0.95)], [U(5.4), U(1.9)], [U(5.4), U(3.6)], [U(-5.2), U(3.6)]], true, 0.14);
-  c.fillStyle = lin(c, 0, U(-0.8), 0, U(3.4), [[0, col(DARK, 0.5)], [1, col(DARK, 0)]]); c.fill(slope);
-  /* rings of sound, going out behind her: what is left */
-  for (let i = 0; i < 7; i++) {
-    const q = ((i + (t * 0.09) % 1) / 7), r = U(1.0 + q * 5.2);
-    c.strokeStyle = col(DARK, 0.5 * (1 - q) * (0.35 + 0.65 * q * 4 * (1 - q) + 0.3)); c.lineWidth = 1.6 - q; c.setLineDash([U(0.5 - q * 0.3), U(0.12 + q * 0.4)]);
-    c.beginPath(); c.arc(U(0.1), U(-1.6), r, Math.PI * 0.62, Math.PI * 1.52); c.stroke();
+  const slope = curve([...SLOPE.map(([px, py]) => [U(px), U(py)] as Pt), [U(5.4), U(3.6)], [U(-5.2), U(3.6)]], true, 0.14);
+  c.fillStyle = lin(c, 0, U(-0.8), 0, U(3.4), [[0, col(DARK, 0.42)], [1, col(DARK, 0)]]); c.fill(slope);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  /* the contour lines: the top one is the line of her legs, and each one under it lies flatter, down to the bare hill */
+  for (let k = 0; k <= 7; k++) {
+    const keep = Math.pow(1 - k / 7, 1.25);
+    c.beginPath();
+    for (let i = 0; i <= 88; i++) {
+      const px = -3.4 + i * 0.085, py = slopeY(px) - legs(px) * keep - (k < 7 ? 0.035 * (7 - k) : 0) * clamp01(legs(px) * 3);
+      if (i) c.lineTo(U(px), U(py)); else c.moveTo(U(px), U(py));
+    }
+    c.setLineDash(k === 0 ? [U(0.2), U(0.13)] : k < 3 ? [U(0.42), U(0.1)] : []);
+    c.strokeStyle = col(DARK, k === 0 ? 0.6 : 0.26 + k * 0.045); c.lineWidth = k === 0 ? 1.4 : 1; c.stroke();
   }
   c.setLineDash([]);
-  /* her own outline, repeated larger and fainter: contour lines of a body that is going */
-  for (let k = 5; k >= 1; k--) {
-    const sc = 1 + k * 0.15, pts = ECHO.map(([px, py]) => [U(0.55 + (px - 0.55) * sc - k * 0.16), U(-1.3 + (py + 1.3) * sc)] as Pt);
-    c.save();
-    c.beginPath(); c.rect(U(-9), U(-7), U(9 + 0.9 - k * 0.12), U(12)); c.clip();
-    c.strokeStyle = col(DARK, 0.5 - k * 0.075); c.lineWidth = 1.1; c.setLineDash(k > 2 ? [U(0.34), U(0.1 * k)] : []); c.stroke(curve(pts, true));
-    c.restore();
-  }
+  /* what is left of the legs inside that line: the under side of the thigh, the calf, the foot, in broken line */
+  const ink = lin(c, 0, U(-3.5), 0, U(0.8), [[0, col(DARK, 0.95)], [0.5, col(DARK, 0.9)], [0.72, col(DARK, 0.5)], [1, col(DARK, 0.16)]]);
+  c.strokeStyle = ink; c.lineWidth = 1.2; c.setLineDash([U(0.16), U(0.14)]);
+  c.stroke(P([[0.55, 0.4], [1.2, -0.1], [1.78, -0.86], [1.98, -1.22]])); c.stroke(P([[1.98, -1.22], [1.9, -0.5], [1.98, 0.5]])); c.stroke(P([[2.34, 0.42], [2.62, 0.52], [2.86, 0.68], [2.5, 0.78], [2.0, 0.74]]));
   c.setLineDash([]);
-  /* the figure: whole where she faces him, emptying toward her back */
-  const fig = curve(ECHO.map(([px, py]) => [U(px), U(py)] as Pt), true);
-  c.fillStyle = 'rgba(255,255,255,.7)'; c.save(); c.translate(U(0.05), U(0.03)); c.fill(fig); c.restore();
-  c.fillStyle = lin(c, U(-0.5), 0, U(2.2), 0, [[0, col(DARK, 0.04)], [0.45, col(DARK, 0.5)], [1, col(DARK, 0.96)]]); c.fill(fig);
-  c.strokeStyle = col(DARK, 0.75); c.lineWidth = 1.2; c.stroke(fig);
-  /* the fall of her dress, her arm round her knees, her eye, her parted mouth */
-  c.strokeStyle = 'rgba(226,240,244,.55)'; c.lineWidth = 1; c.lineCap = 'round'; c.beginPath();
-  c.moveTo(U(0.9), U(-2.0)); c.quadraticCurveTo(U(1.1), U(-1.0), U(2.1), U(-0.95)); c.moveTo(U(1.32), U(-1.56)); c.quadraticCurveTo(U(1.5), U(-1.1), U(1.2), U(-0.5));
-  for (let i = 0; i < 4; i++) { c.moveTo(U(1.1 + i * 0.26), U(-0.9 + i * 0.05)); c.quadraticCurveTo(U(1.2 + i * 0.3), U(0), U(1.3 + i * 0.26), U(0.66)); }
+  /* the body above the lap, whole and in line: the back, the breast, the arms round the knees, the hair down the back */
+  const head = profile(U(0.42), 0.04, U(0.98), U(-3.0));
+  const torso = P([[0.66, -2.62], [0.4, -2.2], [0.22, -1.5], [0.2, -0.7], [0.3, 0.0], [0.42, 0.42], [1.1, -0.95], [1.22, -1.5], [1.3, -1.95], [1.1, -2.3], [1.02, -2.6]], true);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.fill(torso); c.fill(head);
+  c.strokeStyle = ink; c.lineWidth = 1.5;
+  c.stroke(P([[0.66, -2.62], [0.4, -2.2], [0.22, -1.5], [0.2, -0.7], [0.3, 0.0], [0.42, 0.42]]));
+  c.stroke(P([[1.02, -2.6], [1.1, -2.3], [1.3, -1.95], [1.22, -1.5], [1.1, -1.0]]));
+  const arm = P([[0.86, -2.3], [1.2, -1.75], [1.7, -1.35], [2.28, -1.12], [2.5, -1.0], [2.3, -0.82], [1.6, -0.98], [1.0, -1.35], [0.6, -2.05]], true);
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(arm); c.stroke(arm);
+  c.lineWidth = 1; c.stroke(P([[2.2, -1.1], [2.3, -0.98], [2.2, -0.86]]));
+  c.lineWidth = 1.5; c.stroke(head);
+  /* her hair, down her back, thinning as it goes */
+  c.lineWidth = 1.2;
+  c.stroke(P([[1.04, -3.43], [0.62, -3.52], [0.36, -3.2], [0.34, -2.7], [0.18, -2.1], [0.08, -1.5], [0.02, -0.9]]));
+  c.stroke(P([[0.7, -3.36], [0.5, -2.9], [0.44, -2.3], [0.3, -1.7], [0.26, -1.1]]));
+  c.stroke(P([[0.86, -3.3], [0.66, -2.9], [0.6, -2.5], [0.48, -2.0]]));
+  c.stroke(P([[1.1, -3.38], [1.0, -3.2], [1.04, -3.02]]));
+  /* her eye, on him */
+  c.strokeStyle = col(DARK, 0.9); c.lineWidth = 1.2; c.beginPath(); c.moveTo(U(1.2), U(-3.06)); c.quadraticCurveTo(U(1.27), U(-3.1), U(1.33), U(-3.05)); c.stroke();
+  /* the fall of her dress over the lap */
+  c.strokeStyle = ink; c.lineWidth = 0.9; c.beginPath();
+  for (let i = 0; i < 3; i++) { c.moveTo(U(0.5 + i * 0.2), U(-0.5 + i * 0.1)); c.quadraticCurveTo(U(0.56 + i * 0.22), U(0), U(0.5 + i * 0.26), U(0.44)); }
   c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(U(1.08), U(-3.02), U(0.08), U(0.03), 0.1, 0, TAU); c.fill();
-  /* the last words leaving her mouth toward him, shorter each time */
-  for (let i = 0; i < 3; i++) {
-    const q = ((t * 0.3 + i / 3) % 1), xx = U(1.5 + q * 2.2), ln = line().A(xx, U(-2.68 + q * 0.5), U(0.1 + q * 0.3), U(0.2 + q * 0.6), -0.9, 0.9);
-    stroke(c, ln, 1, { rgb: DARK, w: 1.2, a: 0.6 * (1 - q), glow: 0 });
+  /* what is still solid: the mouth, and the sound going out of it toward him */
+  const mx = U(1.34), my = U(-2.84);
+  c.fillStyle = col(DARK, 1); c.beginPath(); c.ellipse(mx, my, U(0.075), U(0.055), 0.2, 0, TAU); c.fill();
+  for (let i = 0; i < 6; i++) {
+    const q = (i + (S.still ? 0.4 : (t * 0.22) % 1)) / 6, r = U(0.3 + q * 2.6);
+    c.strokeStyle = col(DARK, 0.9 * Math.pow(1 - q, 1.4)); c.lineWidth = 2.4 - 1.3 * q;
+    c.beginPath(); c.arc(mx, my, r, -0.95 + q * 0.2, 0.95 - q * 0.2); c.stroke();
   }
   c.restore();
 }
@@ -258,7 +325,7 @@ function front(S: Stage) {
     b = spot(S, 'p-echo', 'echo', 1, 0);
     if (!seen(S, b)) return;
     const u = Math.min(b.w / 11.5, b.h / 8.4);
-    drawEcho(S, b.x + b.w * 0.2, b.y + b.h * 0.42, u * 0.8, q * seg(q, 0, 0.6));
+    drawEcho(S, b.x + b.w * 0.17, b.y + b.h * 0.4, u * 1.0, q * seg(q, 0, 0.6));
     drawNarcissus(S, b.x + b.w * 0.63, b.y + b.h * 0.68, u, q);
     return;
   }
