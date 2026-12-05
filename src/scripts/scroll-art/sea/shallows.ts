@@ -158,7 +158,7 @@ type Pose = { beta: number[]; len: number[]; curl: number[]; tip: number; amp: n
 const idx = [0, 1, 2, 3, 4, 5, 6, 7];
 const LION: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.6), len: idx.map((i) => 0.95 + 0.16 * hash(i)), curl: idx.map((i) => -(i - 3.5) * 0.1), tip: 0.2, amp: 0.1, k: 1.2, uni: 0, mantle: 0, band: 1, flat: 0 };
 const SNAKE: Pose = { beta: idx.map((i) => (i === 0 ? 0.06 : i === 7 ? Math.PI - 0.06 : Math.PI / 2 + (i - 3.5) * 0.2)), len: idx.map((i) => (i === 0 || i === 7 ? 1.3 : 0.13)), curl: idx.map(() => 0), tip: 0, amp: 0.5, k: 1.6, uni: 0, mantle: Math.PI / 2, band: 1.25, flat: 0 };
-const SOLE: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.2), len: idx.map((i) => 1.05 - Math.abs(i - 3.5) * 0.05), curl: idx.map((i) => -(i - 3.5) * 0.36), tip: 0, amp: 0.09, k: 1.1, uni: 1, mantle: 0, band: 0.34, flat: 1 };
+const SOLE: Pose = { beta: idx.map((i) => Math.PI + (i - 3.5) * 0.36), len: idx.map((i) => 0.9 - Math.abs(i - 3.5) * 0.02), curl: idx.map((i) => -(i - 3.5) * 0.66), tip: 0, amp: 0.07, k: 1.1, uni: 1, mantle: 0, band: 0.14, flat: 1 };
 const SELF: Pose = { beta: idx.map((i) => Math.PI / 2 + (i - 3.5) * 0.4), len: idx.map((i) => 0.78 + 0.3 * hash(i * 3)), curl: idx.map((i) => (i - 3.5) * 0.42), tip: 2.6, amp: 0.2, k: 0.8, uni: 0, mantle: -Math.PI / 2 - 0.5, band: 0.92, flat: 0 };
 const POSES = [LION, SNAKE, SOLE, SELF];
 
@@ -216,9 +216,12 @@ function octopus(S: Stage, x: number, y: number, u: number, q: number, a: number
   }
 
   /* as a flatfish it lies low: the whole animal is pressed flat */
-  c.scale(1, lerp(1, 0.62, P.flat));
+  c.scale(1, lerp(1, 0.8, P.flat));
   /* the eight arms: where each runs, then its bands */
   const N = 22, glide = P.flat * Math.sin(t * 1.6) * 0.03;
+  /* a flounder goes over the sand in one long ripple, snout to tail */
+  if (wSo > 0.02 && !S.still) c.translate(Math.sin(t * 0.7) * u * 0.06 * wSo, Math.sin(t * 1.4) * u * 0.02 * wSo);
+  c.translate(u * 0.3 * wSo, 0);
   const arms = idx.map((i) => {
     const pts: Pt[] = [], ph = P.uni ? lerp(i * 1.9, 0, P.uni) : i * 1.9, L = P.len[i] * u;
     let ax = Math.cos(P.beta[i]) * u * 0.1, ay = Math.sin(P.beta[i]) * u * 0.1;
@@ -252,12 +255,36 @@ function octopus(S: Stage, x: number, y: number, u: number, q: number, a: number
   /* as a flatfish the arms lie in one skin */
   if (wSo > 0.02) {
     /* the mantle is the fish's snout: one outline from its tip round the outer arms and back */
-    const hullPts: Pt[] = ([[u * 0.8, 0], [u * 0.42, -u * 0.27]] as Pt[]).concat(arms[0].slice(3), arms[7].slice(3).reverse(), [[u * 0.42, u * 0.27]]);
+    const hullPts: Pt[] = ([[u * 0.8, 0], [u * 0.42, -u * 0.27]] as Pt[]).concat(arms[0].slice(3), [arms[2][N], arms[3][N], arms[4][N], arms[5][N]], arms[7].slice(3).reverse(), [[u * 0.42, u * 0.27]]);
     const skin = curve(hullPts, true, 0.1);
     c.fillStyle = col('4,26,36', 0.5 * wSo); c.save(); c.translate(0, 4); c.fill(skin); c.restore();
-    c.fillStyle = col('164,116,78', 0.95 * wSo); c.fill(skin); c.strokeStyle = col(CREAM, 0.8 * wSo); c.lineWidth = 1.2; c.stroke(skin);
+    c.fillStyle = lin(c, 0, -u * 0.5, 0, u * 0.5, [[0, col('196,160,108', 0.97 * wSo)], [1, col('138,100,64', 0.97 * wSo)]]); c.fill(skin);
+    /* the fins that fringe a flounder all the way round, a wave running back along them */
+    c.strokeStyle = col('222,196,150', 0.85 * wSo); c.lineWidth = 1.1; c.lineCap = 'round'; c.beginPath();
+    const cxm = -u * 0.2;
+    for (let k = 2; k < hullPts.length - 1; k++) {
+      const [hx, hy] = hullPts[k], dxn = hx - cxm, dyn = hy * 2.2, dn = Math.hypot(dxn, dyn) || 1, ln = u * 0.075 * (1 + 0.45 * Math.sin(k * 0.8 - t * 4));
+      c.moveTo(hx, hy); c.lineTo(hx + (dxn / dn) * ln - u * 0.02, hy + (dyn / dn) * ln);
+    }
+    c.stroke();
+    c.strokeStyle = col(CREAM, 0.85 * wSo); c.lineWidth = 1.3; c.stroke(skin);
+    /* the tail, where the arm tips are gathered into a fan */
+    const tipA = arms[3][N], tipB = arms[4][N], tx = (tipA[0] + tipB[0]) / 2, ty = (tipA[1] + tipB[1]) / 2;
+    const fan = curve([[tx + u * 0.1, ty - u * 0.05], [tx - u * 0.2, ty - u * 0.2], [tx - u * 0.3, ty], [tx - u * 0.2, ty + u * 0.2], [tx + u * 0.1, ty + u * 0.05]], true, 0.12);
+    c.fillStyle = col('150,110,72', 0.95 * wSo); c.fill(fan); c.stroke(fan);
+    c.lineWidth = 0.9; c.beginPath(); for (let k = -2; k <= 2; k++) { c.moveTo(tx + u * 0.06, ty + k * u * 0.02); c.lineTo(tx - u * 0.26, ty + k * u * 0.075); } c.stroke();
+    /* its back: mottled like the sand it lies on, the lateral line arched over where the gut is */
+    for (let k = 0; k < 26; k++) {
+      const f = hash(k * 3.1), sx2 = lerp(u * 0.3, tx + u * 0.25, f), half = u * 0.5 * Math.sin(Math.PI * clamp01(0.12 + f * 0.8)), sy2 = (hash(k * 7.7) * 2 - 1) * half * 0.8, r = u * (0.018 + 0.03 * hash(k * 5.3));
+      c.fillStyle = k % 3 ? col('92,62,38', 0.55 * wSo) : col('236,216,176', 0.6 * wSo);
+      c.beginPath(); c.ellipse(sx2, sy2, r * 1.3, r, 0, 0, TAU); c.fill();
+    }
+    c.strokeStyle = col('80,52,32', 0.6 * wSo); c.lineWidth = 1; c.beginPath(); c.moveTo(u * 0.3, -u * 0.02); c.quadraticCurveTo(u * 0.05, -u * 0.16, -u * 0.25, -u * 0.02); c.lineTo(tx + u * 0.1, ty); c.stroke();
   }
+  /* inside that skin the arms are only ridges */
+  c.globalAlpha = a * (1 - 0.82 * wSo);
   for (const i of [1, 3, 5, 6]) drawArm(i);
+  c.globalAlpha = a;
 
   /* the mantle: a soft sac, banded, breathing */
   const br = 1 + Math.sin(t * 1.7) * 0.035, mx = Math.cos(P.mantle), my = Math.sin(P.mantle);
@@ -279,7 +306,9 @@ function octopus(S: Stage, x: number, y: number, u: number, q: number, a: number
   c.fillStyle = col('4,26,36', 0.6); c.beginPath(); c.ellipse(0, 2, u * 0.18, u * 0.15, 0, 0, TAU); c.fill();
   c.fillStyle = `rgb(${BROWN})`; c.beginPath(); c.ellipse(0, 0, u * 0.17, u * 0.14, 0, 0, TAU); c.fill();
   c.fillStyle = col(CREAM, 0.85); c.beginPath(); c.ellipse(-u * 0.02, -u * 0.02, u * 0.07, u * 0.04, 0.3, 0, TAU); c.fill();
+  c.globalAlpha = a * (1 - 0.82 * wSo);
   for (const i of [0, 2, 4, 7]) drawArm(i);
+  c.globalAlpha = a;
   const up = P.mantle < -0.6 ? [0.2, -1] : [0.15, -1];
   for (const e of [-1, 1]) {
     const ex = (e * 0.085 + up[0] * 0.1) * u, ey = -u * 0.19;
