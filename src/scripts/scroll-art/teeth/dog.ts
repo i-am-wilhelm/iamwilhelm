@@ -189,7 +189,7 @@ function dog(c: C2, s: number) {
   const sg = c.createLinearGradient(-D * 0.3, 0, D * 1.1, 0); sg.addColorStop(0, 'rgba(0,0,0,.7)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = sg; c.beginPath(); c.ellipse(D * 0.35, D * 0.012, D * 0.85, D * 0.05, 0, 0, TAU); c.fill();
   /* the ring in the rock and the chain to it */
-  const ring: Pt = [D * 0.52, -D * 0.95], from: Pt = [-D * 0.03, (-0.6 + by) * D], ctl: Pt = [(ring[0] + from[0]) / 2 + D * 0.06, (ring[1] + from[1]) / 2 + D * (0.2 + 0.1 * lie)];
+  const ring: Pt = [D * 0.52, -D * 0.95], from: Pt = [-D * 0.03, (-0.6 + by) * D], ctl: Pt = [(ring[0] + from[0]) / 2 + D * 0.06, (ring[1] + from[1]) / 2 + D * (0.2 + 0.36 * lie)];
   c.fillStyle = 'rgb(26,20,20)'; c.fillRect(ring[0] - D * 0.035, ring[1] - D * 0.06, D * 0.07, D * 0.05);
   c.strokeStyle = rgb(mix([48, 40, 40], LAMP, 0.25)); c.lineWidth = Math.max(1.5, D * 0.012); c.beginPath(); c.arc(ring[0], ring[1] + D * 0.015, D * 0.035, 0, TAU); c.stroke();
   const NL = 20;
@@ -204,7 +204,7 @@ function dog(c: C2, s: number) {
   }
   /* the tail: a serpent. It wags for anyone coming in */
   const wag = e.reduce ? 0 : Math.sin(T * 9) * 0.07 * (1 - snarl) * (1 - lie) * (1 - calm * 0.7);
-  const tl: Pt[] = mixP([[0.5, -0.46], [0.63, -0.58], [0.56 + wag, -0.74], [0.67 + wag * 1.7, -0.9 - snarl * 0.05]], [[0.5, -0.24], [0.66, -0.2], [0.72, -0.1], [0.6, -0.05]], lie).map((p) => [p[0] * D, p[1] * D] as Pt);
+  const tl: Pt[] = mixP([[0.5, -0.46], [0.63, -0.58], [0.56 + wag, -0.74], [0.67 + wag * 1.7, -0.9 - snarl * 0.05]], [[0.5, -0.2], [0.74, -0.17], [0.74, -0.035], [0.5, -0.03]], lie).map((p) => [p[0] * D, p[1] * D] as Pt);
   const tailLine = () => { c.beginPath(); c.moveTo(tl[0][0], tl[0][1]); c.bezierCurveTo(tl[1][0], tl[1][1], tl[2][0], tl[2][1], tl[3][0], tl[3][1]); };
   c.strokeStyle = rgb(HIDE); c.lineWidth = D * 0.055; tailLine(); c.stroke();
   c.save(); c.translate(-D * 0.014, -D * 0.004); c.strokeStyle = rgb(LAMP, 0.6); c.lineWidth = Math.max(0.8, D * 0.006); tailLine(); c.stroke(); c.restore();
@@ -214,7 +214,7 @@ function dog(c: C2, s: number) {
     c.strokeStyle = 'rgb(206,44,44)'; c.lineWidth = Math.max(0.7, u * 0.1); c.beginPath(); c.moveTo(u * 0.7, u * 0.05); c.lineTo(u * 2.4, u * 0.1); c.lineTo(u * 2.9, -u * 0.2); c.moveTo(u * 2.4, u * 0.1); c.lineTo(u * 2.9, u * 0.45); c.stroke();
     c.fillStyle = TOOTH; tri(c, [u * 1.5, -u * 0.3], [u * 1.6, u * 0.02], [u * 1.7, -u * 0.26]); c.restore(); }
   /* the far legs, in the body's own shadow */
-  const fN = mixP([[-0.11, -0.36], [-0.07, -0.21], [-0.12, -0.075], [-0.14, -0.024]], [[-0.1, -0.2], [0.0, -0.055], [-0.26, -0.05], [-0.38, -0.026]], lie);
+  const fN = mixP([[-0.11, -0.36], [-0.07, -0.21], [-0.12, -0.075], [-0.14, -0.024]], [[-0.12, -0.2], [-0.05, -0.05], [-0.38, -0.045], [-0.56, -0.026]], lie);
   const hN = mixP([[0.36, -0.38], [0.25, -0.2], [0.44, -0.13], [0.4, -0.024]], [[0.36, -0.2], [0.28, -0.075], [0.5, -0.05], [0.42, -0.024]], lie);
   const sh = (j: Pt[], dx: number, dy: number) => j.map((p, i) => [p[0] + dx, p[1] + (i < 3 ? dy : 0)] as Pt);
   const FR = [0.088, 0.062, 0.046, 0.04], HR = [0.115, 0.078, 0.042, 0.038];
@@ -240,14 +240,14 @@ function dog(c: C2, s: number) {
   { const hl = leg(D, hN, HR); c.save(); c.translate(D * 0.012, 0); c.fillStyle = 'rgba(0,0,0,.4)'; c.fill(hl); c.restore(); mass(c, hl, HIDE, L, hN[0][0] * D, (hN[0][1] + 0.08) * D, D * 0.17, th); }
   { const fl2 = leg(D, fN, FR); c.save(); c.translate(D * 0.012, 0); c.fillStyle = 'rgba(0,0,0,.4)'; c.fill(fl2); c.restore(); mass(c, fl2, HIDE, L, fN[1][0] * D, fN[1][1] * D, D * 0.12, th); } claws(c, D, fN[3]); claws(c, D, hN[3]);
   /* three necks from the one pair of shoulders, the far one first */
-  const stand: Pt[] = [[-0.47, -0.2], [-0.48, -0.57], [-0.28, -0.91]], settle: Pt[] = [[-0.46, -0.19], [-0.45, -0.44], [-0.31, -0.67]], down: Pt[] = [[-0.62, -0.1], [-0.45, -0.23], [-0.27, -0.37]];
+  const stand: Pt[] = [[-0.47, -0.2], [-0.48, -0.57], [-0.28, -0.91]], settle: Pt[] = [[-0.46, -0.19], [-0.45, -0.44], [-0.31, -0.67]], down: Pt[] = [[-0.69, -0.1], [-0.43, -0.3], [-0.3, -0.57]], rest = [0.05, 0.72, 0.1];
   const base: Pt[] = [[-0.17, -0.42], [-0.15, -0.52], [-0.09, -0.6]], tilt = [-0.42, -0.04, 0.16], r = D * 0.128;
   const heads: { x: number; y: number; sp: number }[] = [];
   for (const k of [2, 1, 0]) {
     const q = L3(L3(stand[k], settle[k], sp[k]), down[k], lie); let hx = q[0], hy = q[1];
     if (k === 0) hy -= 0.14 * S.carry * (1 - sp[0]);
     if (!e.reduce && sp[k] < 0.5) { hx += Math.sin(T * (k === 1 ? 3.5 : 0.8) + k) * 0.006; hy += Math.sin(T * (1.1 + k * 0.3) + k * 2) * 0.008 + (k === 2 ? -snarl * 0.02 : 0); }
-    const bx = base[k][0], byy = base[k][1] + by, an = (tilt[k] + (k === 2 ? snarl * 0.06 : 0)) * (1 - sp[k]) - 0.16 * sp[k] * (1 - lie);
+    const bx = base[k][0], byy = base[k][1] + by, an = (tilt[k] + (k === 2 ? snarl * 0.06 : 0)) * (1 - sp[k]) - 0.16 * sp[k] * (1 - lie) + rest[k] * lie;
     const back: Pt = [hx + Math.cos(an) * 0.05, hy + Math.sin(an) * 0.05], mid: Pt = [lerp(bx, back[0], 0.5) + 0.015, lerp(byy, back[1], 0.5) - 0.04];
     const neck = new Path2D(); limb(neck, bx * D, byy * D, 0.14 * D, mid[0] * D, mid[1] * D, 0.118 * D); limb(neck, mid[0] * D, mid[1] * D, 0.118 * D, back[0] * D, back[1] * D, 0.1 * D);
     c.save(); c.translate(D * 0.012, D * 0.012); c.fillStyle = 'rgba(0,0,0,.45)'; c.fill(neck); c.restore();
@@ -265,10 +265,15 @@ function dog(c: C2, s: number) {
     c.fillStyle = rgb(mix([120, 100, 96], LAMP, 0.5)); for (let i = -2; i <= 2; i++) { c.beginPath(); c.arc((cp[0] + px * cr * i * 0.42) * D, (cp[1] + py * cr * i * 0.42) * D, Math.max(0.8, D * 0.006), 0, TAU); c.fill(); }
     /* the head */
     const chew = k === 1 && sp[1] < 0.5 && !e.reduce ? 0.1 + 0.1 * Math.sin(T * 7) : 0;
-    const jaw = ([0.04, 0.1, 0.16][k] + chew + snarl * 0.2) * (1 - sp[k]), lipv = clamp(([0.0, 0.12, 1][k] + snarl * 0.8) * (1 - sp[k] * 1.4));
+    const jaw = ([0.04, 0.1, 0.16][k] + chew + snarl * 0.2) * (1 - sp[k]) + (k === 1 ? 0.09 * lie : 0), lipv = clamp(([0.0, 0.12, 1][k] + snarl * 0.8) * (1 - sp[k] * 1.4));
     c.save(); c.translate(hx * D, hy * D); c.rotate(an);
     const lx0 = L.x - hx * D, ly0 = L.y - hy * D, cs = Math.cos(-an), sn = Math.sin(-an);
-    head(c, r, { ...L, x: (lx0 * cs - ly0 * sn) / (r * 0.86), y: (lx0 * sn + ly0 * cs) / (r * 1.08) }, { kind: k, jaw, lip: lipv, eye: [0.45, 0.8, 0.62][k] + snarl * 0.3, sp: sp[k], flare: S.flare, T });
+    head(c, r, { ...L, x: (lx0 * cs - ly0 * sn) / (r * 0.86), y: (lx0 * sn + ly0 * cs) / (r * 1.08) }, { kind: k, jaw, lip: lipv, eye: [0.45, 0.8, 0.62][k] + snarl * 0.3, sp: k === 2 ? sp[k] * (1 - 0.5 * lie) : sp[k], flare: S.flare, T });
+    if (k === 1 && lie > 0.3) { /* asleep on its side, the tongue fallen out */
+      c.scale(r * 0.86, r * 1.08); c.globalAlpha *= clamp((lie - 0.3) / 0.4);
+      c.fillStyle = 'rgb(168,62,70)'; c.beginPath(); c.moveTo(-1.2, 0.3); c.quadraticCurveTo(-1.5, 0.36, -1.62, 0.62); c.quadraticCurveTo(-1.66, 0.84, -1.5, 0.84); c.quadraticCurveTo(-1.36, 0.82, -1.34, 0.6); c.quadraticCurveTo(-1.2, 0.44, -0.95, 0.36); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(90,20,30,.7)'; c.lineWidth = 0.025; c.beginPath(); c.moveTo(-1.3, 0.4); c.quadraticCurveTo(-1.5, 0.52, -1.52, 0.76); c.stroke();
+    }
     c.restore();
     heads[k] = { x: P.x + hx * D, y: P.y + hy * D, sp: sp[k] };
   }
