@@ -69,8 +69,13 @@ export class Layer {
     return this.cv;
   }
   /** Find how much of the top of the layer is empty, so that part is never drawn. */
+  solid = 1e9;
   trim() {
     const cv = this.cv, c = cv && cv.getContext('2d'); if (!cv || !c) return;
+    /* and from where down it is solid right across, so nothing need be painted behind that part */
+    let b = cv.height - 1;
+    for (; b > 0; b -= 8) { const d = c.getImageData(0, b, cv.width, 1).data; let gap = false; for (let i = 3; i < d.length; i += 16) if (d[i] < 255) { gap = true; break; } if (gap) break; }
+    this.solid = this.box[1] + ((b + 9) / cv.height) * this.box[3];
     let y = 0;
     for (; y < cv.height; y += 8) { const d = c.getImageData(0, y, cv.width, 1).data; let hit = false; for (let i = 3; i < d.length; i += 16) if (d[i]) { hit = true; break; } if (hit) break; }
     this.skip = Math.max(0, y - 8);
@@ -129,12 +134,12 @@ export type Light = { x: number; y: number; col: RGB; a?: number; r?: number };
  * `t` is how thick that edge is; a second, wider and fainter pass rounds the form.
  */
 export function lit(c: C2, body: Path2D, dark: RGB, L: Light, cx: number, cy: number, t: number, form = 0.3) {
-  c.fillStyle = rgb(dark); c.fill(body);
-  const a = L.a ?? 1; if (a <= 0.01 || t <= 0) return;
-  let dx = cx - L.x, dy = cy - L.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
-  const R = L.r ?? 0, fall = R > 0 ? clamp(1.25 - d / R) : 1; if (fall <= 0.01) return;
+  const a = L.a ?? 1; let dx = cx - L.x, dy = cy - L.y; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+  const R = L.r ?? 0, fall = R > 0 ? clamp(1.25 - d / R) : 1;
+  if (a <= 0.01 || t <= 0 || fall <= 0.01) { c.fillStyle = rgb(dark); c.fill(body); return; }
+  /* the body is laid down once, in light, and the dark goes over all of it but the edge */
+  c.fillStyle = rgb(mix(dark, L.col, a * fall)); c.fill(body);
   c.save(); c.clip(body);
-  c.fillStyle = rgb(mix(dark, L.col, a * fall)); c.fillRect(cx - 4000, cy - 4000, 8000, 8000);
   c.translate(dx * t, dy * t); c.fillStyle = rgb(mix(dark, L.col, a * fall * form)); c.fill(body);
   c.translate(dx * t * 2.4, dy * t * 2.4); c.fillStyle = rgb(dark); c.fill(body);
   c.restore();

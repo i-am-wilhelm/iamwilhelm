@@ -849,7 +849,7 @@ const ap = (t0, dur) => (t0 < 0 ? 0 : (reduce ? 1 : ss(t0, t0 + dur, T)));
 
 /* ---------- canvas ---------- */
 const cvs = $('#world'), ctx = cvs.getContext('2d');
-const fog = document.createElement('canvas'), fx = fog.getContext('2d');
+const fog = document.createElement('canvas'), fx = fog.getContext('2d'), FOGK = .25;
 let W = 1, H = 1, M = 1, DPR = 1, ZOOM = 1, wide = false, stageX = 0;
 let masks = [], stars = [], cons = [], eyes = [], dust = [], motes = [], notes = [], rocks = [];
 const flock = [];
@@ -892,9 +892,11 @@ function layout() {
   genMasks(); genStars(); genEyes();
 }
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75);
+  DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.3 : 1);
   W = window.innerWidth; H = window.innerHeight; M = Math.min(W, H);
-  cvs.width = fog.width = Math.round(W * DPR); cvs.height = fog.height = Math.round(H * DPR);
+  cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+  /* the dark is soft everywhere, so it is kept on a canvas a quarter the size and laid over stretched */
+  fog.width = Math.ceil(W * FOGK); fog.height = Math.ceil(H * FOGK);
   if (S.hand.x === 0) { S.hand.x = W * .5; S.hand.y = H * .8; }
   layout(); measure();
 }
@@ -1063,7 +1065,7 @@ function fogPass(s, fogA) {
   fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = 'source-over';
   fx.clearRect(0, 0, fog.width, fog.height);
   fx.fillStyle = 'rgba(3,2,5,' + fogA.toFixed(3) + ')'; fx.fillRect(0, 0, fog.width, fog.height);
-  fx.setTransform(DPR, 0, 0, DPR, 0, 0); fx.globalCompositeOperation = 'destination-out';
+  fx.setTransform(FOGK, 0, 0, FOGK, 0, 0); fx.globalCompositeOperation = 'destination-out';
   const L = lampPos(), lr = lampR(s), holes = [[L.x, L.y, lr, 1], [S.hand.x, S.hand.y, M * .15, .8]];
   const wa = bell(s, 6.85, 7.1, 7.85, 8.1);
   if (wa > .01) for (let i = 0; i < 3; i++) { const p = wandererPos(i), lit = ap(S.lights[i], 1.2); holes.push([p.x, p.y - M * .05, M * (.07 + .1 * lit), .55 * wa + .35 * lit * wa]); }
@@ -1082,7 +1084,7 @@ function fogPass(s, fogA) {
     g.addColorStop(0, 'rgba(0,0,0,' + clamp(h[3]).toFixed(3) + ')'); g.addColorStop(.5, 'rgba(0,0,0,' + clamp(h[3] * .55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
     fx.fillStyle = g; fx.fillRect(h[0] - h[2], h[1] - h[2], h[2] * 2, h[2] * 2);
   }
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fog, 0, 0); ctx.restore();
+  ctx.drawImage(fog, 0, 0, fog.width / FOGK, fog.height / FOGK);
   ctx.globalCompositeOperation = 'lighter'; glow(L.x, L.y, lr * .9, [255, 186, 116], .09 * fogA); ctx.globalCompositeOperation = 'source-over';
 }
 
@@ -1119,7 +1121,8 @@ function draw() {
   ctx.save(); ctx.translate(W / 2 + shx, H / 2 + shy); ctx.rotate(theta); ctx.scale(zs, zs); ctx.translate(-W / 2, -H / 2);
   const ext = spinT > 0 && spinT < 1;
   const X0 = ext ? -W * .9 : -20, X1 = ext ? W * 1.9 : W + 20, Y0 = ext ? -H * .9 : -20, Y1 = ext ? H * 1.9 : H + 20;
-  sky(s, dusk, dawn, morning, X0, Y0, X1, Y1);
+  /* under the ground the rock covers the sky, so the sky is not painted */
+  if (wallA < .999) sky(s, dusk, dawn, morning, X0, Y0, X1, ext || wallA > .001 || !A.skyLine ? Y1 : Math.min(Y1, A.skyLine(dawnComp) + 2));
   if (!A.ridges) { ctx.restore(); return; }
   if (s < 2.6) A.daySun(s, dusk);
   if (wallA < .999) { A.clouds(s, dusk, morning, dawnComp); A.ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }

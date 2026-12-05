@@ -92,12 +92,22 @@ export function ribs(s: number) {
   const seekP = e.ap(e.S.rooms[1].ts, 2.0), L = e.lampPos(), R = Math.max(W, H) * (e.wide ? 0.55 : 0.8);
   /* the floor rides up and down a little as he walks: the painting is kept for a floor nearby and moved to fit */
   const fq = Math.round(fY / 24) * 24;
-  naveL.ensure([W, H, fq, Math.round(seekP * 12)].join(), [Math.max(0, Math.floor(cx - span * 1.2)), -20, Math.ceil(Math.min(W, cx + span * 1.2)) - Math.max(0, Math.floor(cx - span * 1.2)), H + 40], e.DPR, (lc) => { fixY = fq; try { paintNave(lc, Math.round(seekP * 12) / 12); } finally { fixY = null; } });
+  /* the lamp's reach is painted in too, for where the lamp is to the nearest step */
+  const lx = Math.round(L.x / 40) * 40, ly = Math.round(L.y / 40) * 40;
+  naveL.ensure([W, H, fq, Math.round(seekP * 12), lx, ly].join(), [Math.max(0, Math.floor(cx - span * 1.2)), -20, Math.ceil(Math.min(W, cx + span * 1.2)) - Math.max(0, Math.floor(cx - span * 1.2)), H + 40], e.DPR, (lc) => {
+    fixY = fq;
+    try {
+      const sq = Math.round(seekP * 12) / 12; paintNave(lc, sq);
+      /* the far wall, lit so that there is something for a shadow to fall on */
+      const n = nave(), foot = n.at(KFAR, n.cx, n.fY), top = n.at(KFAR, n.cx, n.apex), wallH = foot[1] - top[1], far = new Path2D(); archPath(far, KFAR);
+      lc.save(); lc.clip(far); lc.globalCompositeOperation = 'lighter';
+      glow(lc, n.cx, foot[1] - wallH * 0.42, wallH * 0.95, [255, 170, 110], 0.34 * (1 + 0.4 * sq)); glow(lc, n.cx, foot[1] - wallH * 0.3, wallH * 0.5, [255, 206, 150], 0.2); lc.restore();
+      const dark = new Path2D(); archPath(dark, 1.025);
+      const g = lc.createRadialGradient(lx, ly - (fY - fq), 0, lx, ly - (fY - fq), R); g.addColorStop(0, 'rgba(6,3,6,0)'); g.addColorStop(0.5, 'rgba(6,3,6,.5)'); g.addColorStop(1, 'rgba(6,3,6,.84)');
+      lc.save(); lc.clip(dark); lc.fillStyle = g; lc.fillRect(0, -40, W, H + 80); lc.restore();
+    } finally { fixY = null; }
+  });
   naveL.draw(c, a, 0, fY - fq);
-  /* light as the lamp gives it: full near the flame, almost nothing at the edge of the room */
-  const dark = new Path2D(); archPath(dark, 1.025);
-  const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, R); g.addColorStop(0, 'rgba(6,3,6,0)'); g.addColorStop(0.5, 'rgba(6,3,6,.5)'); g.addColorStop(1, 'rgba(6,3,6,.84)');
-  c.save(); c.globalAlpha = a; c.clip(dark); c.fillStyle = g; c.fillRect(Math.max(0, cx - span * 1.2), 0, span * 2.4, H); c.restore();
 }
 
 
@@ -117,8 +127,6 @@ export function shadowFront(s: number) {
   /* the far wall, lit by the lamp so that there is something for a shadow to fall on */
   c.save(); c.clip(far);
   c.globalCompositeOperation = 'lighter';
-  glow(c, cx, foot[1] - wallH * 0.42, wallH * 0.95, [255, 170, 110], 0.34 * (1 + 0.4 * seekP));
-  glow(c, cx, foot[1] - wallH * 0.3, wallH * 0.5, [255, 206, 150], 0.2);
   c.globalCompositeOperation = 'source-over';
   /* the shadow: his own shape, far too big, leaning up the wall */
   const breath = Math.sin(T * 1.4) * (1 - seekP), h = wallH * lerp(0.8, 0.97, chewP), k = h;

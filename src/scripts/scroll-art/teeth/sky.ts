@@ -84,7 +84,7 @@ function sprite(i: number, pal: string, w: number) {
 /** The dawn's clouds are painted one at a time while the reader is still under the ground. */
 let ahead = 0;
 export function tickClouds(s: number) {
-  if (s < 7.5 || s > 10.1 || ahead >= CL.length * 2) return;
+  if (s < 3.2 || s > 10.1 || ahead >= CL.length * 2) return;
   const e = env(), i = ahead >> 1; sprite(i, ahead & 1 ? 'morn' : 'dawn', CL[i].w * 1.7 * Math.max(e.W, 700)); ahead++;
 }
 export function clouds(s: number, dusk: number, morning: number, dawnComp: boolean) {
@@ -102,7 +102,7 @@ export function clouds(s: number, dusk: number, morning: number, dawnComp: boole
   if (aDawn > 0.01) CL.forEach((cl, i) => {
     /* from the summit the clouds are below: a sea of them along the horizon */
     const x = ((cl.x * 1.1 + T * cl.sp * 0.5) % 1.4 - 0.2) * W, y = lerp(0.84, 0.95, (i % 3) / 2) * H, w = cl.w * 1.7 * span;
-    put(i, 'dawn', x, y, w, aDawn * 0.7 * (1 - morning)); put(i, 'morn', x, y, w, aDawn * 0.7 * Math.min(1, morning * 1.5));
+    const mt = ss(0.05, 0.5, morning); put(i, 'dawn', x, y, w, aDawn * 0.7 * (1 - mt)); put(i, 'morn', x, y, w, aDawn * 0.7 * mt);
   });
 }
 

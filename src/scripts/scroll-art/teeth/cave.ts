@@ -42,7 +42,7 @@ export function wall(s: number, wallA: number) {
   const e = env(), c = e.ctx, { W, M } = e;
   if (wallA < 0.3 || s > 10.4) return;
   const p = rockTile(); if (!p) return;
-  const L = e.lampPos(), lr = e.lampR(s) * 1.15, shift = Math.round(-(e.caveCam(s) - 0.5) * W * e.ZOOM * 0.7), n = p.width;
+  const L = e.lampPos(), lr = e.lampR(s) * 0.95, shift = Math.round(-(e.caveCam(s) - 0.5) * W * e.ZOOM * 0.7), n = p.width;
   c.save(); c.globalAlpha = wallA;
   /* whole tiles laid edge to edge, only the ones a light falls on */
   const patch = (x: number, y: number, r: number) => {
@@ -51,7 +51,7 @@ export function wall(s: number, wallA: number) {
     c.restore();
   };
   patch(L.x, L.y, lr);
-  if (Math.hypot(e.S.hand.x - L.x, e.S.hand.y - L.y) > lr * 0.5) patch(e.S.hand.x, e.S.hand.y, M * 0.2);
+  if (Math.hypot(e.S.hand.x - L.x, e.S.hand.y - L.y) > lr * 0.5) patch(e.S.hand.x, e.S.hand.y, M * 0.16);
   c.restore();
 }
 
@@ -72,19 +72,20 @@ function hangingBat(c: C2, x: number, y: number, sz: number, sway: number, lit: 
 export function caveShell(s: number, cC: number, cF: number, X0: number, X1: number, Y0: number, Y1: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, cam = e.caveCam(s), U = W * e.ZOOM, step = Math.max(3, W / 300);
   const L = e.lampPos(), lr = e.lampR(s), T = e.reduce ? 0 : e.T;
-  const edge = (a: number) => { const g = c.createRadialGradient(L.x, L.y, 0, L.x, L.y, lr * 1.7); g.addColorStop(0, rgb([255, 214, 160], 0.85 * a)); g.addColorStop(0.5, rgb([255, 190, 130], 0.4 * a)); g.addColorStop(1, rgb([255, 190, 130], 0)); return g; };
+  const edge = (a: number) => { return rgb([255, 204, 148], 0.5 * a); };
   /* the lit edge is only drawn as far as the lamp reaches */
-  const near = (fn: (x: number) => number) => { c.beginPath(); for (let x = Math.max(X0, L.x - lr * 1.7), i = 0; x <= Math.min(X1, L.x + lr * 1.7); x += step, i++) { if (i) c.lineTo(x, fn(x)); else c.moveTo(x, fn(x)); } };
+  const near = (fn: (x: number) => number) => { c.beginPath(); for (let x = Math.max(X0, L.x - lr * 1.1), i = 0; x <= Math.min(X1, L.x + lr * 1.1); x += step, i++) { if (i) c.lineTo(x, fn(x)); else c.moveTo(x, fn(x)); } };
   if (cC > 0.001) {
     const lift = (1 - cC) * H * 0.75;
     /* a further row of teeth, behind and paler */
-    c.beginPath(); c.moveTo(X0, Y0);
-    for (let x = X0; x <= X1 + step; x += step) { const u = 0.5 + (cam - 0.5) * 0.6 + (x - W / 2) / U + 3.7; c.lineTo(x, e.ceilF(u) * H * 0.8 - lift * 0.9); }
-    c.lineTo(X1 + step, Y0); c.closePath(); c.fillStyle = 'rgb(20,15,17)'; c.fill();
     const cy = (x: number) => e.ceilF(cam + (x - W / 2) / U) * H * 1.05 - lift;
+    /* only as much of the far row as shows below the near one is filled */
+    c.beginPath(); c.moveTo(X0, cy(X0));
+    for (let x = X0; x <= X1 + step; x += step) { const u = 0.5 + (cam - 0.5) * 0.6 + (x - W / 2) / U + 3.7; c.lineTo(x, Math.max(cy(x) - 2, e.ceilF(u) * H * 0.8 - lift * 0.9)); }
+    for (let x = X1 + step; x >= X0; x -= step) c.lineTo(x, cy(x) - 2);
+    c.closePath(); c.fillStyle = 'rgb(20,15,17)'; c.fill();
     c.beginPath(); c.moveTo(X0, Y0); for (let x = X0; x <= X1 + step; x += step) c.lineTo(x, cy(x)); c.lineTo(X1 + step, Y0); c.closePath();
-    const gc = c.createLinearGradient(0, -lift, 0, H * 0.36 - lift); gc.addColorStop(0, 'rgb(5,4,6)'); gc.addColorStop(1, 'rgb(44,31,31)');
-    c.fillStyle = gc; c.fill();
+    c.fillStyle = 'rgb(31,22,23)'; c.fill();
     near(cy); c.strokeStyle = edge(cC * 0.45); c.lineWidth = 1.2; c.stroke();
     /* each tooth has a wet side, the one the lamp is on */
     for (let i = 0; i < e.CSP.length; i++) {
@@ -107,13 +108,13 @@ export function caveShell(s: number, cC: number, cF: number, X0: number, X1: num
   }
   if (cF > 0.001) {
     const drop = (1 - cF) * H * 0.5;
-    c.beginPath(); c.moveTo(X0, Y1);
-    for (let x = X0; x <= X1 + step; x += step) { const u = 0.5 + (cam - 0.5) * 0.6 + (x - W / 2) / U + 5.1; c.lineTo(x, H - (e.floorF(u) + 0.035) * H + drop); }
-    c.lineTo(X1 + step, Y1); c.closePath(); c.fillStyle = 'rgb(22,16,17)'; c.fill();
     const fy = (x: number) => H - e.floorF(cam + (x - W / 2) / U) * H + drop;
+    c.beginPath(); c.moveTo(X0, fy(X0));
+    for (let x = X0; x <= X1 + step; x += step) { const u = 0.5 + (cam - 0.5) * 0.6 + (x - W / 2) / U + 5.1; c.lineTo(x, Math.min(fy(x) + 2, H - (e.floorF(u) + 0.035) * H + drop)); }
+    for (let x = X1 + step; x >= X0; x -= step) c.lineTo(x, fy(x) + 2);
+    c.closePath(); c.fillStyle = 'rgb(22,16,17)'; c.fill();
     c.beginPath(); c.moveTo(X0, Y1); for (let x = X0; x <= X1 + step; x += step) c.lineTo(x, fy(x)); c.lineTo(X1 + step, Y1); c.closePath();
-    const gf = c.createLinearGradient(0, H * 0.7 + drop, 0, H + drop); gf.addColorStop(0, 'rgb(52,36,33)'); gf.addColorStop(1, 'rgb(8,6,8)');
-    c.fillStyle = gf; c.fill();
+    c.fillStyle = 'rgb(38,27,26)'; c.fill();
     near(fy); c.strokeStyle = edge(cF * 0.3); c.lineWidth = 1.2; c.stroke();
     for (let i = 0; i < e.FSP.length; i++) {
       const p = e.FSP[i], xt = (p.c - cam) * U + W / 2; if (xt < -60 || xt > W + 60) continue;

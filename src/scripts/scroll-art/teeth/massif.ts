@@ -283,27 +283,24 @@ function cairn(c: C2, x: number, y: number, s: number, P: Pal) {
 }
 
 /* ---------- the layers ---------- */
-const LA = new Layer(), LB = new Layer();
+/* One painting for each framing in each light: the day and its dusk, the dawn and its morning. */
+const LAY: Record<string, Layer> = {};
 function boxNow() { const e = env(), px = e.wide ? e.W * 0.1 : e.W * 0.3, py = e.H * 0.08; return [-px, -py, e.W + px * 2, e.H + py * 2]; }
-function ensure(L: Layer, comp: 'day' | 'dawn', pal: string) {
-  const e = env(), dpr = Math.min(e.DPR, e.wide ? 1.25 : 1.5), box = boxNow();
-  const key = comp + ':' + pal + ':' + e.W + 'x' + e.H; if (L.key === key) return;
-  L.ensure(key, box, dpr, (c) => paint(c, comp, PAL[pal], box)); L.trim();
+function ensure(comp: 'day' | 'dawn', pal: string) {
+  const e = env(), dpr = Math.min(e.DPR, e.wide ? 1.25 : 1.5), box = boxNow(), L = LAY[pal] || (LAY[pal] = new Layer());
+  const key = comp + ':' + pal + ':' + e.W + 'x' + e.H; if (L.key === key) return L;
+  L.ensure(key, box, dpr, (c) => paint(c, comp, PAL[pal], box)); L.trim(); return L;
 }
-/** Paint the framing that is about to be needed while the reader is still under the ground. */
-export function tickMassif(s: number) {
-  const dawnC = s > 5, comp = dawnC ? 'dawn' : 'day';
-  if (s < 1.6 && LA.key && !LB.key) ensure(LB, 'day', 'dusk');
-  if (s > 2.9 && s < 9.6) {
-    const e = env(), want = comp + ':' + (dawnC ? 'dawn' : 'day') + ':' + e.W + 'x' + e.H;
-    if (LA.key !== want) ensure(LA, comp, dawnC ? 'dawn' : 'day'); else ensure(LB, comp, dawnC ? 'morn' : 'dusk');
-  }
-}
+/** The four paintings, one for each call: made in idle time after the page opens, so none of them is made while the reader scrolls. */
+export function warmMassif(i: number) { if (i === 0) ensure('day', 'day'); else if (i === 1) ensure('day', 'dusk'); else if (i === 2) ensure('dawn', 'dawn'); else ensure('dawn', 'morn'); }
+/** The height below which the mountain covers everything behind it. */
+export function skyLine(dawnComp: boolean) { const e = env(), L = LAY[dawnComp ? 'dawn' : 'day']; return L && L.key && L.box[2] > e.W ? Math.min(e.H, L.solid) : e.H; }
+export function tickMassif(_s: number) { /* painted ahead of time by warmMassif */ }
 
 export function ridges(s: number, dusk: number, dawn: number, morning: number, dawnComp: boolean, X0: number, X1: number, Y1: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, comp = dawnComp ? 'dawn' : 'day', C = e.COMP[comp];
   const a = dawnComp ? 'dawn' : 'day', b = dawnComp ? 'morn' : 'dusk', t = dawnComp ? morning : dusk;
-  ensure(LA, comp, a); if (t > 0.004) ensure(LB, comp, b);
+  const LA = ensure(comp, a), LB = t > 0.004 ? ensure(comp, b) : null;
   const box = LA.box;
   if (X0 < box[0] - 1) {
     /* while the world turns, what lies past the painting is plain mass in the same colours */
@@ -313,7 +310,7 @@ export function ridges(s: number, dusk: number, dawn: number, morning: number, d
   }
   /* while it turns the picture is moving too fast to need smoothing, and the one underneath is not drawn once it is covered */
   const sm = c.imageSmoothingEnabled; if (X0 < box[0] - 1) c.imageSmoothingEnabled = false;
-  if (t < 0.996) LA.draw(c, 1); if (t > 0.004) LB.draw(c, t >= 0.996 ? 1 : t);
+  if (t < 0.996 || !LB) LA.draw(c, 1); if (LB) LB.draw(c, t >= 0.996 ? 1 : t);
   c.imageSmoothingEnabled = sm;
   if (dawnComp) return;
   cornice(c, s, dusk);

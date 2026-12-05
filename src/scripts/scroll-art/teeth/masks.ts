@@ -118,8 +118,8 @@ function sprite(kind: number, d: number) {
 }
 
 /** The faces are carved a few at a time on the way to the room, so none of that work lands on the doorstep. */
-let carved = 0;
-export function tickMasks(s: number) { if (s > 3 && s < 4.2 && carved < KINDS * 5) { sprite(carved % KINDS, Math.floor(carved / KINDS)); carved++; } }
+export function warmMasks(i: number) { sprite(i % KINDS, Math.floor(i / KINDS) % 5); }
+export function tickMasks(_s: number) { /* carved ahead of time by warmMasks */ }
 export function masksBack() { /* the faces are drawn once, in front of the dark, by whatever light reaches them */ }
 export function masksFront(s: number) {
   const e = env(), c = e.ctx, { W, H, M } = e, S = e.S, T = e.reduce ? 0 : e.T;

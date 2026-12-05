@@ -7,8 +7,9 @@
  * loop calls in, and under reduced motion its one repaint does.
  */
 import { env } from './env';
+import { warm } from './warm';
 import type { Hole } from './env';
-import { ridges, tickMassif, trailAt } from './massif';
+import { ridges, skyLine, tickMassif, trailAt } from './massif';
 import { clouds, daySun, flockDraw, tickClouds } from './sky';
 import { figure } from './figure';
 import { caveBack, caveFront, caveShell, eyesFront, wall } from './cave';
@@ -25,7 +26,7 @@ import { oneMountain, tickSection } from './section';
 import { summitGold, summitSky } from './summit';
 
 const art: Record<string, unknown> = {
-  ridges, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, wanderersBack, wanderersFront, dogFront, goldSun,
+  ridges, skyLine, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, wanderersBack, wanderersFront, dogFront, goldSun,
   tick(s: number, dt: number) { tickMassif(s, dt); tickClouds(s, dt); tickMasks(s, dt); dogTick(s, dt); tickSection(s, dt); },
   back(s: number) { caveBack(s); },
   front(s: number, fogA: number) { caveFront(s, fogA); psyche(s, fogA); belt(s, fogA); },
@@ -35,3 +36,4 @@ const art: Record<string, unknown> = {
 };
 (window as unknown as { __teeth: unknown }).__teeth = art;
 env().repaint();
+warm();
