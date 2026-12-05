@@ -18,7 +18,7 @@ import { lintel } from './lintel';
 import { masksBack, masksFront, tickMasks } from './masks';
 import { ribs, shadowFront, whaleHoles } from './whale';
 import { gapFront } from './gap';
-import { othersHoles, wanderersBack, wanderersFront } from './others';
+import { otherAt, othersHoles, wanderersBack, wanderersFront } from './others';
 import { dogFront, dogHoles, dogTick } from './dog';
 import { belt, goldSun } from './sun';
 import { nightBoat } from './dawn';
@@ -26,7 +26,7 @@ import { oneMountain, tickSection } from './section';
 import { summitGold, summitSky } from './summit';
 
 const art: Record<string, unknown> = {
-  ridges, skyLine, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, wanderersBack, wanderersFront, dogFront, goldSun,
+  ridges, skyLine, trailAt, clouds, daySun, flockDraw, figure, caveShell, eyesFront, wall, lamp, lintel, masksBack, masksFront, ribs, shadowFront, gapFront, otherAt, wanderersBack, wanderersFront, dogFront, goldSun,
   tick(s: number, dt: number) { tickMassif(s, dt); tickClouds(s, dt); tickMasks(s, dt); dogTick(s, dt); tickSection(s, dt); },
   back(s: number) { caveBack(s); },
   front(s: number, fogA: number) { caveFront(s, fogA); psyche(s, fogA); belt(s, fogA); },

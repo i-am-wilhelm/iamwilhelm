@@ -991,7 +991,7 @@ function lampR(s) {
 /* ---------- positions in the rooms ---------- */
 function blackSun() { const x = wide ? .74 * W : .64 * W, r = M * (wide ? .075 : .1); return { x, y: floorAt(x, S.s, 1) + r * .25, r }; }
 function dogPos() { const x = wide ? .84 * W : .8 * W, D = wide ? H * .44 : Math.min(H * .32, W * .68); return { x, y: floorAt(x, S.s, 1), D }; }
-function wandererPos(i) { const fx = wide ? [.47, .775, .93][i] : [.24, .78, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) - (!wide && i === 2 ? Math.min(H * .16, M * .21) * 1.5 : 0) }; }
+function wandererPos(i) { const A = window.__teeth; if (A && A.otherAt) return A.otherAt(i); const fx = wide ? [.47, .775, .93][i] : [.24, .78, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) - (!wide && i === 2 ? Math.min(H * .16, M * .21) * 1.5 : 0) }; }
 function figureX(s) {
   let x = stageX;
   x = lerp(x, wide ? stageX - .1 * W : .2 * W, bell(s, 7.85, 8.15, 8.95, 9.2));

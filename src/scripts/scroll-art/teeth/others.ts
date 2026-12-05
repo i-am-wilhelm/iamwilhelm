@@ -19,10 +19,28 @@ import type { Light, Pt } from './pen';
 type C2 = CanvasRenderingContext2D;
 const IN = (s: number) => bell(s, 6.85, 7.1, 7.85, 8.1);
 const DARK: RGB = [17, 12, 16], WARM: RGB = [255, 188, 112];
-const size = () => { const e = env(); return Math.min(e.H * 0.16, e.M * 0.21) * 0.82; };
+const size = () => { const e = env(); return Math.min(e.H * 0.16, e.M * 0.21) * (e.wide ? 1.2 : 1.1); };
+/**
+ * Where each of the three stands. They are met one after another: each comes
+ * up out of the dark ahead as its own lines come up the page, stands in the
+ * lamp while those lines are being read, and is left behind.
+ */
+let names: HTMLElement[] | null = null;
+export function otherAt(i: number) {
+  const e = env(), { W, H } = e;
+  if (!names) names = Array.from(document.querySelectorAll<HTMLElement>('#others .w-name'));
+  /* the three sets of lines sit close together on the page, so the middle one sets the pace and the others stand a fixed way before and after */
+  const el = names[1], r = el ? el.getBoundingClientRect() : null, yc = r ? r.top + r.height / 2 : H * 0.5;
+  const sep = e.wide ? W * 0.4 : W * 1.02, fx = e.figureX(e.S.s);
+  const x = (e.wide ? fx + W * 0.17 : W * 0.75) + (i - 1) * sep + ((yc - H * 0.5) / (H * (e.wide ? 0.36 : 0.3))) * sep;
+  const xc = clamp(x, -W, W * 2);
+  return { x: xc, y: e.floorAt(clamp(xc, 0, W), e.S.s, 1) };
+}
+/** How much of the walker's lamp reaches a place. */
+function lampOn(x: number, y: number) { const e = env(), lp = e.lampPos(); return clamp(1.3 - Math.hypot(x - lp.x, (y - lp.y) * 0.6) / (e.M * (e.wide ? 0.5 : 0.6))); }
 /** Where the lantern stands for each of the three, from the place the page gives them. */
 const LX = [0.86, 0.72, -0.92];
-function spot(i: number) { const e = env(), p = e.wandererPos(i), h = size(); return { x: p.x, y: p.y, h, lx: p.x + LX[i] * h * (e.wide || i !== 0 ? 1 : 0.9), ly: p.y - h * 0.02 }; }
+function spot(i: number) { const e = env(), p = otherAt(i), h = size(); return { x: p.x, y: p.y, h, lx: p.x + LX[i] * h * (e.wide || i !== 0 ? 1 : 0.9), ly: p.y - h * 0.02 }; }
 
 /** A body from joints, turned to face one way, lit from a point on the page. */
 function person(c: C2, J: Joints, k: number, dress: Parameters<typeof bodyPath>[2], x: number, y: number, face: number, L: Light, dark: RGB = DARK) {
@@ -143,9 +161,9 @@ export function wanderersBack(s: number) {
   const e = env(), c = e.ctx, S = e.S, T = e.reduce ? 0 : e.T, lp = e.lampPos();
   c.save(); c.globalAlpha = a;
   for (let i = 0; i < 3; i++) {
-    const p = spot(i), up = e.ap(S.lights[i], 1.2);
-    /* seen by the walker's lamp from across the room until a lantern is left beside them */
-    const L: Light = { x: lerp(lp.x, p.lx, up), y: lerp(lp.y, p.ly - p.h * 0.22, up), col: WARM, a: 0.42 + 0.56 * up };
+    const p = spot(i), up = e.ap(S.lights[i], 1.2); if (p.x < -p.h * 1.6 || p.x > e.W + p.h * 1.6) continue;
+    /* seen by the walker's lamp as he comes level with them, and by the lantern once one is left */
+    const nr = lampOn(p.x, p.y - p.h * 0.5), L: Light = { x: lerp(lp.x, p.lx, up), y: lerp(lp.y, p.ly - p.h * 0.22, up), col: WARM, a: Math.max(0.12 + 0.86 * nr, 0.98 * up) };
     if (i === 0) donkeyAndMan(c, p.x, p.y, p.h, L, up, T);
     else if (i === 1) riverAndDead(c, p.x, p.y, p.h, L, up, T);
     else loomAndWomen(c, p.x, p.y, p.h, L, up, T, !e.wide);
@@ -156,7 +174,7 @@ export function wanderersBack(s: number) {
 export function othersHoles(s: number, holes: Hole[]) {
   const a = IN(s); if (a < 0.01) return;
   const e = env();
-  for (let i = 0; i < 3; i++) { const p = spot(i), up = e.ap(e.S.lights[i], 1.2); holes.push([p.x, p.y - p.h * 0.45, p.h * (1.05 + 0.5 * up), (0.68 + 0.26 * up) * a]); }
+  for (let i = 0; i < 3; i++) { const p = spot(i), up = e.ap(e.S.lights[i], 1.2), nr = Math.max(lampOn(p.x, p.y - p.h * 0.5), up); if (nr < 0.02) continue; holes.push([p.x, p.y - p.h * 0.45, p.h * (1.2 + 0.5 * up), (0.25 + 0.65 * nr) * a]); }
 }
 
 /** A lantern: a foot, four thin posts, a cap, a ring to carry it by, and the flame behind horn. */
