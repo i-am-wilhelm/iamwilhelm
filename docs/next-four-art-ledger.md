@@ -99,24 +99,24 @@ the whole water column, surface to trench and back.
 Drawing in `src/scripts/scroll-art/teeth/`. The fixed `#world` canvas
 keeps its staging and every control; what stands on the stage is redrawn.
 
-- [ ] The mountain: a massif with ridges, strata, a snow line with couloirs, a tree line, scree, and far ranges in aerial perspective. A switchback trail with cairns, and the pyramid's five levels set on it as survey stakes.
-- [ ] The sky of the climb: cumulus with lit tops and shaded bases, a sun with a corona, choughs with a wingbeat.
-- [ ] The climber: a body with weight, a pack, a pole, bent into the slope, breath showing in the thin air; an upright figure at the top.
-- [ ] The plunge at "Then the ground goes.": a cornice breaks, the figure falls with the rope trailing, and the mountain turns about him (vertere). The birds fold into bats as the sky closes.
-- [ ] The ceiling: the horizon closing as rock, stalactites with wet light and a drip, bats hanging and flitting, the pairs of eyes each given the hint of a head.
-- [ ] The lamp: a clay lamp with the kit flame, its light falling off across real rock. At Psyche's paragraph, in the lamp's circle: the sleeper, the wing, the drop of oil about to fall.
-- [ ] The lintel: dressed stone, the inscription cut into it letter by letter and lit raking from the lamp.
-- [ ] Room I, the masks (*prosōpon*): carved faces with brows, eye holes, mouths and cords, each a different one (work, father, wanted, fine), turning to keep their eyes on the lamp. When the room is answered they drop their eyes.
-- [ ] Room II, the whale (*kētos*): ribs with a spine, sinew and baleen overhead; the huge thing on the far wall is the reader's own shadow, thrown by the lamp, breathing.
-- [ ] Room III, the gap (*chaos*): a real edge and a real depth, strata going down out of the light, something falling a long way, stars in it.
-- [ ] The others: the lame man and his donkey under the load, the dead man in the river with the ferry behind him, the old women at the loom. The two honey cakes and two coins in the walker's hands. A lantern stays where each light is left.
-- [ ] The dog: a hound with anatomy and three heads that are three animals (one pressing down, one chewing, one sneering), snakes in the mane, a serpent for a tail, a chain. He wags at the way in and bares his teeth at the way out, and each of the three controls quiets its own head.
-- [ ] The black sun (*sol niger*): a disc with a corona and filaments, eclipse light on the floor. Beside the neuroscience, a head in profile with the belt of the cingulate drawn round the middle of the brain, cinching on the press and hold.
-- [ ] The return: the ceiling peels, the bats open into birds, and under the ridge the night boat with its twelve gates and the serpent after it; the scarab rolls the sun over the hill.
-- [ ] One mountain at "The mountain and the cave were one mountain the whole time": the massif in section, the rooms inside it, the line travelled drawn through both.
-- [ ] The summit: the gold coming over everything, and Capricornus (the page's sign, already in the kit) going out in the dawn.
-- [ ] Bumpers: the fall, the lintel, the dog, the lift.
-- [ ] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after.
+- [x] The mountain: a massif with ridges, strata, a snow line with couloirs, a tree line, scree, and far ranges in aerial perspective. A switchback trail with cairns, and the pyramid's five levels set on it as survey stakes. (21e953d)
+- [x] The sky of the climb: cumulus with lit tops and shaded bases, a sun with a corona, choughs with a wingbeat. (a3001a7)
+- [x] The climber: a body with weight, a pack, a pole, bent into the slope, breath showing in the thin air; an upright figure at the top. (a4d0b47)
+- [x] The plunge at "Then the ground goes.": a cornice breaks, the figure falls with the rope trailing, and the mountain turns about him (vertere). The birds fold into bats as the sky closes. (e7affdb)
+- [x] The ceiling: the horizon closing as rock, stalactites with wet light and a drip, bats hanging and flitting, the pairs of eyes each given the hint of a head. (cc7f1ca)
+- [x] The lamp: a clay lamp with the kit flame, its light falling off across real rock. At Psyche's paragraph, in the lamp's circle: the sleeper, the wing, the drop of oil about to fall. (1080d41)
+- [x] The lintel: dressed stone, the inscription cut into it letter by letter and lit raking from the lamp. (bb77636)
+- [x] Room I, the masks (*prosōpon*): carved faces with brows, eye holes, mouths and cords, each a different one (work, father, wanted, fine), turning to keep their eyes on the lamp. When the room is answered they drop their eyes. (6c1be58)
+- [x] Room II, the whale (*kētos*): ribs with a spine, sinew and baleen overhead; the huge thing on the far wall is the reader's own shadow, thrown by the lamp, breathing. (6cce87d)
+- [x] Room III, the gap (*chaos*): a real edge and a real depth, strata going down out of the light, something falling a long way, stars in it. (988a4d9)
+- [x] The others: the lame man and his donkey under the load, the dead man in the river with the ferry behind him, the old women at the loom. The two honey cakes and two coins in the walker's hands. A lantern stays where each light is left. (326cbbe)
+- [x] The dog: a hound with anatomy and three heads that are three animals (one pressing down, one chewing, one sneering), snakes in the mane, a serpent for a tail, a chain. He wags at the way in and bares his teeth at the way out, and each of the three controls quiets its own head. (8fcf7f5)
+- [x] The black sun (*sol niger*): a disc with a corona and filaments, eclipse light on the floor. Beside the neuroscience, a head in profile with the belt of the cingulate drawn round the middle of the brain, cinching on the press and hold. (cc62cac)
+- [x] The return: the ceiling peels, the bats open into birds, and under the ridge the night boat with its twelve gates and the serpent after it; the scarab rolls the sun over the hill. (3c9dbc8)
+- [x] One mountain at "The mountain and the cave were one mountain the whole time": the massif in section, the rooms inside it, the line travelled drawn through both. (87934d8)
+- [x] The summit: the gold coming over everything, and Capricornus (the page's sign, already in the kit) going out in the dawn. (fe57e01)
+- [x] Bumpers: the fall, the lintel, the dog, the lift. (caf7ff2)
+- [x] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after. (e2010b8)
 
 ## 11. Everyone, Searchable (`art/11-everyone-searchable`)
 
