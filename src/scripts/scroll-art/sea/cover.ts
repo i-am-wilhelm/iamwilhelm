@@ -42,7 +42,7 @@ function sprite(i: number): HTMLCanvasElement {
 }
 
 /** The height of the swell at a place and time, in units of its own amplitude. */
-function swell(x: number, row: number, t: number) {
+export function swell(x: number, row: number, t: number) {
   return Math.sin(x * 0.011 / (0.4 + row) + row * 9.1 + t * 0.5) * 0.62 + Math.sin(x * 0.027 / (0.4 + row) - row * 5.3 + t * 0.83) * 0.38;
 }
 
