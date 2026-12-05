@@ -36,25 +36,29 @@ function under(S: Stage) {
   const cx = W / 2, cy = H * 0.19 - gone * H * 0.5 + (1 - smooth(seg(p, 0, 0.5))) * -H * 0.25;
 
   /* the caustic net on the first metres: two families of wavering lines, each line fading as it goes down */
-  c.save();
-  c.lineWidth = 1.3;
-  const gap = S.phone ? 46 : 66, n = Math.ceil(W / gap) + 8, deep = H * 0.62;
-  for (let band = 0; band < 3; band++) {
-    c.strokeStyle = col('214,246,252', [0.26, 0.15, 0.06][band] * a);
-    for (let fam = 0; fam < 2; fam++) {
+  /* each family is painted once; the two slide against each other, and it is their crossing that moves */
+  const gap = S.phone ? 46 : 66, n = Math.ceil(W / gap) + 10, deep = Math.round(H * 0.46);
+  for (let fam = 0; fam < 2; fam++) {
+    c.save(); c.globalAlpha = a;
+    c.translate(Math.round(Math.sin(t * (0.55 + fam * 0.19) + fam * 2.1) * 18), Math.round(Math.sin(t * 0.41 + fam * 1.3) * 5));
+    cache(c, 'sea-caustic-' + fam, `${W}x${H}`, [-gap * 2, -8, W + gap * 4, deep + 16], (k2) => {
+      k2.lineWidth = 1.3;
       const lean = fam ? -0.55 : 0.5;
-      for (let k = -4; k < n; k++) {
-        c.beginPath();
-        for (let j = 0; j <= 5; j++) {
-          const y = ((band * 5 + j) / 15) * deep;
-          const x = k * gap + y * lean + Math.sin(y * 0.021 + k * 1.9 + t * (0.9 + fam * 0.3)) * 17 + Math.sin(y * 0.047 - k * 0.7 + t * 1.3) * 7 + (fam ? gap * 0.5 : 0);
-          if (j) c.lineTo(x, y); else c.moveTo(x, y);
+      for (let band = 0; band < 3; band++) {
+        k2.strokeStyle = col('214,246,252', [0.26, 0.14, 0.05][band]);
+        k2.beginPath();
+        for (let k = -8; k < n; k++) {
+          for (let j = 0; j <= 5; j++) {
+            const y = ((band * 5 + j) / 15) * deep;
+            const x = k * gap + y * lean + Math.sin(y * 0.021 + k * 1.9 + fam * 1.3) * 17 + Math.sin(y * 0.047 - k * 0.7) * 7 + (fam ? gap * 0.5 : 0);
+            if (j) k2.lineTo(x, y); else k2.moveTo(x, y);
+          }
         }
-        c.stroke();
+        k2.stroke();
       }
-    }
+    });
+    c.restore();
   }
-  c.restore();
 
   /* the dark mirror round the window, the window and the sun in it: painted once and laid down whole */
   const wob = (th: number, tt: number) => rx * (1 + 0.022 * Math.sin(th * 7 + tt * 1.1) + 0.014 * Math.sin(th * 13 - tt * 1.7));
@@ -70,6 +74,8 @@ function under(S: Stage) {
     k.fillStyle = sky; k.fill(disc);
     k.restore();
     glow(k, rx * 0.28, -ry * 0.1, rx * 0.5, '255,250,230', 0.7);
+    /* the band of the rim */
+    k.save(); k.scale(1, ry / rx); k.strokeStyle = 'rgba(122,196,214,.55)'; k.lineWidth = rx * 0.07; k.beginPath(); k.arc(0, 0, rx, 0, TAU); k.stroke(); k.restore();
   });
   c.scale(1, ry / rx);
   /* the swell from underneath: bright seams sliding across the disc, each stopping short of the rim, so nothing needs clipping */
@@ -92,7 +98,6 @@ function under(S: Stage) {
   c.beginPath();
   for (let i = 0; i <= 72; i++) { const th = (i / 72) * TAU, r = wob(th, t); if (i) c.lineTo(Math.cos(th) * r, Math.sin(th) * r); else c.moveTo(Math.cos(th) * r, Math.sin(th) * r); }
   c.closePath();
-  c.strokeStyle = 'rgba(122,196,214,.55)'; c.lineWidth = rx * 0.07; c.stroke();
   c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.2; c.stroke();
   c.restore();
 
@@ -122,7 +127,9 @@ function shoal(S: Stage) {
   const { c, W, H } = S, p = smooth(reach(S, 'shoal', 1.2, 0.7));
   if (p <= 0.01) return;
   if (!fishPath) fishPath = curve(FISH, true, 0.14);
-  const n = S.phone ? 60 : 120, rx = S.phone ? 120 : 270, ry = S.phone ? 60 : 110, T = S.t;
+  const n = S.phone ? 60 : 104, rx = S.phone ? 120 : 270, ry = S.phone ? 60 : 110, T = S.t;
+  /* each fish is set straight onto the canvas by its own matrix: no saving and restoring a hundred times a frame */
+  const m0 = c.getTransform(), dpr = m0.a;
   /* where the shoal is, and which way it heads, at a moment */
   const where = (t: number): [number, number, number, number] => {
     const a = t * 0.13;
@@ -142,14 +149,14 @@ function shoal(S: Stage) {
     const strength = base * (S.phone ? 1 : thin(S, x));
     const far = hash(i * 11.3), len = (S.phone ? 16 : 24) * (0.6 + 0.55 * (1 - far));
     const flash = Math.pow(1 - turn, 2) * (0.5 + 0.5 * hash(i)) + 0.12 * Math.max(0, Math.sin(T * 2 + i * 2.2));
-    c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, Math.abs(vx) + 0.15) * dir * 0.8);
-    c.scale(-dir * len * Math.max(0.22, turn), len * (1 + Math.sin(T * 9 + i) * 0.04));
+    const rot = Math.atan2(vy, Math.abs(vx) + 0.15) * dir * 0.8, cs = Math.cos(rot), sn = Math.sin(rot), kx = -dir * len * Math.max(0.22, turn) * dpr, ky = len * (1 + Math.sin(T * 9 + i) * 0.04) * dpr;
+    c.setTransform(cs * kx, sn * kx, -sn * ky, cs * ky, x * dpr + m0.e, y * dpr + m0.f);
     /* far fish are dimmer and bluer: they take the water's colour */
     c.fillStyle = col(far > 0.6 ? '18,74,92' : '6,38,52', (far > 0.6 ? 0.6 : 0.88) * strength); c.fill(fishPath);
-    c.fillStyle = col('226,250,252', clamp01(0.16 + flash) * strength * (far > 0.6 ? 0.6 : 1));
-    c.beginPath(); c.ellipse(-0.06, 0.035, 0.3, 0.05 + 0.07 * flash, 0, 0, TAU); c.fill();
-    c.restore();
+    const fa = clamp01(0.16 + flash) * strength * (far > 0.6 ? 0.6 : 1);
+    if (fa > 0.1) { c.fillStyle = col('226,250,252', fa); c.beginPath(); c.ellipse(-0.06, 0.035, 0.3, 0.05 + 0.07 * flash, 0, 0, TAU); c.fill(); }
   }
+  c.setTransform(m0);
 }
 
 /* ---- the mimic octopus -------------------------------------------------- */

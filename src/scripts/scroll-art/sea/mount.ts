@@ -24,7 +24,7 @@ export function mountSea(parts: Part[]) {
   if (!cv || !c) return;
   const S: Stage = {
     c, W: 0, H: 0, t: 0, dt: 0, sy: 0, phone: false, colL: 0, colR: 0, depth: 0, up: false, still: reduce,
-    ptr: [-999, -999], lamp: { x: 0, y: 0, r: 0, a: 0 }, taps: [], drew: false,
+    ptr: [-999, -999], lamp: { x: 0, y: 0, r: 0, a: 0 }, taps: [], drew: false, band: null,
   };
   let dpr = 1;
   const fit = () => {
@@ -53,7 +53,7 @@ export function mountSea(parts: Part[]) {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.clearRect(0, 0, S.W, S.H);
-    S.drew = false;
+    S.drew = false; S.band = null;
     for (const p of parts) if (p.back) { c.save(); p.back(S); c.restore(); }
     /* thin whatever lies behind the words */
     const key = `${S.W}|${S.phone}`;
@@ -67,8 +67,10 @@ export function mountSea(parts: Part[]) {
     }
     if (S.drew) {
       c.globalCompositeOperation = 'destination-out';
-      if (S.phone) { c.fillStyle = 'rgba(0,0,0,.72)'; c.fillRect(0, 0, S.W, S.H); }
-      else { c.fillStyle = veil; c.fillRect(S.colL - 70, 0, S.colR - S.colL + 140, S.H); }
+      /* only as much of the column as the part says it drew behind */
+      const y0 = S.band ? Math.max(0, S.band[0]) : 0, y1 = S.band ? Math.min(S.H, S.band[1]) : S.H;
+      if (S.phone) { c.fillStyle = 'rgba(0,0,0,.72)'; c.fillRect(0, y0, S.W, y1 - y0); }
+      else { c.fillStyle = veil; c.fillRect(S.colL - 70, y0, S.colR - S.colL + 140, y1 - y0); }
       c.globalCompositeOperation = 'source-over';
     }
     for (const p of parts) if (p.front) { c.save(); p.front(S); c.restore(); }

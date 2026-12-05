@@ -31,6 +31,8 @@ export type Stage = {
   lamp: { x: number; y: number; r: number; a: number };
   /** Set by a part that has drawn behind the words this frame, so the mount knows there is something to thin. */
   drew: boolean;
+  /** The rows of the screen a part drew behind the words in, when that is less than all of them. */
+  band: [number, number] | null;
   /** The reader's own lights. */
   taps: { x: number; y: number; age: number; gold: boolean }[];
 };

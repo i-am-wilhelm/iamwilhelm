@@ -47,17 +47,17 @@ function wrap(p: Mote) {
 }
 /**
  * The shafts: wedges from one sun far above, brightest at the top, gone
- * within a screen. They are painted once, in two sets, and each set is laid
- * down with its own slow flicker and drift, so a frame costs two pictures
- * and not a fan of gradients.
+ * within a screen. They are painted once and laid down as one picture with
+ * a slow flicker and drift, so a frame costs one picture and not a fan of
+ * gradients.
  */
-function paintShafts(c: CanvasRenderingContext2D, W: number, H: number, sunX: number, rgb: string, gold: boolean, set: number, n: number) {
+function paintShafts(c: CanvasRenderingContext2D, W: number, H: number, sunX: number, rgb: string, gold: boolean, n: number) {
   const sx = sunX, sy = -H * 0.75;
-  if (!set) { c.fillStyle = lin(c, 0, 0, 0, H * 0.8, [[0, col(rgb, 0.16)], [0.5, col(rgb, 0.05)], [1, col(rgb, 0)]]); c.fillRect(-40, 0, W + 80, H); }
+  { c.fillStyle = lin(c, 0, 0, 0, H * 0.8, [[0, col(rgb, 0.16)], [0.5, col(rgb, 0.05)], [1, col(rgb, 0)]]); c.fillRect(-40, 0, W + 80, H); }
   c.globalCompositeOperation = 'lighter';
-  for (let i = set; i < n; i += 2) {
+  for (let i = 0; i < n; i++) {
     const a0 = -0.62 + (1.24 * (i + 0.5)) / n + (hash(i * 7.3) - 0.5) * 0.1;
-    const wd = 0.016 + 0.034 * hash(i * 3.7), len = H * (1.5 + 0.5 * hash(i * 9.1)), a = (gold ? 0.2 : 0.15) * (0.75 + 0.25 * hash(i * 13.1));
+    const wd = 0.016 + 0.034 * hash(i * 3.7), len = H * (1.5 + 0.5 * hash(i * 9.1)), a = (gold ? 0.2 : 0.15) * (0.75 + 0.25 * hash(i * 13.1)) * (i % 2 ? 0.8 : 1);
     const ax = Math.sin(a0 - wd), ay = Math.cos(a0 - wd), bx = Math.sin(a0 + wd), by = Math.cos(a0 + wd);
     const g = c.createLinearGradient(sx, sy, sx + Math.sin(a0) * len, sy + Math.cos(a0) * len);
     g.addColorStop(0, col(rgb, a)); g.addColorStop(0.45, col(rgb, a)); g.addColorStop(0.62, col(rgb, a * 0.42)); g.addColorStop(0.82, col(rgb, a * 0.1)); g.addColorStop(1, col(rgb, 0));
@@ -70,13 +70,11 @@ function paintShafts(c: CanvasRenderingContext2D, W: number, H: number, sunX: nu
 export function shafts(S: Stage, w: number, sunX: number, top = 0) {
   if (w < 0.01) return;
   const { c, W, H, t } = S, gold = S.up, rgb = gold ? '246,206,138' : '214,240,246', n = S.phone ? 6 : 9;
-  for (let set = 0; set < 2; set++) {
-    c.save();
-    c.globalAlpha = clamp01(w * (set ? 0.55 + 0.45 * noise(t * 0.32 + 13.1) : 1));
-    c.translate(Math.round((noise(t * 0.05 + set * 7.3) - 0.5) * 60), Math.round(top));
-    cache(c, 'sea-shafts-' + set, (gold ? 'g' : 'p') + Math.round(sunX), [-40, 0, W + 80, H], (k) => paintShafts(k, W, H, sunX, rgb, gold, set, n));
-    c.restore();
-  }
+  c.save();
+  c.globalAlpha = clamp01(w * (0.8 + 0.2 * noise(t * 0.32 + 13.1)));
+  c.translate(Math.round((noise(t * 0.05) - 0.5) * 60), Math.round(top));
+  cache(c, 'sea-shafts', (gold ? 'g' : 'p') + Math.round(sunX), [-40, 0, W + 80, H], (k) => paintShafts(k, W, H, sunX, rgb, gold, n));
+  c.restore();
 }
 
 function front(S: Stage) {

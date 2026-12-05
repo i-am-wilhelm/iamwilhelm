@@ -43,13 +43,13 @@ function cave(S: Stage) {
   const cx = W * 0.5, gy = b.y + b.h * (S.phone ? 0.94 : 0.9);
   /* on a phone the room is stacked so each part reads: the wall and the row in front, the parapet and the fire on the higher ground behind them */
   const o1: Pt = S.phone ? [2.9, 0] : [0, 0], o2: Pt = S.phone ? [-1.7, -3.75] : [0, 0];
-  const G = (o: Pt) => c.translate(U(o[0]), U(o[1]));
+  const G = (o: Pt) => c.translate(Math.round(U(o[0])), Math.round(U(o[1])));
   const tt = S.still ? 3 : t;
-  c.save(); c.translate(cx, gy); c.globalAlpha = a; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.save(); c.translate(Math.round(cx), Math.round(gy)); c.globalAlpha = a; c.lineJoin = 'round'; c.lineCap = 'round';
 
   /* the roof and the floor, and the firelight in the room */
   const fx = 4.25, fy = -0.42;
-  c.save(); G(o2); glow(c, U(fx), U(fy - 0.5), U(5.2), '255,150,60', 0.2 * (1 - 0.4 * q)); c.restore();
+  c.save(); G(o2); c.globalAlpha = a * (1 - 0.4 * q); cache(c, 'sea-cave-fire', String(Math.round(u * 10)), [U(fx - 3.8), U(fy - 4.3), U(7.6), U(7.6)], (k) => glow(k, U(fx), U(fy - 0.5), U(3.8), '255,150,60', 0.24)); c.restore();
   if (S.phone) {
     /* the floor in front, and the ledge the parapet stands on, its face going down into the dark */
     c.strokeStyle = col('170,120,80', 0.45); c.lineWidth = 1.3; c.beginPath(); c.moveTo(U(-3.3), U(0.12)); c.lineTo(U(3.3), U(0.12));
@@ -92,7 +92,7 @@ function cave(S: Stage) {
     if (i) slab.lineTo(px, py); else slab.moveTo(px, py);
   }
   slab.closePath();
-  glow(c, U(wx), U(wy), U(3.6), '170,214,255', 0.26 * q);
+  if (q > 0.01) { c.save(); c.globalAlpha = a * q; cache(c, 'sea-cave-screen', String(Math.round(u * 10)) + wy, [U(wx - 3.6), U(wy - 3.6), U(7.2), U(7.2)], (k) => glow(k, U(wx), U(wy), U(3.6), '170,214,255', 0.26)); c.restore(); }
   c.fillStyle = lin(c, U(wx - ww), 0, U(wx + ww), 0, [[0, 'rgb(70,46,28)'], [1, 'rgb(146,100,58)']]); c.fill(slab);
   c.fillStyle = lin(c, 0, U(wy - wh), 0, U(wy + wh), [[0, col('226,242,252', q)], [1, col('150,204,240', q)]]); c.fill(slab);
   c.save(); c.clip(slab);
@@ -188,12 +188,14 @@ const GEM = '255,250,236';
  * whole view. What does not move is painted once and laid down larger as
  * it opens.
  */
-function goldWindow(S: Stage, a: number, g: number) {
+function goldWindow(S: Stage, a: number, g: number, back = false) {
   if (a <= 0.01) return;
   const { c, W, H, t } = S;
   const base = Math.round(Math.min(W * (S.phone ? 0.6 : 0.36), H * 0.66)), flat = 0.4;
-  const rx = base * (1 + 3.4 * g * g), ry = rx * lerp(flat, 0.9, g);
-  const cx = W / 2, cy = lerp(H * 0.17, H * 0.4, g);
+  /* on a desk the rim is off the screen three quarters of the way open, and from there the view holds still */
+  const cap = S.phone ? 1 : 0.75, gz = Math.min(g, cap);
+  const rx = base * (1 + 3.4 * gz * gz), ry = rx * lerp(flat, 0.9, gz);
+  const cx = W / 2, cy = lerp(H * 0.17, H * 0.4, gz);
   const R = 1.76, sc = S.phone ? 1.5 : 1;
   const still = memo('sea-gold-' + base + (S.phone ? 'p' : 'd'), () => {
     const cv = document.createElement('canvas'); cv.width = Math.ceil(base * R * 2 * sc); cv.height = Math.ceil(base * flat * R * 2 * sc);
@@ -215,10 +217,35 @@ function goldWindow(S: Stage, a: number, g: number) {
     k.strokeStyle = 'rgba(250,200,128,.6)'; k.lineWidth = base * 0.07; k.beginPath(); k.arc(0, 0, base, 0, TAU); k.stroke();
     return cv;
   });
+  /* behind the words it is the same picture with the column already thinned out of it, so nothing is cut from the canvas each frame */
+  const pic = !back ? still : memo('sea-gold-back-' + base + '|' + Math.round(S.colL) + '|' + Math.round(S.colR) + (S.phone ? 'p' : 'd'), () => {
+    const cv = document.createElement('canvas'); cv.width = still.width; cv.height = still.height;
+    const k = cv.getContext('2d');
+    if (!k) return still;
+    k.drawImage(still, 0, 0); k.globalCompositeOperation = 'destination-out';
+    if (S.phone) { k.fillStyle = 'rgba(0,0,0,.72)'; k.fillRect(0, 0, cv.width, cv.height); }
+    else {
+      const x0 = (S.colL - 70 - W / 2 + base * R) * sc, x1 = (S.colR + 70 - W / 2 + base * R) * sc, f = (70 * sc) / (x1 - x0), v = k.createLinearGradient(x0, 0, x1, 0);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(f, 'rgba(0,0,0,.66)'); v.addColorStop(1 - f, 'rgba(0,0,0,.66)'); v.addColorStop(1, 'rgba(0,0,0,0)');
+      k.fillStyle = v; k.fillRect(x0, 0, x1 - x0, cv.height);
+    }
+    return cv;
+  });
   c.save(); c.translate(Math.round(cx), Math.round(cy)); c.globalAlpha = a;
   const kx = rx / base, ky = ry / (base * flat);
-  c.drawImage(still, -base * R * kx, -base * flat * R * ky, base * R * 2 * kx, base * flat * R * 2 * ky);
+  /* opened wide it is all soft colour: laid down without smoothing, which is most of what a frame of it costs */
+  if (g >= cap && !back) {
+    /* wide open it is one picture the size of the screen, painted once */
+    c.save(); c.translate(-Math.round(cx), -Math.round(cy));
+    cache(c, 'sea-gold-open', `${W}x${H}`, [0, 0, W, H], (k) => { k.save(); k.translate(Math.round(cx), Math.round(cy)); k.drawImage(still, -base * R * kx, -base * flat * R * ky, base * R * 2 * kx, base * flat * R * 2 * ky); k.restore(); });
+    c.restore();
+  } else {
+    c.imageSmoothingEnabled = kx < 1.15;
+    c.drawImage(pic, -base * R * kx, -base * flat * R * ky, base * R * 2 * kx, base * flat * R * 2 * ky);
+    c.imageSmoothingEnabled = true;
+  }
   c.scale(1, ry / rx);
+  if (!back) {
   /* the swell from underneath: each seam stops short of the rim, so nothing needs clipping */
   c.strokeStyle = 'rgba(255,244,214,.34)'; c.lineWidth = 2; c.beginPath();
   for (let i = 0; i < 9; i++) {
@@ -233,9 +260,10 @@ function goldWindow(S: Stage, a: number, g: number) {
     for (let i = 0; i <= 72; i++) { const th = (i / 72) * TAU, r = rx * (1 + 0.022 * Math.sin(th * 7 + t * 1.1) + 0.014 * Math.sin(th * 13 - t * 1.7)); if (i) c.lineTo(Math.cos(th) * r, Math.sin(th) * r); else c.moveTo(Math.cos(th) * r, Math.sin(th) * r); }
     c.closePath(); c.strokeStyle = 'rgba(255,246,220,.9)'; c.lineWidth = 2.2; c.stroke();
   }
+  }
   c.restore();
   /* the Twins, still out, in the middle of the window where the sky is darkest */
-  constellation(c, 'gemini', cx - rx * 0.42, cy - ry * 0.56, rx * 0.6, ry * 0.62, 1, { rgb: GEM, a: a * 0.95 * (1 - g), t: S.still ? 0 : t, lines: 0.45 });
+  constellation(c, 'gemini', cx - rx * 0.42, cy - ry * 0.56, rx * 0.6, ry * 0.62, 1, { rgb: GEM, a: a * (back ? 0.34 : 0.95) * (1 - g), t: S.still ? 0 : t, lines: 0.45 });
 }
 
 /** The window comes back as the end of the ascent's copy comes up the screen. */
@@ -317,18 +345,22 @@ function dawn(S: Stage) {
   const wave = (x: number) => wy + Math.sin(x * 0.021 + t * 2.1) * 7 + Math.sin(x * 0.0063 - t * 1.2) * 13;
   const wiping = wy < H + 24;
 
-  /* under the line the lens is still in the sea: dark teal, going gold only in the last of it under the surface, the light coming down in it */
+  const limit = wiping ? wy + 34 : 1e9;
+  if (wy > -30) above();
+  /* under the line the lens is still in the sea: dark teal, going gold only in the last of it under the surface, the light coming down in it. It is laid over the picture above, so nothing has to be cut to the line. */
   if (wiping) {
-    c.save(); c.globalAlpha = ua; c.translate(0, Math.round(wy));
-    cache(c, 'sea-dawn-under', `${W}x${H}`, [0, -30, W, H + 80], (k) => {
-      k.fillStyle = lin(k, 0, -30, 0, H + 50, [[0, 'rgb(252,226,166)'], [0.045, 'rgb(240,198,128)'], [0.11, 'rgb(168,162,122)'], [0.22, 'rgb(62,120,118)'], [0.42, 'rgb(18,74,88)'], [0.7, 'rgb(8,46,60)'], [1, 'rgb(5,30,42)']]);
-      k.fillRect(0, -30, W, H + 80);
+    c.save(); c.globalAlpha = ua;
+    c.fillStyle = 'rgb(250,222,160)'; c.beginPath(); c.moveTo(0, wave(0)); for (let x = 12; x <= W + 12; x += 12) c.lineTo(x, wave(x)); c.lineTo(W + 12, wy + 21); c.lineTo(0, wy + 21); c.closePath(); c.fill();
+    c.translate(0, Math.round(wy));
+    cache(c, 'sea-dawn-under', `${W}x${H}`, [0, 20, W, H + 30], (k) => {
+      k.fillStyle = lin(k, 0, 20, 0, H + 50, [[0, 'rgb(250,222,160)'], [0.03, 'rgb(240,198,128)'], [0.09, 'rgb(168,162,122)'], [0.2, 'rgb(62,120,118)'], [0.4, 'rgb(18,74,88)'], [0.7, 'rgb(8,46,60)'], [1, 'rgb(5,30,42)']]);
+      k.fillRect(0, 20, W, H + 30);
       k.globalCompositeOperation = 'lighter';
       const n = W < 760 ? 5 : 9;
       for (let i = 0; i < n; i++) {
         const x0 = ((i + hash(i * 3.7)) / n) * W * 1.1, wd = 22 + hash(i * 5.1) * 64, len = H * (0.4 + 0.4 * hash(i * 9.3)), lean = -0.24 * len;
         k.fillStyle = lin(k, 0, 0, 0, len, [[0, 'rgba(255,214,140,.13)'], [0.5, 'rgba(255,214,140,.07)'], [1, 'rgba(255,214,140,0)']]);
-        k.beginPath(); k.moveTo(x0, 0); k.lineTo(x0 + wd, 0); k.lineTo(x0 + wd * 1.6 + lean, len); k.lineTo(x0 + lean - wd * 0.3, len); k.closePath(); k.fill();
+        k.beginPath(); k.moveTo(x0, 20); k.lineTo(x0 + wd, 20); k.lineTo(x0 + wd * 1.6 + lean, len); k.lineTo(x0 + lean - wd * 0.3, len); k.closePath(); k.fill();
       }
       k.globalCompositeOperation = 'source-over';
     });
@@ -344,16 +376,11 @@ function dawn(S: Stage) {
       if (r > 3.5) { c.beginPath(); c.arc(x, y, r * 0.6, -2.5, -1.5); c.stroke(); }
     }
   }
-  if (wy <= -30) return;
 
-  const bottom = b.y + b.h, seaH = Math.round(H * 0.44), hz = bottom - seaH, top = -20;
+  /* what is above the waterline, which is going down past the eye: drawn first, and only as far down as the line has come */
+  function above() {
+  const bottom = b!.y + b!.h, seaH = Math.round(H * 0.44), hz = bottom - seaH, top = -20;
   c.save();
-  /* only what is above the waterline, which is going down past the eye; once it is off the foot of the screen there is nothing to cut */
-  if (wiping) {
-    c.beginPath(); c.moveTo(0, top); c.lineTo(W, top);
-    for (let x = W; x >= 0; x -= 12) c.lineTo(x, Math.max(top, wave(x)));
-    c.lineTo(0, Math.max(top, wave(0))); c.closePath(); c.clip();
-  }
 
   /* the sky before sunrise with the last stars in it, and the sea from above going off to a level horizon: one picture */
   const sr = Math.min(H * 0.075, W * 0.12), sx = W * 0.5, hzi = Math.round(hz), skyH = Math.round(H * 0.82);
@@ -382,11 +409,11 @@ function dawn(S: Stage) {
   c.save(); c.beginPath(); c.rect(0, top, W, hz - top); c.clip(); c.fillStyle = 'rgb(255,248,226)'; c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill(); c.restore();
 
   /* the swell, as on the opening: each line a crest, shaded above and lit below, closer together toward the horizon */
-  const N = S.phone ? 14 : 20, step = S.phone ? 15 : 20;
+  const N = S.phone ? 14 : 17, step = S.phone ? 15 : 24;
   c.lineCap = 'round';
   for (let k = 1; k < N; k++) {
     const f = k / N, y = hz + seaH * Math.pow(f, 1.7), amp = 1 + 8 * f, fade = 1 - smooth(seg(f, 0.72, 1));
-    if (y < -20 || y > H + 20 || fade < 0.02) continue;
+    if (y < -20 || y > H + 20 || y > limit || fade < 0.02) continue;
     for (let pass = 0; pass < 2; pass++) {
       c.beginPath();
       let down = false;
@@ -401,10 +428,10 @@ function dawn(S: Stage) {
     }
   }
   /* the glints on the glitter path */
-  const G = S.phone ? 60 : 120;
+  const G = S.phone ? 60 : 96;
   for (let i = 0; i < G; i++) {
     const f = Math.pow(hash(i * 3.1), 1.8) * 0.86, y = hz + seaH * f + 2;
-    if (y < -10 || y > H + 10) continue;
+    if (y < -10 || y > H + 10 || y > limit) continue;
     const tw = Math.max(0, Math.sin(t * (1.2 + hash(i) * 2.6) + i * 1.7)), a = tw * tw * (0.95 - 0.4 * f);
     if (a < 0.03) continue;
     const g1 = hash(i * 7.7) + hash(i * 1.3) - 1, x = sx + g1 * spread(f), w = (2.5 + 18 * f) * (0.5 + hash(i * 5.9));
@@ -418,6 +445,7 @@ function dawn(S: Stage) {
   const up = smooth(seg(p, 0.56, 0.84));
   if (up > 0.01) swimmer(S, sx + (S.phone ? W * 0.24 : H * 0.34), hz + seaH * 0.5, Math.min(H * 0.046, W * 0.09), up);
   c.restore();
+  }
 
   /* the water still running off the glass above the line: drops with their tracks behind them */
   const wet = smooth(seg(p, 0.3, 0.36)) * (1 - smooth(seg(p, 0.68, 0.92)));
@@ -451,7 +479,7 @@ export const ascent: Part = {
   back(S) {
     const a = windowAlpha(S);
     const k = a * 0.6 * (1 - clear(S));
-    if (k > 0.01) { S.drew = true; goldWindow(S, k, 0); }
+    if (k > 0.01) goldWindow(S, k, 0, true);
   },
   front(S) {
     cave(S);
