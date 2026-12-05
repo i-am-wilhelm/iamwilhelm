@@ -78,8 +78,10 @@ export function goldSun(s: number, morning: number) {
   c.save();
   if (lift < 0.25) { const clipB = lerp(floorY, H * 2, lift * 4); c.beginPath(); c.rect(0, 0, W, clipB); c.clip(); }
   c.globalCompositeOperation = 'lighter';
-  glow(c, x, y, r * lerp(2.2, 7, Math.max(lt * 0.7, lift)), mix([255, 80, 36], [255, 204, 116], lt), (0.2 + 0.5 * lt) * vis);
-  if (lift > 0.15) glow(c, x, y, M * 0.95, [255, 200, 118], 0.46 * ss(10.15, 10.9, s) * (1 - morning * 0.45) + 0.2 * ss(10.95, 11.45, s));
+  /* once it is up there is one wide light round it, not two laid over each other */
+  const one = ss(0.5, 0.8, lift);
+  if (one < 0.99) glow(c, x, y, r * lerp(2.2, 7, Math.max(lt * 0.7, lift)), mix([255, 80, 36], [255, 204, 116], lt), (0.2 + 0.5 * lt) * vis * (1 - one));
+  if (lift > 0.15) glow(c, x, y, M * 0.95, [255, 200, 118], 0.46 * ss(10.15, 10.9, s) * (1 - morning * 0.45) + 0.2 * ss(10.95, 11.45, s) + 0.34 * one * vis);
   /* the corona: streamers of unequal length, longest along one axis as a real one is */
   const ca = vis * (1 - morning * 0.55), r0 = M * 0.085, ql = Math.round(lt * 14) / 14, breathe = 1 + 0.012 * Math.sin(T * 0.8);
   coronaL.ensure([Math.round(r0), ql].join(), [-r0 * 6.4, -r0 * 6.4, r0 * 12.8, r0 * 12.8], Math.min(e.DPR, 1.5), (lc) => paintCorona(lc, r0, ql));

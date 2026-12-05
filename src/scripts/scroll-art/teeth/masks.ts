@@ -126,7 +126,7 @@ export function masksFront(s: number) {
   const a = bell(s, 3.98, 4.2, 4.85, 5.1); if (a < 0.01) return;
   const st = S.rooms[0], chewP = e.ap(st.tc, 1), rise = e.ap(st.ts, 2.4), gold = e.ap(st.ts, 0.5), drop = e.ap(st.ts, 0.8);
   const L = e.lampPos(), fx = e.figureX(s), fy = e.floorAt(fx, s, 1) - Math.min(H * 0.16, M * 0.21) * 0.55;
-  let fresh = e.reduce ? 99 : 5;
+  let fresh = e.reduce ? 99 : 3;
   e.masks.forEach((m, i) => {
     let al = a * (m.extra ? chewP : 1) * (1 - rise); if (al < 0.02) return;
     const x = m.x * W, y = m.y * H + Math.sin(T * 0.6 + m.ph) * M * 0.004 - rise * H * 0.45 * (0.6 + 0.4 * Math.sin(m.ph));
