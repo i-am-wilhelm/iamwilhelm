@@ -39,18 +39,30 @@ function cave(S: Stage) {
   if (a <= 0.01) return;
   /* how far the wall has turned into a screen */
   const q = smooth(seg((H * 0.9 - b.y) / (H * 0.9), 0.5, 0.86));
-  const span = S.phone ? 11.2 : 12.6, u = Math.min((W * 0.95) / span, b.h / 5.5), U = (v: number) => v * u;
-  const cx = S.phone ? W * 0.5 + U(0.6) : W * 0.5, gy = b.y + b.h * 0.9;
+  const u = S.phone ? Math.min((W * 0.95) / 6.2, b.h / 7.9) : Math.min((W * 0.95) / 12.6, b.h / 5.5), U = (v: number) => v * u;
+  const cx = W * 0.5, gy = b.y + b.h * (S.phone ? 0.94 : 0.9);
+  /* on a phone the room is stacked so each part reads: the wall and the row in front, the parapet and the fire on the higher ground behind them */
+  const o1: Pt = S.phone ? [2.9, 0] : [0, 0], o2: Pt = S.phone ? [-1.7, -3.75] : [0, 0];
+  const G = (o: Pt) => c.translate(U(o[0]), U(o[1]));
   const tt = S.still ? 3 : t;
   c.save(); c.translate(cx, gy); c.globalAlpha = a; c.lineJoin = 'round'; c.lineCap = 'round';
 
   /* the roof and the floor, and the firelight in the room */
   const fx = 4.25, fy = -0.42;
-  glow(c, U(fx), U(fy - 0.5), U(5.2), '255,150,60', 0.2 * (1 - 0.4 * q));
+  c.save(); G(o2); glow(c, U(fx), U(fy - 0.5), U(5.2), '255,150,60', 0.2 * (1 - 0.4 * q)); c.restore();
+  if (S.phone) {
+    /* the floor in front, and the ledge the parapet stands on, its face going down into the dark */
+    c.strokeStyle = col('170,120,80', 0.45); c.lineWidth = 1.3; c.beginPath(); c.moveTo(U(-3.3), U(0.12)); c.lineTo(U(3.3), U(0.12));
+    c.moveTo(U(3.3), U(o2[1] + 0.12)); c.lineTo(U(-1.0), U(o2[1] + 0.12)); c.quadraticCurveTo(U(-1.3), U(o2[1] + 0.5), U(-1.1), U(o2[1] + 1.1)); c.stroke();
+    c.fillStyle = lin(c, 0, U(o2[1] + 0.12), 0, U(o2[1] + 1.3), [[0, col('90,60,40', 0.34)], [1, col('90,60,40', 0)]]); c.fillRect(U(-1.0), U(o2[1] + 0.12), U(4.3), U(1.2));
+    c.fillStyle = lin(c, 0, U(0.12), 0, U(0.6), [[0, col('90,60,40', 0.3)], [1, col('90,60,40', 0)]]); c.fillRect(U(-3.3), U(0.12), U(6.6), U(0.5));
+  }
   const roof: Pt[] = [[U(-6.3), U(-4.5)], [U(-4), U(-4.75)], [U(-1.5), U(-4.95)], [U(1.5), U(-4.7)], [U(3.6), U(-4.35)], [U(4.6), U(-4.5)]];
-  c.strokeStyle = col('170,120,80', 0.5); c.lineWidth = 1.3; c.stroke(curve(roof, false));
-  c.strokeStyle = col('170,120,80', 0.45); c.beginPath(); c.moveTo(U(-6.3), U(0.12)); c.lineTo(U(6.3), U(0.12)); c.stroke();
-  c.fillStyle = lin(c, 0, U(0.12), 0, U(0.6), [[0, col('90,60,40', 0.3)], [1, col('90,60,40', 0)]]); c.fillRect(U(-6.3), U(0.12), U(12.6), U(0.5));
+  if (!S.phone) {
+    c.strokeStyle = col('170,120,80', 0.5); c.lineWidth = 1.3; c.stroke(curve(roof, false));
+    c.strokeStyle = col('170,120,80', 0.45); c.beginPath(); c.moveTo(U(-6.3), U(0.12)); c.lineTo(U(6.3), U(0.12)); c.stroke();
+    c.fillStyle = lin(c, 0, U(0.12), 0, U(0.6), [[0, col('90,60,40', 0.3)], [1, col('90,60,40', 0)]]); c.fillRect(U(-6.3), U(0.12), U(12.6), U(0.5));
+  }
 
   /* the way out: a ramp up to a ragged hole full of day, and the one who got loose */
   if (!S.phone) {
@@ -69,7 +81,8 @@ function cave(S: Stage) {
   }
 
   /* the wall: a slab of rock that squares off into a screen */
-  const wx = -4.75, wy = -2.15, ww = 1.28, wh = 2.0, rr = 0.26;
+  const wx = -4.75, wy = S.phone ? -1.72 : -2.15, ww = 1.28, wh = S.phone ? 1.56 : 2.0, rr = 0.26;
+  c.save(); G(o1);
   const slab = new Path2D();
   for (let i = 0; i < 72; i++) {
     const an = (i / 72) * TAU, co = Math.cos(an), si = Math.sin(an);
@@ -101,12 +114,14 @@ function cave(S: Stage) {
   c.restore();
   c.strokeStyle = col(q > 0.5 ? '20,30,40' : '200,150,100', 0.5 + 0.4 * q); c.lineWidth = lerp(1.3, U(0.07), q); c.stroke(slab);
   if (q > 0.3) { c.fillStyle = col('20,30,40', q); c.beginPath(); c.roundRect(U(wx - 0.26), U(wy - wh + 0.07), U(0.52), U(0.09), U(0.045)); c.fill(); }
+  c.restore();
 
   /* the fire's light going over the parapet to the wall */
-  c.fillStyle = lin(c, U(fx), 0, U(wx + ww), 0, [[0, col('255,170,90', 0.12 * (1 - q))], [1, col('255,170,90', 0.02 * (1 - q))]]);
-  c.beginPath(); c.moveTo(U(fx), U(fy - 0.5)); c.lineTo(U(wx + ww), U(wy - wh * 0.9)); c.lineTo(U(wx + ww), U(wy + wh * 0.9)); c.closePath(); c.fill();
+  c.fillStyle = lin(c, U(fx + o2[0]), 0, U(wx + ww + o1[0]), 0, [[0, col('255,170,90', 0.12 * (1 - q))], [1, col('255,170,90', 0.02 * (1 - q))]]);
+  c.beginPath(); c.moveTo(U(fx + o2[0]), U(fy - 0.5 + o2[1])); c.lineTo(U(wx + ww + o1[0]), U(wy - wh * 0.9 + o1[1])); c.lineTo(U(wx + ww + o1[0]), U(wy + wh * 0.9 + o1[1])); c.closePath(); c.fill();
 
   /* the carriers behind the parapet, each with a shape held up on a pole */
+  c.save(); G(o2);
   const pl = 0.55, pr = 3.2;
   for (let i = 0; i < 3; i++) {
     const f = (tt * 0.05 + i / 3) % 1, px = lerp(pr + 0.3, pl - 0.3, f), bob = Math.abs(Math.sin(tt * 2.4 + i * 2)) * 0.04;
@@ -131,8 +146,10 @@ function cave(S: Stage) {
   flame(c, U(fx), U(fy + 0.3), U(1.5), S.still ? 0 : t, { a: 1, halo: 1.8, seed: 5 });
   flame(c, U(fx - 0.3), U(fy + 0.32), U(0.9), S.still ? 0 : t, { a: 0.9, halo: 0, seed: 9 });
   flame(c, U(fx + 0.32), U(fy + 0.32), U(1.0), S.still ? 0 : t, { a: 0.9, halo: 0, seed: 2 });
+  c.restore();
 
   /* the prisoners: seated, facing the wall, a ring at every neck and ankle and one chain through them all */
+  c.save(); G(o1);
   const n = 4, necks: Pt[] = [], ankles: Pt[] = [];
   for (let i = 0; i < n; i++) {
     const x = -2.9 + i * 0.68, sway = Math.sin(tt * 0.5 + i * 1.7) * 0.012;
@@ -154,6 +171,7 @@ function cave(S: Stage) {
   const last = necks[n - 1]; c.moveTo(U(last[0] + 0.1), U(last[1])); c.quadraticCurveTo(U(last[0] + 0.5), U(-0.9), U(last[0] + 0.62), U(0.06));
   for (let i = 0; i < n - 1; i++) { c.moveTo(U(ankles[i][0]), U(0.05)); c.quadraticCurveTo(U(ankles[i][0] + 0.3), U(0.14), U(ankles[i + 1][0]), U(0.05)); }
   c.stroke(); c.setLineDash([]);
+  c.restore();
   c.restore();
 }
 
