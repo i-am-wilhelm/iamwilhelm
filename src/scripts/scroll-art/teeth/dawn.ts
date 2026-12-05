@@ -71,8 +71,8 @@ export function nightBoat(s: number) {
   if (s < 10.2) return;
   ranges();
   const e = env(), c = e.ctx, { M } = e, T = e.reduce ? 0 : e.T, b = box(), w = b.x1 - b.x0, h = b.y1 - b.y0;
-  const a = (e.wide ? reach(rE ?? null, 1.0, 0.82) : reach(rE ?? null, 1.5, 1.3)) * (1 - (e.wide ? reach(rM ?? null, 0.86, 0.66) : reach(rM ?? null, 1.62, 1.46))) * ss(10.3, 10.5, s); if (a < 0.01) return;
-  const p = e.wide ? reach(rE ?? null, 0.9, 0.28) : reach(rE ?? null, 1.32, 0.72), q = e.wide ? reach(rS ?? null, 0.8, 0.36) : reach(rE ?? null, 1.1, 0.66);
+  const a = (e.wide ? reach(rE ?? null, 1.0, 0.82) : reach(rE ?? null, 0.98, 0.8)) * (1 - (e.wide ? reach(rM ?? null, 0.86, 0.66) : reach(rM ?? null, 0.66, 0.5))) * ss(10.3, 10.5, s); if (a < 0.01) return;
+  const p = e.wide ? reach(rE ?? null, 0.9, 0.28) : reach(rE ?? null, 0.86, 0.22), q = e.wide ? reach(rS ?? null, 0.8, 0.36) : reach(rS ?? null, 0.8, 0.4);
   /* the hill comes up out of the ground whole, and goes back into it the same way */
   c.save(); c.translate(0, (1 - a) * (1 - a) * (e.H - b.y0 + h * 1.2)); c.lineCap = 'round'; c.lineJoin = 'round';
   /* the hill, dark against the morning, its top edge taking the sun */

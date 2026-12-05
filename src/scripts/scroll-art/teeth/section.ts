@@ -107,8 +107,8 @@ export function oneMountain(s: number) {
   if (s < 10.3) return;
   const e = env(), c = e.ctx, T = e.reduce ? 0 : e.T;
   if (rM === undefined) rM = phrase(document.querySelector('#sunrise'), 'The mountain and the cave were one mountain');
-  const a = (e.wide ? reach(rM ?? null, 0.82, 0.6) : reach(rM ?? null, 1.5, 1.3)) * (1 - ss(10.97, 11.12, s)); if (a < 0.01) return;
-  const pr = e.wide ? reach(rM ?? null, 0.62, 0.2) : reach(rM ?? null, 1.3, 0.72);
+  const a = (e.wide ? reach(rM ?? null, 0.82, 0.6) : reach(rM ?? null, 0.62, 0.46)) * (1 - ss(10.97, 11.12, s)); if (a < 0.01) return;
+  const pr = e.wide ? reach(rM ?? null, 0.62, 0.2) : reach(rM ?? null, 0.5, 0.08);
   const { bx, by, wd, hd } = box(), X = (x: number) => bx + x * wd, Y = (y: number) => by - y * hd;
   layer.ensure([e.W, e.H].join(), [bx - wd * 0.62, by - hd * 1.08, wd * 1.24, hd * 1.2], Math.min(2, e.DPR), (lc) => paint(lc, bx, by, wd, hd));
   layer.draw(c, a);
