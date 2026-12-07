@@ -131,7 +131,10 @@ No WebGL, no dithering, no audio on these pages.
   glide"). The pager finds its own stops (`data-stop`, a `.step` card, a
   `section`, a bumper's rest point), stands above anything a page already
   pins in its corner, follows the light or dark ground under it, and waits
-  behind any dialog or overlay. **Key stages**: a piece gives Left, Right
+  behind any dialog or overlay. Under a graphic pinned over the top of the
+  screen (a sticky figure with its cards scrolling beneath it) a press
+  parks the card's top edge 34 pixels below the graphic's foot, on every
+  page. **Key stages**: a piece gives Left, Right
   and Enter to an animation of its own (a slider, a row of switches, a
   button) by marking the part of the page it lives in; while that part is
   on screen its keycaps join the row and its line is said once. Stages are

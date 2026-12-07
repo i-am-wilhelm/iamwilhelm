@@ -117,6 +117,22 @@ What a new page must do for it:
   Add `data-stop` to a beat that is none of them. A part shorter than the
   screen is centred; inside a taller one a press moves most of a screen, so
   nothing is skipped.
+- **Under a pinned graphic, the card parks just below it.** Where a graphic
+  is pinned over the top of the screen while its text scrolls beneath it (a
+  `position: sticky` figure stacked above its cards), a press brings the
+  card's top edge to rest 34 pixels under the graphic's foot, on every page
+  of the site. The pager finds the graphic by itself: a sticky element that
+  comes before the card in the same part, spans at least three fifths of
+  the screen's width and keeps between a fifth and four fifths of its
+  height. Inside a card taller than the room left under the graphic, a
+  press moves most of that room. So: give the first card 34 pixels of clear
+  space under the graphic, make the card itself the `.step` (its top edge
+  is what parks), tie the graphic's state to the card's top edge reaching
+  that line, and put a small bumper between two cards where the art
+  moves (the pager already counts the gap between two cards under one
+  graphic as travel, never as unread text). A graphic beside its text (two columns)
+  is no roof, and cards there are centred as before.
+  `data-pager-stage="off"` on a sticky element keeps it from counting.
 - **Build scroll animations that read at any speed.** A held key crosses a
   screen in about a second. Tie the art to scroll position, never to scroll
   events arriving at a certain rate.

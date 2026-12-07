@@ -24,6 +24,11 @@
      - a .step or [data-step] card, a section, a header, a footer
    A part shorter than the screen is centred; a taller one is set at the
    top, and a press inside it moves most of a screen, so nothing is skipped.
+   Under a graphic pinned over the top of the screen (a sticky figure with
+   its cards scrolling beneath it) a card comes to rest just below the
+   graphic's foot, 34px clear of it, and a press inside a card taller than
+   the room left under the graphic moves most of that room.
+   data-pager-stage="off" on a sticky element keeps it from counting as one.
    data-pager-skip on an element keeps it and everything in it out. */
 
 /** How much of the stretch from `a` to `b` (page coordinates) is not inside a bumper. `gaps` is a list of [top, bottom]. */
@@ -39,22 +44,36 @@ function iwPagerUncovered(a, b, gaps) {
 }
 
 /**
+ * How much of the top of the screen a pinned graphic keeps at page position
+ * `y`: its foot plus the gap a card leaves under it. `roofs` is a list of
+ * [from, to, cover], the stretch of page each graphic is pinned over.
+ */
+function iwPagerRoof(y, roofs) {
+  if (roofs) for (var i = 0; i < roofs.length; i++) if (y >= roofs[i][0] - 2 && y <= roofs[i][1] + 2) return roofs[i][2];
+  return 0;
+}
+
+/**
  * The next resting place from `y`: the nearest stop in `dir`. When going
  * there would carry more than a sliver of the page past unread (the part
  * on screen runs on below the fold), the press moves most of a screen
  * instead. A bumper holds no text, so crossing one costs nothing: a press
  * at the edge of a big bumper glides the whole way to its rest point.
+ * Under a pinned graphic (`roofs`) the reading room is what is left of the
+ * screen below it, so "unread" and "most of a screen" are counted from
+ * there.
  */
-function iwPagerPick(stops, y, h, max, dir, gaps) {
+function iwPagerPick(stops, y, h, max, dir, gaps, roofs) {
   var eps = Math.max(24, h * 0.06), t = null, i;
+  var room = Math.max(h * 0.25, h - iwPagerRoof(y, roofs));
   if (dir > 0) {
     for (i = 0; i < stops.length; i++) if (stops[i] > y + eps) { t = stops[i]; break; }
     if (t === null) t = max;
-    if (t - y > h * 2.6 || iwPagerUncovered(y + h, t, gaps) > h * 0.15) t = y + h * 0.85;
+    if (t - y > h * 2.6 || iwPagerUncovered(y + h, t + iwPagerRoof(t, roofs), gaps) > room * 0.15) t = y + room * 0.85;
   } else {
     for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - eps) { t = stops[i]; break; }
     if (t === null) t = 0;
-    if (y - t > h * 2.6 || iwPagerUncovered(t + h, y, gaps) > h * 0.15) t = y - h * 0.85;
+    if (y - t > h * 2.6 || iwPagerUncovered(t + h, y + iwPagerRoof(y, roofs), gaps) > room * 0.15) t = y - room * 0.85;
   }
   return Math.max(0, Math.min(max, Math.round(t)));
 }
@@ -86,7 +105,8 @@ function iwPagerSpring(x, v, t, w, dt) {
   var OWN = 'input,textarea,select,[contenteditable=""],[contenteditable="true"],[role="slider"],[role="spinbutton"],[role="listbox"],[role="menu"],[role="menubar"],[role="radiogroup"],[role="tablist"],[role="grid"],[role="tree"],[role="combobox"],[role="application"],[aria-valuenow],dialog[open],[data-pager-keys="off"]';
   /* Something Space or Enter would press. */
   var PRESSABLE = 'button,a[href],summary,label,video,audio,[role="button"],[role="link"],[role="switch"],[role="checkbox"],[role="tab"],[role="option"]';
-  var stops = [0], gaps = [], dirty = true, shown = false, inset = 0;
+  var stops = [0], gaps = [], roofs = [], dirty = true, shown = false, inset = 0;
+  var GAP = 34;   /* px a card leaves under a pinned graphic */
 
   function vh() { return window.innerHeight || root.clientHeight; }
   function maxY() { return Math.max(0, root.scrollHeight - vh()); }
@@ -117,10 +137,48 @@ function iwPagerSpring(x, v, t, w, dt) {
     return 0;
   }
 
+  /* The graphic pinned over a part while it is read: a sticky child of one
+     of the part's ancestors that comes before it, spans most of the
+     screen's width (so it sits above the text, not beside it) and keeps
+     between a fifth and four fifths of the screen's height. `seen` holds
+     what each ancestor has already been found to pin. */
+  function stageFor(el, r, y0, h, w, seen) {
+    for (var n = el.parentElement; n && n !== html; n = n.parentElement) {
+      var list = null, k;
+      for (k = 0; k < seen.length; k++) if (seen[k][0] === n) { list = seen[k][1]; break; }
+      if (!list) {
+        list = [];
+        for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
+          if (c.getAttribute('data-pager-stage') === 'off' || c.matches(SKIP)) continue;
+          var cs = getComputedStyle(c);
+          if (cs.position !== 'sticky') continue;
+          var st = parseFloat(cs.top);
+          if (isNaN(st) || st < 0 || st > h * 0.2) continue;
+          var cr = c.getBoundingClientRect();
+          if (cr.width < w * 0.6 || cr.height < h * 0.2 || cr.height > h * 0.8) continue;
+          var pr = n.getBoundingClientRect();
+          /* The stretch of page it is pinned over: from where it catches to where its parent lets it go. */
+          var from = (cr.top <= st + 1 ? pr.top : cr.top) + y0 - st, to = pr.bottom + y0 - st - cr.height;
+          if (to - from < h * 0.25) continue;
+          list.push({ el: c, foot: st + cr.height, from: from, to: to, left: cr.left, right: cr.right });
+        }
+        seen.push([n, list]);
+      }
+      for (k = 0; k < list.length; k++) {
+        var s = list[k];
+        if (s.el.contains(el) || !(s.el.compareDocumentPosition(el) & 4)) continue;
+        if (Math.min(r.right, s.right) - Math.max(r.left, s.left) < r.width * 0.5) continue;
+        return s;
+      }
+    }
+    return null;
+  }
+
   function measure() {
     dirty = false;
-    var h = vh(), y0 = scrollY(), m = maxY(), out = [0, m];
+    var h = vh(), w = root.clientWidth, y0 = scrollY(), m = maxY(), out = [0, m], seen = [], cards = [], stage;
     inset = topBar();
+    roofs = [];
     var els = document.querySelectorAll(SEL);
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
@@ -130,13 +188,24 @@ function iwPagerSpring(x, v, t, w, dt) {
       if (!rest && (r.height < 32 || r.width < 32)) continue;
       if (pinned(el)) continue;
       var top = r.top + y0, y;
+      stage = rest ? null : stageFor(el, r, y0, h, w, seen);
       if (rest) y = top - (parseFloat(getComputedStyle(el).scrollMarginTop) || h * 0.5);
+      /* Under a pinned graphic: the card's top edge just below the graphic's foot. */
+      else if (stage && Math.max(stage.from, top - stage.foot - GAP) <= stage.to + 1) { y = Math.max(stage.from, top - stage.foot - GAP); cards.push([top, top + r.height, stage]); }
       else if (r.height >= (h - inset) * 0.8) y = top - inset;
       else y = top - inset - (h - inset - r.height) / 2;
       out.push(Math.max(0, Math.min(m, Math.round(y))));
     }
     out.sort(function (a, b) { return a - b; });
+    for (i = 0; i < seen.length; i++) for (var j = 0; j < seen[i][1].length; j++) roofs.push([seen[i][1][j].from, seen[i][1][j].to, seen[i][1][j].foot + GAP]);
     gaps = [];
+    /* Under a pinned graphic the cards are the text: the stretch between one card and the next holds none. */
+    cards.sort(function (a, b) { return a[0] - b[0]; });
+    for (i = 0; i < cards.length; i++) {
+      /* Nor does the stretch the graphic itself stands in, down to its first card. */
+      if (i === 0 || cards[i][2] !== cards[i - 1][2]) gaps.push([cards[i][2].from, cards[i][0]]);
+      else if (cards[i][0] > cards[i - 1][1]) gaps.push([cards[i - 1][1], cards[i][0]]);
+    }
     var bs = document.querySelectorAll('[data-bumper],.bumper');
     for (i = 0; i < bs.length; i++) { var g = bs[i].getBoundingClientRect(); if (g.height) gaps.push([g.top + y0, g.bottom + y0]); }
     stops = [];
@@ -209,7 +278,7 @@ function iwPagerSpring(x, v, t, w, dt) {
   function go(dir) {
     if (dirty) measure();
     var from = mode === 'glide' ? target : scrollY();
-    glideTo(iwPagerPick(stops, from, vh(), maxY(), dir, gaps));
+    glideTo(iwPagerPick(stops, from, vh(), maxY(), dir, gaps, roofs));
   }
   function cruise(dir) {
     if (reduce) return go(dir);
