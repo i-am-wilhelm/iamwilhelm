@@ -101,6 +101,7 @@ export const tags = {
   'sigmund-freud': { label: 'Sigmund Freud', group: 'people', note: 'Das Ich und das Es, before the translators got to it.' },
   'johannes-kepler': { label: 'Johannes Kepler', group: 'people', note: 'The astronomer who wrote the planets out as a score.' },
   pythagoras: { label: 'Pythagoras', group: 'people', note: 'The string, the ratio, and the music of the spheres.' },
+  anacreon: { label: 'Anacreon', group: 'people', note: 'The poet of Teos, who cut his wine with water and lent a London supper club his name.' },
   'johannes-gutenberg': { label: 'Johannes Gutenberg', group: 'people', note: 'Metal type and the Bible in Mainz.' },
   'carlo-cipolla': { label: 'Carlo Cipolla', group: 'people', note: 'The economic historian and his five laws of human stupidity.' },
 
@@ -108,6 +109,7 @@ export const tags = {
   astrology: { label: 'Astrology', group: 'sky', note: 'Charts, signs and placements, read as the old astrologers read them.' },
   'the-sky': { label: 'Stars & planets', group: 'sky', note: 'The night sky: the Pleiades, the orbits, and what the antennas hear.' },
   music: { label: 'Music & harmony', group: 'sky', note: 'The string, the song and the music of the spheres.' },
+  'the-star-spangled-banner': { label: 'The Star-Spangled Banner', group: 'sky', note: 'The anthem, the club tune it was set to, and the flag it was written under.' },
 
   /* ---- Mind & soul ------------------------------------------------------ */
   psychology: { label: 'Psychology', group: 'mind', note: 'Freud, Jung, Girard and the rest, and what we do without knowing it.' },

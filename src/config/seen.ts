@@ -58,6 +58,11 @@ export const SEEN_SOURCES: Record<string, string> = {
   'root-rectangles-in-desmos': '_incoming/art-scrollies/root-rectangles-in-desmos.html',
   'the-paranoiac-critical-method-applied': '_incoming/art-scrollies/the-paranoiac-critical-method-applied.html',
   'those-who-heard-the-sky': '_incoming/elsewhere/those-who-heard-the-sky.html',
+  /* The Myrtle and the Vine: the approved review prototype, as delivered
+     (sha256 ff625160…baf039e). Elsewhere wall, no series. Outside
+     SEEN_CHAIN; src/lib/seen.ts FIXES lists its bumpers and what else
+     changes on the way in. */
+  'the-myrtle-and-the-vine': '_incoming/elsewhere/the-myrtle-and-the-vine.html',
   'backgold-scrolly': '_incoming/elsewhere/backgold-scrolly.html',
   'lla-scrolly-homepage': '_incoming/elsewhere/lla-scrolly-homepage.html',
   /* Seen No. 18, from its published artifact with the approval notes taken
