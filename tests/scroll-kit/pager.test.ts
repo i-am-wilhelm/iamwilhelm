@@ -11,7 +11,8 @@ import { BUMPERS_CSS, BUMPERS_JS, PAGER_CSS, PAGER_JS, mountScrollKit, pagerHint
    file stands down where there is no document. */
 const ctx: Record<string, any> = {};
 vm.runInNewContext(readFileSync(new URL('../../src/scroll-kit/pager.js', import.meta.url), 'utf8'), ctx);
-const pick = ctx.iwPagerPick as (stops: number[], y: number, h: number, max: number, dir: number, gaps?: number[][]) => number;
+const pick = ctx.iwPagerPick as (stops: number[], y: number, h: number, max: number, dir: number, gaps?: number[][], roofs?: number[][]) => number;
+const roof = ctx.iwPagerRoof as (y: number, roofs?: number[][]) => number;
 const spring = ctx.iwPagerSpring as (x: number, v: number, t: number, w: number, dt: number) => [number, number];
 
 const H = 800;
@@ -56,6 +57,33 @@ test('a bumper holds no text, so a press crosses it whole to the rest point', ()
 test('no press travels further than two and a half screens', () => {
   const stops = [0, 5000];
   assert.equal(pick(stops, 0, H, 5000, 1, [[0, 5000]]), 680);
+});
+
+test('under a pinned graphic the reading room is what is left below it', () => {
+  /* A graphic pinned over the page from 1000 to 5000 keeps the top 450px
+     (its foot at 416, and the 34px a card leaves under it). */
+  const roofs = [[1000, 5000, 450]];
+  assert.equal(roof(999 - 2, roofs), 0);
+  assert.equal(roof(1000, roofs), 450);
+  assert.equal(roof(5001, roofs), 450);
+  assert.equal(roof(5003, roofs), 0);
+  assert.equal(roof(1200), 0, 'no graphic, no roof');
+  /* Short cards, each parked under the graphic (tops at 1450, 1950, 2450;
+     300px tall), the stretch between two cards holding no text: one
+     press, one card. */
+  const cards = [0, 1000, 1500, 2000, 6000];
+  const between = [[1750, 1950], [2250, 2450]];
+  assert.equal(pick(cards, 1000, H, 6000, 1, between, roofs), 1500);
+  assert.equal(pick(cards, 1500, H, 6000, 1, between, roofs), 2000);
+  assert.equal(pick(cards, 1500, H, 6000, -1, between, roofs), 1000);
+  /* A card taller than the room: its top is parked at 1000 + 450, the next
+     card's at 3000 + 450. A press moves most of the 350px of room, not
+     most of the screen, so none of the card is skipped. */
+  const tall = [0, 1000, 3000, 6000];
+  assert.equal(pick(tall, 1000, H, 6000, 1, [], roofs), 1298);
+  assert.equal(pick(tall, 3000, H, 6000, -1, [], roofs), 2703);
+  /* The same stops with no graphic behave as they always did. */
+  assert.equal(pick(tall, 1000, H, 6000, 1), 1680);
 });
 
 test('the kit: scripts parse, and the pager is the markup the script looks for', () => {

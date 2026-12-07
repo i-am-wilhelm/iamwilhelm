@@ -58,6 +58,9 @@ const slide = (stage: string, range: string, does: string): KeyStage => ({ stage
 const pick = (stage: string, group: string, does: string): KeyStage => ({ stage, label: `Left and Right ${does}`, lr: `cycle:${group}` });
 
 export const KEYS: Record<string, KeyStage[]> = {
+  /* ---- Futurist ---- */
+  /* Nine Locks: the one control in the piece, the key roller at the end of the Bitcoin chapter. */
+  'nine-locks': [{ stage: '#bitcoin .demo', label: 'Enter rolls a new key', enter: 'click:#roll' }],
   /* ---- Seen: one exhibit a scene, each with its own slider or switches ---- */
   'blake-wrote-it-backwards': [pick('#s4', '#palette button', 'color your own copy')],
   'how-to-throw-a-flame-twenty-miles': [
