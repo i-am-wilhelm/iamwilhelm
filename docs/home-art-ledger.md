@@ -1,6 +1,6 @@
 # The homepage and the Threshold: the graphics pass (December 2026)
 
-Branch `home/rotunda-and-threshold`. No copy changed. Everything drawn on a
+Branch `facelift/home-and-threshold`. No copy changed. Everything drawn on a
 canvas lives in `src/scripts/museum-art/`. Screens, desktop and phone:
 `docs/screenshots/home-art/`.
 
