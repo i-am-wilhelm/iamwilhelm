@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine Locks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700&family=Oxanium:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* Nine Locks, cyberpunk pass: black glass, one neon per lock plus a rival neon, HUD chrome, glitch on every transition */
+  --bg:#04050b; --panel:#0a0d1a; --ink:#e9f6ff; --muted:#93a4c4; --line:#1c2742; --acc:#ffb000; --alt:#00f0ff; --cy:#00f0ff; --mg:#ff2bd6; --yl:#f9f002; --bad:#ff3b5c; --good:#39ff88;
+  --display:"Oxanium","Arial Black",system-ui,sans-serif; --body:"Exo 2",Verdana,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace; color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.0625rem/1.62 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+body::after{content:"";position:fixed;inset:0;z-index:29;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.34;pointer-events:none}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance;margin:0}
+p{margin:0 0 1em} a{color:var(--acc)} b,strong{font-weight:700;color:#fff}
+.mono{font-family:var(--mono);font-weight:500}
+:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<style>
+.rail{position:fixed;inset:0 0 auto 0;z-index:10;pointer-events:none;display:flex;gap:5px;padding:7px 14px 14px;background:linear-gradient(var(--bg) 40%,transparent)}
+.rail a{pointer-events:auto;flex:1;height:6px;background:var(--line);position:relative;transform:skewX(-28deg)}
+.rail a::after{content:"";position:absolute;inset:0 0 -14px}
+.rail a i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:var(--c);box-shadow:0 0 10px var(--c)}
+</style>
+<nav class="rail" aria-label="Chapters" data-og-hide data-twin-skip>
+  <a href="#bitcoin" style="--c:#ffb000" aria-label="1 Bitcoin"><i></i></a>
+  <a href="#ethereum" style="--c:#7b8cff" aria-label="2 Ethereum"><i></i></a>
+  <a href="#monero" style="--c:#ff5a1f" aria-label="3 Monero"><i></i></a>
+  <a href="#zcash" style="--c:#f9f002" aria-label="4 Zcash"><i></i></a>
+  <a href="#solana" style="--c:#00ffc8" aria-label="5 Solana"><i></i></a>
+  <a href="#litecoin-dogecoin" style="--c:#8fd3ff" aria-label="6 Litecoin and Dogecoin"><i></i></a>
+  <a href="#mina" style="--c:#ff4fa3" aria-label="7 Mina"><i></i></a>
+  <a href="#chia" style="--c:#39ff6a" aria-label="8 Chia"><i></i></a>
+  <a href="#algorand" style="--c:#00e5ff" aria-label="9 Algorand"><i></i></a>
+  <a href="#quantum" style="--c:#c44dff" aria-label="10 The quantum threat"><i></i></a>
+</nav>
+
+<style>
+.hero{position:relative;z-index:1}
+.stage{position:relative;height:clamp(400px,64vh,660px);overflow:hidden}
+.stage .sky{position:absolute;inset:0}
+.stage canvas{width:100%;height:100%;display:block}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 54%,rgba(4,5,11,.66) 86%,var(--bg))}
+.over{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 20px 18px;max-width:68rem;margin:0 auto}
+.eyebrow{display:inline-block;font:700 .7rem/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:#04050b;background:var(--yl);padding:7px 14px 7px 9px;clip-path:polygon(0 0,100% 0,100% 50%,calc(100% - 10px) 100%,0 100%);margin-bottom:14px}
+.hero h1{display:table;position:relative;font-size:clamp(4.2rem,21vw,10.5rem);line-height:.88;color:#fff;text-shadow:0 0 30px rgba(255,43,214,.6)}
+.hero h1 span{color:var(--yl);text-shadow:0 0 30px rgba(249,240,2,.5)}
+.glitch::before,.glitch::after{content:attr(data-t);white-space:pre;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;text-shadow:none}
+.glitch::before{color:var(--cy);transform:translate(-4px,0);clip-path:inset(8% 0 58% 0);animation:gA 3.4s steps(1) infinite}
+.glitch::after{color:var(--mg);transform:translate(4px,0);clip-path:inset(52% 0 10% 0);animation:gB 2.9s steps(1) infinite}
+@keyframes gA{0%,100%{clip-path:inset(8% 0 58% 0);transform:translate(-4px,0)}22%{clip-path:inset(62% 0 6% 0);transform:translate(-10px,0)}26%{clip-path:inset(30% 0 44% 0);transform:translate(-3px,0)}61%{clip-path:inset(4% 0 78% 0);transform:translate(-14px,0)}64%{clip-path:inset(70% 0 12% 0);transform:translate(-4px,0)}}
+@keyframes gB{0%,100%{clip-path:inset(52% 0 10% 0);transform:translate(4px,0)}17%{clip-path:inset(10% 0 70% 0);transform:translate(12px,0)}20%{clip-path:inset(44% 0 30% 0);transform:translate(3px,0)}73%{clip-path:inset(80% 0 2% 0);transform:translate(9px,0)}77%{clip-path:inset(20% 0 55% 0);transform:translate(4px,0)}}
+.heroBody{max-width:68rem;margin:0 auto;padding:22px 20px 46px}
+.dek{font-size:clamp(1.12rem,3.5vw,1.45rem);line-height:1.45;max-width:37rem;margin:0 0 20px;color:#fff}
+.by{font:700 .72rem/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+.by a{color:var(--cy);text-decoration:none}
+.boot{font:500 .8rem/1.75 var(--mono);color:var(--cy);margin:0 0 28px;white-space:pre-wrap;text-shadow:0 0 8px rgba(0,240,255,.5)}
+.boot b{color:var(--yl);text-shadow:0 0 8px rgba(249,240,2,.5)}
+.toc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16.5rem,1fr));gap:8px 14px}
+.toc a{display:flex;gap:12px;align-items:center;padding:13px 16px 13px 12px;border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,rgba(8,11,22,.94)),rgba(8,11,22,.94) 60%);text-decoration:none;color:var(--ink);clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%)}
+.toc .n{font:700 .78rem/1 var(--mono);color:var(--c)} .toc .coin{font:800 .98rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;color:#fff}
+.toc .what{margin-left:auto;font:500 .7rem/1.2 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:right}
+</style>
+<header class="hero">
+  <div class="stage">
+    <div class="sky" data-twin="A rain-soaked night skyline. Over it, like a hologram, hangs the curve y² = x³ + 7, and points are added along it one after another: G, 2G, 3G, 4G."><canvas id="cv-hero"></canvas></div>
+    <div class="over">
+      <div class="eyebrow">Nine locks // one skeleton key</div>
+      <h1 class="glitch" data-t="NINE&#10;LOCKS">Nine<br><span>Locks</span></h1>
+    </div>
+  </div>
+  <div class="heroBody">
+    <p class="dek">Every coin rests on one piece of math that is easy to run forward and brutal to run backward. Here are nine of them, computed live as you scroll, and the machine being built to open them.</p>
+    <p class="by">By Michael Wilhelm · December 2026</p>
+    <pre class="boot" aria-hidden="true">&gt; boot nine_locks.sys .......... <b>OK</b>
+&gt; targets acquired ............. <b>09</b>
+&gt; skeleton key ........ <b>IN PROGRESS</b></pre>
+    <ol class="toc">
+    <li><a href="#bitcoin" style="--c:#ffb000"><span class="n">01</span><span class="coin">Bitcoin</span><span class="what">The Curve</span></a></li>
+    <li><a href="#ethereum" style="--c:#7b8cff"><span class="n">02</span><span class="coin">Ethereum</span><span class="what">The Fingerprint</span></a></li>
+    <li><a href="#monero" style="--c:#ff5a1f"><span class="n">03</span><span class="coin">Monero</span><span class="what">The Ring</span></a></li>
+    <li><a href="#zcash" style="--c:#f9f002"><span class="n">04</span><span class="coin">Zcash</span><span class="what">The Proof</span></a></li>
+    <li><a href="#solana" style="--c:#00ffc8"><span class="n">05</span><span class="coin">Solana</span><span class="what">The Clock</span></a></li>
+    <li><a href="#litecoin-dogecoin" style="--c:#8fd3ff"><span class="n">06</span><span class="coin">Litecoin &amp; Dogecoin</span><span class="what">The Memory Wall</span></a></li>
+    <li><a href="#mina" style="--c:#ff4fa3"><span class="n">07</span><span class="coin">Mina</span><span class="what">The Proof of a Proof</span></a></li>
+    <li><a href="#chia" style="--c:#39ff6a"><span class="n">08</span><span class="coin">Chia</span><span class="what">The Plot</span></a></li>
+    <li><a href="#algorand" style="--c:#00e5ff"><span class="n">09</span><span class="coin">Algorand</span><span class="what">The Lottery</span></a></li>
+    <li><a href="#quantum" style="--c:#c44dff"><span class="n">10</span><span class="coin">Every chain</span><span class="what">The Skeleton Key</span></a></li>
+  </ol>
+  </div>
+</header>
+
+<style>
+.gate{--bh:58vh;z-index:1;background:linear-gradient(var(--bg),color-mix(in srgb,var(--acc) 9%,var(--bg)) 50%,var(--bg))}
+.gate[data-bumper=big]{--bh:108vh;--rest:70%}
+.gin{position:sticky;top:calc(50vh - 6.5rem);text-align:center;padding:0 20px;width:100%;max-width:34rem;margin:0 auto}
+.gjp{position:absolute;z-index:-1;left:50%;top:50%;transform:translate(-50%,-50%);font:900 clamp(3.4rem,18vw,10rem)/1 system-ui,sans-serif;color:color-mix(in srgb,var(--alt) 17%,transparent);white-space:nowrap}
+.gk{font:700 .74rem/1 var(--mono);letter-spacing:.22em;color:var(--acc);text-shadow:0 0 10px var(--acc);margin-bottom:12px}
+.gn{font:800 clamp(2.3rem,11vw,4.8rem)/1 var(--display);color:#fff;text-transform:uppercase;text-shadow:2px 0 var(--mg),-2px 0 var(--cy),0 0 26px var(--acc);margin-bottom:20px;text-wrap:balance}
+.gb{height:12px;border:1px solid var(--acc);padding:2px;margin:0 auto 12px;max-width:17rem}
+.gb i{display:block;height:100%;transform-origin:left;transform:scaleX(min(1,calc(var(--p,0)*1.5)));background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 9px);box-shadow:0 0 12px var(--acc)}
+.gs{font:700 .72rem/1 var(--mono);letter-spacing:.2em;color:var(--muted)}
+.gs .s1{display:none;color:var(--good);text-shadow:0 0 10px var(--good)} .gate.ok .s0{display:none} .gate.ok .s1{display:inline}
+.ch{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--acc)}
+.fig{position:sticky;top:0;height:52vh;height:52svh;z-index:2;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--acc) 10%,var(--bg)),var(--bg) 72%);border-bottom:1px solid color-mix(in srgb,var(--acc) 65%,transparent)}
+.fig canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--acc) 62%,transparent))}
+.fig .tag{position:absolute;top:23px;left:12px;font:700 .66rem/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:#04050b;background:var(--acc);padding:6px 15px 6px 8px;clip-path:polygon(0 0,100% 0,100% 45%,calc(100% - 10px) 100%,0 100%)}
+.fig .hud{position:absolute;top:28px;right:14px;font:700 .66rem/1 var(--mono);letter-spacing:.12em;color:var(--acc);text-shadow:0 0 8px var(--acc)}
+.fig .sign{position:absolute;top:58px;right:2px;writing-mode:vertical-rl;font:900 .68rem/1 system-ui,sans-serif;letter-spacing:.32em;color:var(--alt);text-shadow:0 0 8px var(--alt);animation:flick 5.5s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:.9}46%{opacity:.9}47%{opacity:.25}49%{opacity:.9}51%{opacity:.3}52%{opacity:.9}}
+.steps{padding:34px 14px 0;max-width:36rem;margin:0 auto;width:100%;counter-reset:st}
+.steps [data-bumper]{--bh:46vh}
+.step{counter-increment:st;container-type:inline-size;background:linear-gradient(160deg,rgba(13,17,34,.96),rgba(5,7,14,.96));border-left:3px solid var(--acc);box-shadow:inset 0 0 0 1px var(--line);padding:20px 18px 20px 17px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.step::before{content:"// SEQ " counter(st,decimal-leading-zero);display:block;font:700 .66rem/1 var(--mono);letter-spacing:.18em;color:var(--acc);margin-bottom:13px}
+.step:first-child::before{content:none}
+.step>:last-child{margin-bottom:0}
+.kicker{font:700 .76rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);text-shadow:0 0 10px var(--acc);margin-bottom:14px}
+.ch h2{font-size:clamp(1.9rem,9vw,4.4rem);font-size:clamp(1.7rem,10.6cqi,4.4rem);overflow-wrap:anywhere;margin-bottom:18px;color:#fff;text-shadow:2px 0 var(--mg),-2px 0 var(--cy),0 0 24px color-mix(in srgb,var(--acc) 75%,transparent)}
+.lead{font-size:1.17rem;line-height:1.5;color:#fff}
+.eq{font:700 1.02rem/1.5 var(--mono);color:var(--acc);text-shadow:0 0 10px color-mix(in srgb,var(--acc) 70%,transparent);margin:0 0 1em;overflow-wrap:anywhere}
+.digits{font:500 .86rem/1.55 var(--mono);color:var(--acc);text-shadow:0 0 8px color-mix(in srgb,var(--acc) 60%,transparent);overflow-wrap:anywhere;padding:12px 14px;border:1px solid var(--acc);background:rgba(0,0,0,.55);margin:0 0 1em}
+.note{font-size:.89rem;line-height:1.5;color:var(--muted)} .note::before{content:"// ";color:var(--acc)}
+@media (min-width:900px){
+  .ch{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+  .fig{order:2;height:100vh;border-bottom:0;border-left:1px solid color-mix(in srgb,var(--acc) 65%,transparent)}
+  .fig .tag{top:34px;left:26px} .fig .hud{top:38px;right:44px} .fig .sign{top:76px;right:14px;font-size:1rem}
+  .steps{order:1;padding:32vh 44px 0}
+  .steps [data-bumper]{--bh:64vh}
+  .step{padding:26px 26px 26px 24px}
+}
+.demo{border:1px solid var(--acc);background:rgba(0,0,0,.6);padding:14px;margin:4px 0 1em}
+.demo button{font:800 .9rem/1 var(--display);letter-spacing:.09em;text-transform:uppercase;color:#04050b;background:var(--acc);border:0;padding:15px 26px 15px 16px;cursor:pointer;clip-path:polygon(0 0,100% 0,100% 50%,calc(100% - 13px) 100%,0 100%)}
+.demo button:hover{background:var(--yl)} .demo button:active{transform:translate(1px,1px)}
+.demo dl{margin:14px 0 0;display:grid;gap:11px}
+.demo dt{font:700 .66rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px} .demo dt::before{content:"> ";color:var(--acc)}
+.demo dd{margin:0;font:500 .8rem/1.5 var(--mono);overflow-wrap:anywhere;white-space:pre-line;color:var(--cy);text-shadow:0 0 8px rgba(0,240,255,.45)}
+</style>
+
+<!-- 01 BITCOIN -->
+<div class="gate" data-bumper="big" data-bumper-name="gate-bitcoin" data-bumper-thread="off" style="--acc:#ffb000;--alt:#00f0ff" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">ビットコイン</div><div class="gk">LOCK 01 / 09</div><div class="gn">BITCOIN</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="bitcoin" style="--acc:#ffb000;--alt:#00f0ff" data-scene="bitcoin">
+  <div class="fig" data-twin="The curve y² = x³ + 7 drawn over ordinary numbers. A line through two of its points strikes it once more, and the strike is flipped across the middle to give their sum: G, then 2G, 3G and 4G. The same curve is then drawn mod 97, where it becomes 78 scattered dots, and the point k·G hops among them with no visible pattern as k counts up."><canvas></canvas><div class="tag">LOCK 01 // Bitcoin</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">ビットコイン</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 01 // Bitcoin</div>
+      <h2>The Curve</h2>
+      <p class="lead">Bitcoin keys live on one curve.</p>
+      <p class="eq">y² = x³ + 7</p>
+      <p>Cryptographers call it secp256k1. A company named Certicom published it in 2000, nine years before Bitcoin picked it up.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Points on this curve can be added. Draw a line through two of them and it strikes the curve in exactly one more place. Flip that strike across the middle and you have the sum.</p>
+      <p>Start with a point called G. Add it to itself for 2G. Add G again for 3G. Keep going.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Your private key is a whole number k. Your public key is k·G, the point you land on after k additions.</p>
+      <p>Bitcoin does this arithmetic with remainders, mod a prime just under 2²⁵⁶. The smooth curve shatters into scattered dots, and each hop lands somewhere that looks random.</p>
+      <p class="note">The drawing uses a toy prime, 97, which gives the curve 79 points.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Going forward takes a computer a moment, because it can double its way to k·G in about 256 steps. Going backward, from the point to k, takes about 2¹²⁸ steps with the best known method. That is a 39-digit number of tries.</p>
+      <p>The real curve has this many points, and each one is a possible public key:</p>
+      <p class="digits">115792089237316195423570985008687907852837564279074904382605163141518161494337</p>
+      <div class="demo" data-twin="A button rolls a new demonstration key in your browser and shows the private key k and the public key k·G, computed on the real curve.">
+        <button id="roll" type="button">Roll a new key</button>
+        <dl>
+          <div><dt>Private key k</dt><dd id="kOut">computing…</dd></div>
+          <div><dt>Public key k·G</dt><dd id="pubOut">computing…</dd></div>
+        </dl>
+      </div>
+      <p class="note">Computed in your browser on the real curve, as a demonstration. Treat this key as public and never send money to it.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 02 ETHEREUM -->
+<div class="gate" data-bumper data-bumper-name="gate-ethereum" data-bumper-thread="off" style="--acc:#7b8cff;--alt:#ff2bd6" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">イーサリアム</div><div class="gk">LOCK 02 / 09</div><div class="gn">ETHEREUM</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="ethereum" style="--acc:#7b8cff;--alt:#ff2bd6" data-scene="ethereum">
+  <div class="fig" data-twin="The demonstration key's 64 bytes drop into a box marked KECCAK-256 and come out as 32. The first 12 fade and the last 20 are framed as the address. Then a field of dots, one for each validator's signature, falls together into a single block of 96 cells."><canvas></canvas><div class="tag">LOCK 02 // Ethereum</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">イーサリアム</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 02 // Ethereum</div>
+      <h2>The Fingerprint</h2>
+      <p class="lead">Ethereum uses Bitcoin's curve for its keys. The same k, the same G, the same public point.</p>
+      <p>The two chains part ways one step later.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Ethereum runs the public key through a hash called Keccak-256, which scrambles its 64 bytes into 32. It keeps the last 20. That is your address: a fingerprint of a point on the curve.</p>
+      <div class="demo" data-twin="The Ethereum address of the demonstration key from chapter one, computed in your browser.">
+        <dl style="margin-top:0"><div><dt>The demo key from chapter one becomes</dt><dd id="addrOut">computing…</dd></div></dl>
+      </div>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Since 2022 Ethereum has been secured by validators, who lock up coins and vote on every block.</p>
+      <p>Their votes are signed on a second curve, BLS12-381, chosen for one property: signatures made on it can be added together.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>About 865,000 validators were active in October 2026. Add up any number of their signatures on the same vote and the result is still 96 bytes, checked in a single step.</p>
+      <p>That is how a network this large manages to count itself every few minutes.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 03 MONERO -->
+<div class="gate" data-bumper="big" data-bumper-name="gate-monero" data-bumper-thread="off" style="--acc:#ff5a1f;--alt:#00f0ff" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">モネロ</div><div class="gk">LOCK 03 / 09</div><div class="gn">MONERO</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="monero" style="--acc:#ff5a1f;--alt:#00f0ff" data-scene="monero">
+  <div class="fig" data-twin="Your coin and 15 others gather into a ring of 16 equal lights, and a line closes around them: one of these 16 signed, and an observer's odds are 1 in 16. A dashed line then runs to a fresh one-time address, with the amount blacked out beside it. Last, the ring dissolves into a field of thousands of dots: one of 150,000,000 and more."><canvas></canvas><div class="tag">LOCK 03 // Monero</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">モネロ</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 03 // Monero</div>
+      <h2>The Ring</h2>
+      <p class="lead">Bitcoin shows the world who paid whom. Monero's math exists to hide exactly that.</p>
+      <p>It runs on a different curve, Ed25519, with three tricks layered on top.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p><b>First, the ring.</b> When you spend, your wallet borrows 15 other people's coins from the chain as decoys and signs as a group of 16.</p>
+      <p>The signature proves that one of the 16 approved the payment. It gives no hint which one.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p><b>Second, the address.</b> Every payment lands at a fresh one-time address that only the receiver can recognize as theirs.</p>
+      <p><b>Third, the amount.</b> It is sealed inside a commitment, a number that hides a value and still adds up, so the network can confirm no coins appeared from thin air.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Sixteen is a small crowd, and analysts chip away at it with statistics.</p>
+      <p>Monero's answer is an upgrade called FCMP++. It swaps the ring for a proof that your coin is one of every coin on the chain, more than 150 million of them. In December 2026 it is still in testing, with no activation date set.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 04 ZCASH -->
+<div class="gate" data-bumper data-bumper-name="gate-zcash" data-bumper-thread="off" style="--acc:#f9f002;--alt:#ff2bd6" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">ジーキャッシュ</div><div class="gk">LOCK 04 / 09</div><div class="gn">ZCASH</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="zcash" style="--acc:#f9f002;--alt:#ff2bd6" data-scene="zcash">
+  <div class="fig" data-twin="A payment's three lines, from, to and amount, are blacked out and a tag reading proof, valid, appears under them. Then two curves, honest and forged, cross in only three places while a check dropped at a random spot finds them apart. Six numbered lights pass a line around a ring, each one burning as it does. Last, dots leave a circle marked Orchard 2022, withdrawals only, for one marked Ironwood 2026, formally verified."><canvas></canvas><div class="tag">LOCK 04 // Zcash</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">ジーキャッシュ</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 04 // Zcash</div>
+      <h2>The Proof</h2>
+      <p class="lead">Zcash asks a stranger question. Can you prove a payment follows every rule while showing nothing about it?</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>A shielded Zcash payment encrypts the sender, the receiver and the amount.</p>
+      <p>Attached to it is a zero-knowledge proof: a short string of bytes that convinces every computer on the network the money existed and was spent only once.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>The core trick turns the rules into polynomials. Honest work produces two curves that match everywhere.</p>
+      <p>A forgery can match in only a handful of places. So one check at a random spot exposes it almost every time.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Early Zcash needed secret numbers to switch the system on. Anyone who kept a copy could have printed money unseen.</p>
+      <p>So in October 2016, six people in six locations each mixed in a secret of their own and destroyed it. One honest participant was enough to make it safe.</p>
+      <p>One of the six, working under the name John Dobbertin, was Edward Snowden.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>In 2022 a new proof system, Halo 2, removed the need for any ceremony.</p>
+      <p>Then in May 2026 a researcher found a flaw in the circuit behind Zcash's main shielded pool, one that could have allowed counterfeit coins nobody could see. It was patched, and in July a rebuilt pool called Ironwood took over.</p>
+      <p>A proof guarantees the rules as written. Someone still has to write them correctly.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 05 SOLANA -->
+<div class="gate" data-bumper="big" data-bumper-name="gate-solana" data-bumper-thread="off" style="--acc:#00ffc8;--alt:#ff2bd6" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">ソラナ</div><div class="gk">LOCK 05 / 09</div><div class="gn">SOLANA</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="solana" style="--acc:#00ffc8;--alt:#ff2bd6" data-scene="solana">
+  <div class="fig" data-twin="A clock face whose ticks are a chain of real SHA-256 hashes, each one the hash of the last, with a hand sweeping round. Four transactions are pinned between ticks. Then the dial dims under the dates 2020 to 2026, and a ring of validators around it pulses together."><canvas></canvas><div class="tag">LOCK 05 // Solana</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">ソラナ</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 05 // Solana</div>
+      <h2>The Clock</h2>
+      <p class="lead">Computers scattered across the planet cannot agree on what time it is.</p>
+      <p>Solana's founding idea was to build a clock out of math.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Take a number and hash it with SHA-256. Hash the result. Hash that.</p>
+      <p>Each output depends on the one before it, so nobody can skip ahead. A long chain of them is proof that real time went by.</p>
+      <p class="note">The ticks on the dial are a real SHA-256 chain, computed when this page loaded.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Drop a transaction into the chain and it is pinned between two ticks. Anyone can confirm the order afterward without asking what time it was.</p>
+      <p>Solana called this Proof of History and ran on it from its launch in 2020.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>On October 21, 2026, at slot 459,653,000, Solana switched to a new design called Alpenglow and retired the clock.</p>
+      <p>Validators now keep pace with simple timers and vote directly, aiming to settle a transaction in about 150 milliseconds. The founding trick ran for six years.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 06 LITECOIN & DOGECOIN -->
+<div class="gate" data-bumper data-bumper-name="gate-litecoin-dogecoin" data-bumper-thread="off" style="--acc:#8fd3ff;--alt:#ff2bd6" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">ライトコイン・ドージ</div><div class="gk">LOCK 06 / 09</div><div class="gn">LITECOIN &amp; DOGECOIN</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="litecoin-dogecoin" style="--acc:#8fd3ff;--alt:#ff2bd6" data-scene="scrypt">
+  <div class="fig" data-twin="A square of 1,024 memory blocks fills row by row, then is read back in a scrambled order, a line jumping from block to block. The square shrinks into a rack of 25 chips. Last, two chains of blocks, Litecoin and Dogecoin, each take their next block from one shared proof of work."><canvas></canvas><div class="tag">LOCK 06 // Litecoin &amp; Dogecoin</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">ライトコイン・ドージ</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 06 // Litecoin &amp; Dogecoin</div>
+      <h2>The Memory Wall</h2>
+      <p class="lead">Bitcoin mining is a hashing race, and SHA-256 needs almost no memory.</p>
+      <p>That made it easy to build chips that do nothing else. By 2013 ordinary computers were out of the race.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Litecoin launched in 2011 with a different hash, called scrypt. Every attempt has to fill a 128-kilobyte scratchpad of 1,024 blocks, then jump around it in an order the data decides.</p>
+      <p>The memory was a wall, built to keep custom chips out.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>The wall held for about three years. Scrypt mining chips arrived in 2014 and the race industrialized anyway.</p>
+      <p>Memory-hard hashing found its lasting home elsewhere, in the way websites protect stored passwords.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Dogecoin began as a joke in December 2013 and borrowed Litecoin's scrypt settings.</p>
+      <p>Since 2014 the two have been mined together. One piece of work can be handed to both chains, so the joke coin and the silver coin share a security budget.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 07 MINA -->
+<div class="gate" data-bumper data-bumper-name="gate-mina" data-bumper-thread="off" style="--acc:#ff4fa3;--alt:#00f0ff" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">ミナ</div><div class="gk">LOCK 07 / 09</div><div class="gn">MINA</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="mina" style="--acc:#ff4fa3;--alt:#00f0ff" data-scene="mina">
+  <div class="fig" data-twin="Squares nest inside squares without end, each turned a little from the last and each holding the one before it, while a block counter climbs and the proof at the centre stays marked 22 KB. A long bar for Bitcoin's history, hundreds of gigabytes, sits over a sliver for Mina's 22 kilobytes, and a phone's outline closes around the whole chain."><canvas></canvas><div class="tag">LOCK 07 // Mina</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">ミナ</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 07 // Mina</div>
+      <h2>The Proof of a Proof</h2>
+      <p class="lead">Most blockchains get heavier every day. Bitcoin's full history runs to hundreds of gigabytes.</p>
+      <p>Mina's stays at about 22 kilobytes.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>The trick is a proof that checks another proof. Every new block carries one, and it says two things.</p>
+      <p class="eq">This block follows the rules.<br>The proof before me was valid.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>That second line reaches all the way back to the first block. The newest proof vouches for the entire history, and it is always about 22 kilobytes.</p>
+      <p>A phone can check the whole chain in a blink.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>This is the zero-knowledge idea from the Zcash chapter, turned on itself.</p>
+      <p>Mina's proof system is named Pickles. Like Halo 2, it needs no setup ceremony.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 08 CHIA -->
+<div class="gate" data-bumper data-bumper-name="gate-chia" data-bumper-thread="off" style="--acc:#39ff6a;--alt:#ff2bd6" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">チア</div><div class="gk">LOCK 08 / 09</div><div class="gn">CHIA</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="chia" style="--acc:#39ff6a;--alt:#ff2bd6" data-scene="chia">
+  <div class="fig" data-twin="A grid of plots fills with dots, each dot a stored answer. A crosshair lands somewhere new every moment and a line runs to the closest dot, whose plot lights up as the winner. Then the plots change over one by one to a new format while a bar counts 256 days."><canvas></canvas><div class="tag">LOCK 08 // Chia</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">チア</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 08 // Chia</div>
+      <h2>The Plot</h2>
+      <p class="lead">Bitcoin spends electricity. Chia spends empty disk space.</p>
+      <p>It comes from Bram Cohen, the programmer who created BitTorrent.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Chia's miners are called farmers. They fill their drives with plots, enormous tables of answers worked out ahead of time.</p>
+      <p>Making a plot takes real effort. Keeping one costs almost nothing.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Every few seconds the network broadcasts a challenge. Each farmer looks up the closest answer on their disks, and the best one wins the block. More space means more tickets.</p>
+      <p>A separate slow computation, a proof of time, keeps the blocks evenly paced.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Farmers learned to compress plots, trading computing power for space. That bent the idea of one gigabyte, one vote.</p>
+      <p>Chia 3.0 answers with a new plot format built to resist compression. The switch is written in for block 9,562,000, expected in November 2026, and old plots fade out over the 256 days after it.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<!-- 09 ALGORAND -->
+<div class="gate" data-bumper data-bumper-name="gate-algorand" data-bumper-thread="off" style="--acc:#00e5ff;--alt:#ff2bd6" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">アルゴランド</div><div class="gk">LOCK 09 / 09</div><div class="gn">ALGORAND</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="algorand" style="--acc:#00e5ff;--alt:#ff2bd6" data-scene="algorand">
+  <div class="fig" data-twin="A field of accounts as dots, larger for larger stakes, all flickering as each runs its lottery in private. Each round a handful light up at once with a ring around them: the committee, known only as it votes. A row of stamps then runs along the foot, one every 256 rounds, over a faint lattice."><canvas></canvas><div class="tag">LOCK 09 // Algorand</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">アルゴランド</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">LOCK 09 // Algorand</div>
+      <h2>The Lottery</h2>
+      <p class="lead">If you know who will approve the next block, you know whom to bribe or knock offline.</p>
+      <p>Algorand, designed by MIT cryptographer Silvio Micali, makes sure nobody knows.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Each round, every account quietly runs a lottery on its own machine.</p>
+      <p>It feeds its secret key and the round's seed into a verifiable random function. Back comes a number, plus a proof that the number is real.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>If the number is low enough for the stake behind it, that account is on the committee. Winners reveal their ticket along with their vote.</p>
+      <p>By the time anyone learns who they were, their job is done.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Algorand also moved early against the threat in the final chapter.</p>
+      <p>Since 2022 it has stamped its ledger every 256 rounds with Falcon, a signature scheme built on lattices and designed to survive quantum computers.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<style>
+.table{display:grid;gap:8px;margin:6px 0 1em}
+.row{padding:12px 13px;border:1px solid var(--line);border-left:3px solid var(--good);background:rgba(0,0,0,.5)}
+.row.hit{border-left-color:var(--bad)}
+.row .rh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.row .rh b{font:800 .98rem/1.15 var(--display);text-transform:uppercase;letter-spacing:.03em}
+.row p{font-size:.9rem;line-height:1.45;color:var(--muted);margin:0}
+.pill{font:700 .66rem/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;padding:7px 9px;white-space:nowrap;border:1px solid currentColor;text-shadow:0 0 8px currentColor}
+.pill.bad{color:var(--bad)} .pill.ok{color:var(--good)}
+.bars{display:grid;gap:13px;margin:6px 0 10px}
+.bars .lab{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;line-height:1.3;margin-bottom:6px}
+.bars .lab b{font:700 .88rem/1.3 var(--mono);color:var(--acc);text-shadow:0 0 8px var(--acc);white-space:nowrap}
+.bars .bar{height:14px;min-width:8px;background:repeating-linear-gradient(90deg,var(--acc) 0 7px,transparent 7px 10px);box-shadow:0 0 14px color-mix(in srgb,var(--acc) 70%,transparent)}
+.end{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(1.55rem,6.1vw,2.5rem);line-height:1.08;text-wrap:balance;color:var(--yl);text-shadow:1.5px 0 var(--mg),-1.5px 0 var(--cy),0 0 22px rgba(249,240,2,.35)}
+</style>
+
+<!-- 10 QUANTUM -->
+<div class="gate" data-bumper="big" data-bumper-name="gate-quantum" data-bumper-thread="off" style="--acc:#c44dff;--alt:#00f0ff" aria-hidden="true"><div class="gin"><div class="gjp" lang="ja">量子の鍵</div><div class="gk">SKELETON KEY</div><div class="gn">EVERY CHAIN</div><div class="gb"><i></i></div><div class="gs"><span class="s0">HANDSHAKE IN PROGRESS</span><span class="s1">ACCESS GRANTED</span></div></div></div>
+<section class="ch" id="quantum" style="--acc:#c44dff;--alt:#00f0ff" data-scene="quantum">
+  <div class="fig" data-twin="The powers of 19 mod 97, plotted for x from 0 to 255, look like scattered noise. Stacked in columns of 32 they fall into the same 32 values, eight deep. Below, their spectrum shows sharp peaks at even spacing, which gives away the period: 32."><canvas></canvas><div class="tag">KEY 10 // Every chain</div><div class="hud" aria-hidden="true">SEQ 01</div><div class="sign" lang="ja" aria-hidden="true">量子の鍵</div></div>
+  <div class="steps">
+    <div class="step">
+      <div class="kicker">KEY 10 // Every chain</div>
+      <h2>The Skeleton Key</h2>
+      <p class="lead">Every lock in this piece assumes the same thing: certain problems are too slow to run backward.</p>
+      <p>In 1994 a mathematician named Peter Shor showed that a large enough quantum computer runs some of them backward quickly.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>Here is the weakness in miniature. Multiply by 19 again and again, keeping only the remainder mod 97.</p>
+      <p>The outputs look like noise. This kind of scramble is what hides a private key inside a public one.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>The noise repeats every 32 steps. An ordinary computer has to walk the list to find that rhythm, and on a real curve the list is longer than the age of the universe allows.</p>
+      <p>A quantum computer takes in the whole list at once and hears the rhythm, the way an ear picks one note out of a chord. Once the rhythm is known, the private key falls out.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p><b>What that machine would open, across all nine chapters:</b></p>
+      <div class="table">
+        <div class="row hit"><div class="rh"><b>Keys and signatures on every chain</b><span class="pill bad">Opens</span></div><p>Bitcoin, Ethereum, Litecoin and Dogecoin share one curve. Monero, Solana and Algorand share another. Ethereum's validators and Chia's farmers use a third. The proofs in Zcash and Mina lean on curves too.</p></div>
+        <div class="row"><div class="rh"><b>Work built from hashes</b><span class="pill ok">Holds</span></div><p>Bitcoin mining, scrypt, Solana's old clock, Chia's plots, and any address that has never shown its public key. Quantum search only shaves the margin.</p></div>
+        <div class="row"><div class="rh"><b>Lattice signatures</b><span class="pill ok">Holds</span></div><p>Algorand's Falcon stamps were designed with this machine in mind.</p></div>
+      </div>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p><b>The size of the machine keeps shrinking.</b> Published estimates of the physical qubits needed to break one 256-bit curve key:</p>
+      <div class="bars">
+        <div><div class="lab"><span>2022 · University of Sussex, within an hour</span><b>317,000,000</b></div><div class="bar" style="width:100%"></div></div>
+        <div><div class="lab"><span>2023 · Litinski, photonic design</span><b>~9,000,000</b></div><div class="bar" style="width:69%"></div></div>
+        <div><div class="lab"><span>March 2026 · Google, within minutes</span><b>under 500,000</b></div><div class="bar" style="width:44%"></div></div>
+        <div><div class="lab"><span>March 2026 · Oratomic, within 10 days</span><b>26,000</b></div><div class="bar" style="width:18%"></div></div>
+      </div>
+      <p class="note">Bars are on a log scale. Each estimate assumes different hardware, and no machine of this kind exists yet.</p>
+      <p>On October 27, 2026, the U.S. standards agency NIST set its dates: elliptic-curve cryptography is discouraged after 2030 and disallowed after 2035. On December 3 it said a faster schedule is coming.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+    <div class="step">
+      <p>The locks are being changed. Bitcoin has a draft proposal, BIP-360, for addresses that resist quantum attack. Ethereum is testing validator signatures built from hashes. Algorand has already sent its first quantum-safe transaction.</p>
+      <p class="end">Nine locks. One key under construction. The race is to change the locks before it is cut.</p>
+    </div>
+    <div data-bumper data-bumper-thread="off"></div>
+  </div>
+</section>
+
+<style>
+footer{position:relative;z-index:1;background:var(--bg);border-top:1px solid var(--cy);padding:44px 20px 90px}
+footer>*{max-width:66rem;margin-left:auto;margin-right:auto}
+footer h3{font:700 .78rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--cy);text-shadow:0 0 8px var(--cy);margin-top:0;margin-bottom:18px}
+footer ul{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:9px 28px;font-size:.92rem;line-height:1.45;margin-top:0;margin-bottom:0}
+footer li a{color:var(--ink)} footer p{color:var(--muted);font-size:.9rem;margin-top:24px;margin-bottom:0}
+</style>
+<footer>
+  <h3>// Sources</h3>
+  <ul>
+    <li><a href="https://research.google/blog/safeguarding-cryptocurrency-by-disclosing-quantum-vulnerabilities-responsibly/">Google Research: quantum estimates for 256-bit curves (March 2026)</a></li>
+    <li><a href="https://physicsworld.com/a/new-findings-shorten-the-road-to-cryptographically-relevant-quantum-computers/">Physics World: the Oratomic and Google estimates</a></li>
+    <li><a href="https://postquantum.com/security-pqc/google-quantum-bitcoin-ecdlp/">PostQuantum: earlier qubit estimates compared</a></li>
+    <li><a href="https://casrai.org/news/nist-evaluates-accelerated-post-quantum-cryptography-deprecation-timeline-2026">NIST retirement dates and the December 3 statement</a></li>
+    <li><a href="https://solana.com/upgrades/alpenglow">Solana: Alpenglow activation</a></li>
+    <li><a href="https://cryptoinbrief.xyz/monero-under-the-hood.html">Monero under the hood: rings and FCMP++ status</a></li>
+    <li><a href="https://wearethefrontier.org/world/2026/11/29/monero-fcmp-privacy-upgrade-stress-testing">FCMP++ testing, November 2026</a></li>
+    <li><a href="https://www.theblock.co/news/ecosystems/2026-07-28-zcash-ironwood-upgrade-launching-new-shielded-pool-after-orchard-vulnerability-409934">The Block: Zcash activates Ironwood</a></li>
+    <li><a href="https://fortune.com/crypto/2022/04/28/edward-snowden-crypto-zcash/">Fortune: Snowden and the Zcash ceremony</a></li>
+    <li><a href="https://electriccoin.co/blog/technical-explainer-halo-on-zcash">Electric Coin Co.: Halo on Zcash</a></li>
+    <li><a href="https://cryptobriefing.com/ethereum-validator-count-falls-staked-eth-rises/">Ethereum validator count, October 2026</a></li>
+    <li><a href="https://eth2book.info/latest/part2/building_blocks/signatures/">Upgrading Ethereum: BLS signatures</a></li>
+    <li><a href="https://minaprotocol.com/blog/22kb-sized-blockchain-a-technical-reference">Mina: the 22 KB blockchain</a></li>
+    <li><a href="https://docs.chia.net/chia-blockchain/consensus/proof-of-space-2.0/new-proof-timeline/">Chia: new proof of space timeline</a></li>
+    <li><a href="https://algorand.co/technology/post-quantum">Algorand: post-quantum technology</a></li>
+    <li><a href="https://www.spark.money/research/bitcoin-bip-360-quantum-resistant-address-format">BIP-360 explained</a></li>
+  </ul>
+  <p>Drawings on this page are computed in your browser. The curve points, the Keccak address and the SHA-256 chain are real. The lottery, the plots and the ring are illustrations of how each scheme behaves.</p>
+</footer>
+
+<script>
+/*CRYPTO-START*/
+// ---------- real secp256k1 ----------
+const P = 2n**256n - 2n**32n - 977n;
+const N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+const GX = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n;
+const GY = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n;
+const modP = a => { a %= P; return a < 0n ? a + P : a; };
+function invP(a){ let r0=modP(a), r1=P, s0=1n, s1=0n; while(r1){ const q=r0/r1; [r0,r1]=[r1,r0-q*r1]; [s0,s1]=[s1,s0-q*s1]; } return modP(s0); }
+function ecAdd(A,B){ if(!A) return B; if(!B) return A; const [x1,y1]=A,[x2,y2]=B; let l;
+  if(x1===x2){ if(modP(y1+y2)===0n) return null; l=modP(3n*x1*x1*invP(2n*y1)); } else l=modP((y2-y1)*invP(x2-x1));
+  const x3=modP(l*l-x1-x2); return [x3, modP(l*(x1-x3)-y1)]; }
+function ecMul(k){ let R=null, Q=[GX,GY]; while(k>0n){ if(k&1n) R=ecAdd(R,Q); Q=ecAdd(Q,Q); k>>=1n; } return R; }
+const be32 = n => { const b=new Uint8Array(32); for(let i=31;i>=0;i--){ b[i]=Number(n&255n); n>>=8n; } return b; };
+const hex = b => Array.from(b, v=>v.toString(16).padStart(2,'0')).join('');
+// ---------- Keccak-256 ----------
+const RC=[0x1n,0x8082n,0x800000000000808an,0x8000000080008000n,0x808bn,0x80000001n,0x8000000080008081n,0x8000000000008009n,0x8an,0x88n,0x80008009n,0x8000000an,0x8000808bn,0x800000000000008bn,0x8000000000008089n,0x8000000000008003n,0x8000000000008002n,0x8000000000000080n,0x800an,0x800000008000000an,0x8000000080008081n,0x8000000000008080n,0x80000001n,0x8000000080008008n];
+const ROT=[0,1,62,28,27,36,44,6,55,20,3,10,43,25,39,41,45,15,21,8,18,2,61,56,14];
+const M64=(1n<<64n)-1n, rotl=(v,n)=> n ? ((v<<BigInt(n))|(v>>BigInt(64-n)))&M64 : v;
+function keccakF(A){ for(let r=0;r<24;r++){ const C=[]; for(let x=0;x<5;x++) C[x]=A[x]^A[x+5]^A[x+10]^A[x+15]^A[x+20];
+    for(let x=0;x<5;x++){ const D=C[(x+4)%5]^rotl(C[(x+1)%5],1); for(let y=0;y<25;y+=5) A[x+y]^=D; }
+    const B=new Array(25); for(let x=0;x<5;x++) for(let y=0;y<5;y++) B[y+5*((2*x+3*y)%5)]=rotl(A[x+5*y],ROT[x+5*y]);
+    for(let y=0;y<25;y+=5) for(let x=0;x<5;x++) A[x+y]=B[x+y]^((~B[(x+1)%5+y])&M64&B[(x+2)%5+y]);
+    A[0]^=RC[r]; } }
+function keccak256(msg){ const rate=136, len=msg.length, padLen=rate-(len%rate), m=new Uint8Array(len+padLen); m.set(msg); m[len]^=0x01; m[m.length-1]^=0x80;
+  const A=new Array(25).fill(0n);
+  for(let off=0;off<m.length;off+=rate){ for(let i=0;i<rate/8;i++){ let v=0n; for(let j=7;j>=0;j--) v=(v<<8n)|BigInt(m[off+i*8+j]); A[i]^=v; } keccakF(A); }
+  const out=new Uint8Array(32); for(let i=0;i<4;i++){ let v=A[i]; for(let j=0;j<8;j++){ out[i*8+j]=Number(v&255n); v>>=8n; } } return out; }
+function ethAddress(pub64){ const h=keccak256(pub64), a=hex(h.slice(12)); const ck=hex(keccak256(new TextEncoder().encode(a)));
+  let s='0x'; for(let i=0;i<40;i++) s += parseInt(ck[i],16)>=8 ? a[i].toUpperCase() : a[i]; return {hash:h, addr:s}; }
+// ---------- SHA-256 ----------
+const SK=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(msg){ const l=msg.length, n=((l+9+63)>>6)<<6, m=new Uint8Array(n); m.set(msg); m[l]=0x80; const dv=new DataView(m.buffer); dv.setUint32(n-4,l*8);
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), w=new Uint32Array(64), rr=(v,s)=>(v>>>s)|(v<<(32-s));
+  for(let o=0;o<n;o+=64){ for(let i=0;i<16;i++) w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){ const a=w[i-15], b=w[i-2]; w[i]=(w[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+w[i-7]+(rr(b,17)^rr(b,19)^(b>>>10)))|0; }
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){ const t1=(h+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+SK[i]+w[i])|0, t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&b)^(a&c)^(b&c)))|0; h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0; }
+    H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=d;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h; }
+  const out=new Uint8Array(32), ov=new DataView(out.buffer); for(let i=0;i<8;i++) ov.setUint32(i*4,H[i]); return out; }
+// ---------- toy curve mod 97 ----------
+const FP=97;
+const finv=a=>{ a=((a%FP)+FP)%FP; for(let i=1;i<FP;i++) if(a*i%FP===1) return i; return 0; };
+function fadd(A,B){ if(!A) return B; if(!B) return A; let l;
+  if(A[0]===B[0]){ if((A[1]+B[1])%FP===0) return null; l=3*A[0]*A[0]%FP*finv(2*A[1])%FP; } else l=((B[1]-A[1]+FP)%FP)*finv(B[0]-A[0])%FP;
+  const x=(((l*l-A[0]-B[0])%FP)+FP)%FP, y=(((l*(A[0]-x)-A[1])%FP)+FP)%FP; return [x,y]; }
+function toyCurve(){ const pts=[]; for(let x=0;x<FP;x++){ const r=(x*x*x+7)%FP; for(let y=0;y<FP;y++) if(y*y%FP===r) pts.push([x,y]); }
+  const G=pts[0], mult=[G]; let Q=G; for(;;){ Q=fadd(Q,G); if(!Q) break; mult.push(Q); } return {pts,mult}; }
+/*CRYPTO-END*/
+
+(function(){
+'use strict';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), sm=t=>t*t*(3-2*t), lerp=(a,b,t)=>a+(b-a)*t;
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const hexA=(h,a)=>{ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+const INK='#e9f6ff', MUTED='#93a4c4', LINE='#1c2742', PANEL='#0a0d1a', BAD='#ff3b5c'; let HL='#00f0ff'; const hl=k=>k===INK?HL:k;
+function dot(c,x,y,r,col){ c.beginPath(); c.arc(x,y,r,0,6.2832); c.fillStyle=hl(col); c.fill(); }
+function ring(c,x,y,r,col,w=1.5){ c.beginPath(); c.arc(x,y,r,0,6.2832); c.strokeStyle=hl(col); c.lineWidth=w; c.stroke(); }
+function seg(c,x1,y1,x2,y2,col,w=1.6,dash){ c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.strokeStyle=hl(col); c.lineWidth=w; c.setLineDash(dash||[]); c.stroke(); c.setLineDash([]); }
+function txt(c,s,x,y,col,size=12,align='left',weight=700){ c.font=`${weight} ${size}px "JetBrains Mono",ui-monospace,Menlo,monospace`; c.fillStyle=col; c.textAlign=align; c.textBaseline='middle'; c.fillText(s,x,y); }
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+const box=(W,H)=>({x:18,y:58,w:W-36,h:H-58-44});
+const cap=(c,W,H,s,a=1)=>{ c.globalAlpha=a; txt(c,'// '+s,W/2,H-20,MUTED,Math.min(12.5,W/31),'center',500); c.globalAlpha=1; };
+const fs=W=>clamp(W/32,11,14);
+
+function scramble(el,fin){ if(RM){ el.textContent=fin; return; } const t0=performance.now(); (function step(){ const p=(performance.now()-t0)/560; if(p>=1){ el.textContent=fin; return; }
+  let o=''; for(let i=0;i<fin.length;i++){ const ch=fin[i]; o+= (ch==='\n'||ch===' '||i/fin.length<p) ? ch : '0123456789abcdef'[Math.random()*16|0]; } el.textContent=o; requestAnimationFrame(step); })(); }
+// ---------- demo key state ----------
+const demo={ready:false,pub:new Uint8Array(64),hash:new Uint8Array(32),addr:''};
+function rollKey(){
+  const b=new Uint8Array(32); (window.crypto||{getRandomValues:a=>{for(let i=0;i<a.length;i++)a[i]=Math.random()*256|0}}).getRandomValues(b);
+  let k=0n; for(const v of b) k=(k<<8n)|BigInt(v); k=k%(N-1n)+1n;
+  const [x,y]=ecMul(k), pub=new Uint8Array(64); pub.set(be32(x)); pub.set(be32(y),32);
+  const e=ethAddress(pub); demo.pub=pub; demo.hash=e.hash; demo.addr=e.addr; demo.ready=true; demo.t0=performance.now();
+  scramble(document.getElementById('kOut'),hex(be32(k)));
+  scramble(document.getElementById('pubOut'),'x '+hex(be32(x))+'\ny '+hex(be32(y)));
+  scramble(document.getElementById('addrOut'),e.addr);
+}
+document.getElementById('roll').addEventListener('click',rollKey);
+
+// ---------- precomputed data ----------
+const TOY=toyCurve();
+const REAL=(()=>{ const add=(A,B)=>{ const l=Math.abs(A[0]-B[0])<1e-9 ? 3*A[0]*A[0]/(2*A[1]) : (B[1]-A[1])/(B[0]-A[0]); const x=l*l-A[0]-B[0]; return [x,l*(A[0]-x)-A[1]]; };
+  const G=[-1.37,Math.sqrt(Math.pow(-1.37,3)+7)], pts=[G]; for(let i=0;i<3;i++) pts.push(add(pts[i],G)); return pts; })();
+const TICKS=(()=>{ let h=sha256(new TextEncoder().encode('nine locks')); const out=[]; for(let i=0;i<60;i++){ out.push(hex(h).slice(0,6)); h=sha256(h); } return out; })();
+const SHOR=(()=>{ const M=256,f=[]; let v=1; for(let i=0;i<M;i++){ f.push(v); v=v*19%97; } const mean=f.reduce((a,b)=>a+b)/M, mag=[]; let mx=0;
+  for(let k=0;k<=M/2;k++){ let re=0,im=0; for(let i=0;i<M;i++){ const a=-6.283185307*k*i/M; re+=(f[i]-mean)*Math.cos(a); im+=(f[i]-mean)*Math.sin(a); } const m=Math.hypot(re,im); mag.push(m); mx=Math.max(mx,m); }
+  return {f,mag:mag.map(m=>m/mx)}; })();
+
+// ---------- real-number curve drawing (hero + Bitcoin) ----------
+function drawReal(c,B,u3,acc,alpha){
+  if(alpha<=0.01) return; c.save(); c.globalAlpha=alpha;
+  const X=x=>B.x+(x+2.7)/7.9*B.w, Y=y=>B.y+B.h/2-y/11.4*(B.h/2);
+  seg(c,X(-2.7),Y(0),X(5.2),Y(0),LINE,1); seg(c,X(0),Y(-11.4),X(0),Y(11.4),LINE,1);
+  const x0=-Math.cbrt(7);
+  for(const sg of [1,-1]){ c.beginPath(); for(let i=0;i<=140;i++){ const x=x0+(5.2-x0)*Math.pow(i/140,1.6), y=sg*Math.sqrt(Math.max(0,x*x*x+7)); i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)); } c.strokeStyle=hexA(acc,0.95); c.lineWidth=2.6; c.stroke(); }
+  const G=REAL[0], F=fs(B.w+32);
+  for(let i=0;i<3;i++){ const u=clamp(u3-i); if(u<=0) continue; const R=REAL[i+1], S=[R[0],-R[1]], Pm=REAL[i];
+    const pts=[G,Pm,S].slice().sort((a,b)=>a[0]-b[0]), L=pts[0], Rt=pts[2], e=sm(clamp(u/0.6)), old=clamp(u3-i-1)*0.65;
+    c.globalAlpha=alpha*(1-old);
+    seg(c,lerp(X(G[0]),X(L[0]),e),lerp(Y(G[1]),Y(L[1]),e),lerp(X(G[0]),X(Rt[0]),e),lerp(Y(G[1]),Y(Rt[1]),e),INK,1.6);
+    if(u>0.55){ const f=sm(clamp((u-0.6)/0.4)); ring(c,X(S[0]),Y(S[1]),4.5,INK,1.6); seg(c,X(S[0]),Y(S[1]),X(S[0]),lerp(Y(S[1]),Y(R[1]),f),hexA(acc,0.9),1.6,[5,5]); }
+    c.globalAlpha=alpha;
+    if(u>=0.97){ dot(c,X(R[0]),Y(R[1]),6,acc); txt(c,(i+2)+'G',X(R[0])+(i===0?-12:11),Y(R[1])+(R[1]>0?-14:15),INK,F,i===0?'right':'left'); }
+  }
+  dot(c,X(G[0]),Y(G[1]),6,INK); txt(c,'G',X(G[0])-11,Y(G[1])-13,INK,F,'right');
+  c.restore();
+}
+
+// ---------- scenes ----------
+const SCENES={
+bitcoin(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3);
+  drawReal(c,B,a1*3,acc,1-a2);
+  if(a2>0.01){ c.save(); c.globalAlpha=a2; const S=Math.min(B.w,B.h), ox=B.x+(B.w-S)/2, oy=B.y+(B.h-S)/2, X=x=>ox+(x+.5)/FP*S, Y=y=>oy+S-(y+.5)/FP*S;
+    c.strokeStyle=LINE; c.lineWidth=1; c.strokeRect(ox,oy,S,S);
+    const K = a3>=0.999 && !RM ? 1+Math.floor(t*4)%TOY.mult.length : 1+Math.floor(a2*7+a3*34);
+    for(const p of TOY.pts) dot(c,X(p[0]),Y(p[1]),Math.max(1.8,S/190),hexA(acc,0.42));
+    const from=Math.max(1,K-16); for(let j=from;j<K;j++){ const p=TOY.mult[j-1], q=TOY.mult[j]; seg(c,X(p[0]),Y(p[1]),X(q[0]),Y(q[1]),hexA(acc,0.12+0.7*(j-from+1)/(K-from+1)),1.5); }
+    for(let j=0;j<K;j++){ const p=TOY.mult[j]; dot(c,X(p[0]),Y(p[1]),Math.max(2.4,S/150),acc); }
+    const cur=TOY.mult[K-1]; dot(c,X(cur[0]),Y(cur[1]),6.5,INK); ring(c,X(cur[0]),Y(cur[1]),11,hexA(acc,0.8),2);
+    const lx=clamp(X(cur[0]),ox+44,ox+S-44), ly=Y(cur[1])+(cur[1]>FP/2?22:-22); txt(c,'k = '+K,lx,ly,INK,fs(W),'center');
+    c.restore(); }
+  cap(c,W,H, a2<0.5 ? 'y² = x³ + 7 over ordinary numbers' : 'the same curve mod 97 · 79 points');
+},
+
+ethereum(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), F=fs(W);
+  if(a2<0.99){ c.save(); c.globalAlpha=1-a2;
+    const cw=Math.min(B.w/16,30), gx=B.x+(B.w-cw*16)/2, ch=Math.min(cw*0.95,B.h/12.4), tf=Math.min(11,cw*0.46);
+    const y0=B.y+Math.max(0,(B.h-ch*11.8)/2)+ch, by=y0+ch*4.9, bh=ch*1.9, y1=by+bh+ch*1.2, drop=sm(clamp(a1/0.45)), outp=sm(clamp((a1-0.45)/0.3)), cut=sm(clamp((a1-0.78)/0.22));
+    txt(c,'public key · 64 bytes',gx,y0-ch*0.75,MUTED,F*0.9,'left',500);
+    for(let i=0;i<64;i++){ const col=i%16,row=i>>4, d=clamp(drop*1.6-(i/64)*0.6), x=gx+col*cw, y=lerp(y0+row*ch,by+bh*0.3,sm(d));
+      c.globalAlpha=(1-a2)*(1-sm(d)*0.92); c.fillStyle=PANEL; c.fillRect(x+1,y+1,cw-2,ch-2); txt(c,hex([demo.pub[i]]),x+cw/2,y+ch/2,i<32?INK:hexA(acc,1),tf,'center',500); }
+    c.globalAlpha=1-a2; rrect(c,gx,by,cw*16,bh,10); c.fillStyle=PANEL; c.fill(); c.strokeStyle=hexA(acc,0.9); c.lineWidth=2; c.stroke();
+    for(let i=0;i<22;i++){ const ph=(t*0.9+i*0.37)%1, x=gx+12+(cw*16-24)*((i*0.618)%1); seg(c,x,by+6+ph*(bh-12),x+8*Math.sin(t*2+i),by+6+((ph+0.18)%1)*(bh-12),hexA(acc,0.22+0.3*drop*(1-cut)),1.5); }
+    txt(c,'KECCAK-256',gx+cw*8,by+bh/2,INK,F*1.1,'center');
+    if(outp>0){ for(let i=0;i<32;i++){ const col=i%16,row=i>>4, x=gx+col*cw, y=y1+row*ch, keep=i>=12, o=clamp(outp*1.5-(i/32)*0.5);
+        c.globalAlpha=(1-a2)*o*(keep?1:lerp(1,0.22,cut)); c.fillStyle=keep&&cut>0.5?hexA(acc,0.22):PANEL; c.fillRect(x+1,y+1,cw-2,ch-2);
+        txt(c,hex([demo.hash[i]]),x+cw/2,y+ch/2,keep?INK:MUTED,tf,'center',keep?700:500); }
+      c.globalAlpha=(1-a2)*cut; c.strokeStyle=acc; c.lineWidth=2; c.beginPath(); c.moveTo(gx+12*cw,y1); c.lineTo(gx+16*cw,y1); c.lineTo(gx+16*cw,y1+2*ch); c.lineTo(gx,y1+2*ch); c.lineTo(gx,y1+ch); c.lineTo(gx+12*cw,y1+ch); c.closePath(); c.stroke();
+      txt(c,'address = last 20 bytes',gx,y1+ch*2.8,acc,F,'left'); }
+    c.restore(); }
+  if(a2>0.01){ c.save(); const R=rng(7), n=1100, barW=Math.min(B.w*0.8,400), bx=W/2-barW/2, cell=barW/24, byy=B.y+B.h*0.46-cell*2;
+    for(let i=0;i<n;i++){ const x0=B.x+R()*B.w, y0=B.y+R()*B.h*0.86, d=clamp(a3*1.5-R()*0.5), k=i%96, tx=bx+(k%24+0.5)*cell, ty=byy+(k/24|0)*cell+cell/2, e=sm(d);
+      const wob=RM?0:Math.sin(t*1.3+i)*2*(1-e); c.globalAlpha=a2*lerp(0.75,0.5,e); dot(c,lerp(x0,tx,e)+wob,lerp(y0,ty,e),lerp(1.7,1.2,e),acc); }
+    c.globalAlpha=a2*a3; for(let k=0;k<96;k++){ c.fillStyle=hexA(acc,0.25+0.6*a3); c.fillRect(bx+(k%24)*cell+1.5,byy+(k/24|0)*cell+1.5,cell-3,cell-3); }
+    c.globalAlpha=a2; txt(c, a3<0.6?'≈865,000 validators · one signature each':'one aggregate signature · 96 bytes', W/2, a3<0.6?B.y+B.h-4:byy+cell*4+22, INK, F,'center');
+    c.restore(); }
+  cap(c,W,H, a2<0.5 ? 'computed live from the demo key' : 'signatures on BLS12-381 add together');
+},
+
+monero(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), F=fs(W), S=Math.min(B.w,B.h);
+  const sc=lerp(1,0.7,sm(a2))*lerp(1,0.9,a3), cx=W/2-S*0.1*sm(a2)*(1-a3), cy=B.y+B.h*0.5-S*0.08*sm(a2)*(1-a3), R=S*0.36*sc, R0=rng(11);
+  if(a3>0.01){ const R3=rng(5); c.save(); for(let i=0;i<2600;i++){ const x=B.x+R3()*B.w, y=B.y+R3()*B.h, o=clamp(a3*1.6-R3()*0.6); if(o<=0) continue; c.globalAlpha=o*0.8; dot(c,x,y,1.5,hexA(acc,0.85)); } c.restore(); }
+  const fly=sm(clamp(a1/0.55)), close=sm(clamp((a1-0.5)/0.5));
+  c.save(); c.globalAlpha=1-a3*0.95;
+  if(close>0){ c.beginPath(); c.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+6.2832*close); c.strokeStyle=hexA(acc,0.9); c.lineWidth=2.4; c.stroke(); }
+  for(let i=0;i<16;i++){ const ang=-Math.PI/2+i/16*6.2832, tx=cx+R*Math.cos(ang), ty=cy+R*Math.sin(ang), fx=B.x+R0()*B.w, fy=B.y+R0()*B.h;
+    const mine=i===0, x=mine?tx:lerp(fx,tx,fly), y=mine?ty:lerp(fy,ty,fly), pulse=RM?0:0.5+0.5*Math.sin(t*2.2-i*0.39);
+    const r=mine?lerp(9,7,close):lerp(4,7,fly), col=mine?(close<1?INK:acc):hexA(acc,lerp(0.45,1,fly));
+    dot(c,x,y,r+(close>=1?pulse*1.2:0),col); if(close>=1) ring(c,x,y,r+5,hexA(acc,0.25+0.35*pulse),1.5); }
+  if(a1<0.9 && a3<0.1) txt(c,'your coin',cx,cy-R-22,INK,F,'center');
+  if(close>0.9 && a2<0.5){ c.globalAlpha=(close-0.9)*10*(1-a2*2); txt(c,'one of these 16 signed',cx,cy-6,INK,F,'center'); txt(c,'odds for an observer: 1 in 16',cx,cy+14,MUTED,F*0.9,'center',500); }
+  c.restore();
+  if(a2>0.01 && a3<0.99){ c.save(); c.globalAlpha=a2*(1-a3); const e=sm(a2), px=cx+R+S*0.2, py=cy+R*0.75;
+    seg(c,cx,cy,lerp(cx,px,e),lerp(cy,py,e),INK,1.6,[6,5]); if(e>0.9){ dot(c,px,py,7,INK); ring(c,px,py,13+(RM?0:2*Math.sin(t*3)),hexA(acc,0.7),1.6); }
+    txt(c,'one-time address',clamp(px,B.x+70,B.x+B.w-70),py+28,INK,F,'center');
+    const bw=Math.min(190,B.w*0.5), bx=cx-R, byy=cy+R+26; rrect(c,bx,byy,bw,34,8); c.fillStyle=PANEL; c.fill(); c.strokeStyle=hexA(acc,0.8); c.lineWidth=1.6; c.stroke();
+    txt(c,'amount',bx+12,byy+17,MUTED,F*0.9,'left',500); c.fillStyle=HL; c.fillRect(bx+bw*0.46,byy+10,bw*0.46,14);
+    c.restore(); }
+  if(a3>0.4){ c.save(); c.globalAlpha=(a3-0.4)/0.6; const w=Math.min(B.w*0.9,300); rrect(c,W/2-w/2,B.y+B.h/2-22,w,44,10); c.fillStyle='rgba(4,5,11,.9)'; c.fill(); txt(c,'one of 150,000,000+',W/2,B.y+B.h/2,INK,F*1.15,'center'); c.restore(); }
+  cap(c,W,H, a3>0.5?'FCMP++ · the whole chain as the crowd':a2>0.5?'hidden receiver, hidden amount':'ring signature · 1 real + 15 decoys');
+},
+
+zcash(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), a4=A(4), F=fs(W), cx=W/2, cy=B.y+B.h/2;
+  if(a2<0.99){ c.save(); c.globalAlpha=1-a2; const w=Math.min(B.w,360), x=cx-w/2, rows=[['FROM','t1Qm…8kZv'],['TO','t1Xe…4pRa'],['AMOUNT','12.5 ZEC']], rh=Math.min(46,B.h/6.5), y0=cy-rh*2.4;
+    rrect(c,x,y0-14,w,rh*3+28,12); c.fillStyle=PANEL; c.fill(); c.strokeStyle=LINE; c.lineWidth=1.5; c.stroke();
+    rows.forEach((r,i)=>{ const y=y0+rh*(i+0.5), e=sm(clamp(a1*2.2-i*0.45)); txt(c,r[0],x+16,y,MUTED,F*0.9,'left',500); txt(c,r[1],x+w-16,y,INK,F,'right');
+      if(e>0){ const bw=(w*0.52)*e; c.fillStyle=acc; c.fillRect(x+w-14-bw,y-rh*0.3,bw,rh*0.6); } });
+    const pe=sm(clamp((a1-0.6)/0.4)); if(pe>0){ c.globalAlpha=(1-a2)*pe; const py=y0+rh*3+34; rrect(c,cx-110,py,220,40,20); c.fillStyle=hexA(acc,0.16); c.fill(); c.strokeStyle=acc; c.lineWidth=2; c.stroke(); txt(c,'proof · valid ✓',cx,py+20,INK,F,'center'); }
+    c.restore(); }
+  if(a2>0.01 && a3<0.99){ c.save(); c.globalAlpha=a2*(1-a3); const X=u=>B.x+u*B.w, Yv=v=>B.y+B.h*(0.86-v*0.72);
+    const f=u=>0.5+2.6*(u-0.1)*(u-0.52)*(u-0.93), g=u=>f(u)+5.2*(u-0.22)*(u-0.61)*(u-0.84);
+    seg(c,X(0),Yv(0),X(1),Yv(0),LINE,1);
+    for(const [fn,col,wd] of [[g,BAD,2.4],[f,acc,3]]){ c.beginPath(); for(let i=0;i<=100;i++){ const u=i/100; i?c.lineTo(X(u),Yv(fn(u))):c.moveTo(X(u),Yv(fn(u))); } c.strokeStyle=col; c.lineWidth=wd; c.stroke(); }
+    txt(c,'honest',X(0.03),Yv(f(0.03))+18,acc,F,'left'); txt(c,'forged',X(0.97),Yv(g(0.97))-16,BAD,F,'right');
+    const u=0.06+0.88*rng(Math.floor((RM?3:t)/1.1)+3)(), gap=Math.abs(f(u)-g(u));
+    seg(c,X(u),B.y+6,X(u),B.y+B.h-4,INK,1.6,[5,5]); dot(c,X(u),Yv(f(u)),5.5,acc); dot(c,X(u),Yv(g(u)),5.5,BAD);
+    txt(c,gap>0.012?'random check: mismatch':'random check: lucky match',clamp(X(u),B.x+110,B.x+B.w-110),B.y+14,INK,F,'center');
+    c.restore(); }
+  if(a3>0.01 && a4<0.99){ c.save(); c.globalAlpha=a3*(1-a4); const R=Math.min(B.w,B.h)*0.33, lit=a3*6.6;
+    for(let i=0;i<6;i++){ const a=-Math.PI/2+i/6*6.2832, x=cx+R*Math.cos(a), y=cy+R*Math.sin(a), a2n=-Math.PI/2+(i+1)/6*6.2832, on=clamp(lit-i);
+      if(on>0 && i<5) seg(c,x,y,lerp(x,cx+R*Math.cos(a2n),on),lerp(y,cy+R*Math.sin(a2n),on),hexA(acc,0.9),2.2);
+      dot(c,x,y,13,on>0?acc:PANEL); ring(c,x,y,13,on>0?acc:MUTED,2); txt(c,String(i+1),x,y+0.5,on>0?'#14140a':MUTED,F,'center');
+      if(on>0.15){ const Rs=rng(i*9+2); for(let j=0;j<12;j++){ const ph=((RM?0.4:t*0.7)+Rs())%1, an=Rs()*6.2832; dot(c,x+Math.cos(an)*(16+ph*20),y+Math.sin(an)*(16+ph*20)-ph*12,2*(1-ph)+0.6,hexA('#ffb14a',0.9*(1-ph))); } } }
+    txt(c,'six secrets',cx,cy-9,INK,F,'center'); txt(c,'each one destroyed',cx,cy+11,MUTED,F*0.9,'center',500);
+    c.restore(); }
+  if(a4>0.01){ c.save(); c.globalAlpha=a4; const r=Math.min(B.w*0.2,B.h*0.26), xl=cx-B.w*0.25, xr=cx+B.w*0.25, y=cy+4, mv=sm(clamp((a4-0.35)/0.65)), Rz=rng(21);
+    ring(c,xl,y,r,MUTED,2); ring(c,xr,y,r,acc,2.6); txt(c,'Orchard · 2022',xl,y-r-16,MUTED,F*0.92,'center'); txt(c,'Ironwood · 2026',xr,y-r-16,acc,F*0.92,'center');
+    for(let i=0;i<90;i++){ const a=Rz()*6.2832, d=Math.sqrt(Rz())*(r-8), go=clamp(mv*1.5-Rz()*0.5), e=sm(go), x0=xl+Math.cos(a)*d, y0=y+Math.sin(a)*d, x1=xr+Math.cos(a)*d, arc=-Math.sin(e*Math.PI)*r*0.5;
+      dot(c,lerp(x0,x1,e),y0+arc,2.3,e>0.5?acc:hexA(acc,0.6)); }
+    txt(c,'withdrawals only',xl,y+r+18,MUTED,F*0.88,'center',500); txt(c,'formally verified',xr,y+r+18,INK,F*0.88,'center',500);
+    c.restore(); }
+  cap(c,W,H, a4>0.5?'the circuit was rebuilt':a3>0.5?'the 2016 ceremony':a2>0.5?'a forgery agrees in only a few places':'a shielded payment');
+},
+
+solana(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), F=fs(W), cx=W/2, cy=B.y+B.h/2, R=Math.min(B.w,B.h)*0.4, dim=lerp(1,0.32,a3);
+  const run = a1>=0.999 && a3<0.5 && !RM, n=run ? 60 : Math.round(lerp(6,60,a1)), sweep = run ? (t*6)%60 : n-1;
+  c.save(); c.globalAlpha=dim; ring(c,cx,cy,R,LINE,1.5);
+  for(let i=0;i<n;i++){ const a=-Math.PI/2+i/60*6.2832, big=i%5===0, r1=R-(big?13:8), age=run?((sweep-i+60)%60)/60:0; seg(c,cx+r1*Math.cos(a),cy+r1*Math.sin(a),cx+R*Math.cos(a),cy+R*Math.sin(a),hexA(acc,run?1-age*0.7:0.95),big?2.6:1.7);
+    if(big && R>105){ const rl=R+18; txt(c,TICKS[i],cx+rl*Math.cos(a),cy+rl*Math.sin(a),MUTED,Math.min(10.5,F*0.8),Math.cos(a)>0.3?'left':Math.cos(a)<-0.3?'right':'center',500); } }
+  const ha=-Math.PI/2+(a3>0.5?44:sweep)/60*6.2832; seg(c,cx,cy,cx+(R-20)*Math.cos(ha),cy+(R-20)*Math.sin(ha),INK,2.6); dot(c,cx,cy,5,INK);
+  const cur=TICKS[Math.floor(a3>0.5?44:sweep)%60]; txt(c,'tick '+String(Math.floor(a3>0.5?44:sweep)).padStart(2,'0'),cx,cy+R*0.36,MUTED,F*0.9,'center',500); txt(c,cur+'…',cx,cy+R*0.36+18,INK,F,'center');
+  if(a2>0.01){ const ev=[[7.5,'tx A'],[19.5,'tx B'],[33.5,'tx C'],[48.5,'tx D']]; ev.forEach(([p,l],i)=>{ const e=sm(clamp(a2*2.2-i*0.4)); if(e<=0) return; const a=-Math.PI/2+p/60*6.2832, r=lerp(R*0.3,R-26,e), x=cx+r*Math.cos(a), y=cy+r*Math.sin(a);
+      c.save(); c.translate(x,y); c.rotate(Math.PI/4); c.fillStyle=HL; c.fillRect(-5,-5,10,10); c.restore(); txt(c,l,x-Math.cos(a)*20,y-Math.sin(a)*20,INK,F*0.88,'center'); }); }
+  c.restore();
+  if(a3>0.01){ c.save(); c.globalAlpha=a3; txt(c,'2020 – 2026',cx,cy-R*0.3,INK,F*1.25,'center');
+    const m=18, beat=RM?0.3:(t*2.2)%1; for(let i=0;i<m;i++){ const a=i/m*6.2832, r=R+ (R>105?44:20), x=cx+r*Math.cos(a), y=cy+r*Math.sin(a), on=clamp(1-Math.abs(beat-0.15)*6); dot(c,x,y,4+2*on,hexA(acc,0.45+0.55*on)); if(on>0.2) seg(c,x,y,lerp(x,cx,0.16),lerp(y,cy,0.16),hexA(acc,0.5*on),1.5); }
+    c.restore(); }
+  cap(c,W,H, a3>0.5?'Alpenglow · validators vote directly':a2>0.5?'each transaction is pinned between two ticks':'tick n+1 = SHA-256(tick n)');
+},
+
+scrypt(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), F=fs(W), S=Math.min(B.w,B.h)*0.94, cx=W/2, cy=B.y+B.h/2;
+  const grid=(ox,oy,size,fill,hops,alpha)=>{ const cs=size/32; c.globalAlpha=alpha; c.fillStyle=PANEL; c.fillRect(ox,oy,size,size);
+    const nf=Math.floor(fill*1024); c.fillStyle=hexA(acc,0.5); for(let i=0;i<nf;i++) c.fillRect(ox+(i%32)*cs+0.5,oy+(i>>5)*cs+0.5,Math.max(1,cs-1),Math.max(1,cs-1));
+    if(hops>0){ const Rh=rng(99); let px=0,py=0; for(let j=0;j<hops;j++){ const k=Math.floor(Rh()*1024), x=ox+(k%32+0.5)*cs, y=oy+((k>>5)+0.5)*cs; if(j) seg(c,px,py,x,y,hexA(HL,0.16+0.6*(j/hops)),1.3); c.fillStyle=HL; c.fillRect(x-cs/2,y-cs/2,cs,cs); px=x; py=y; } } };
+  if(a2<0.99){ c.save(); const fill = clamp(0.14+a1/0.5), hops = a1>0.5 ? Math.floor((a1-0.5)*2*40)+(a1>=0.999&&!RM?Math.floor(t*8)%24:0) : 0, sc=lerp(1,0.2,sm(a2));
+    grid(cx-S*sc/2,cy-S*sc/2,S*sc,fill,hops,1-a2); c.restore(); }
+  if(a2>0.01 && a3<0.99){ c.save(); const n=5, g=S/n; for(let i=0;i<n*n;i++){ const x=cx-S/2+(i%n)*g+g*0.1, y=cy-S/2+(i/n|0)*g+g*0.1, e=sm(clamp(a2*1.8-(i/25)*0.8)); if(e<=0) continue;
+      c.globalAlpha=e*(1-a3); c.fillStyle=PANEL; c.fillRect(x,y,g*0.8,g*0.8); c.strokeStyle=hexA(acc,0.8); c.lineWidth=1.6; c.strokeRect(x,y,g*0.8,g*0.8);
+      const ph=RM?0.5:(t*1.6+i*0.21)%1; c.fillStyle=hexA(acc,0.25+0.5*(1-ph)); c.fillRect(x+4,y+4,(g*0.8-8)*ph,g*0.8-8);
+      for(let p=0;p<4;p++){ seg(c,x+g*0.16*(p+0.5)+g*0.08,y-5,x+g*0.16*(p+0.5)+g*0.08,y,hexA(acc,0.7),1.5); seg(c,x+g*0.16*(p+0.5)+g*0.08,y+g*0.8,x+g*0.16*(p+0.5)+g*0.08,y+g*0.8+5,hexA(acc,0.7),1.5); } }
+    c.restore(); }
+  if(a3>0.01){ c.save(); c.globalAlpha=a3; const bw=Math.min(46,B.w/8.5), gap=bw*0.34, n=6, total=n*bw+(n-1)*gap, x0=cx-total/2, yT=cy-B.h*0.27, yB=cy+B.h*0.27-bw, beat=RM?0.6:(t*0.45)%1, GOLD='#e9c46a';
+    for(const [y,col,name] of [[yT,acc,'Litecoin'],[yB,GOLD,'Dogecoin']]){ for(let i=0;i<n;i++){ const x=x0+i*(bw+gap), last=i===n-1, o=last?sm(clamp((beat-0.55)/0.3)):1; c.globalAlpha=a3*o; rrect(c,x,y,bw,bw,6); c.fillStyle=last?hexA(col,0.35):PANEL; c.fill(); c.strokeStyle=col; c.lineWidth=2; c.stroke(); if(i<n-1){ c.globalAlpha=a3; seg(c,x+bw,y+bw/2,x+bw+gap,y+bw/2,hexA(col,0.7),2); } }
+      c.globalAlpha=a3; txt(c,name,x0,y+(y===yT?-16:bw+18),col,F,'left'); }
+    const wx=x0+total-bw/2, e=sm(clamp(beat/0.55)); c.globalAlpha=a3; rrect(c,cx-62,cy-17,124,34,17); c.fillStyle=PANEL; c.fill(); c.strokeStyle=HL; c.lineWidth=1.6; c.stroke(); txt(c,'one proof of work',cx,cy,INK,Math.min(11,F*0.85),'center');
+    seg(c,cx+62,cy,lerp(cx+62,wx,e),lerp(cy,yT+bw+4,e),hexA(acc,0.9),2,[5,5]); seg(c,cx+62,cy,lerp(cx+62,wx,e),lerp(cy,yB-4,e),hexA(GOLD,0.9),2,[5,5]);
+    c.restore(); }
+  cap(c,W,H, a3>0.5?'merged mining since 2014':a2>0.5?'2014 · chips built for scrypt':a1>0.5?'read back in a scrambled order':'1,024 blocks · 128 KB per attempt');
+},
+
+mina(c,W,H,s,t,acc,A){
+  const B=box(W,H), a2=A(2), a3=A(3), F=fs(W), cx=W/2, cy=B.y+B.h*0.44, R=Math.min(B.w,B.h*0.8)*0.4, phase=s*2.4+(RM?0:t*0.22), fr=phase%1, q=0.8, th=0.21;
+  c.save(); c.beginPath(); c.rect(B.x,B.y-6,B.w,B.h*0.84); c.clip();
+  for(let k=-1;k<20;k++){ const e=k+fr, sc=Math.pow(q,e), al=clamp(e+1)*clamp(1.15-e/18); c.save(); c.translate(cx,cy); c.rotate(th*e); c.strokeStyle=hexA(acc,0.12+0.85*al*sc); c.lineWidth=Math.max(1.3,3*sc); const d=R*sc; c.strokeRect(-d,-d,2*d,2*d); c.restore(); }
+  c.restore();
+  dot(c,cx,cy,Math.max(26,R*0.2),'#04050b'); ring(c,cx,cy,Math.max(26,R*0.2),acc,2.4); txt(c,'22 KB',cx,cy,INK,F,'center');
+  const nBlk=Math.floor((1+phase)*lerp(1,61000,sm(a2))); txt(c,'block '+nBlk.toLocaleString('en-US'),B.x+B.w,B.y+8,INK,F,'right');
+  if(a3>0.01){ c.save(); c.globalAlpha=a3; const pw=R*1.25, ph=R*2.3; rrect(c,cx-pw/2,cy-ph/2,pw,ph,20); c.strokeStyle=HL; c.lineWidth=3; c.stroke(); seg(c,cx-14,cy-ph/2+12,cx+14,cy-ph/2+12,INK,3); c.restore(); }
+  if(a2>0.01){ c.save(); c.globalAlpha=a2; const y=B.y+B.h*0.87, w=B.w; txt(c,'Bitcoin history · hundreds of GB',B.x,y-12,MUTED,F*0.85,'left',500); c.fillStyle=MUTED; c.fillRect(B.x,y,w*sm(a2),9);
+    txt(c,'Mina · 22 KB',B.x,y+26,acc,F*0.85,'left'); c.fillStyle=acc; c.fillRect(B.x,y+36,3,9); c.restore(); }
+  else cap(c,W,H,'each square holds the one before it');
+},
+
+chia(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), F=fs(W), cols=W>H?8:6, rows=W>H?5:6, gw=B.w/cols, gh=(B.h-(a3>0?26:0))/rows, Rp=rng(41), pts=[];
+  const filled=lerp(0.2,1,sm(a1))*cols*rows, round=Math.floor((RM?1:t)/1.7), u=RM?0.8:(t/1.7)%1, Rt=rng(round*13+1), tx=B.x+Rt()*B.w, ty=B.y+Rt()*rows*gh;
+  for(let i=0;i<cols*rows;i++){ const x=B.x+(i%cols)*gw+3, y=B.y+(i/cols|0)*gh+3, w=gw-6, h=gh-6, on=clamp(filled-i), isNew=a3>0 && (i*7%(cols*rows))/(cols*rows) < a3, col=isNew?HL:acc;
+    c.globalAlpha=0.35+0.65*on; rrect(c,x,y,w,h,5); c.fillStyle=PANEL; c.fill(); c.strokeStyle=hexA(col,0.3+0.5*on); c.lineWidth=1.5; c.stroke();
+    for(let j=0;j<16;j++){ const px=x+4+Rp()*(w-8), py=y+4+Rp()*(h-8); if(j/16<on){ dot(c,px,py,1.7,hexA(col,0.8)); pts.push([px,py,i]); } } }
+  c.globalAlpha=1;
+  if(a2>0.01 && pts.length){ c.save(); c.globalAlpha=a2; let best=pts[0], bd=1e9; for(const p of pts){ const d=(p[0]-tx)**2+(p[1]-ty)**2; if(d<bd){ bd=d; best=p; } }
+    const e=sm(clamp(u/0.35)); ring(c,tx,ty,6+16*(1-e),INK,2); seg(c,tx-9,ty,tx+9,ty,INK,2); seg(c,tx,ty-9,tx,ty+9,INK,2);
+    if(u>0.3){ const f=sm(clamp((u-0.3)/0.25)); seg(c,tx,ty,lerp(tx,best[0],f),lerp(ty,best[1],f),INK,1.6); if(f>=1){ dot(c,best[0],best[1],5,INK); const i=best[2]; c.strokeStyle=HL; c.lineWidth=2.6; rrect(c,B.x+(i%cols)*gw+3,B.y+(i/cols|0)*gh+3,gw-6,gh-6,5); c.stroke(); } }
+    c.restore(); }
+  if(a3>0.01){ c.save(); c.globalAlpha=a3; const y=B.y+B.h-10; c.fillStyle=LINE; c.fillRect(B.x,y,B.w,8); c.fillStyle=HL; c.fillRect(B.x,y,B.w*a3,8); c.restore(); cap(c,W,H,'day '+Math.round(a3*256)+' of 256 · new plots replace old'); }
+  else cap(c,W,H, a2>0.5?'challenge → closest stored answer wins':'each box is a plot · each dot a stored answer');
+},
+
+algorand(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), a3=A(3), F=fs(W), Rp=rng(77), n=150, hb=a3>0?B.h*0.8:B.h, tt=RM?1.7:t, round=Math.floor(tt/2.6), u=(tt/2.6)%1, Rw=rng(round*31+5);
+  if(a3>0.01){ c.save(); c.globalAlpha=a3*0.5; const st=22; for(let i=-2;i<B.w/st+2;i++) for(let j=0;j<B.h*0.8/st;j++) dot(c,B.x+i*st+j*st*0.42,B.y+j*st*0.88,1.3,hexA(acc,0.55)); c.restore(); }
+  let won=0;
+  for(let i=0;i<n;i++){ const x=B.x+8+Rp()*(B.w-16), y=B.y+8+Rp()*(hb-16), stake=Math.pow(Rp(),3), r=2.2+stake*8, roll=Rw(), win=roll<0.025+stake*0.13;
+    const flick = a1>0 ? 0.3+0.5*rng(i*17+Math.floor(tt*9))()*a1 : 0.5; let al=flick;
+    if(a2>0.01 && u>0.4){ const e=clamp((u-0.4)/0.12); if(win){ al=lerp(flick,1,e); won++; c.globalAlpha=a2*e*(1-clamp((u-0.85)/0.15)); ring(c,x,y,r+5+10*clamp((u-0.4)/0.5),INK,1.8); c.globalAlpha=1; } else al=lerp(flick,0.22,e*a2); }
+    dot(c,x,y,r,hexA(acc,al)); if(a2>0.01&&u>0.4&&win) dot(c,x,y,Math.max(1.6,r*0.45),INK); }
+  if(a2>0.01){ c.globalAlpha=a2; txt(c,'round '+(round%900+1),B.x+B.w,B.y+8,INK,F,'right'); if(u>0.4) txt(c,'committee: '+won,B.x+B.w,B.y+26,MUTED,F*0.9,'right',500); c.globalAlpha=1; }
+  if(a3>0.01){ c.save(); c.globalAlpha=a3; const y=B.y+B.h*0.93, k=8; seg(c,B.x,y,B.x+B.w,y,MUTED,1.6); for(let i=0;i<k;i++){ const x=B.x+B.w*(i+0.5)/k, on=clamp(a3*k*1.1-i); if(on<=0) continue; c.save(); c.translate(x,y); c.rotate(Math.PI/4); c.fillStyle=acc; c.globalAlpha=a3*on; c.fillRect(-6,-6,12,12); c.restore(); }
+    c.restore(); cap(c,W,H,'a Falcon stamp every 256 rounds'); }
+  else cap(c,W,H, a2>0.5?'winners appear only when they vote':'dot size = stake · every account rolls in private');
+},
+
+quantum(c,W,H,s,t,acc,A){
+  const B=box(W,H), a1=A(1), a2=A(2), F=fs(W), top={x:B.x+6,y:B.y+18,w:B.w-12,h:B.h*lerp(0.86,0.42,sm(a2))-18}, M=256;
+  const shown=Math.round(lerp(40,M,sm(a1))), fold=sm(clamp(a2/0.6));
+  c.strokeStyle=LINE; c.lineWidth=1; c.strokeRect(top.x,top.y,top.w,top.h);
+  for(let i=0;i<shown;i++){ const xa=top.x+(i+0.5)/M*top.w, xb=top.x+((i%32)+0.5)/32*top.w, x=lerp(xa,xb,fold), y=top.y+top.h-(SHOR.f[i]/97)*top.h*0.94-3;
+    dot(c,x,y,lerp(2.1,3.2,fold),hexA(acc,lerp(0.9,0.5,fold))); }
+  txt(c, fold>0.5?'the same 32 values, stacked 8 deep':'19ˣ mod 97, for x = 0 … 255',top.x,top.y-10,INK,F*0.92,'left');
+  if(a2>0.01){ c.save(); c.globalAlpha=sm(clamp((a2-0.3)/0.7)); const sp={x:top.x,y:top.y+top.h+34,w:top.w,h:B.y+B.h-(top.y+top.h+34)-4}, nb=SHOR.mag.length;
+    seg(c,sp.x,sp.y+sp.h,sp.x+sp.w,sp.y+sp.h,MUTED,1.4); const grow=sm(clamp((a2-0.45)/0.55));
+    for(let k=1;k<nb;k++){ const m=SHOR.mag[k]; if(m<0.004) continue; const x=sp.x+k/(nb-1)*sp.w, h=m*sp.h*0.94*grow, peak=k%8===0; seg(c,x,sp.y+sp.h,x,sp.y+sp.h-h,peak?INK:hexA(acc,0.6),peak?3.4:1.4); if(peak) dot(c,x,sp.y+sp.h-h,3.6,acc); }
+    txt(c,'its spectrum: sharp peaks, evenly spaced',sp.x,sp.y-12,INK,F*0.92,'left'); c.restore(); cap(c,W,H,'even spacing gives away the period: 32'); }
+  else cap(c,W,H,'a toy version of the scramble inside every key');
+}
+};
+
+// ---------- cyberpunk chrome ----------
+function hudBack(c,W,H,acc){ c.save(); const y0=48, y1=H-38, g=28; c.strokeStyle=hexA(acc,0.075); c.lineWidth=1; c.beginPath();
+  for(let x=(W%g)/2;x<W;x+=g){ c.moveTo(x,y0); c.lineTo(x,y1); } for(let y=y0;y<=y1;y+=g){ c.moveTo(0,y); c.lineTo(W,y); } c.stroke();
+  const L=18, m=8; c.strokeStyle=hexA(acc,0.95); c.lineWidth=2.2; c.beginPath(); [[m,y0,1,1],[W-m,y0,-1,1],[m,y1,1,-1],[W-m,y1,-1,-1]].forEach(([x,y,sx,sy])=>{ c.moveTo(x+L*sx,y); c.lineTo(x,y); c.lineTo(x,y+L*sy); }); c.stroke();
+  c.fillStyle=hexA(acc,0.9); for(let i=0;i<5;i++) c.fillRect(m+26+i*7,y1-2,4,3); c.restore(); }
+function glitchFx(c,cv,amt,seed){ const R=rng(seed), w=cv.width, h=cv.height; c.save(); c.setTransform(1,0,0,1,0,0);
+  for(let i=0;i<7;i++){ const y=Math.floor(R()*h), sh=Math.max(2,Math.floor((0.01+R()*0.06)*h)), dx=Math.round((R()-0.5)*0.16*w*amt); c.drawImage(cv,0,y,w,sh,dx,y,w,sh); }
+  c.globalCompositeOperation='lighter'; c.globalAlpha=0.4*amt; c.drawImage(cv,Math.round(0.014*w*amt),0); c.restore(); }
+let CITY=null;
+function cityBuild(W,H){ const R=rng(42), layers=[]; [[0.38,'#18205a',0],[0.29,'#0e1338',1],[0.2,'#07091a',2]].forEach(([hh,col,li])=>{ const bs=[]; let x=-12;
+    while(x<W+12){ const w=(20+R()*44)*(0.75+li*0.3), h=H*hh*(0.4+R()*0.95), wins=[], cw=4+li*1.5, chh=6+li*2;
+      for(let wx=5;wx<w-cw-3;wx+=cw+4) for(let wy=8;wy<h-10;wy+=chh+5) if(R()<0.3) wins.push([wx,wy,R()<0.5?'#00f0ff':R()<0.78?'#ff2bd6':'#ffb000',R()*6.28]);
+      bs.push({x,w,h,wins,cw,chh,ant:R()<0.28,sign:R()<0.22?(R()<0.5?'#ff2bd6':'#00f0ff'):null}); x+=w+1+R()*5; } layers.push({col,bs,li}); }); return {W,H,layers}; }
+function drawCity(c,W,H,t){ if(!CITY||CITY.W!==W||CITY.H!==H) CITY=cityBuild(W,H);
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#04050b'); g.addColorStop(0.5,'#120a2a'); g.addColorStop(0.8,'#3b0e48'); g.addColorStop(1,'#12051c'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  const hz=c.createRadialGradient(W/2,H*0.86,0,W/2,H*0.86,Math.max(W,H)*0.62); hz.addColorStop(0,'rgba(255,43,214,.34)'); hz.addColorStop(0.5,'rgba(0,240,255,.08)'); hz.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=hz; c.fillRect(0,0,W,H);
+  c.save(); c.shadowColor='#ffb000'; c.shadowBlur=16; const u=RM?3:((t*0.42)%4.4); drawReal(c,{x:W*0.06,y:H*0.07,w:W*0.88,h:H*0.58},Math.min(3,u),'#ffb000',u>4?1-(u-4)/0.4:1); c.restore();
+  const base=H*0.86;
+  for(const L of CITY.layers){ for(const b of L.bs){ const y=base-b.h+L.li*H*0.05; c.fillStyle=L.col; c.fillRect(b.x,y,b.w,H-y);
+      for(const w of b.wins){ const fl=RM?1:(Math.sin(t*0.7+w[3])>-0.93?1:0.15); c.globalAlpha=(0.55+0.2*L.li)*fl; c.fillStyle=w[2]; c.fillRect(b.x+w[0],y+w[1],b.cw,b.chh); } c.globalAlpha=1;
+      if(b.ant){ seg(c,b.x+b.w/2,y,b.x+b.w/2,y-14-L.li*6,'#2a3558',1.5); if(RM||Math.sin(t*3+b.x)>0) dot(c,b.x+b.w/2,y-14-L.li*6,2,'#ff3b5c'); }
+      if(b.sign&&b.h>60){ c.save(); c.shadowColor=b.sign; c.shadowBlur=12; c.fillStyle=b.sign; c.globalAlpha=RM?0.9:(Math.sin(t*9+b.x)>-0.96?0.9:0.2); c.fillRect(b.x+b.w-6,y+10,3.5,Math.min(48,b.h*0.5)); c.restore(); } } }
+  c.strokeStyle='rgba(170,225,255,.26)'; c.lineWidth=1.2; c.beginPath(); const R=rng(9); for(let i=0;i<80;i++){ const x=R()*W*1.25, sp=420+R()*520, y=((R()*H+(RM?0:t)*sp)%(H+40))-20; c.moveTo(x-y*0.2,y); c.lineTo(x-y*0.2-4,y+19); } c.stroke(); }
+// data rain behind the page
+const rainCv=document.getElementById('rain'), rc=rainCv.getContext('2d'), TICK='BTC ETH XMR ZEC SOL LTC DOGE MINA XCH ALGO '; let rcols=[], rw=0, rh=0, lastRain=0;
+function rainFit(){ rw=window.innerWidth; rh=window.innerHeight; rainCv.width=rw; rainCv.height=rh; rcols=[]; const R=rng(3), n=Math.ceil(rw/20);
+  for(let i=0;i<n;i++) rcols.push({y:R()*rh,k:Math.floor(R()*40),p:0.45+R()*0.55,col:R()<0.5?'#00f0ff':R()<0.82?'#ff2bd6':'#f9f002',hexc:R()<0.6}); rc.fillStyle='#04050b'; rc.fillRect(0,0,rw,rh); if(RM) for(let i=0;i<40;i++) rainStep(); }
+function rainStep(){ rc.fillStyle='rgba(4,5,11,0.15)'; rc.fillRect(0,0,rw,rh); rc.font='700 13px "JetBrains Mono",ui-monospace,monospace'; rc.textAlign='center';
+  for(let i=0;i<rcols.length;i++){ const o=rcols[i]; if(Math.random()>o.p) continue; o.y+=16; o.k++; if(o.y>rh+20) o.y=-Math.random()*240; rc.fillStyle=o.col; rc.fillText(o.hexc?'0123456789ABCDEF'[Math.random()*16|0]:TICK[o.k%TICK.length],i*20+10,o.y); } }
+rainFit(); window.addEventListener('resize',()=>{ if(window.innerWidth!==rw||Math.abs(window.innerHeight-rh)>140) rainFit(); });
+
+// ---------- runtime ----------
+const scenes=[...document.querySelectorAll('.ch')].map(ch=>({ch,fig:ch.querySelector('.fig'),cv:ch.querySelector('canvas'),hud:ch.querySelector('.hud'),steps:[...ch.querySelectorAll('.step')],draw:SCENES[ch.dataset.scene],acc:ch.style.getPropertyValue('--acc').trim(),alt:ch.style.getPropertyValue('--alt').trim(),sv:null,seq:-1,gl:0,ng:0}));
+// a gate is one of the site's bumpers: its bar fills from --p, and it reads granted once the bar is full
+document.addEventListener('iw:bumper',e=>{ const g=e.target; if(g.classList && g.classList.contains('gate')) g.classList.toggle('ok',e.detail.p>=0.66); });
+const railBits=[...document.querySelectorAll('.rail a i')], heroCv=document.getElementById('cv-hero');
+function fit(cv){ const r=cv.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1), w=Math.round(r.width*d), h=Math.round(r.height*d); if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,r.width,r.height); return [c,r.width,r.height,r]; }
+// where each card's anchor sits. It matches where the site's pager parks a card (src/scroll-kit/pager.js),
+// so each drawing finishes its move as its card arrives.
+const GAP=34;
+function geom(sc){ const vh=window.innerHeight, wide=window.innerWidth>=900; return {wide, ref:wide?vh*0.5:sc.fig.offsetHeight+GAP, cap:vh*0.8}; }
+// stacked layout: a card's anchor is its top edge, parked just under the drawing. Side by side: its middle, at mid-screen.
+const anchor=(r,g)=>g.wide?r.top+Math.min(r.height,g.cap)/2:r.top;
+function stepPos(sc){ const vh=window.innerHeight, g=geom(sc), fr=sc.fig.getBoundingClientRect(), ref=g.wide?g.ref:Math.min(vh*0.8,Math.max(fr.bottom,0)+GAP);
+  const cs=sc.steps.map(e=>anchor(e.getBoundingClientRect(),g)), n=cs.length; if(ref<=cs[0]) return 0; if(ref>=cs[n-1]) return n-1;
+  for(let i=0;i<n-1;i++) if(ref<cs[i+1]) return i+(ref-cs[i])/(cs[i+1]-cs[i]); return n-1; }
+// in-page links (the rail, the chapter list) glide on one eased tween; any touch or wheel cancels it
+let tw=null;
+function glide(to){ to=clamp(to,0,document.documentElement.scrollHeight-window.innerHeight); if(RM){ window.scrollTo(0,to); return; }
+  const from=window.scrollY, t0=performance.now(), dur=clamp(Math.abs(to-from)*0.85,460,1200), me=tw={to};
+  (function step(n){ if(tw!==me) return; const p=clamp((n-t0)/dur), e=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; window.scrollTo(0,from+(to-from)*e); if(p<1) requestAnimationFrame(step); else tw=null; })(t0); }
+['wheel','touchstart','pointerdown'].forEach(ev=>window.addEventListener(ev,()=>{ tw=null; },{passive:true}));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{ const el=document.getElementById(a.getAttribute('href').slice(1)); if(!el) return; e.preventDefault(); glide(window.scrollY+el.getBoundingClientRect().top); }));
+function frame(now){
+  const t=RM?0:now/1000, vh=window.innerHeight;
+  if(!RM && now-lastRain>66){ lastRain=now; rainStep(); }
+  const hr=heroCv.getBoundingClientRect();
+  if(hr.bottom>0 && hr.top<vh){ const [c,W,H]=fit(heroCv); HL='#00f0ff'; drawCity(c,W,H,t); if(!RM && (now%5200)<170) glitchFx(c,heroCv,0.8,Math.floor(now/50)); }
+  scenes.forEach((sc,i)=>{ const cr=sc.ch.getBoundingClientRect(); railBits[i].style.transform='scaleX('+clamp((vh*0.5-cr.top)/cr.height)+')';
+    const r=sc.cv.getBoundingClientRect(); if(r.bottom<=0||r.top>=vh||r.width<2) return;
+    const s=stepPos(sc); sc.sv=(sc.sv==null||RM)?s:sc.sv+(s-sc.sv)*0.17; if(Math.abs(s-sc.sv)<0.002) sc.sv=s;
+    const sv=sc.sv, A=k=>k<=0?1:sm(clamp(sv-(k-1))), seq=Math.round(sv);
+    if(seq!==sc.seq){ if(sc.seq>=0) sc.gl=now+300; sc.seq=seq; sc.hud.textContent='SEQ '+String(seq+1).padStart(2,'0')+'/'+String(sc.steps.length).padStart(2,'0'); }
+    if(!sc.ng) sc.ng=now+2500+Math.random()*5000; if(now>sc.ng){ sc.gl=Math.max(sc.gl,now+130); sc.ng=now+3500+Math.random()*6000; }
+    const [c,W,H]=fit(sc.cv); HL=sc.alt; hudBack(c,W,H,sc.acc); sc.draw(c,W,H,sv,t,sc.acc,A);
+    if(!RM && sc.gl>now) glitchFx(c,sc.cv,clamp((sc.gl-now)/300,0.3,1),Math.floor(now/45)); });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setTimeout(rollKey,60);
+})();
+</script>
+</body>
+</html>
