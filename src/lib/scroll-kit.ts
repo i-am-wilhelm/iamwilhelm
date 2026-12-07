@@ -1,23 +1,26 @@
 /**
  * The scroll kit: what every scroll page carries besides its own design.
  *
- *   - the pager: up and down buttons in a bottom corner on a touch screen,
- *     the Up and Down keys and a short prompt where there is a keyboard;
+ *   - the pager, on every page of the site: up and down buttons in a
+ *     bottom corner on a touch screen; with a keyboard, the Up and Down
+ *     keys (and Page Up, Page Down, Space, Home, End) on a spring glide,
+ *     a short prompt, and Left, Right and Enter for a piece's own
+ *     animations where it marks a key stage;
  *   - bumpers: stretches of scroll with no text that slow the reader into a
  *     jarring part (inert on a page that has none).
  *
- * The kit itself is four plain files in src/scroll-kit/ (pager.js,
- * pager.css, bumpers.js, bumpers.css), read here as text so the three
- * mounts ship the same bytes: Poem.astro and the Descent page through
- * ScrollKit.astro, and the whole-document mounts (src/lib/seen.ts,
- * src/lib/futurist.ts) through `mountScrollKit`. `npm run kit` prints the
+ * The kit itself is five plain files in src/scroll-kit/ (pager.js,
+ * pager.css, pager.html, bumpers.js, bumpers.css), read here as text so
+ * every mount ships the same bytes: Poem.astro, Museum.astro and the
+ * pages that stand alone through ScrollKit.astro, and the whole-document
+ * mounts (src/lib/seen.ts, src/lib/futurist.ts) through `mountScrollKit`. `npm run kit` prints the
  * same kit for a prototype to paste. Settings by piece are in
  * src/config/scroll-kit.ts; the rules for a new scrolly are in
  * docs/scrolly-standards.md.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { PAGER, type PagerOptions } from '../config/scroll-kit.ts';
+import { KEYS, PAGER, type KeyStage, type PagerOptions } from '../config/scroll-kit.ts';
 
 const read = (name: string): string => readFileSync(resolve(process.cwd(), 'src/scroll-kit', name), 'utf8').replace(/\r\n/g, '\n').trim();
 
@@ -26,27 +29,30 @@ export const PAGER_JS = read('pager.js');
 export const BUMPERS_CSS = read('bumpers.css');
 export const BUMPERS_JS = read('bumpers.js');
 
-const ARROW_UP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
-const ARROW_DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg>';
+const PAGER_HTML = read('pager.html');
 
-/** What the prompt says where there is a keyboard. */
-export const PAGER_HINT = 'Up and Down keys step through the piece';
+const attr = (v: string): string => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** What the prompt says where there is a keyboard: on a piece, and on any other page of the site. */
+export const pagerHint = (page = false): string => `Up and Down keys step through the ${page ? 'page' : 'piece'} · hold to glide`;
+
+export interface PagerMarkup extends PagerOptions {
+  /** True on a page that is not a piece (the foyer, the gallery, a services page): the prompt says "the page". */
+  page?: boolean;
+  /** Key stages for a page mounted from a source file (src/config/scroll-kit.ts, KEYS). */
+  stages?: KeyStage[];
+}
 
 /**
- * The pager's markup. It ships hidden; the script shows it on a page long
- * enough to need it. Kept out of the share card, the previews
- * (data-og-hide) and the plain-text twin (data-twin-skip).
+ * The pager's markup (src/scroll-kit/pager.html, filled in). It ships
+ * hidden; the script shows it on a page long enough to need it. Kept out
+ * of the share card, the previews (data-og-hide) and the plain-text twin
+ * (data-twin-skip).
  */
-export function pagerHtml({ side = 'right' }: PagerOptions = {}): string {
-  return [
-    `<nav class="iw-pager${side === 'left' ? ' iw-pager--left' : ''}" data-iw-pager aria-label="Step through the piece" data-og-hide data-twin-skip hidden>`,
-    `<span class="iw-pager__hint" aria-hidden="true">${PAGER_HINT}</span>`,
-    `<span class="iw-pager__keys">`,
-    `<button type="button" class="iw-pager__btn" aria-label="Previous part" aria-keyshortcuts="ArrowUp">${ARROW_UP}</button>`,
-    `<button type="button" class="iw-pager__btn" aria-label="Next part" aria-keyshortcuts="ArrowDown">${ARROW_DOWN}</button>`,
-    `</span>`,
-    `</nav>`,
-  ].join('');
+export function pagerHtml({ side = 'right', page = false, stages }: PagerMarkup = {}): string {
+  return PAGER_HTML.replace('{{side}}', side === 'left' ? ' iw-pager--left' : '')
+    .replace(/\{\{noun\}\}/g, page ? 'page' : 'piece')
+    .replace('{{stages}}', stages?.length ? ` data-iw-stages="${attr(JSON.stringify(stages))}"` : '');
 }
 
 /** The block `npm run kit` prints for a prototype, between its two markers. */
@@ -62,12 +68,15 @@ export interface ScrollKit {
   js: string;
 }
 
-/** The kit for one piece: bumpers always (inert without markup), the pager unless the piece opts out. */
-export function scrollKit(slug: string | undefined): ScrollKit {
-  const opts = slug ? PAGER[slug] : undefined;
+/**
+ * The kit for one page: bumpers always (inert without markup), the pager
+ * unless the piece opts out. `page` is true for a page that is not a piece.
+ */
+export function scrollKit(slug: string | undefined, page = false): ScrollKit {
+  const opts = slug && !page ? PAGER[slug] : undefined;
   const pager = opts !== false;
   return {
-    html: pager ? pagerHtml(opts || {}) : '',
+    html: pager ? pagerHtml({ ...(opts || {}), page, stages: slug && !page ? KEYS[slug] : undefined }) : '',
     css: `/* site: the scroll kit (src/scroll-kit/) */\n${BUMPERS_CSS}${pager ? `\n${PAGER_CSS}` : ''}`,
     js: inline(`${BUMPERS_JS}${pager ? `\n${PAGER_JS}` : ''}`),
   };

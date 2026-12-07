@@ -5,11 +5,11 @@ design. Read this before designing a scrolly, before building its
 prototype, and before hanging one. `/lab/scroll-kit/` is this page as a
 working example.
 
-The kit lives in `src/scroll-kit/` as four plain files (`pager.js`,
-`pager.css`, `bumpers.js`, `bumpers.css`). Every mount ships the same bytes:
-`Poem.astro` and the Descent page through `ScrollKit.astro`, the
-whole-document mounts (`src/lib/seen.ts`, `src/lib/futurist.ts`) through
-`mountScrollKit`. A new page gets the kit by being mounted; nothing is
+The kit lives in `src/scroll-kit/` as five plain files (`pager.js`,
+`pager.css`, `pager.html`, `bumpers.js`, `bumpers.css`). Every mount ships
+the same bytes: `Poem.astro`, `Museum.astro` and the pages that stand alone
+through `ScrollKit.astro`, the whole-document mounts (`src/lib/seen.ts`,
+`src/lib/futurist.ts`) through `mountScrollKit`. A new page gets the kit by being mounted; nothing is
 copied into the page.
 
 ## 1. Bumpers
@@ -80,16 +80,34 @@ Existing pages are fitted with bumpers one at a time, when each is next
 worked on. Ladies, Ladies carries its own (`.bumper`, written before the
 kit); the pager already lands on its rest points.
 
-## 2. The pager
+## 2. The pager and the keys
 
-Every scroll page carries it without any work in the page:
+Every page of the site carries it without any work in the page: the
+pieces, the foyer, the gallery, the writings, the service pages.
 
 - **On a phone**: an up and a down button in the bottom-right corner. A
-  press moves to the next part.
-- **With a keyboard**: the Up and Down keys do the same. Two small keycaps
-  sit in the corner, and a line beside them says what the keys do. The line
-  shows once per page until the reader has used the keys, then never again
-  in that browser. The keycaps stay, faint.
+  press moves to the next part. Held, the page cruises and settles on a
+  stop when the thumb lifts.
+- **With a keyboard**:
+
+  | Key | Does |
+  | --- | --- |
+  | Up, Down | one part; held, the page cruises and settles on a stop |
+  | Page Up, Page Down, Space, Shift+Space | one part |
+  | Home, End | the top, the foot |
+  | Left, Right, Enter | the piece's own animation, on a key stage (below) |
+
+  Small keycaps sit in the corner over a short rail that fills as the page
+  is read, and one line beside them says what the keys do ("Up and Down
+  keys step through the piece · hold to glide"). The line shows once per
+  page until the reader has used the keys, then never again in that
+  browser. The keycaps stay, faint, and take the light or dark dress of
+  the ground under them.
+- **The glide**: every move is drawn frame by frame from a critically
+  damped spring. A press never jolts, a second press bends the glide
+  already under way, and everything tied to the scroll plays through at an
+  even pace. The wheel, a finger or the scrollbar takes the page back at
+  once. Under reduced motion a press jumps.
 
 What a new page must do for it:
 
@@ -99,17 +117,65 @@ What a new page must do for it:
   Add `data-stop` to a beat that is none of them. A part shorter than the
   screen is centred; inside a taller one a press moves most of a screen, so
   nothing is skipped.
+- **Build scroll animations that read at any speed.** A held key crosses a
+  screen in about a second. Tie the art to scroll position, never to scroll
+  events arriving at a certain rate.
 - **Leave the bottom-right corner free on a phone**, about 60 by 120 pixels.
   The pager stands above anything already pinned there, but a page designed
   around it reads better. A piece whose whole corner is spoken for sets
   `side: 'left'` in `src/config/scroll-kit.ts`.
 - **Give your own arrow-key controls a role.** A slider (`role="slider"`),
-  an input, or any control that calls `preventDefault()` on the arrows
-  keeps them; `data-pager-keys="off"` on a container does the same for
-  everything in it. `data-pager-skip` keeps an element and its contents out
-  of the stops.
+  an input, or any control that calls `preventDefault()` on a key keeps
+  that key for as long as it is held; `data-pager-keys="off"` on a
+  container does the same for everything in it. `data-pager-skip` keeps an
+  element and its contents out of the stops. A page that locks its own
+  scroll for an overlay, or opens a `<dialog>`, has the keys until it lets
+  go.
 - **A machine takes no pager** (Horoskopos, The Pit, The Snowflake
   Machine): list it as `false` in `src/config/scroll-kit.ts`.
+
+### Key stages: a piece's own keys
+
+Left, Right and Enter belong to the piece. A piece gives them to an
+animation by marking the part of the page it lives in as a key stage. While
+that part holds the middle of the screen, its keys are live, their keycaps
+stand beside Up and Down, and its line is said once beside them. This is a
+call made piece by piece: some have none, some have one in every scene.
+Give keys to an animation the reader would otherwise have to reach for with
+the mouse (a slider, a row of switches, a single button the scene turns
+on). Leave them off anything that cannot be undone, and off a part with
+several controls of equal weight.
+
+In an Astro page, on the element itself:
+
+```html
+<figure data-keys="Left and Right turn the wheel · Enter spins it"
+        data-keys-lr="step:#wheel-range"
+        data-keys-enter="click:#wheel-spin">
+```
+
+For a page mounted from a source file, in `KEYS` in
+`src/config/scroll-kit.ts` (the file ships as delivered):
+
+```ts
+'why-klimt-went-to-ravenna': [
+  slide('#s1', '#cube', 'size the cube'),
+  pick('#s4', '#motifs button', 'fill the cloak'),
+],
+```
+
+| Action | Does |
+| --- | --- |
+| `step:<selector>` | steps a range input, or a `role="slider"`, down or up |
+| `cycle:<selector>` | among those switches, presses the one before or after the one that is on |
+| `click:<selector>` | presses that control |
+| `event` | sends `iw:key` from the stage (`detail.key`, `detail.dir`) for the piece's own script |
+
+`data-keys-lr` takes `step:`, `cycle:` or `event`; `data-keys-left`,
+`-right` and `-enter` take `click:` or `event`. The line reads "Left and
+Right …", "Enter …", joined with " · ", sixty characters at most. Stages
+are a keyboard affordance: on a touch screen the piece's own controls are
+already under the thumb.
 
 ## 3. Nothing wider than the phone
 

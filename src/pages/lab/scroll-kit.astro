@@ -4,8 +4,9 @@
  * the pattern a new scrolly starts from. Five short parts with a small
  * bumper between two of them and two big bumpers into the loud beats; the
  * lamp listens for `iw:bumper` and makes its move while the text holds
- * still. The pager is the same one every scroll page carries: two buttons
- * in the corner on a phone, the Up and Down keys with a mouse.
+ * still, and Part one is a key stage (Left, Right and Enter belong to the
+ * lamp while it is on screen). The pager is the same one every page of the
+ * site carries: two buttons in the corner on a phone, the keys with a mouse.
  *
  * Out of the index and the sitemap, like the rest of /lab/.
  * docs/scrolly-standards.md is the written half of this page.
@@ -32,10 +33,11 @@ import ScrollKit from '../../components/scroll/ScrollKit.astro';
         <p>On a phone, the two buttons in the corner walk this page a part at a time. With a keyboard, the Up and Down keys do the same.</p>
       </header>
 
-      <section>
-        <p class="k">Part one</p>
+      <section data-keys="Left and Right move the lamp · Enter puts it out" data-keys-lr="event" data-keys-enter="event" id="lamp-stage">
+        <p class="k">Part one · a key stage</p>
         <h2>A quiet part</h2>
         <p>Two quiet parts sit next to each other with a small bumper between them: about a third of a screen with no text, where the art gets room to move.</p>
+        <p>This part is also a key stage. While it holds the middle of the screen, Left and Right move the lamp and Enter puts it out or lights it; their keycaps stand beside Up and Down for as long as it is here.</p>
       </section>
 
       <Bumper name="drift" />
@@ -72,7 +74,15 @@ import ScrollKit from '../../components/scroll/ScrollKit.astro';
       /* The page's own art: one lamp, driven by the bumpers by name. */
       (function () {
         var lamp = document.querySelector('.lamp');
-        var lit = 1, drift = 0;
+        var lit = 1, drift = 0, slide = 0;
+        /* The key stage: Part one gives Left, Right and Enter to the lamp. */
+        document.getElementById('lamp-stage').addEventListener('iw:key', function (e) {
+          if (e.detail.dir) slide = Math.max(-6, Math.min(0, slide + e.detail.dir));
+          else lit = lit > 0.5 ? 0 : 1;
+          lamp.style.setProperty('--slide', String(slide));
+          lamp.style.setProperty('--lit', lit.toFixed(3));
+          document.body.style.setProperty('--lit', lit.toFixed(3));
+        });
         document.addEventListener('iw:bumper', function (e) {
           var d = e.detail;
           if (d.name === 'drift') drift = d.p;
@@ -98,6 +108,6 @@ import ScrollKit from '../../components/scroll/ScrollKit.astro';
   .kitlab p{margin:0;max-width:56ch}
   .kitlab .k{font:600 .7rem/1.3 ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
   .kitlab code{font:600 .85em ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
-  .kitlab .lamp{position:fixed;top:14vh;right:max(8vw,24px);width:clamp(64px,14vw,120px);aspect-ratio:1;pointer-events:none;transform:translateY(calc(var(--drift,0)*22vh))}
+  .kitlab .lamp{position:fixed;top:14vh;right:max(8vw,24px);width:clamp(64px,14vw,120px);aspect-ratio:1;pointer-events:none;transform:translate(calc(var(--slide,0)*6vw),calc(var(--drift,0)*22vh));transition:transform .35s cubic-bezier(.2,.7,.2,1)}
   .kitlab .lamp i{position:absolute;inset:0;border-radius:50%;border:3px solid #c9a45c;background:color-mix(in srgb,#c9a45c calc(var(--lit,1)*100%),transparent);box-shadow:0 0 calc(var(--lit,1)*60px) calc(var(--lit,1)*18px) rgba(201,164,92,.55)}
 </style>
