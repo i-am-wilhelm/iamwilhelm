@@ -117,24 +117,38 @@ No WebGL, no dithering, no audio on these pages.
   (text shown twice for effect with one readable copy in the DOM; the
   copies paint from `data-text`), and `BureauStamp` (below).
 - The scroll kit (`src/scroll-kit/`, `src/lib/scroll-kit.ts`): what every
-  scroll page carries besides its own design. **The pager**: on a touch
+  page of the site carries besides its own design. **The pager**, on every
+  page (pieces, foyer, gallery, writings, service pages): on a touch
   screen, an up and a down button in the bottom-right corner that walk the
-  page a part at a time; with a keyboard, the Up and Down keys do the same,
-  shown as two faint keycaps with a line that says so once ("Up and Down
-  keys step through the piece") until the reader has used them. It finds
-  its own stops (`data-stop`, a `.step` card, a `section`, a bumper's rest
-  point), stands above anything a page already pins in its corner, and
-  takes the light dress on a light page. **Bumpers**: stretches of scroll
-  with no text that slow the reader into a jarring part while the art makes
-  its move (`<Bumper />`, `<Bumper big name="…" />`, or `data-bumper` in a
-  source file; the page listens for `iw:bumper`). `Poem.astro` and the
-  Descent page mount the kit through `ScrollKit.astro`, the Seen and
-  Futurist mounts through `mountScrollKit`; a piece's settings (no pager on
-  a machine, the pager on the left) are in `src/config/scroll-kit.ts`.
+  page a part at a time (held, the page cruises); with a keyboard, Up and
+  Down do the same, with Page Up, Page Down, Space, Home and End beside
+  them. Every move is a spring glide drawn frame by frame, so a press
+  never jolts, a second press bends the glide under way, a held key
+  cruises and settles on a stop, and scroll-tied art plays through
+  evenly; the wheel or a finger takes the page back at once. Small keycaps
+  sit in the corner over a rail that fills as the page is read, with one
+  line said once ("Up and Down keys step through the piece · hold to
+  glide"). The pager finds its own stops (`data-stop`, a `.step` card, a
+  `section`, a bumper's rest point), stands above anything a page already
+  pins in its corner, follows the light or dark ground under it, and waits
+  behind any dialog or overlay. **Key stages**: a piece gives Left, Right
+  and Enter to an animation of its own (a slider, a row of switches, a
+  button) by marking the part of the page it lives in; while that part is
+  on screen its keycaps join the row and its line is said once. Stages are
+  chosen piece by piece, in markup (`data-keys`) or in `KEYS` in
+  `src/config/scroll-kit.ts`, where the first set lives. **Bumpers**:
+  stretches of scroll with no text that slow the reader into a jarring part
+  while the art makes its move (`<Bumper />`, `<Bumper big name="…" />`, or
+  `data-bumper` in a source file; the page listens for `iw:bumper`).
+  `Poem.astro`, `Museum.astro` and the standalone pages mount the kit
+  through `ScrollKit.astro`, the Seen and Futurist mounts through
+  `mountScrollKit`; a piece's settings (no pager on a machine, the pager on
+  the left, its key stages) are in `src/config/scroll-kit.ts`.
   **`docs/scrolly-standards.md` is the standing rule for every new
-  scrolly** (bumpers designed in, the parts marked for the pager, nothing
-  wider than a phone, no thin type); `/lab/scroll-kit/` is the working
-  example, and `npm run kit` prints the kit for a prototype to paste.
+  scrolly** (bumpers designed in, the parts marked for the pager, key
+  stages where the piece earns them, nothing wider than a phone, no thin
+  type); `/lab/scroll-kit/` is the working example, and `npm run kit`
+  prints the kit for a prototype to paste.
 - The Bureau of Coincidence: a poem whose gallery entry carries
   `subject: feminine` and a `case` gets the Bureau's stamp at its foot,
   above its colophon ("Certified coincidental · Case No. …", linking to the

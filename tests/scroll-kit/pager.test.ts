@@ -4,14 +4,15 @@ import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { PAGER } from '../../src/config/scroll-kit.ts';
-import { BUMPERS_CSS, BUMPERS_JS, PAGER_CSS, PAGER_JS, mountScrollKit, pagerHtml, scrollKit } from '../../src/lib/scroll-kit.ts';
+import { KEYS, PAGER } from '../../src/config/scroll-kit.ts';
+import { BUMPERS_CSS, BUMPERS_JS, PAGER_CSS, PAGER_JS, mountScrollKit, pagerHint, pagerHtml, scrollKit } from '../../src/lib/scroll-kit.ts';
 
 /* The picker is a plain function at the top of pager.js; the rest of the
    file stands down where there is no document. */
 const ctx: Record<string, any> = {};
 vm.runInNewContext(readFileSync(new URL('../../src/scroll-kit/pager.js', import.meta.url), 'utf8'), ctx);
 const pick = ctx.iwPagerPick as (stops: number[], y: number, h: number, max: number, dir: number, gaps?: number[][]) => number;
+const spring = ctx.iwPagerSpring as (x: number, v: number, t: number, w: number, dt: number) => [number, number];
 
 const H = 800;
 
@@ -64,7 +65,12 @@ test('the kit: scripts parse, and the pager is the markup the script looks for',
   assert.match(html, / hidden>/, 'ships hidden; the script shows it');
   assert.match(html, /data-og-hide/);
   assert.match(html, /data-twin-skip/);
-  assert.equal(html.match(/<button /g)?.length, 2);
+  for (const key of ['up', 'down', 'left', 'right', 'enter']) assert.match(html, new RegExp(`data-iw-key="${key}"`), key);
+  assert.equal(html.match(/<button [^>]*data-iw-key="(left|right|enter)"[^>]* hidden>/g)?.length, 3, 'a stage\'s keycaps ship hidden');
+  assert.doesNotMatch(html, /\{\{/, 'every placeholder filled');
+  assert.ok(html.includes(pagerHint()), 'the prompt on a piece');
+  assert.ok(pagerHtml({ page: true }).includes(pagerHint(true)), 'the prompt on any other page');
+  assert.match(pagerHtml({ page: true }), /aria-label="Step through the page"/);
   assert.match(pagerHtml({ side: 'left' }), /iw-pager--left/);
   assert.match(PAGER_CSS, /nav\.iw-pager\{/);
   assert.match(BUMPERS_CSS, /\[data-bumper\]\{/);
@@ -99,4 +105,49 @@ test('a prototype\'s pasted kit is replaced by the current one', () => {
   assert.equal(out.match(/data-iw-pager aria-label/g)?.length, 1);
   assert.equal(out.match(/function iwPagerPick/g)?.length, 1);
   assert.doesNotMatch(out, /<!--scroll-kit-->/);
+});
+
+test('the glide: a spring that arrives without overshooting, and bends when the target moves', () => {
+  let x = 0, v = 0, peak = 0;
+  const xs: number[] = [];
+  for (let i = 0; i < 120; i++) {
+    [x, v] = spring(x, v, 800, 6.5, 1 / 60);
+    xs.push(x);
+    peak = Math.max(peak, v);
+  }
+  assert.ok(xs.every((p, i) => i === 0 || p >= xs[i - 1]), 'never steps backward');
+  assert.ok(Math.max(...xs) <= 800.001, 'never overshoots');
+  assert.ok(xs[59] > 800 * 0.98, 'most of the way in a second');
+  assert.ok(Math.abs(xs[119] - 800) < 1, 'arrived in two');
+  assert.ok(peak < 800 * 6.5 * 0.4, 'no lurch');
+  /* The same step in one go or in many lands in the same place: frame rate does not change the motion. */
+  const once = spring(0, 0, 800, 6.5, 0.1);
+  let a = 0, b = 0;
+  for (let i = 0; i < 10; i++) [a, b] = spring(a, b, 800, 6.5, 0.01);
+  assert.ok(Math.abs(once[0] - a) < 1e-6 && Math.abs(once[1] - b) < 1e-6);
+  /* Retargeted mid-flight, speed carries over. */
+  const mid = spring(0, 0, 800, 6.5, 0.2);
+  const bent = spring(mid[0], mid[1], 1600, 6.5, 1 / 60);
+  assert.ok(bent[1] > 0 && bent[0] > mid[0]);
+});
+
+test('key stages: every listed stage is well formed', () => {
+  const action = /^(event|(click|step|cycle):.+)$/;
+  for (const [slug, stages] of Object.entries(KEYS)) {
+    assert.notEqual(PAGER[slug], false, `${slug}: a piece with no pager has no keys to give`);
+    for (const st of stages) {
+      assert.ok(st.stage && st.label, `${slug}: a stage needs a selector and a line`);
+      assert.ok(st.lr || st.left || st.right || st.enter, `${slug} ${st.stage}: a stage gives at least one key`);
+      assert.ok(!(st.lr && (st.left || st.right)), `${slug} ${st.stage}: lr or left/right, never both`);
+      if (st.lr) assert.match(st.lr, /^(event|(step|cycle):.+)$/, `${slug} ${st.stage}`);
+      for (const k of [st.left, st.right, st.enter]) if (k) assert.match(k, /^(event|click:.+)$/, `${slug} ${st.stage}`);
+      for (const k of [st.lr, st.left, st.right, st.enter]) if (k) assert.match(k, action);
+      assert.ok(st.label.length <= 60, `${slug} ${st.stage}: the line fits beside the keycaps`);
+    }
+    const html = scrollKit(slug).html;
+    assert.match(html, /data-iw-stages="\[/, `${slug}: the stages ride on the pager`);
+    const m = html.match(/data-iw-stages="([^"]*)"/);
+    assert.deepEqual(JSON.parse(m![1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&')), JSON.parse(JSON.stringify(stages)));
+  }
+  assert.doesNotMatch(scrollKit('true-amazons', true).html, /data-iw-stages/, 'a page that is not the piece takes none of its stages');
 });
