@@ -13,6 +13,7 @@ import { drawSill } from './sill';
 import type { SillP, SillState } from './sill';
 import { crossing, gape, saturn, twoFronts } from './plates';
 import { elements, gatesArt, heroHead, timeStrip, wheel } from './figs';
+import { keepersScene, playScene } from './scenes';
 
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number, p: number, t: number, dt: number) => void;
 const redraws: (() => void)[] = [];
@@ -109,6 +110,19 @@ function mount() {
   live($<HTMLCanvasElement>('plate-crossing'), crossing, { from: 0.9, to: 0.3, speed: 0.5 });
   live($<HTMLCanvasElement>('plate-fronts'), twoFronts, { from: 0.85, to: 0.35, speed: 0.5 });
   live($<HTMLCanvasElement>('plate-saturn'), saturn);
+
+  /* Fig. III: each station's light is eased toward the class the page's script sets on it */
+  const lit = { hinge: 0, before: 0, cross: 0 };
+  live($<HTMLCanvasElement>('keepers-art'), (c, w, h, _p, t, dt) => {
+    (['hinge', 'before', 'cross'] as const).forEach((z) => {
+      const goal = $('z-' + z)?.classList.contains('on') ? 1 : 0;
+      lit[z] = reduce ? goal : lit[z] + (goal - lit[z]) * Math.min(1, dt * 3);
+    });
+    keepersScene(c, w, h, lit, t);
+  });
+  /* Fig. V: the scene follows the two walkers the page's script moves */
+  const xOf = (id: string, fallback: number) => { const m = /translate\(([-\d.]+)/.exec($(id)?.getAttribute('transform') || ''); return m ? +m[1] : fallback; };
+  live($<HTMLCanvasElement>('play-art'), (c, w, h, _p, t) => playScene(c, w, h, xOf('leader', 74), xOf('nymph', 38), t));
 
   live($<HTMLCanvasElement>('tstrip'), (c, w, h, _p, t) => timeStrip(c, w, h, pressed('data-o') || 'homer', t));
 
