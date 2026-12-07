@@ -13,9 +13,12 @@ import { scrollKit } from '../../lib/scroll-kit';
 interface Props {
   /** The piece's slug under /gallery/. Default: read from the address. */
   slug?: string;
+  /** True on a page that is not a piece: the prompt says "the page", and no piece's settings apply. */
+  page?: boolean;
 }
+const { page = false } = Astro.props;
 const slug = Astro.props.slug ?? Astro.url.pathname.replace(/\/$/, '').split('/').pop();
-const kit = scrollKit(slug);
+const kit = scrollKit(slug, page);
 ---
 
 <style is:inline set:html={kit.css}></style>

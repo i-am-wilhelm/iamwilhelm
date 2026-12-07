@@ -24,6 +24,7 @@
  */
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { ogImage } from '../config/og';
+import ScrollKit from '../components/scroll/ScrollKit.astro';
 
 const title = 'Wilhelm for Earl';
 /* The link preview, in the campaign's own voice. */
@@ -517,6 +518,7 @@ const fullTitle = `${title} · ${SITE_NAME}`;
   count.style.cursor = 'pointer';
 })();
 </script>
+    <ScrollKit page />
   </body>
 </html>
 

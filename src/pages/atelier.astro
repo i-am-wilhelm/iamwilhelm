@@ -5,6 +5,7 @@
  * the sitemap, and linked from nowhere. The museum homepage replaced it at /.
  */
 import Base from '../layouts/Base.astro';
+import ScrollKit from '../components/scroll/ScrollKit.astro';
 import Hero from '../components/sections/Hero.astro';
 import Cluster from '../components/sections/Cluster.astro';
 import Philosophy from '../components/sections/Philosophy.astro';
@@ -35,6 +36,9 @@ const bySection = Object.fromEntries(sections.map((s) => [s.id, s]));
       <a href="/writings/">Writings</a>
     </nav>
   </footer>
+  {/* The hall runs a little past the right edge of a phone; the root clips it, so nothing pinned drifts off the screen. */}
+  <style is:inline>html,body{overflow-x:clip!important}</style>
+  <ScrollKit page />
 </Base>
 
 <style>

@@ -11,6 +11,7 @@ import Nav from '../components/museum/Nav.astro';
 import Breadcrumbs from '../components/museum/Breadcrumbs.astro';
 import { breadcrumbSchema, type Crumb } from '../lib/crumbs';
 import SiteFooter from '../components/museum/SiteFooter.astro';
+import ScrollKit from '../components/scroll/ScrollKit.astro';
 import {
   ALM_URL,
   BACKGOLD_URL,
@@ -162,6 +163,8 @@ const jsonLd = {
       <slot />
     </main>
     <SiteFooter />
+    {/* The keys and buttons that walk any page of the site (src/scroll-kit/). */}
+    <ScrollKit page />
     <script>
       import { initMuseum } from '../scripts/museum';
       initMuseum();
