@@ -31,6 +31,11 @@ import Hearth from '../../components/scroll/amazons/Hearth.astro';
 import Medusa from '../../components/scroll/amazons/Medusa.astro';
 import Patient from '../../components/scroll/amazons/Patient.astro';
 import Portrait from '../../components/scroll/amazons/Portrait.astro';
+import HeroGround from '../../components/scroll/amazons/HeroGround.astro';
+import LawGround from '../../components/scroll/amazons/LawGround.astro';
+import SalvePlate from '../../components/scroll/amazons/SalvePlate.astro';
+import ThesisEmblems from '../../components/scroll/amazons/ThesisEmblems.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 
 /* Phones: each step carries a plate of the blade above its heading, in that
    step's state and at that step's stain (the level the pinned blade reaches there). */
@@ -54,6 +59,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
 
 <main class="ta">
 <header class="hero">
+  <HeroGround />
   <div class="eyebrow"><SeriesMark id="true-amazons" /> &middot; <Byline /> &middot; A scrolly in nine steps &middot; after Ammon Hillman &middot; companion to <a href="/gallery/pharmakon/">Pharmakon</a></div>
   <h1>True <em>Amazons</em></h1>
   <p class="dek">The women of the Thermodon and the Maeotian marsh were a venom culture before they were a war culture. One Greek word carries the whole argument. It means <strong>arrow</strong>. It means <strong>venom</strong>. It means <strong>rust</strong>. Press each one.</p>
@@ -102,12 +108,12 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p>The Hippocratic <em>Airs, Waters, Places</em> raises the price. <span class="tag text" data-tip="[Hippocrates] AWP 17">text</span> The Sauromatian women ride, shoot, and throw the javelin from horseback and fight <em>as long as they are virgins</em>. They do not put off virginity until they have killed three enemies, and do not live with a man before performing the lawful rites. Once married, a woman stops riding unless a general levy compels her. And the right breast is cauterised in infancy with a heated bronze instrument so that all its strength goes to the right shoulder and arm.</p>
 
       <div class="play" data-label="The law · Hippocrates 17" id="killplay" data-twin="The law, Hippocrates 17: three enemies on the steppe. The reader looses an arrow at each, and a tally counts her from παρθένος, riding and shooting, to the three kills that let her marry.">
+        <div class="lawwrap">
+        <LawGround />
         <svg class="field" viewBox="0 0 600 190" aria-label="Three enemies on the steppe. Click each to loose an arrow.">
-          <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14160f"/><stop offset="1" stop-color="#0b0c0a"/></linearGradient></defs>
-          <rect width="600" height="190" fill="url(#sky)"/>
-          <path d="M0 150 Q 150 135 300 150 T 600 148 L600 190 L0 190Z" fill="#1c1f16"/>
           <LawField />
         </svg>
+        </div>
         <div class="row"><div class="tally" id="tally" aria-hidden="true"><i></i><i></i><i></i></div><div class="out" id="killout"><b>0 / 3</b> &middot; <span class="grc">παρθένος</span>. She rides and shoots. Click an enemy.</div></div>
         <div class="row"><button class="btn ghost" id="killreset">Reset the law</button></div>
       </div>
@@ -115,6 +121,8 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p><span class="tag read" data-tip="Hillman's lens applied to AWP 17">reading</span> Read as a venom culture rather than a war culture, the law is a dosing schedule. Virginity is the period of exposure. Three kills with the bow are three successful envenomings. Marriage ends riding because marriage begins the next stage of the work, the one in step VI. The bronze on the breast is the first burn.</p>
       <p>Mimnermus preserves the other side of the bargain. <span class="tag text" data-tip="Mimnermus fr. 21, paroemiographers">text</span> The Amazons crippled their male infants, a leg or a hand; when the Scythians offered marriage on condition the women take only whole men, the queen Antianeira answered with a proverb: the lame man is the best lover.</p>
     </article>
+
+    <Bumper name="mounds" />
 
     <article class="step" id="s3" data-word="κουργάν" data-gloss="kurgan · the mound. Three hundred women with bows in them." data-n="III / IX" data-blade="arrow">
       <div class="wm" aria-hidden="true">III</div>
@@ -141,6 +149,8 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p><span class="tag text" data-tip="Mayor, The Amazons (2014); NPR and Live Science interviews, 2020">text</span> The numbers are Adrienne Mayor's. More than 300 armed women have been excavated so far. Arrowheads embedded in bone settle the question of whether the weapons were ceremonial. The 2019 Devitsa grave, four armed women aged 12 to 50 buried together, one in the horseman's position, settles whether mothers fought.</p>
       <p><span class="tag read" data-tip="Our inference from Mayor's two bodies of work">reading</span> Mayor is careful to stop at "warrior women." She does not argue a venom cult. But she is the same scholar who documents Scythian shamans milking vipers for antidotes, and who records that the Agari healers stopped Mithradates' haemorrhage with a drop of viper venom. The pharmacology and the warrior graves are the same people. The only question is whether the women held the bow and the vial at once.</p>
     </article>
+
+    <Bumper big name="venom" />
 
     <article class="step" id="s4" data-word="σκυθικόν" data-gloss="skythikon · the Scythian poison. Viper, blood, dung, time." data-n="IV / IX" data-blade="venom">
       <div class="wm" aria-hidden="true">IV</div>
@@ -178,6 +188,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
           <span class="w hot" data-g="χρίεσθαι · chriesthai: to smear, to anoint. The root of christos, 'the anointed'. Here it anoints an arrow with poison.">χρίεσθαι</span>
           <span class="w" data-g="χαλκήρεας · chalk-ereas: fitted with bronze. The point that rusts green.">χαλκήρεας·</span>
         </div>
+        <SalvePlate />
         <div class="glossline" id="glossline">Hover or tap a word.</div>
       </div>
 
@@ -208,6 +219,8 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p><span class="tag disp" data-tip="Hillman, Toxicology in Antiquity">disputed</span> Hillman goes further on mechanism: the venom administered through the body's mucosa, the priestess's body as the vessel that prepares it. He builds this from his own readings of Apollonius, Horace and Scribonius Largus, which render those passages differently from the standard translations. The archetype stands on Hesiod; the mechanism is Hillman's reconstruction.</p>
     </article>
 
+    <Bumper name="hearth" />
+
     <article class="step" id="s6" data-word="ἀμβροσία" data-gloss="a-mbrotos · not-mortal. Anoint by day, bury in fire by night." data-n="VI / IX" data-blade="venom">
       <div class="wm" aria-hidden="true">VI</div>
       <ScythianBlade class="plate" prefix="plate6-" state="venom" stain={plateStain(6)} />
@@ -233,6 +246,8 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p class="note"><b>Where the pharmacology lands.</b> Viper venom is destroyed in the stomach, so the ancient routes (bite, wound, suction, mucosa) are the only ones that would do anything; this is why Hillman insists on non-oral administration, and why the Psylli sucking wounds is a practice, not a legend. Steppe-viper venom (<em>Vipera ursinii</em>) is a coagulant in micro-doses, which is the Mithradates story, and crystallised forms of it are still exported to hospitals. Mithridatism, graded dosing toward tolerance, is real for some toxins and not for others; venoms are protein, and immune tolerance to them is exactly what antivenom serum relies on. None of this proves the rite. It makes the rite physically possible.</p>
     </article>
 
+    <Bumper big name="gorgon" height="120vh" thread={false} />
+
     <article class="step" id="s7" data-word="Μέδουσα" data-gloss="Medousa · the ruler. Mortal sister. Left vein kills, right vein raises." data-n="VII / IX" data-blade="rust">
       <div class="wm" aria-hidden="true">VII</div>
       <ScythianBlade class="plate" prefix="plate7-" state="rust" stain={plateStain(7)} />
@@ -240,11 +255,13 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p class="lede">Of the three Gorgons only Medusa could die, which is why Perseus went for her head. Pindar calls the head "stony death." Her blood dropped on Libya and became its snakes. Athena drained the rest into two vials and handed them to a physician.</p>
 
       <div class="play" data-label="Asclepius' choice · Apollodorus 3.10.3" id="vialplay" data-twin="Asclepius' choice, Apollodorus 3.10.3: two vials from the Gorgon over a patient on the table, left vein ἰός, right vein ἀντίδοτος. The reader gives one side; the patient turns to stone or rises.">
+        <div class="gorgon" id="gorgon">
         <Medusa />
         <div class="vials">
-          <button class="vial lv" id="vialL"><div class="h">left vein · ἰός</div><svg viewBox="0 0 60 90" style="width:48px" aria-hidden="true"><rect x="22" y="4" width="16" height="12" fill="#9a9480"/><path d="M18 16 L42 16 L50 80 Q 30 92 10 80 Z" fill="#6b1f4a" stroke="#c98aa8" stroke-width="1.5"/></svg><div class="out">bane</div></button>
+          <button class="vial lv" id="vialL"><div class="h">left vein · ἰός</div><span class="glass" aria-hidden="true"></span><div class="out">bane</div></button>
           <div class="mid"><Patient /></div>
-          <button class="vial r" id="vialR"><div class="h">right vein · ἀντίδοτος</div><svg viewBox="0 0 60 90" style="width:48px" aria-hidden="true"><rect x="22" y="4" width="16" height="12" fill="#9a9480"/><path d="M18 16 L42 16 L50 80 Q 30 92 10 80 Z" fill="#2f7a66" stroke="#7fd3b4" stroke-width="1.5"/></svg><div class="out">salvation</div></button>
+          <button class="vial r" id="vialR"><div class="h">right vein · ἀντίδοτος</div><span class="glass" aria-hidden="true"></span><div class="out">salvation</div></button>
+        </div>
         </div>
         <div class="out" id="vialout">A patient on the table. Which side of the Gorgon do you give?</div>
         <div class="row"><button class="btn ghost" id="vialreset">Another patient</button></div>
@@ -254,6 +271,8 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p><span class="tag read" data-tip="Hillman's death-and-resurrection reading, applied to the Gorgon">reading</span> A single body yielding venom and antidote from opposite sides is the whole Amazon pharmacy in one image. "Stone death" is the stasis Hillman describes: the envenomed initiate held at the threshold, not breathing enough to be alive, not cold enough to be dead, mind between worlds, until the right-side blood is given. Men who looked at her face froze. Men who received her blood from the correct side came back. The myth says both. Which side you got was the priestess's choice.</p>
       <p>Circe is the same figure in a kinder story. <span class="tag text" data-tip="Odyssey 10; Plutarch, Greek Questions 56">text</span> She mixes <span class="grc">φάρμακα</span> into the men's food and they become swine; Hermes hands Odysseus the root called moly, hard for mortals to dig, and he is the one man who keeps his shape. <span class="tag read" data-tip="Our reading of Circe and the Dionysus–Amazon war">reading</span> The men who take the drug without the antidote become animals. The men in Dionysus' train who take it and survive it become satyrs, and the god who leads them went to war with the Amazons, chased them from Ephesus and slaughtered them on Samos (Plutarch, <em>Greek Questions</em> 56). Two venom cults, one male and one female, competing for the same coast.</p>
     </article>
+
+    <Bumper name="violet" />
 
     <article class="step" id="s8" data-word="ἴον" data-gloss="ion · violet. The purple that may or may not be there." data-n="VIII / IX" data-blade="rust">
       <div class="wm" aria-hidden="true">VIII</div>
@@ -277,6 +296,8 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
       <p><span class="tag read" data-tip="Our recommendation for the imagery">reading</span> So carry the purple as imagery. The honest version of the image is this: a woman who has handled putrefying viper and human blood serum for years, whose arrows are painted like adders, whose foremother is speckled, whose goddess sits snake-legged in a cave. If you paint her hair with the stain of the work she does, it is iodine-dark, bruise-purple, rust-green at the ends. The page gave you the colour at the top. It is the third meaning of the word.</p>
     </article>
 
+    <Bumper big name="choice" />
+
     <article class="step" id="s9" data-word="ἀντίδοτος" data-gloss="anti-dotos · the thing given against. Her side of the vein." data-n="IX / IX" data-blade="rust">
       <div class="wm" aria-hidden="true">IX</div>
       <ScythianBlade class="plate" prefix="plate9-" state="rust" stain={plateStain(9)} />
@@ -290,10 +311,13 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
           <label><input type="checkbox" id="t2" checked> reading</label>
           <label><input type="checkbox" id="t3"> disputed</label>
         </div>
+        <div class="thesiswrap">
+        <ThesisEmblems />
         <div class="thesis" id="thesis">
           <span class="t">The women the Greeks called Amazons rode, shot and killed before they married; their arrows were steeped in putrefied viper and human serum; their ancestress was a snake-woman who did not age; their Gorgon's blood both killed and raised the dead; and the Greeks feared them enough to carve the war onto the Parthenon.</span>
           <span class="r"> Read through one word, ἰός, that is a venom culture: the kill count is the qualification, the marriage is the dose, and the woman's authority is the antidote she earns by surviving the venom and gives only to the man she has chosen.</span>
           <span class="d"> Her hair is stained purple with it, ἰός shading into ἴον, the violet, and her body is the vessel the poison was prepared in.</span>
+        </div>
         </div>
         <div class="row"><button class="btn" id="copythesis">Copy this thesis</button><div class="out" id="thesisout"><span class="g">Two tiers on.</span> This version a classicist can argue with but cannot laugh at.</div></div>
       </div>
