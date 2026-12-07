@@ -1,7 +1,9 @@
 ---
 /**
- * The foyer: the headline, the name, one line of roles, and the gilt zodiac
- * ring turning slowly behind. The headline settles in with CSS alone (no
+ * The foyer: the headline, the name and one line of roles, standing in the
+ * eye of a coffered dome seen from the floor (the canvas; drawn by
+ * src/scripts/museum-art/rotunda.ts). The hairline zodiac ring is what
+ * shows until the dome is up, and all that shows without script. The headline settles in with CSS alone (no
  * script), so it paints at first render and stays the page's LCP. The tour
  * begins at the Threshold (#welcome): "Begin the tour" opens the
  * doorkeeper's popup, where the visitor is asked what brought them.
@@ -11,6 +13,7 @@ import ZodiacRing from '../ZodiacRing.astro';
 
 <section class="foyer" aria-labelledby="foyer-title">
   <ZodiacRing />
+  <canvas class="foyer__art" aria-hidden="true" data-rotunda></canvas>
   <div class="foyer__inner wrap">
     <p class="foyer__kicker smallcaps">The Foyer</p>
     <h1 class="foyer__title display" id="foyer-title">Please touch the exhibits.</h1>
@@ -31,7 +34,31 @@ import ZodiacRing from '../ZodiacRing.astro';
   </div>
 </section>
 
+<script>
+  import { mountRotunda } from '../../../scripts/museum-art/rotunda';
+  mountRotunda(document.querySelector<HTMLCanvasElement>('[data-rotunda]'));
+</script>
+
 <style>
+  .foyer__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    opacity: 0;
+    transition: opacity calc(var(--beat) * 2) ease;
+    /* The dome gives way to the wall before the next room begins. */
+    -webkit-mask-image: linear-gradient(#000 80%, transparent);
+    mask-image: linear-gradient(#000 80%, transparent);
+    pointer-events: none;
+  }
+  .foyer.is-art .foyer__art {
+    opacity: 1;
+  }
+  .foyer.is-art :global(.ring) {
+    display: none;
+  }
   .foyer {
     position: relative;
     display: grid;
@@ -55,6 +82,7 @@ import ZodiacRing from '../ZodiacRing.astro';
   .foyer__title {
     max-width: 16ch;
     font-size: clamp(2.6rem, 1.4rem + 6.4vw, 6.4rem);
+    font-weight: 500;
     color: var(--ink);
     animation: settle calc(var(--beat) * 3) var(--ease-settle) calc(var(--beat) * 0.5) both;
   }
