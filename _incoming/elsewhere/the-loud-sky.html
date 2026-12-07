@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Loud Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{ /* Plan: one dark field. Two-pole wave palette (coral crest, cerulean trough), gold kept for the Sun, teal for the observer. A live canvas pins above scrolling copy. The whole page (accent, background, text white) drifts from blue to red on the way down. */
+  --bg:#060a12; --ink:#e8f0ff; --dim:#aeb6c4; --coral:#ff6b57; --cer:#3aa0ff; --gold:#f2c14e; --teal:#46e0b5; --acc:#58aaff; --line:rgba(255,255,255,.16);
+  --disp:"Archivo","Arial Black",system-ui,sans-serif; --body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --hud:44px; --P:0%; color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);-webkit-text-size-adjust:100%;overflow-x:clip}
+h1,h2{font-family:var(--disp);font-stretch:118%;font-weight:800;margin:0;text-wrap:balance}
+a{color:inherit} button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:6px;font:700 10.5px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border:1.5px solid var(--line);border-radius:3px;color:var(--ink);white-space:nowrap}
+.tag::before{content:"";width:8px;height:8px;flex:none;background:var(--ink)}
+.tag.meas::before{border-radius:50%}
+.tag.model::before{transform:rotate(45deg) scale(.82)}
+.tag.exag::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tag.real::before{clip-path:polygon(0 0,100% 50%,0 100%)}
+.tag.time::before{border-radius:50%;background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tag.comp::before{background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}
+.btn{font:700 12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;background:transparent;border:1.5px solid var(--ink);border-radius:3px;padding:8px 11px}
+.btn[aria-pressed="true"]{background:var(--ink);color:#05070c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body id="top">
+
+<style>
+.hud{position:fixed;inset:0 0 auto 0;height:var(--hud);z-index:10;display:flex;align-items:center;gap:8px;padding:0 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hud .brand{font:800 13px/1 var(--disp);font-stretch:122%;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;display:none}
+.hud .dots{display:flex;gap:3px}
+.hud .dots a{width:19px;height:24px;display:grid;place-items:center;font:700 11.5px/1 var(--mono);text-decoration:none;border:1.5px solid var(--line);border-radius:3px}
+.hud .dots a.on{background:var(--acc);border-color:var(--acc);color:#05070c}
+.hud .lam{margin-left:auto;font:700 12px/1 var(--mono);color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud .btn{padding:7px 8px;font-size:11px;white-space:nowrap}
+.prog{position:absolute;left:0;right:0;bottom:-3px;height:3px;opacity:.3}
+.prog i{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--P)) 0 0)}
+.prog,.prog i{background:var(--spec,linear-gradient(90deg,#3aa0ff,#ff6b57))}
+.prog i{opacity:1;filter:none}
+.progwrap{position:absolute;left:0;right:0;bottom:-3px;height:3px}
+.progwrap .dim{position:absolute;inset:0;background:var(--spec,linear-gradient(90deg,#3aa0ff,#ff6b57));opacity:.28}
+.progwrap .lit{position:absolute;inset:0;background:var(--spec,linear-gradient(90deg,#3aa0ff,#ff6b57));clip-path:inset(0 calc(100% - var(--P)) 0 0)}
+@media (min-width:640px){.hud .brand{display:block}.hud .dots a{width:24px}}
+.kx{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;background:rgba(5,7,12,.85)}
+body.kiosk .kx{display:block}
+</style>
+<nav class="hud" aria-label="Movements">
+  <a class="brand" href="#top">The Loud Sky</a>
+  <div class="dots">
+    <a href="#doppler" data-dot="doppler" aria-label="Movement 1, Doppler">1</a>
+    <a href="#shock" data-dot="shock" aria-label="Movement 2, Shock cone">2</a>
+    <a href="#tide" data-dot="tide" aria-label="Movement 3, The tide">3</a>
+    <a href="#sun" data-dot="sun" aria-label="Movement 4, The Sun">4</a>
+    <a href="#rings" data-dot="rings" aria-label="Movement 5, Saturn's rings">5</a>
+    <a href="#pulsar" data-dot="pulsar" aria-label="Movement 6, The pulsar">6</a>
+    <a href="#chirp" data-dot="chirp" aria-label="Movement 7, The chirp">7</a>
+    <a href="#redshift" data-dot="redshift" aria-label="Movement 8, Redshift">8</a>
+    <a href="#firstsound" data-dot="firstsound" aria-label="Movement 9, The first sound">9</a>
+  </div>
+  <span class="lam" id="lam" title="Wavelength of this page's accent color">λ 470 nm</span>
+  <button class="btn" data-snd data-short aria-pressed="false" aria-label="Sound">Sound</button>
+  <div class="progwrap" aria-hidden="true"><span class="dim"></span><span class="lit"></span></div>
+</nav>
+<button class="btn kx" id="kx">Exit kiosk mode</button>
+
+<style>
+.hero{padding:calc(var(--hud) + 28px) 16px 36px;max-width:1100px;margin:0 auto;display:grid;gap:22px}
+.eyebrow{font:700 11.5px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:0}
+.hero h1{font-weight:900;font-stretch:125%;font-size:clamp(3.4rem,20vw,9.5rem);line-height:.88;letter-spacing:-.02em;text-transform:uppercase}
+.hero h1 .w{display:inline-block;white-space:nowrap}
+.hero h1 .w>span{display:inline-block;animation:bob 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.34s)}
+@keyframes bob{0%,100%{transform:translateY(-.05em)}50%{transform:translateY(.05em)}}
+.hero .q{font:800 clamp(1.5rem,6.4vw,2.6rem)/1.05 var(--disp);font-stretch:112%;color:var(--acc);margin:0}
+.hero .lede{max-width:36rem;margin:0}
+.hero .lore{max-width:36rem;margin:0;font-size:1.12rem;font-weight:700}
+.hero .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;color:var(--dim);font-size:15px}
+.herocv{position:relative;height:170px;border-block:1px solid var(--line)}
+.herocv canvas,.cvw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{font:500 12px/1.4 var(--mono);color:var(--dim);margin:8px 0 0}
+.legend{display:grid;gap:9px;margin:0;padding:0;list-style:none;max-width:36rem}
+.legend li{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:start;font-size:15px;line-height:1.4}
+.legend .tag{justify-self:start}
+.legend-h{font:700 11.5px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:6px 0 0}
+</style>
+<header class="hero">
+  <p class="eyebrow">Nine waves, from your street to the edge of the universe · review prototype</p>
+  <h1 aria-label="The Loud Sky"><span class="w" aria-hidden="true"><span style="--i:0">T</span><span style="--i:1">h</span><span style="--i:2">e</span></span> <span class="w" aria-hidden="true"><span style="--i:3">L</span><span style="--i:4">o</span><span style="--i:5">u</span><span style="--i:6">d</span></span> <span class="w" aria-hidden="true"><span style="--i:7">S</span><span style="--i:8">k</span><span style="--i:9">y</span></span></h1>
+  <p class="q">What is waving?</p>
+  <p class="lore">Sailors have long said that waves come in sets, and that the ninth is the largest.</p>
+  <p class="lede">This piece counts nine. It starts with a siren on your street and ends with the largest wave ever found. Each one is computed live from the equation printed above it, and every panel says what is measured, what is modeled, and what is exaggerated so you can see it.</p>
+  <div class="row"><button class="btn" data-snd aria-pressed="false">Sound: off</button><button class="btn" data-kiosk aria-pressed="false">Kiosk mode</button><span>Sound is optional. Kiosk mode plays the whole piece hands-free.</span></div>
+  <div>
+    <div class="herocv"><canvas id="cvHero" role="img" aria-label="Rings spreading evenly from a source at rest"></canvas></div>
+    <p class="cap">A source at rest. Scroll to move it.</p>
+  </div>
+  <p class="legend-h">How to read the tags</p>
+  <ul class="legend">
+    <li><span class="tag meas">Measured</span><span>A number taken from observation.</span></li>
+    <li><span class="tag model">Model</span><span>Computed from the equation shown, at its simplest order.</span></li>
+    <li><span class="tag exag">Exaggerated</span><span>Enlarged or brightened so the eye can catch it.</span></li>
+    <li><span class="tag real">Real speed</span><span>Running at the true rate.</span></li>
+    <li><span class="tag time">Time-scaled</span><span>Slowed down or sped up by the factor shown.</span></li>
+    <li><span class="tag comp">Composed</span><span>Added by the designer for the eye or the ear.</span></li>
+  </ul>
+</header>
+
+<style>
+.bridge{max-width:1100px;margin:0 auto;padding:54px 16px 46px;border-top:1px solid var(--line)}
+.bridge .act{font:700 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:0 0 12px}
+.bridge h2{font-size:clamp(1.9rem,8.6vw,4rem);line-height:.94;text-transform:uppercase;margin-bottom:14px}
+.bridge p{max-width:34rem;margin:0}
+.mv{position:relative;border-top:2px solid var(--acc);scroll-margin-top:var(--hud)}
+.stage{position:sticky;top:var(--hud);z-index:2;background:var(--bg);height:62vh;height:62svh;min-height:380px;display:flex;flex-direction:column;gap:7px;padding:10px 16px 9px;border-bottom:1px solid var(--line)}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.sh .num{font:700 13px/1 var(--mono);color:var(--acc)}
+.sh h2{font-size:clamp(1.25rem,5.4vw,2rem);line-height:1;text-transform:uppercase;letter-spacing:.01em}
+.sh .what{font:700 11.5px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin-left:auto}
+.sh .what b{color:var(--acc)}
+.formula{font:700 14px/1.9 var(--mono);color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+.formula i{font-style:italic}
+.formula sub,.formula sup{font-size:.72em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr>span:last-child{padding:0 4px}
+.ss{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.72em;line-height:1.05;margin-left:1px}
+.cvw{position:relative;flex:1;min-height:0}
+.read{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;font:500 12.5px/1.2 var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.read b{color:var(--ink);font-weight:700}
+.read .btn{padding:6px 8px;font-size:11px}
+.seg{display:inline-flex}
+.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:3px 0 0 3px}.seg .btn:last-child{border-radius:0 3px 3px 0;border-left:0}
+.stp{display:inline-flex;align-items:center;gap:5px}
+.stp .btn{width:26px;height:26px;padding:0;display:grid;place-items:center;font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.stage .tag{font-size:9.5px;padding:3px 6px;gap:5px}
+.steps{display:flex;flex-direction:column;gap:34vh;gap:34svh;padding:7svh 16px 36svh}
+.step{border-left:3px solid var(--acc);padding:2px 0 2px 14px;max-width:33rem}
+.step p{margin:0}
+@media (min-width:900px){
+  .mv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .stage{grid-column:2;grid-row:1;align-self:start;height:calc(100vh - var(--hud));height:calc(100svh - var(--hud));padding:22px 32px 20px;border-bottom:0;border-left:1px solid var(--line);gap:12px}
+  .steps{grid-column:1;grid-row:1;padding:34svh 32px 55svh max(32px,6vw);gap:60svh}
+  .step{font-size:19px}
+  .formula{font-size:17px}
+}
+</style>
+
+<section class="bridge">
+  <p class="act">Act I · Air</p>
+  <h2>Two waves you have already heard</h2>
+  <p>Begin on the street. A siren goes by, and then something goes by faster than its own sound.</p>
+</section>
+
+<section class="mv" id="doppler" data-mv="doppler">
+  <div class="stage">
+    <header class="sh"><span class="num">01</span><h2>Doppler</h2><span class="what">What is waving: <b>air</b></span></header>
+    <div class="formula"><span><i>f</i>′ = <i>f</i> · <span class="fr"><span><i>c</i></span><span><i>c</i> ∓ <i>v</i></span></span></span></div>
+    <div class="cvw"><canvas id="cv1" role="img" aria-label="Wave rings bunching ahead of a moving source and spreading behind it"></canvas></div>
+    <div class="read"><span>Mach <b id="r1m">0.00</b></span><span>ahead ×<b id="r1a">1.00</b></span><span>behind ×<b id="r1b">1.00</b></span>
+      <span class="seg" role="group" aria-label="Listen from"><button class="btn" id="lsA" aria-pressed="true">Ahead</button><button class="btn" id="lsB" aria-pressed="false">Behind</button></span></div>
+    <div class="tags"><span class="tag model">Model · wave field</span><span class="tag comp">Composed · 220 Hz tone</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>Start with a source standing still. Its rings spread evenly in every direction, and every listener hears the same pitch.</p></div>
+    <div class="step"><p>Now it moves. Each new ring starts a little farther along, so the rings crowd together ahead and stretch apart behind. Crowded rings reach a listener more often. That is a higher pitch.</p></div>
+    <div class="step"><p>At half the wave speed the pitch ahead doubles, one full octave up. Behind, it falls to two thirds, a perfect fifth down. Switch the listener to hear both.</p></div>
+    <div class="step"><p>On the street the numbers are gentler. A siren passing at 60 miles an hour sounds about a semitone and a half sharp as it comes and nearly as flat as it goes. The drop you hear in between is close to three semitones.</p></div>
+  </div>
+</section>
+
+<section class="mv" id="shock" data-mv="shock">
+  <div class="stage">
+    <header class="sh"><span class="num">02</span><h2>Shock cone</h2><span class="what">What is waving: <b>air, outrun</b></span></header>
+    <div class="formula"><span>sin <i>μ</i> = <span class="fr"><span>1</span><span><i>M</i></span></span></span><span><i>M</i> = <span class="fr"><span><i>v</i></span><span><i>c</i></span></span></span></div>
+    <div class="cvw"><canvas id="cv2" role="img" aria-label="Wave rings piling into a cone behind a source moving faster than its waves"></canvas></div>
+    <div class="read"><span>Mach <b id="r2m">0.50</b></span><span>cone half-angle <b id="r2u">none yet</b></span><span>ahead <b id="r2a">×2.00</b></span></div>
+    <div class="tags"><span class="tag model">Model · wave field</span><span class="tag exag">Exaggerated · edge glow</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>Keep pushing. As the source closes on the wave speed, the rings ahead stack into a wall and the pitch in front climbs without limit.</p></div>
+    <div class="step"><p>At Mach 1 the source rides its own wavefront. Past Mach 1 the sound falls behind. A listener in front hears nothing at all.</p></div>
+    <div class="step"><p>Every ring the source has left now touches the same two straight edges. Those edges are the shock cone, and all the sound arrives on them at once. The faster the source, the narrower the cone. At Mach 2 the half-angle is 30°.</p></div>
+    <div class="step"><p>The cone travels with the source. A supersonic aircraft drags its boom along the ground for the whole flight, and everyone under the path hears it once. Light does the same in water, where fast particles can outrun it. That cone is the blue glow in a reactor pool.</p></div>
+  </div>
+</section>
+
+<section class="bridge">
+  <p class="act">Act II · Worlds that ring</p>
+  <h2>Leave the air</h2>
+  <p>Whole bodies can carry a wave. An ocean does it twice a day. A star does it every five minutes. A ring of ice does it every time its moon comes around.</p>
+</section>
+
+<section class="mv" id="tide" data-mv="tide">
+  <div class="stage">
+    <header class="sh"><span class="num">03</span><h2>The tide</h2><span class="what">What is waving: <b>the sea</b></span></header>
+    <div class="formula"><span><i>h</i> ∝ <span class="fr"><span>1</span><span>2</span></span> ( 3 cos² <i>ψ</i> − 1 )</span></div>
+    <div class="cvw"><canvas id="cv3" role="img" aria-label="The Earth seen from above its pole with two tidal bulges following the Moon, and a tide gauge trace below"></canvas></div>
+    <div class="read"><span>Moon day <b id="r3d">0.0</b> of 29.5</span><span>tides <b id="r3s">spring</b></span><span>coast <b id="r3h">high</b></span></div>
+    <div class="tags"><span class="tag model">Model · equilibrium tide</span><span class="tag time">Time-scaled · 1 day as 5 s</span><span class="tag exag">Exaggerated · bulge, Moon distance</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>The Moon pulls hardest on the near side of the Earth and weakest on the far side. The difference stretches the ocean into two bulges, one facing the Moon and one facing away.</p></div>
+    <div class="step"><p>The Earth turns underneath the bulges. A coast rides through both of them each lunar day, so high tide comes every 12 hours and 25 minutes.</p></div>
+    <div class="step"><p>The Sun raises its own pair of bulges, 46 percent as tall. Scroll through half a month. When Sun and Moon line up, the bulges add and the tides run high. When they stand at right angles, the tides run low.</p></div>
+    <div class="step"><p>On open ocean this bulge is about half a meter tall. Coastlines funnel it into the tides you know. Remember the count, two. Two bulges here, two arms in Saturn's rings, two arms in the spiral around a pair of black holes.</p></div>
+  </div>
+</section>
+
+<section class="mv" id="sun" data-mv="sun">
+  <div class="stage">
+    <header class="sh"><span class="num">04</span><h2>The Sun</h2><span class="what">What is waving: <b>a star's surface</b></span></header>
+    <div class="formula"><span>δ<i>r</i> ∝ Re [ <i>Y</i><span class="ss"><span><i>m</i></span><span>ℓ</span></span> (<i>θ</i>, <i>φ</i>) · e<sup>−2π<i>iνt</i></sup> ]</span></div>
+    <div class="cvw"><canvas id="cv4" role="img" aria-label="The Sun's surface rising and falling in a checkerboard oscillation pattern"></canvas></div>
+    <div class="read">
+      <span class="stp">ℓ <button class="btn" id="lM" aria-label="Lower l">−</button><b id="r4l">3</b><button class="btn" id="lP" aria-label="Raise l">+</button></span>
+      <span class="stp">m <button class="btn" id="mM" aria-label="Lower m">−</button><b id="r4m">0</b><button class="btn" id="mP" aria-label="Raise m">+</button></span>
+      <button class="btn" id="sunAuto" aria-pressed="true">Follow scroll</button></div>
+    <div class="tags"><span class="tag meas">Measured · 5 min</span><span class="tag time">Time-scaled · as 2 s</span><span class="tag exag">Exaggerated · color</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>The Sun rings like a bell. Sound trapped inside it lifts and drops the surface in patterns called modes, and each mode has two whole numbers. ℓ counts the lines that stay still. m counts how many of those lines run from pole to pole.</p></div>
+    <div class="step"><p>Small numbers make broad bands. Large numbers make a checkerboard. Scroll to climb through four modes, ending at ℓ = 20, m = 16.</p></div>
+    <div class="step"><p>Millions of modes ring at once, most with periods near five minutes. Raise a five-minute tone seventeen octaves and it lands at 437 Hz, a shade under concert A. Each single mode moves the surface slower than a walking pace, so the color here is turned far up.</p></div>
+    <div class="step"><p>These tones are how the inside of the Sun is known. Each mode samples a different depth, and together they show that the outer 29 percent of the Sun's radius is boiling. Use the plus and minus buttons to ring any mode you like.</p></div>
+  </div>
+</section>
+
+<section class="mv" id="rings" data-mv="rings">
+  <div class="stage">
+    <header class="sh"><span class="num">05</span><h2>Saturn's rings</h2><span class="what">What is waving: <b>ice in orbit</b></span></header>
+    <div class="formula"><span><i>λ</i> ∝ <span class="fr"><span><i>σ</i></span><span><i>r</i> − <i>r</i><sub>L</sub></span></span></span><span>2 laps of ice : 1 lap of moon</span></div>
+    <div class="cvw"><canvas id="cv5" role="img" aria-label="A two-armed spiral wave winding outward through Saturn's rings, turning with the moon Janus"></canvas></div>
+    <div class="read"><span>wave has run <b id="r5x">0 km</b></span><span>first crest <b id="r5c">53 km</b> out</span><span>ring mass ×<b id="r5s">1.00</b></span></div>
+    <div class="tags"><span class="tag meas">Measured · 96,233 km</span><span class="tag model">Model · density wave</span><span class="tag time">Time-scaled · 17 h as 14 s</span><span class="tag exag">Exaggerated · wave zone width</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>Saturn's rings are countless pieces of ice, each on its own orbit. At 96,233 km from the planet's center, a piece circles exactly twice for each lap of the moon Janus. The moon's small tug lands on the same spot every time, and the ring answers with a wave.</p></div>
+    <div class="step"><p>The wave is a two-armed spiral that turns with the moon. It moves outward from that radius, and its crests crowd closer the farther it goes. Scroll to send it out.</p></div>
+    <div class="step"><p>The spacing of the crests depends on how much ice is there to push back. More mass spreads the crests apart. Keep scrolling to double the ring's mass and watch them widen.</p></div>
+    <div class="step"><p>This is how the rings were weighed. Measured crest spacings put about 700 kilograms of ice on every square meter here. Two laps for one is also an octave, and with sound on you can hear it.</p></div>
+  </div>
+</section>
+
+<section class="bridge">
+  <p class="act">Act III · Signals</p>
+  <h2>Farther out, the wave is all that arrives</h2>
+  <p>Past the planets nothing can be visited or weighed. Everything known about the source has to be read from the wave itself.</p>
+</section>
+
+<section class="mv" id="pulsar" data-mv="pulsar">
+  <div class="stage">
+    <header class="sh"><span class="num">06</span><h2>The pulsar</h2><span class="what">What is waving: <b>a beam</b></span></header>
+    <div class="formula"><span>cos <i>θ</i> = cos <i>α</i> cos <i>ζ</i> + sin <i>α</i> sin <i>ζ</i> cos <span class="fr"><span>2π<i>t</i></span><span><i>P</i></span></span></span></div>
+    <div class="cvw"><canvas id="cv6" role="img" aria-label="A tilted neutron star sweeping two radio beams past an observer, with the pulse train below"></canvas></div>
+    <div class="read"><span><i>P</i> = <b>1.337 s</b></span><span>observer <i>ζ</i> = <b id="r6z">20°</b></span><span>beam <i>α</i> = <b>50°</b></span><span>pulses seen <b id="r6n">0</b></span></div>
+    <div class="tags"><span class="tag meas">Measured · 1.337 s</span><span class="tag real">Real speed</span><span class="tag comp">Composed · pulse shapes</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>A neutron star spins with its magnetic poles tilted away from its spin axis. Radio light streams out along the poles, so two beams sweep the sky the way a lighthouse lamp sweeps the sea.</p></div>
+    <div class="step"><p>A pulsar exists for us only if a beam crosses Earth. Scroll to carry the observer into the beam's path. The pulse appears as the angle θ between beam and observer closes to zero.</p></div>
+    <div class="step"><p>This is PSR B1919+21, the first pulsar ever found, spotted by Jocelyn Bell Burnell in 1967. It turns once every 1.337 seconds. It is turning at that rate on your screen now.</p></div>
+    <div class="step"><p>The star behind the beam holds more mass than the Sun in a ball about 20 km across. Its ticking was so regular that the discovery team half-jokingly labeled the signal LGM-1, for little green men.</p></div>
+    <div class="step"><p>Stack the pulses in rows and each one arrives on time with a slightly different shape. The clock is steady. The flashes are individual.</p></div>
+  </div>
+</section>
+
+<section class="mv" id="chirp" data-mv="chirp">
+  <div class="stage">
+    <header class="sh"><span class="num">07</span><h2>The chirp</h2><span class="what">What is waving: <b>spacetime</b></span></header>
+    <div class="formula"><span><i>f</i> ≃ <span class="fr"><span>1</span><span>π</span></span> ( <span class="fr"><span>5</span><span>256 <i>τ</i></span></span> )<sup>3/8</sup> ( <span class="fr"><span><i>GM</i><sub>c</sub></span><span><i>c</i>³</span></span> )<sup>−5/8</sup></span><span><i>h</i> ∝ <i>f</i><sup> 2/3</sup> cos Φ(<i>t</i>)</span></div>
+    <div class="cvw"><canvas id="cv7" role="img" aria-label="Two black holes spiraling together inside a two-armed gravitational wave, with the strain trace below"></canvas></div>
+    <div class="read"><span>wave <b id="r7f">35 Hz</b></span><span>to merger <b id="r7t">170 ms</b></span><span>apart <b id="r7s">894 km</b></span><span>closing at <b id="r7v">0.33 c</b></span><button class="btn" id="playChirp">Play it at real speed</button></div>
+    <div class="tags"><span class="tag meas">Measured · 35–150 Hz</span><span class="tag model">Model · leading order</span><span class="tag time">Time-scaled · 30×</span><span class="tag exag">Exaggerated · ripple, holes</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>Two black holes in orbit stir spacetime into a two-armed spiral. The wave carries energy away, so the orbit shrinks, so the wave runs faster and stronger.</p></div>
+    <div class="step"><p>Your scroll is the clock. It starts 170 milliseconds before the merger, with the wave at 35 Hz. Each swipe covers less time than the one before, so the last few milliseconds get the room they deserve.</p></div>
+    <div class="step"><p>At 150 Hz the holes circle each other 75 times a second, about 340 km apart, moving at half the speed of light relative to each other. Then they merge. The new hole rings for a few thousandths of a second and the wave stops.</p></div>
+    <div class="step"><p>In those last milliseconds the pair turned about three Suns' worth of mass into wave energy. At the peak, the power was more than ten times the light of every star in the observable universe combined.</p></div>
+    <div class="step"><p>This is GW150914, the first gravitational wave ever detected, on 14 September 2015. It had been traveling for about 1.3 billion years. At Earth it changed the length of a 4 km detector arm by about 4 × 10⁻¹⁸ m, some 400 times smaller than a proton.</p></div>
+  </div>
+</section>
+
+<section class="bridge">
+  <p class="act">Act IV · The universe</p>
+  <h2>The last two have no source to point at</h2>
+  <p>For the final pair, space itself is the medium. One wave is still being stretched. The other was frozen in place before the first star formed.</p>
+</section>
+
+<section class="mv" id="redshift" data-mv="redshift">
+  <div class="stage">
+    <header class="sh"><span class="num">08</span><h2>Redshift</h2><span class="what">What is waving: <b>light, on stretching space</b></span></header>
+    <div class="formula"><span><i>λ</i> ∝ <i>a</i>(<i>t</i>)</span><span>1 + <i>z</i> = <span class="fr"><span><i>λ</i><sub>now</sub></span><span><i>λ</i><sub>sent</sub></span></span> = <span class="fr"><span><i>a</i><sub>now</sub></span><span><i>a</i><sub>sent</sub></span></span></span></div>
+    <div class="cvw"><canvas id="cv8" role="img" aria-label="A light pulse crossing an expanding grid of galaxies, its wavelength stretching from violet to red"></canvas></div>
+    <div class="read"><span>elapsed <b id="r8t">0.00 Gyr</b></span><span><i>λ</i> = <b id="r8l">380 nm</b></span><span>stretch ×<b id="r8x">1.00</b></span><span>source is <b id="r8d">5.5 Gly</b> away</span></div>
+    <div class="tags"><span class="tag model">Model · flat ΛCDM</span><span class="tag time">Time-scaled · 7.95 Gyr</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>A galaxy sends out a pulse of light when the universe is half its present size. The light sets off toward us across space that is expanding the whole way.</p></div>
+    <div class="step"><p>Scroll to run the expansion. The grid is space. As it stretches, the wave riding on it stretches by the same factor. The galaxies stay on their grid points and drift apart.</p></div>
+    <div class="step"><p>The trip takes 7.95 billion years. The light leaves at 380 nm, the violet edge of human vision, and arrives at 760 nm, the red edge. The wavelength has doubled. That doubling is the meaning of z = 1.</p></div>
+    <div class="step"><p>The galaxy was 5.5 billion light-years away when the light left. Today it is 11.1 billion light-years away. The light crossed a distance that kept growing under it.</p></div>
+    <div class="step"><p>That gap is widening today at about three quarters of the speed of light. The galaxy itself sits nearly still. The space between us does the growing.</p></div>
+  </div>
+</section>
+
+<section class="mv" id="firstsound" data-mv="firstsound">
+  <div class="stage">
+    <header class="sh"><span class="num">09</span><h2>The first sound</h2><span class="what">What is waving: <b>the young universe</b></span></header>
+    <div class="formula"><span><i>r</i><sub>s</sub> = ∫ <span class="fr"><span><i>c</i><sub>s</sub></span><span><i>a</i></span></span> d<i>t</i></span><span><i>c</i><sub>s</sub> = <span class="fr"><span><i>c</i></span><span>√ 3(1 + <i>R</i>)</span></span></span></div>
+    <div class="cvw"><canvas id="cv9" role="img" aria-label="Sound shells expanding through the glowing fog of the early universe, freezing, and seeding galaxies"></canvas></div>
+    <div class="read"><span>age <b id="r9t">0 yr</b></span><span>sound speed <b id="r9c">0.58 c</b></span><span>shell <b id="r9r">0 Mly</b> at today's scale</span></div>
+    <div class="tags"><span class="tag model">Model · sound horizon</span><span class="tag time">Time-scaled · 380,000 yr</span><span class="tag exag">Exaggerated · galaxy excess</span><span class="tag comp">Composed · seed spots</span></div>
+  </div>
+  <div class="steps">
+    <div class="step"><p>For its first 380,000 years the universe was a glowing fog, light and matter locked together as one fluid. A fluid under pressure carries sound.</p></div>
+    <div class="step"><p>Every dense spot pushed outward and launched a spherical sound wave at more than half the speed of light. Scroll to let the shells expand.</p></div>
+    <div class="step"><p>Then the fog cleared. Atoms formed, the light flew free, and the sound had nothing left to travel in. Each shell stopped where it stood. The freed light is still arriving today as the cosmic microwave background.</p></div>
+    <div class="step"><p>Galaxies later grew a little more often at the centers and along the frozen shells. Measure the gaps between millions of galaxies and one distance turns up more than chance allows, about 480 million light-years.</p></div>
+    <div class="step"><p>That is the ninth wave, the largest one found so far. Its crest is a shell about 480 million light-years in radius, drawn once and stretched with the universe ever since.</p></div>
+  </div>
+</section>
+
+<style>
+.plain{max-width:1100px;margin:0 auto;padding:64px 16px;border-top:1px solid var(--line);scroll-margin-top:var(--hud)}
+.plain h2{font-size:clamp(1.7rem,7.6vw,3.4rem);line-height:.95;text-transform:uppercase;margin-bottom:18px}
+.plain p{max-width:36rem;margin:0 0 14px}
+.plain .mono{font-family:var(--mono);font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+#drift{border-top:2px solid var(--acc)}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:0;max-width:36rem;margin:22px 0 14px;border:1.5px solid var(--line);border-radius:3px;overflow:hidden}
+.sw{padding:16px 14px 14px;display:grid;gap:8px}
+.sw b{font:800 1.5rem/1 var(--disp);font-stretch:118%;text-transform:uppercase}
+.sw span{font:700 11px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sw.then{background:#060a12;color:#e8f0ff}.sw.then b{color:#58aaff}
+.sw.now{background:var(--bgNow,#1e0809);color:var(--inkNow,#fff0e6)}.sw.now b{color:var(--accNow,#ff8a57)}
+.hold{touch-action:none;-webkit-user-select:none;user-select:none;padding:14px 16px;font-size:13px}
+.hold.down{background:var(--ink);color:#05070c}
+.spec{position:relative;height:14px;border-radius:2px;margin:26px 0 8px;max-width:36rem;background:var(--spec)}
+.spec i{position:absolute;top:-7px;width:3px;height:28px;background:var(--ink);transform:translateX(-50%)}
+.spec-l{display:flex;justify-content:space-between;max-width:36rem;font:700 11.5px/1 var(--mono);color:var(--dim)}
+</style>
+<section class="plain" id="drift">
+  <h2>You have been redshifting</h2>
+  <p>Since the first line, this whole page has been sliding toward the red. The accent color moved, the background moved, and so did the white of the text. The thin bar under the menu has been keeping score.</p>
+  <p>The accent left the top at <span class="mono">470 nm</span>. Here it reads <span class="mono" id="rvL">620 nm</span>, a redshift of <span class="mono">z = <span id="rvZ">0.32</span></span>. With sound on, the drone under the page has fallen in pitch by the same ratio.</p>
+  <div class="swatches" aria-hidden="true">
+    <div class="sw then"><span>Top of page</span><b>470 nm</b></div>
+    <div class="sw now"><span>Here</span><b id="swL">620 nm</b></div>
+  </div>
+  <p><button class="btn hold" id="hold">Press and hold to see the page as it started</button></p>
+  <div class="spec" id="spec" aria-hidden="true"><i id="specNow" style="left:100%"></i></div>
+  <div class="spec-l"><span>470 nm · top of page</span><span>620 nm · end</span></div>
+  <p style="margin-top:18px"><span class="tag comp">Composed · page color and drone</span></p>
+</section>
+
+<style>
+.ruler{max-width:44rem;margin-top:10px}
+.axis{position:relative;height:30px;margin:0 0 4px;border-bottom:1.5px solid var(--line)}
+.axis span{position:absolute;bottom:0;transform:translateX(-50%);font:700 10px/1 var(--mono);color:var(--dim);padding-bottom:9px;white-space:nowrap}
+.axis span::after{content:"";position:absolute;left:50%;bottom:0;width:1.5px;height:6px;background:var(--dim)}
+.axis span:first-child{transform:none}.axis span:first-child::after{left:0}
+.axis span:last-child{transform:translateX(-100%)}.axis span:last-child::after{left:auto;right:0}
+.rrow{padding:10px 0 9px;border-bottom:1px solid var(--line)}
+.rrow .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:15px;line-height:1.3}
+.rrow .t b{font-weight:700}
+.rrow .t span{font:700 12px/1.3 var(--mono);color:var(--acc);white-space:nowrap}
+.track{position:relative;height:12px;margin-top:6px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1.5px no-repeat}
+.track i{position:absolute;top:1px;width:10px;height:10px;border-radius:50%;background:var(--coral);transform:translateX(-50%)}
+</style>
+<section class="plain" id="ruler">
+  <h2>Nine waves on one ruler</h2>
+  <p>Each row shows one wave's length from crest to crest. Every step to the right on this ruler is ten times longer than the last. From the light at the top to the frozen sound at the bottom, the ruler covers 31 powers of ten.</p>
+  <div class="ruler">
+    <div class="axis" id="axis" aria-hidden="true"></div>
+    <div id="rrows"></div>
+  </div>
+</section>
+
+<style>
+.console{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.tile{display:block;text-decoration:none;border:1.5px solid var(--line);border-radius:3px;overflow:hidden;background:rgba(255,255,255,.02)}
+.tile:hover{border-color:var(--ink)}
+.tile .cvw{aspect-ratio:1/1;flex:none}
+.tile span{display:block;padding:6px 7px 7px;font:700 10px/1.25 var(--mono);letter-spacing:.02em;border-top:1px solid var(--line)}
+.tile span em{display:none;font-style:normal;font-weight:500;color:var(--dim)}
+@media (min-width:760px){.console{gap:16px}.tile .cvw{aspect-ratio:5/4}.tile span{font-size:11.5px;padding:8px 10px 9px}.tile span em{display:block}}
+</style>
+<section class="plain" id="console">
+  <h2>All nine, live</h2>
+  <p>Every panel below is running from its equation right now. Tap a wave to go back to it.</p>
+  <div class="console">
+    <a class="tile" href="#doppler"><div class="cvw"><canvas id="t1" role="img" aria-label="Doppler panel"></canvas></div><span>1 Doppler<em>half the wave speed</em></span></a>
+    <a class="tile" href="#shock"><div class="cvw"><canvas id="t2" role="img" aria-label="Shock cone panel"></canvas></div><span>2 Shock cone<em>Mach 2</em></span></a>
+    <a class="tile" href="#tide"><div class="cvw"><canvas id="t3" role="img" aria-label="Tide panel"></canvas></div><span>3 The tide<em>1 day as 5 s</em></span></a>
+    <a class="tile" href="#sun"><div class="cvw"><canvas id="t4" role="img" aria-label="Sun oscillation panel"></canvas></div><span>4 The Sun<em>5 min as 2 s</em></span></a>
+    <a class="tile" href="#rings"><div class="cvw"><canvas id="t5" role="img" aria-label="Saturn ring wave panel"></canvas></div><span>5 Saturn's rings<em>17 h as 14 s</em></span></a>
+    <a class="tile" href="#pulsar"><div class="cvw"><canvas id="t6" role="img" aria-label="Pulsar panel"></canvas></div><span>6 Pulsar<em>real speed</em></span></a>
+    <a class="tile" href="#chirp"><div class="cvw"><canvas id="t7" role="img" aria-label="Black hole chirp panel"></canvas></div><span>7 The chirp<em>30× slower</em></span></a>
+    <a class="tile" href="#redshift"><div class="cvw"><canvas id="t8" role="img" aria-label="Cosmic redshift panel"></canvas></div><span>8 Redshift<em>7.95 Gyr in 5.5 s</em></span></a>
+    <a class="tile" href="#firstsound"><div class="cvw"><canvas id="t9" role="img" aria-label="First sound panel"></canvas></div><span>9 First sound<em>13.8 Gyr in 9 s</em></span></a>
+  </div>
+</section>
+
+<section class="plain" id="close">
+  <h2>What was waving</h2>
+  <p>Air. Air, outrun. The sea. The skin of a star. Ice in orbit. A beam of radio light. Spacetime. Light on stretching space. The fog of the young universe.</p>
+  <p>One question, nine answers. The mathematics barely changes from one to the next. A sine, a phase, a speed. The size changes by 31 powers of ten.</p>
+  <p>The sailors were right about the ninth.</p>
+  <p style="margin-top:22px"><button class="btn" data-kiosk aria-pressed="false">Kiosk mode</button></p>
+</section>
+
+<style>
+.nums{display:grid;gap:14px;margin:0;max-width:44rem}
+.nums div{display:grid;grid-template-columns:1fr;gap:3px;padding-top:12px;border-top:1px solid var(--line)}
+.nums dt{font:700 12px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.nums dd{margin:0;font-size:15.5px;line-height:1.5;color:var(--ink)}
+@media (min-width:760px){.nums div{grid-template-columns:170px 1fr;gap:16px}}
+.foot{color:var(--dim);font-size:14px;margin-top:28px!important}
+</style>
+<section class="plain" id="numbers">
+  <h2>The numbers behind it</h2>
+  <p>Each panel is drawn in your browser, frame by frame, from the equation printed above it. These are the inputs.</p>
+  <dl class="nums">
+    <div><dt>Doppler, shock cone</dt><dd>Exact wave field of a point source moving at constant speed, found from the travel-time delay at every pixel. The 220 Hz source tone is composed. Street figures use 60 mph and sound at 343 m/s.</dd></div>
+    <div><dt>The tide</dt><dd>Equilibrium tide, the shape water would take with no continents in the way. Moon cycle 29.53 days. Sun's tide set to 0.46 of the Moon's. The surf sound is composed.</dd></div>
+    <div><dt>The Sun</dt><dd>Real spherical harmonics. The five-minute period is measured. The tone is 1/300 Hz raised 17 octaves to 436.9 Hz, with two neighbors 17.7 Hz away, which is the Sun's measured 135 μHz mode spacing raised the same amount.</dd></div>
+    <div><dt>Saturn's rings</dt><dd>The Janus 2:1 wave in the inner B ring, starting 96,233 km from Saturn's center (NASA, Cassini). Linear density-wave model with 690 kg per square meter, from Cassini star-occultation work by Hedman and Nicholson. Only the first 120 km of the wave is drawn, stretched across the ring. The real wave runs for hundreds of crests.</dd></div>
+    <div><dt>The pulsar</dt><dd>Period 1.3373 s, measured. The 50° tilt, the beam width, the star's size and the pulse-to-pulse variation are composed.</dd></div>
+    <div><dt>The chirp</dt><dd>Chirp mass 30 solar masses as measured at the detector, total mass 65. Leading-order frequency and phase. Orbit and wavelength are drawn to one scale. Ringdown modeled at 250 Hz with a 4 ms decay. Peak power per LIGO's own summary. All chirp audio is played two octaves up so a phone speaker can carry it.</dd></div>
+    <div><dt>Redshift</dt><dd>Flat ΛCDM with H₀ = 67.4 km/s/Mpc and Ω<sub>m</sub> = 0.315. Light-travel time <span id="nLB">7.95</span> Gyr. Distance to the source today <span id="nDC">11.1</span> billion light-years.</dd></div>
+    <div><dt>The first sound</dt><dd>Sound horizon integrated in the same cosmology with radiation added, up to redshift 1060. The model gives <span id="nRS">479</span> million light-years at today's scale after <span id="nTR">389,000</span> years. Galaxy surveys measure close to 490 million. The real excess of galaxies on the shells is slight, so it is drawn far stronger here.</dd></div>
+    <div><dt>Score and page color</dt><dd>The drone, the page color drift and the surf are composed. The drone's pitch follows the page color, 470 nm at the top to 620 nm at the end.</dd></div>
+  </dl>
+  <p class="foot">Review prototype, second pass. Copy, order and visuals are all open to change.</p>
+</section>
+
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,ramp=(p,a,b)=>clamp((p-a)/(b-a)),smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+const TAU=Math.PI*2,DEG=Math.PI/180;
+const RED=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const CORAL=[255,107,87],CER=[58,160,255];
+const css=c=>'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
+const commas=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function wl(nm){let r=0,g=0,b=0;if(nm<440){r=.62*(440-nm)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=(510-nm)/20}else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=(645-nm)/65}else r=1;return[255*clamp(r),255*clamp(g),255*clamp(b)]}
+function setText(el,s){if(el&&el.__t!==s){el.__t=s;el.textContent=s}}
+
+/* ---------- pixel fields ---------- */
+function field(bw,bh){const c=document.createElement('canvas');c.width=bw;c.height=bh;const x=c.getContext('2d'),img=x.createImageData(bw,bh);return{c,x,img,d:img.data,bw,bh}}
+function put(d,i,v){const a=v<0?-v:v,s=a>1?1:a,col=v>0?CORAL:CER;d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=(Math.pow(s,.8)*255)|0}
+function drawCover(ctx,F,x,y,w,h){const s=Math.max(w/F.bw,h/F.bh),dw=F.bw*s,dh=F.bh*s,ox=x+(w-dw)/2,oy=y+(h-dh)/2;ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(F.c,ox,oy,dw,dh);ctx.restore();return{s,ox,oy}}
+function label(ctx,t,x,y,al,col){ctx.font='700 10px "JetBrains Mono",ui-monospace,monospace';ctx.textAlign=al||'center';ctx.textBaseline='middle';ctx.fillStyle=col||'rgba(238,241,246,.82)';ctx.fillText(t,x,y)}
+
+/* ---------- 1 + 2: moving source ---------- */
+const amp=tau=>(tau<.12?tau/.12:1)/Math.pow(.6+tau,.38);
+function Ripple(bw,bh){const F=field(bw,bh);
+  return function(ctx,w,h,t,M,o){o=o||{};const d=F.d,k=bw/(o.span||11),om=TAU*1.1;
+    const sx=bw*lerp(.5,.78,smooth(ramp(M,.55,1.7))),sy=bh*.5;
+    let A=1-M*M;if(Math.abs(A)<2e-3)A=A<0?-2e-3:2e-3;
+    let i=0;
+    for(let y=0;y<bh;y++){const dy=(y+.5-sy)/k,dy2=dy*dy;
+      for(let x=0;x<bw;x++,i+=4){const dx=(x+.5-sx)/k,disc=dx*dx+A*dy2;let v=0;
+        if(disc>=0){const sq=Math.sqrt(disc),r=Math.sqrt(dx*dx+dy2)+1e-6,g=1/Math.sqrt(sq/r+.1);
+          if(A>0){const tau=(M*dx+sq)/A;v=g*amp(tau)*Math.cos(om*(t-tau))}
+          else if(dx<0){const t1=(M*dx+sq)/A,t2=(M*dx-sq)/A;v=.8*g*(amp(t1)*Math.cos(om*(t-t1))+amp(t2)*Math.cos(om*(t-t2)))}
+        }
+        put(d,i,v*.85);
+      }}
+    F.x.putImageData(F.img,0,0);
+    const fit=drawCover(ctx,F,0,0,w,h),px=fit.ox+sx*fit.s,py=fit.oy+sy*fit.s;
+    if(o.cone&&M>1.03){const mu=Math.asin(1/M),L=w*1.4;ctx.save();ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=1.4;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(px-L*Math.cos(mu),py-L*Math.sin(mu));ctx.lineTo(px,py);ctx.lineTo(px-L*Math.cos(mu),py+L*Math.sin(mu));ctx.stroke();ctx.setLineDash([]);
+      if(o.full){ctx.beginPath();ctx.arc(px,py,36,Math.PI,Math.PI+mu);ctx.stroke();label(ctx,'μ',px-50*Math.cos(mu/2),py-50*Math.sin(mu/2))}ctx.restore()}
+    if(o.listen){const ax=Math.min(w-22,px+w*.24),bx=Math.max(22,px-w*.3);
+      for(const[kx,key,txt]of[[ax,'a',M>=1?'ahead: silence':'ahead'],[bx,'b','behind']]){const sel=o.listen===key;ctx.beginPath();ctx.arc(kx,py,6,0,TAU);ctx.fillStyle=sel?'#46e0b5':'rgba(6,10,18,.85)';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=sel?'#46e0b5':'rgba(238,241,246,.8)';ctx.stroke();label(ctx,txt,clamp(kx,46,w-46),py-17)}}
+    ctx.beginPath();ctx.arc(px,py,7,0,TAU);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.4;ctx.stroke();ctx.beginPath();ctx.arc(px,py,3.4,0,TAU);ctx.fillStyle='#fff';ctx.fill();
+  }}
+
+/* ---------- 3: the tide ---------- */
+const P2=c=>(3*c*c-1)/2,SYN=29.53;
+const tideAt=(th,thM)=>P2(Math.cos(th-thM))+.46*P2(Math.cos(th));
+const tideH=d=>tideAt(TAU*d,TAU*d/SYN);
+function Tide(){
+  return function(ctx,w,h,d,o){o=o||{};const hS=o.strip?h*.76:h,cx=w*.5,cy=hS*.5,S=Math.min(w,hS)*.5,Rm=S*.46,B=S*.1,Re=Rm-B*.86,thM=TAU*d/SYN,thE=TAU*d,N=160;
+    const pt=(r,th)=>[cx+r*Math.cos(th),cy-r*Math.sin(th)];
+    /* Sun direction */
+    ctx.strokeStyle='#f2c14e';ctx.fillStyle='#f2c14e';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(w-40,cy);ctx.lineTo(w-12,cy);ctx.stroke();ctx.beginPath();ctx.moveTo(w-6,cy);ctx.lineTo(w-14,cy-4.5);ctx.lineTo(w-14,cy+4.5);ctx.closePath();ctx.fill();
+    if(o.full)label(ctx,'to the Sun',w-8,cy-13,'right','#f2c14e');
+    /* water */
+    ctx.beginPath();for(let i=0;i<=N;i++){const th=i/N*TAU,p=pt(Rm+B*tideAt(th,thM),th);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.closePath();ctx.fillStyle='rgba(58,160,255,.55)';ctx.fill();
+    ctx.beginPath();for(let i=0;i<=N;i++){const th=i/N*TAU,p=pt(Rm+B*Math.max(0,tideAt(th,thM)),th);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.closePath();ctx.moveTo(cx+Rm,cy);ctx.arc(cx,cy,Rm,0,TAU);ctx.fillStyle='rgba(255,107,87,.9)';ctx.fill('evenodd');
+    ctx.save();ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,Rm,0,TAU);ctx.stroke();ctx.restore();
+    /* Earth */
+    const g=ctx.createRadialGradient(cx-Re*.3,cy-Re*.3,Re*.1,cx,cy,Re);g.addColorStop(0,'#1c3a5c');g.addColorStop(1,'#0a1626');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,Re,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.14)';for(const f of[.36,.68]){ctx.beginPath();ctx.arc(cx,cy,Re*f,0,TAU);ctx.stroke()}
+    for(let k=0;k<4;k++){const a=thE+k*Math.PI/2,p=pt(Re,a);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(p[0],p[1]);ctx.stroke()}
+    const cp=pt(Re,thE);ctx.beginPath();ctx.arc(cp[0],cp[1],4.4,0,TAU);ctx.fillStyle='#46e0b5';ctx.fill();
+    if(o.full){const lp=pt(Re-15,thE);label(ctx,'coast',lp[0],lp[1])}
+    /* Moon */
+    const mp=pt(S*.86,thM);ctx.save();ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(mp[0],mp[1]);ctx.stroke();ctx.restore();
+    ctx.beginPath();ctx.arc(mp[0],mp[1],Math.max(4,S*.055),0,TAU);ctx.fillStyle='#c9d0dc';ctx.fill();
+    if(o.full)label(ctx,'Moon',clamp(mp[0],20,w-20),mp[1]+(mp[1]<cy?15:-15));
+    /* gauge */
+    if(o.strip){const y0=hS+8,y1=h-3,mid=y1-(y1-y0)*(.73/2.19);ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,mid);ctx.lineTo(w,mid);ctx.stroke();
+      ctx.strokeStyle='#46e0b5';ctx.lineWidth=1.7;ctx.beginPath();for(let x=0;x<=w;x+=2){const dd=d-(1-x/w)*3,y=y1-(tideH(dd)+.73)/2.19*(y1-y0);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+      label(ctx,'tide at the coast, last 3 days',6,y0-1,'left','rgba(174,182,196,.95)')}
+  }}
+
+/* ---------- 4: the Sun ---------- */
+function Sun(n){const F=field(n,n),N=n*n,ci=new Int16Array(N),ph=new Float32Array(N),sh=new Float32Array(N),al=new Float32Array(N);
+  const R=n*.42,c0=n/2,tilt=.45,ct=Math.cos(tilt),st=Math.sin(tilt);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=(x+.5-c0)/R,Y=-(y+.5-c0)/R,rr=X*X+Y*Y,j=y*n+x;
+    if(rr<1){const Z=Math.sqrt(1-rr),ys=Y*ct+Z*st,zs=-Y*st+Z*ct;ci[j]=Math.round((ys+1)*128);ph[j]=Math.atan2(X,zs);sh[j]=.42+.58*Math.sqrt(Z);al[j]=clamp((1-Math.sqrt(rr))*R+.5)}
+    else{ci[j]=-1;al[j]=Math.exp(-(Math.sqrt(rr)-1)/.13)}}
+  const tabs={};
+  function tab(l,m){const key=l+'_'+m;if(tabs[key])return tabs[key];const a=new Float64Array(257);let mx=0;
+    for(let i=0;i<=256;i++){const x=-1+i/128,s=Math.sqrt(Math.max(0,1-x*x));let pmm=1;for(let j=1;j<=m;j++)pmm*=-(2*j-1)*s;let v=pmm;
+      if(l>m){let p1=x*(2*m+1)*pmm,p0=pmm;for(let ll=m+2;ll<=l;ll++){const p2=((2*ll-1)*x*p1-(ll+m-1)*p0)/(ll-m);p0=p1;p1=p2}v=p1}
+      a[i]=v;if(Math.abs(v)>mx)mx=Math.abs(v)}
+    for(let i=0;i<=256;i++)a[i]/=mx||1;return tabs[key]=a}
+  return function(ctx,w,h,t,A,B,mix){const d=F.d,TA=tab(A[0],A[1]),TB=tab(B[0],B[1]),mA=A[1],mB=B[1],wt=TAU*t/2;let i=0;
+    for(let j=0;j<N;j++,i+=4){const c=ci[j];
+      if(c<0){d[i]=255;d[i+1]=190;d[i+2]=80;d[i+3]=(al[j]*125)|0;continue}
+      const p=ph[j];let v=TA[c]*Math.cos(mA*p-wt);if(mix>0)v=v*(1-mix)+mix*TB[c]*Math.cos(mB*p-wt);
+      v*=1.3;if(v>1)v=1;else if(v<-1)v=-1;let r,g,b;
+      if(v>0){r=250+5*v;g=198-118*v;b=84-24*v}else{const u=-v;r=250-200*u;g=198-58*u;b=84+171*u}
+      const s=sh[j];d[i]=r*s;d[i+1]=g*s;d[i+2]=b*s;d[i+3]=(Math.max(al[j],.5)*255)|0}
+    F.x.putImageData(F.img,0,0);const side=Math.min(w,h);ctx.imageSmoothingEnabled=true;ctx.drawImage(F.c,(w-side)/2,(h-side)/2,side,side)}}
+const MODES=[[3,0],[6,6],[10,5],[20,16]];
+
+/* ---------- 5: Saturn's rings ---------- */
+const SAT={GM:3.7931e16,rL:9.6233e7,sig:690};SAT.Om2=SAT.GM/Math.pow(SAT.rL,3);SAT.K=4*Math.PI*Math.PI*6.674e-11*SAT.sig*SAT.rL/(3*SAT.Om2);
+const RING_X=120e3;
+function Rings(n){const F=field(n,n),N=n*n,zone=new Uint8Array(N),th=new Float32Array(N),xx=new Float32Array(N),ph0=new Float32Array(N),base=new Float32Array(N),hm=n/2,rP=.263,rC=.326,rB=.4015,rL=.42,rO=.97;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=(x+.5-hm)/hm,Y=-(y+.5-hm)/hm,r=Math.hypot(X,Y),j=y*n+x;
+    if(r<rC||r>1){zone[j]=0}
+    else if(r<rL){zone[j]=1;base[j]=r<rB?.08+.035*Math.sin(r*260):.2}
+    else{zone[j]=2;const xm=(r-rL)/(rO-rL)*RING_X;xx[j]=xm;ph0[j]=Math.PI*xm*xm/SAT.K;th[j]=Math.atan2(Y,X);base[j]=r>rO?.22*(1-(r-rO)/(1-rO)):.22}}
+  return function(ctx,w,h,t,front,s,o){o=o||{};const d=F.d,thM=TAU*t/14;let i=0;
+    for(let j=0;j<N;j++,i+=4){const z=zone[j];if(!z){d[i+3]=0;continue}let a=0,col=CORAL;
+      if(z===2){const x=xx[j],env=Math.min(1,x/2.2e4)*Math.exp(-(x/1.7e5)*(x/1.7e5))*smooth((front-x)/9e3),v=env*Math.cos(2*(th[j]-thM)+ph0[j]/s);a=v<0?-v:v;if(v<0)col=CER}
+      d[i]=col[0]*a+214*(1-a);d[i+1]=col[1]*a+220*(1-a);d[i+2]=col[2]*a+236*(1-a);d[i+3]=(255*Math.max(base[j],Math.pow(a,.8)*.96))|0}
+    F.x.putImageData(F.img,0,0);const side=Math.min(w,h),ox=(w-side)/2,oy=(h-side)/2,cx=w/2,cy=h/2,U=side/2;ctx.imageSmoothingEnabled=true;ctx.drawImage(F.c,ox,oy,side,side);
+    const g=ctx.createRadialGradient(cx-U*rP*.35,cy-U*rP*.35,U*rP*.1,cx,cy,U*rP);g.addColorStop(0,'#efe3c2');g.addColorStop(.6,'#b9a273');g.addColorStop(1,'#5f4f31');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,U*rP,0,TAU);ctx.fill();
+    ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,U*rL,0,TAU);ctx.stroke();ctx.restore();
+    for(let k=0;k<3;k++){const a=2*thM+k*TAU/3;ctx.beginPath();ctx.arc(cx+U*rL*Math.cos(a),cy-U*rL*Math.sin(a),o.full?3.2:2.4,0,TAU);ctx.fillStyle='#46e0b5';ctx.fill()}
+    const mx=cx+U*.985*Math.cos(thM),my=cy-U*.985*Math.sin(thM);ctx.beginPath();ctx.arc(mx,my,o.full?4.2:3,0,TAU);ctx.fillStyle='#e6e9f0';ctx.fill();
+    if(o.full){label(ctx,'Janus',clamp(mx,22,w-22),clamp(my+(my<cy?14:-14),8,h-8));label(ctx,'Saturn',cx,cy,'center','rgba(20,16,8,.9)')}
+  }}
+
+/* ---------- 6: the pulsar ---------- */
+const PSR_P=1.3373,PSR_A=50*DEG,PSR_W=6*DEG;
+const pInt=(phi,z)=>{const c=Math.cos(PSR_A)*Math.cos(z)+Math.sin(PSR_A)*Math.sin(z)*Math.cos(phi),th=Math.acos(clamp(c,-1,1));return Math.exp(-(th/PSR_W)*(th/PSR_W))};
+const pVary=k=>.7+.6*rng(k*7919+13)();
+function pProf(k,x,G){const r=rng(k*104729+7),base=Math.exp(-Math.pow(Math.sin(PSR_A)*x/PSR_W,2));let s=0;for(let j=0;j<3;j++){const c=(r()-.5)*.16,w0=.02+r()*.03,a=r()*.9;s+=a*Math.exp(-Math.pow((x-c)/w0,2))}return G*base*(.55+s)*pVary(k)/1.25}
+function Pulsar(){const ax=-12*DEG,Om=[Math.sin(ax),Math.cos(ax),0],e1=[Math.cos(ax),-Math.sin(ax),0],ca=Math.cos(PSR_A),sa=Math.sin(PSR_A);
+  const stars=[],R=rng(1919);for(let i=0;i<64;i++)stars.push([R(),R(),.5+R()*1.1,.2+R()*.5]);
+  let lastK=null;
+  return function(ctx,w,h,tw,zeta,o){o=o||{};const S=Math.min(w,h)*.5,cx=w*(o.full?.38:.46),cy=h*(o.full?.42:.44),phi=TAU*tw/PSR_P,cp=Math.cos(phi),sp=Math.sin(phi);
+    const m=[ca*Om[0]+sa*cp*e1[0],ca*Om[1]+sa*cp*e1[1],sa*sp];
+    for(const s of stars){ctx.fillStyle='rgba(255,255,255,'+s[3]+')';ctx.fillRect(s[0]*w,s[1]*h*.8,s[2],s[2])}
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(cx-Om[0]*S*.62,cy+Om[1]*S*.62);ctx.lineTo(cx+Om[0]*S*.62,cy-Om[1]*S*.62);ctx.stroke();ctx.restore();
+    const rs=S*.14;
+    const beam=sgn=>{const dx=sgn*m[0],dy=-sgn*m[1],len=Math.hypot(dx,dy);if(len<.05)return;const Lb=S*1.7,tx=cx+dx*Lb,ty=cy+dy*Lb,nx=-dy/len,ny=dx/len,wd=Lb*.13*(.45+.55*len);
+      const g=ctx.createLinearGradient(cx,cy,tx,ty);g.addColorStop(0,'rgba(255,226,170,.9)');g.addColorStop(1,'rgba(255,226,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(tx+nx*wd,ty+ny*wd);ctx.lineTo(tx-nx*wd,ty-ny*wd);ctx.closePath();ctx.fill()};
+    const front=m[2]>0?1:-1;beam(-front);
+    const u=[(Om[0]-ca*m[0])/sa,(Om[1]-ca*m[1])/sa,(Om[2]-ca*m[2])/sa],v=[m[1]*u[2]-m[2]*u[1],m[2]*u[0]-m[0]*u[2],m[0]*u[1]-m[1]*u[0]];
+    ctx.strokeStyle='rgba(200,215,255,.3)';ctx.lineWidth=1.1;
+    for(const Ls of[S*.56,S*.34])for(const[b,sg]of[[u,1],[u,-1],[v,1],[v,-1]]){const t0=Math.asin(Math.sqrt(rs/Ls));ctx.beginPath();
+      for(let q=0;q<=26;q++){const th=t0+(Math.PI-2*t0)*q/26,r=Ls*Math.sin(th)*Math.sin(th),X=r*(Math.cos(th)*m[0]+sg*Math.sin(th)*b[0]),Y=r*(Math.cos(th)*m[1]+sg*Math.sin(th)*b[1]);q?ctx.lineTo(cx+X,cy-Y):ctx.moveTo(cx+X,cy-Y)}ctx.stroke()}
+    const sg=ctx.createRadialGradient(cx-rs*.3,cy-rs*.35,rs*.1,cx,cy,rs);sg.addColorStop(0,'#f4f7ff');sg.addColorStop(.55,'#9aa8c4');sg.addColorStop(1,'#3d4763');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(cx,cy,rs,0,TAU);ctx.fill();
+    beam(front);
+    const kc=Math.floor(tw/PSR_P),kn=Math.round(tw/PSR_P),I=pInt(phi,zeta)*pVary(kn),D=S*.78,ox=cx+(Math.cos(zeta)*Om[0]+Math.sin(zeta)*e1[0])*D,oy=cy-(Math.cos(zeta)*Om[1]+Math.sin(zeta)*e1[1])*D;
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.3)';ctx.setLineDash([2,5]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ox,oy);ctx.stroke();ctx.restore();
+    if(I>.02){ctx.beginPath();ctx.arc(ox,oy,8+16*I,0,TAU);ctx.fillStyle='rgba(70,224,181,'+(.35*I)+')';ctx.fill()}
+    ctx.beginPath();ctx.arc(ox,oy,4+3*I,0,TAU);ctx.fillStyle='#46e0b5';ctx.fill();
+    if(o.full)label(ctx,'observer',clamp(ox,34,w-34),oy+16);
+    const y0=h*.80,y1=h*.965;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,y1);ctx.lineTo(w,y1);ctx.stroke();
+    ctx.strokeStyle='#46e0b5';ctx.lineWidth=1.7;ctx.beginPath();
+    for(let x=0;x<=w;x+=2){const tt=tw-(1-x/w)*3.6,It=pInt(TAU*tt/PSR_P,zeta)*pVary(Math.round(tt/PSR_P)),y=y1-It*(y1-y0)*.8;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+    if(o.ridge>0.01){const x0=w*.69,x1=w*.975,top=h*.05,H=h*.66,NR=12,rowH=H/NR,kNow=Math.floor(tw/PSR_P-.1),G=Math.exp(-Math.pow((zeta-PSR_A)/PSR_W,2));ctx.save();ctx.globalAlpha=o.ridge;ctx.lineWidth=1.3;
+      for(let n=0;n<NR;n++){const k=kNow-(NR-1-n),by=top+(n+1)*rowH;ctx.beginPath();ctx.moveTo(x0,by);for(let q=0;q<=44;q++){const xq=-.25+.5*q/44;ctx.lineTo(x0+(x1-x0)*q/44,by-pProf(k,xq,G)*rowH*2.3)}ctx.lineTo(x1,by);ctx.fillStyle=o.bg||'#060a12';ctx.fill();ctx.strokeStyle='rgba(238,241,246,.92)';ctx.stroke()}
+      ctx.restore()}
+    if(lastK!==null&&kc>lastK&&o.onPulse)o.onPulse(kc,pInt(0,zeta)*pVary(kc));lastK=kc;return kc}}
+
+/* ---------- 7: the chirp ---------- */
+const GMS=4.925491e-6,tM=30*GMS,MT=65,KF=Math.pow(5/256,.375)*Math.pow(tM,-.625)/Math.PI,KP=2*Math.pow(5*tM,-.625);
+const fOf=t=>KF*Math.pow(t,-.375),PhiOf=t=>-KP*Math.pow(t,.625),tauOf=f=>5/256*Math.pow(Math.PI*f,-8/3)*Math.pow(tM,-5/3);
+const T0=tauOf(35),T1=tauOf(150),TC=tauOf(250);
+const sepKm=f=>Math.cbrt(MT*1.32712e20/Math.pow(Math.PI*f,2))/1000,vOverC=f=>Math.cbrt(Math.PI*MT*GMS*f);
+const UKM=sepKm(35)/.11,TF=UKM/299792.458;
+function Chirp(bw,bh){const F=field(bw,bh),N=bw*bh,rr=new Float32Array(N),th2=new Float32Array(N),fall=new Float32Array(N),hw=bw/2;
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const X=(x+.5-hw)/hw,Y=(y+.5-bh/2)/hw,r=Math.hypot(X,Y),j=y*bw+x;rr[j]=r;th2[j]=2*Math.atan2(Y,X);fall[j]=smooth(r/.05)/(.3+2*r)}
+  const NS=640,hs=new Float32Array(NS),span=T0+.022;
+  for(let i=0;i<NS;i++){const t=-T0+span*i/(NS-1);hs[i]=t<0?Math.pow(Math.min(fOf(-t),250)/250,2/3)*Math.cos(PhiOf(-t)):Math.exp(-t/.004)*Math.cos(TAU*250*t)}
+  return function(ctx,w,h,tau,spin,o){o=o||{};const d=F.d,hF=o.strip?h*.74:h;let i=0;
+    for(let j=0;j<N;j++,i+=4){const tr=tau+rr[j]*TF;let A,ph;
+      if(tr>0){let f=fOf(tr);if(f>250)f=250;A=Math.pow(f/150,.6667);ph=PhiOf(tr)}else{const tq=-tr;A=1.406*Math.exp(-tq/.004);ph=TAU*250*tq}
+      put(d,i,1.45*A*fall[j]*Math.cos(th2[j]-ph+spin))}
+    F.x.putImageData(F.img,0,0);const fit=drawCover(ctx,F,0,0,w,hF),U=fit.s*hw,cx=w/2,cy=hF/2;
+    const hole=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle='#000';ctx.fill();ctx.lineWidth=1.3;ctx.strokeStyle='rgba(255,255,255,.92)';ctx.stroke()};
+    if(tau>0){const f=Math.min(fOf(tau),250),sep=sepKm(f)/UKM*U,an=(PhiOf(tau)-spin)/2,c=Math.cos(an),s=Math.sin(an);
+      hole(cx-c*sep*29/65,cy-s*sep*29/65,Math.max(3.3,106.3/UKM*U));hole(cx+c*sep*36/65,cy+s*sep*36/65,Math.max(2.8,85.6/UKM*U))}
+    else hole(cx,cy,Math.max(4.8,183/UKM*U));
+    if(o.strip){const y0=hF+6,y1=h-3,mid=(y0+y1)/2,ap=(y1-y0)/2-1,xa=16,xb=w-6,X=i=>xa+(xb-xa)*i/(NS-1),xp=xa+(xb-xa)*clamp((-tau+T0)/span);
+      const path=()=>{ctx.beginPath();for(let q=0;q<NS;q++){const yy=mid-hs[q]*ap;q?ctx.lineTo(X(q),yy):ctx.moveTo(X(q),yy)}};
+      ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,107,87,.34)';path();ctx.stroke();
+      ctx.save();ctx.beginPath();ctx.rect(0,y0-2,xp,y1-y0+4);ctx.clip();ctx.strokeStyle='#ff6b57';ctx.lineWidth=1.8;path();ctx.stroke();ctx.restore();
+      ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(xp,y0-2);ctx.lineTo(xp,y1+2);ctx.stroke();label(ctx,'h',7,mid)}
+  }}
+const chirpTau=p=>p<.1?T0:p<.5?T0*Math.pow(T1/T0,(p-.1)/.4):p<.55?lerp(T1,0,(p-.5)/.05):-lerp(0,.05,ramp(p,.55,.66));
+
+/* ---------- 8: redshift ---------- */
+const COS=(()=>{const H0=67.4,Om=.315,OL=1-Om,tH=977.8/H0,N=600,ta=new Float64Array(N+1),ch=new Float64Array(N+1);
+  for(let i=1;i<=N;i++){const a=.5+(i-.5)/N*.5,E=Math.sqrt(Om/(a*a*a)+OL),da=.5/N;ta[i]=ta[i-1]+da/(a*E);ch[i]=ch[i-1]+da/(a*a*E)}
+  return{TLB:ta[N]*tH,DC:ch[N]*tH,at(s){const tt=clamp(s)*ta[N];let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(ta[m]<=tt)lo=m;else hi=m}const u=(tt-ta[lo])/((ta[hi]-ta[lo])||1);return{a:.5+(lo+u)/N*.5,x:(ch[lo]+u*(ch[hi]-ch[lo]))/ch[N]}}}})();
+function Redshift(){const gal=[],R=rng(1101),cols=['#ffe9b0','#bcd4ff','#ffffff','#ffd27a'];for(let i=0;i<120;i++)gal.push([(R()-.5)*4.8,(R()-.5)*3.4,.9+R()*1.6,cols[(R()*4)|0],.45+R()*.5]);
+  let grad=null,gw=0;
+  return function(ctx,w,h,t,s,o){o=o||{};const c=COS.at(s),a=c.a,cx=w/2,cy=h*(o.bar?.43:.5),K=w*.4,bot=o.bar?h*.8:h;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,bot);ctx.clip();
+    ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();
+    for(let k=-14;k<=14;k++){const gx=cx+a*K*k*.25,gy=cy+a*K*k*.25;if(gx>=0&&gx<=w){ctx.moveTo(gx,0);ctx.lineTo(gx,bot)}if(gy>=0&&gy<=bot){ctx.moveTo(0,gy);ctx.lineTo(w,gy)}}ctx.stroke();
+    for(const g of gal){const gx=cx+a*K*g[0],gy=cy+a*K*g[1];if(gx<-3||gx>w+3||gy<-3||gy>bot+3)continue;ctx.globalAlpha=g[4];ctx.fillStyle=g[3];ctx.fillRect(gx-g[2]/2,gy-g[2]/2,g[2],g[2])}ctx.globalAlpha=1;
+    const ex=cx-a*K,ux=cx+a*K,lam=380*a/.5,col=css(wl(lam)),lp=Math.max(7,w/40)*(a/.5),sig=1.5*lp,xp=cx+a*K*(-1+2*c.x),ap=Math.min(bot*.2,h*.12);
+    ctx.shadowColor=col;ctx.shadowBlur=5;ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();
+    for(let u=-3.2*sig;u<=3.2*sig;u+=1.5){const y=cy-ap*Math.exp(-u*u/(2*sig*sig))*Math.sin(TAU*u/lp-t*5);u>-3.2*sig?ctx.lineTo(xp+u,y):ctx.moveTo(xp+u,y)}ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(ex,cy,4.6,0,TAU);ctx.fillStyle='#ffe9b0';ctx.fill();ctx.beginPath();ctx.arc(ux,cy,5,0,TAU);ctx.fillStyle='#46e0b5';ctx.fill();
+    if(o.bar){label(ctx,'source',clamp(ex,24,w-24),cy+17);label(ctx,'us',clamp(ux,10,w-10),cy+17)}
+    ctx.restore();
+    if(o.bar){const bx0=w*.1,bx1=w*.9,by=h*.885;if(!grad||gw!==w){grad=ctx.createLinearGradient(bx0,0,bx1,0);for(let q=0;q<=19;q++)grad.addColorStop(q/19,css(wl(380+380*q/19)));gw=w}
+      ctx.fillStyle=grad;ctx.fillRect(bx0,by,bx1-bx0,8);const mx=bx0+(lam-380)/380*(bx1-bx0);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(mx,by-2);ctx.lineTo(mx-5,by-10);ctx.lineTo(mx+5,by-10);ctx.closePath();ctx.fill();ctx.fillRect(mx-1,by-2,2,12);
+      label(ctx,'λ',bx0-12,by+4);label(ctx,'380 nm',bx0,by+19,'left','rgba(174,182,196,.95)');label(ctx,'760 nm',bx1,by+19,'right','rgba(174,182,196,.95)')}
+    return c}}
+
+/* ---------- 9: the first sound ---------- */
+const BAO=(()=>{const h=.674,H0=67.4,Om=.315,Obh2=.0224,Or=4.18e-5/(h*h),OL=1-Om-Or,cH=299792.458/H0*3.2616,tH=977.8/H0*1e9,ad=1/1061,N=500,t=new Float64Array(N+1),rs=new Float64Array(N+1),cs=new Float64Array(N+1);
+  cs[0]=1/Math.sqrt(3);
+  for(let i=1;i<=N;i++){const u=(i-.5)/N,a=ad*u*u,da=ad*2*u/N,E=Math.sqrt(Om/(a*a*a)+Or/(a*a*a*a)+OL),R=31500*Obh2*Math.pow(2.7255/2.7,-4)*a,c=1/Math.sqrt(3*(1+R));t[i]=t[i-1]+da/(a*E);rs[i]=rs[i-1]+c*da/(a*a*E);cs[i]=c}
+  return{RS:rs[N]*cH,TREC:t[N]*tH,at(g){const target=clamp(g)*rs[N];let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(rs[m]<=target)lo=m;else hi=m}const u=(target-rs[lo])/((rs[hi]-rs[lo])||1);return{t:(t[lo]+u*(t[hi]-t[lo]))*tH,rs:target*cH,cs:cs[lo]+u*(cs[hi]-cs[lo])}}}})();
+function FirstSound(bw,bh){const F=field(bw,bh),WM=2600,rF=BAO.RS/WM*bw,sg=bw*.017,R=rng(380),seeds=[[.5,.5*bh/bw]];
+  let guard=0;while(seeds.length<9&&guard++<400){const sx=.06+R()*.88,sy=(.08+R()*.84)*bh/bw;if(seeds.every(s=>Math.hypot(s[0]-sx,s[1]-sy)>.2))seeds.push([sx,sy])}
+  const gal=[];for(let i=0;i<560;i++){const s=seeds[(R()*seeds.length)|0],q=R(),an=R()*TAU,gauss=(R()+R()+R()-1.5)*1.2;let gx,gy;
+    if(q<.5){const r=(rF+gauss*sg*.9)/bw;gx=s[0]+r*Math.cos(an);gy=s[1]+r*Math.sin(an)}else if(q<.68){const r=Math.abs(gauss)*sg*1.3/bw;gx=s[0]+r*Math.cos(an);gy=s[1]+r*Math.sin(an)}else{gx=R();gy=R()*bh/bw}
+    gal.push([gx,gy,R(),1+R()*1.3,R()<.5?'#ffe9b0':'#cfe0ff'])}
+  return function(ctx,w,h,t,g,freeze,galP,o){o=o||{};const d=F.d,r=g*rF,fog=1-freeze,wave=1-.45*freeze,tr=.2*fog*smooth(r/(3*sg));let i=0;
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++,i+=4){let v=0;
+      for(let k=0;k<seeds.length;k++){const dx=x+.5-seeds[k][0]*bw,dy=y+.5-seeds[k][1]*bw,dd=Math.sqrt(dx*dx+dy*dy),e=(dd-r)/sg;
+        if(e>-3&&e<3)v+=wave*Math.exp(-e*e);
+        if(tr>0){const e2=e+2.2;if(e2>-3&&e2<3)v-=tr*Math.exp(-e2*e2)}
+        const ec=dd/(sg*1.3);if(ec<3)v+=.7*Math.exp(-ec*ec)}
+      put(d,i,v*.8)}
+    F.x.putImageData(F.img,0,0);
+    if(fog>0){ctx.fillStyle='rgba(255,138,48,'+((.2+.03*Math.sin(t*1.7))*fog).toFixed(3)+')';ctx.fillRect(0,0,w,h)}
+    const fit=drawCover(ctx,F,0,0,w,h);
+    if(freeze>0&&freeze<1){ctx.fillStyle='rgba(255,244,225,'+(.32*Math.sin(Math.PI*freeze)).toFixed(3)+')';ctx.fillRect(0,0,w,h)}
+    if(galP>0){for(const q of gal){if(q[2]>galP)continue;const gx=fit.ox+q[0]*bw*fit.s,gy=fit.oy+q[1]*bw*fit.s;if(gx<0||gx>w||gy<0||gy>h)continue;ctx.globalAlpha=clamp((galP-q[2])*8)*.9;ctx.fillStyle=q[4];const z=q[3]*(o.full?1.25:1);ctx.fillRect(gx-z/2,gy-z/2,z,z)}ctx.globalAlpha=1}
+    if(o.ruler>0){const cx=fit.ox+seeds[0][0]*bw*fit.s,cy=fit.oy+seeds[0][1]*bw*fit.s,rr=rF*fit.s,an=-.5;ctx.save();ctx.globalAlpha=o.ruler;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.4;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+rr*Math.cos(an),cy+rr*Math.sin(an));ctx.stroke();
+      label(ctx,Math.round(BAO.RS/10)*10+' million light-years',clamp(cx,92,w-92),clamp(cy+rr+13,10,h-8),'center','#fff');ctx.restore()}
+  }}
+
+/* ---------- sound ---------- */
+const AU={ctx:null,on:false};
+function auInit(){if(AU.ctx)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;const c=new AC();AU.ctx=c;
+  const m=c.createGain();m.gain.value=0;const cp=c.createDynamicsCompressor();m.connect(cp);cp.connect(c.destination);AU.m=m;
+  const mk=f=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(m);o.start();return{o,g}};
+  AU.dop=mk(220);AU.sun=[419.2,436.9,454.6].map(mk);AU.chp=mk(140);AU.bed=[110,165,220].map(mk);AU.ring=[165,330].map(mk);AU.rum=mk(98);
+  const nb=c.createBuffer(1,(c.sampleRate*2)|0,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;AU.noise=nb;
+  const ns=c.createBufferSource(),lp=c.createBiquadFilter(),sg=c.createGain();ns.buffer=nb;ns.loop=true;lp.type='lowpass';lp.frequency.value=520;sg.gain.value=0;ns.connect(lp);lp.connect(sg);sg.connect(m);ns.start();AU.surf=sg;return true}
+function setSound(on){try{if(on&&!auInit())on=false;if(AU.ctx){if(on)AU.ctx.resume();AU.on=on;AU.m.gain.setTargetAtTime(on?.9:0,AU.ctx.currentTime,.05)}}catch(e){AU.on=false}
+  for(const b of $$('[data-snd]')){b.setAttribute('aria-pressed',AU.on?'true':'false');if(!b.hasAttribute('data-short'))b.textContent=AU.on?'Sound: on':'Sound: off'}}
+const tgt=(p,v,tc)=>p.setTargetAtTime(v,AU.ctx.currentTime,tc||.04);
+function burst(freq,type,q,g,dur){const c=AU.ctx,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),gn=c.createGain();s.buffer=AU.noise;f.type=type;f.frequency.value=freq;f.Q.value=q;gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(gn);gn.connect(AU.m);s.start(t);s.stop(t+dur+.02)}
+function blip(f0,f1,g,dur){const c=AU.ctx,t=c.currentTime,o=c.createOscillator(),gn=c.createGain();o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur*.8);gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(gn);gn.connect(AU.m);o.start(t);o.stop(t+dur+.02)}
+function tick(g){if(!AU.on||g<.03)return;try{burst(1700,'bandpass',1.2,.5*g,.05);blip(110,110,.35*g,.09)}catch(e){}}
+function thump(){if(!AU.on)return;try{blip(92,34,.9,.7);burst(260,'lowpass',.7,.6,.35)}catch(e){}}
+function ring(){if(!AU.on)return;try{blip(1000,1000,.5,.03)}catch(e){}}
+function chime(){if(!AU.on)return;try{blip(660,660,.25,1.6);blip(990,990,.12,1.2)}catch(e){}}
+function playChirp(){if(!AU.on)setSound(true);if(!AU.on)return;try{const c=AU.ctx,sr=c.sampleRate,n=Math.ceil((T0+.04)*sr),b=c.createBuffer(1,n,sr),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const t=-T0+i/sr;let v;if(t<0){const f=Math.min(fOf(-t),250);v=Math.pow(f/250,2/3)*Math.cos(4*PhiOf(-t))}else v=Math.exp(-t/.004)*Math.cos(4*TAU*250*t);d[i]=v*.85*Math.min(1,i/(sr*.004))}
+  const s=c.createBufferSource();s.buffer=b;s.connect(AU.m);s.start()}catch(e){}}
+
+/* ---------- views ---------- */
+const views=[];
+const io=('IntersectionObserver'in window)?new IntersectionObserver(es=>{for(const e of es){const v=views.find(v=>v.cv===e.target);if(v)v.vis=e.isIntersecting}},{rootMargin:'60px'}):null;
+function size(v){const r=v.cv.parentElement.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);v.w=Math.max(1,r.width);v.h=Math.max(1,r.height);v.d=d;v.cv.width=Math.round(v.w*d);v.cv.height=Math.round(v.h*d)}
+function view(id,draw){const cv=document.getElementById(id);if(!cv)return;const v={cv,ctx:cv.getContext('2d'),w:1,h:1,d:1,vis:!io,draw};views.push(v);size(v);if(io)io.observe(cv);if('ResizeObserver'in window)new ResizeObserver(()=>size(v)).observe(cv.parentElement)}
+addEventListener('resize',()=>views.forEach(size));
+
+const mv={};for(const el of $$('[data-mv]'))mv[el.dataset.mv]={el,stage:$('.stage',el),p:0,on:false};
+const st={M1:0,M2:.5,listen:'a',day0:0,q:0,sunMan:null,front:0,mass:1,zeta:20*DEG,ridge:0,tau:T0,spin:0,spinT:0,tauT:T0,s:0,g:0,fz:0,gal:0,rul:0,bg:'#060a12',pulses:0,cmp:false};
+const R={};for(const id of['r1m','r1a','r1b','r2m','r2u','r2a','r3d','r3s','r3h','r4l','r4m','r5x','r5c','r5s','r6z','r6n','r7f','r7t','r7s','r7v','r8t','r8l','r8x','r8d','r9t','r9c','r9r','lam','rvL','rvZ','swL'])R[id]=document.getElementById(id);
+setText(document.getElementById('nLB'),COS.TLB.toFixed(2));setText(document.getElementById('nDC'),COS.DC.toFixed(1));setText(document.getElementById('nRS'),BAO.RS.toFixed(0));setText(document.getElementById('nTR'),commas(Math.round(BAO.TREC/1000)*1000));
+
+const INK0=[232,240,255],INK1=[255,240,230],BG0=[6,10,18],BG1=[32,8,10];
+function accent(nm){const c=wl(nm),ink=[238,241,246];return c.map((v,i)=>v*.7+ink[i]*.3)}
+const rootEl=document.documentElement;
+(()=>{const stops=[];for(let q=0;q<=14;q++)stops.push(css(accent(470+150*q/14))+' '+(q/14*100).toFixed(1)+'%');rootEl.style.setProperty('--spec','linear-gradient(90deg,'+stops.join(',')+')')})();
+
+/* ruler */
+(()=>{const ax=document.getElementById('axis'),rows=document.getElementById('rrows');if(!ax||!rows)return;const pos=m=>(Math.log10(m)+7)/32*100;
+  for(const[m,t]of[[1e-6,'1 μm'],[1,'1 m'],[1e6,'1,000 km'],[9.4607e15,'1 ly'],[9.4607e24,'1 billion ly']]){const s=document.createElement('span');s.style.left=pos(m).toFixed(2)+'%';s.textContent=t;ax.appendChild(s)}
+  const first=Math.sqrt(2*SAT.K)/1000;
+  const data=[['8 · Redshift, the light itself','380 to 760 nm',5.4e-7],['1, 2 · Doppler and shock cone tone','1.6 m',343/220],['5 · Saturn\'s ring wave',Math.round(first)+' km down to 3',1.4e4],['7 · The chirp','8,600 km down to 2,000',4.1e6],['3 · The tide, bulge to bulge','20,000 km',2e7],['4 · The Sun at ℓ = 20','213,000 km',2.133e8],['6 · The pulsar, pulse to pulse','401,000 km',4.009e8],['9 · The first sound',Math.round(BAO.RS/10)*10+' million light-years',BAO.RS*9.4607e21]];
+  for(const[n,v,m]of data){const r=document.createElement('div');r.className='rrow';const t=document.createElement('div');t.className='t';const b=document.createElement('b');b.textContent=n;const sp=document.createElement('span');sp.textContent=v;t.appendChild(b);t.appendChild(sp);const tr=document.createElement('div');tr.className='track';const dot=document.createElement('i');dot.style.left=pos(m).toFixed(2)+'%';tr.appendChild(dot);r.appendChild(t);r.appendChild(tr);rows.appendChild(r)}})();
+
+let lastL=-1,lastPq=-1,T=RED?.42:0,last=performance.now(),prevM2=.5,prevTau=T0,prevFz=0,Preal=0;
+const KI={on:false,y:0,pause:0,endHold:0};
+function paint(P,real){const lam=470+150*P;rootEl.style.setProperty('--acc',css(accent(lam)));st.bg=css(BG0.map((v,i)=>lerp(v,BG1[i],P)));rootEl.style.setProperty('--bg',st.bg);rootEl.style.setProperty('--ink',css(INK0.map((v,i)=>lerp(v,INK1[i],P))));
+  if(real){const lr=470+150*real.P;rootEl.style.setProperty('--accNow',css(accent(lr)));rootEl.style.setProperty('--bgNow',css(BG0.map((v,i)=>lerp(v,BG1[i],real.P))));rootEl.style.setProperty('--inkNow',css(INK0.map((v,i)=>lerp(v,INK1[i],real.P))))}}
+function update(dt){const ih=window.innerHeight,hud=44;
+  for(const k in mv){const m=mv[k],r=m.el.getBoundingClientRect(),sh=m.stage.offsetHeight;m.p=clamp((hud-r.top)/Math.max(1,r.height-sh));m.on=r.top<ih*.5&&r.bottom>ih*.5}
+  const dr=rootEl.getBoundingClientRect(),P=clamp(-dr.top/Math.max(1,dr.height-ih)),lam=470+150*P,ql=Math.round(lam*2)/2+(st.cmp?1e4:0);Preal=P;
+  if(ql!==lastL){lastL=ql;paint(st.cmp?0:P,{P});
+    setText(R.lam,'λ '+lam.toFixed(0)+' nm');setText(R.rvL,lam.toFixed(0)+' nm');setText(R.swL,lam.toFixed(0)+' nm');setText(R.rvZ,(lam/470-1).toFixed(2));const sn=document.getElementById('specNow');if(sn)sn.style.left=(P*100).toFixed(1)+'%'}
+  const pq=Math.round(P*500);if(pq!==lastPq){lastPq=pq;rootEl.style.setProperty('--P',(P*100).toFixed(1)+'%')}
+  for(const a of $$('[data-dot]')){const on=mv[a.dataset.dot].on;if(a.__on!==on){a.__on=on;a.classList.toggle('on',on)}}
+
+  st.M1=.5*smooth(ramp(mv.doppler.p,.08,.42));
+  const p2=mv.shock.p;st.M2=p2<.26?lerp(.5,1,smooth(ramp(p2,.04,.24))):lerp(1,2,smooth(ramp(p2,.28,.5)));
+  if(prevM2<1.0005&&st.M2>=1.0005&&mv.shock.on)thump();prevM2=st.M2;
+  setText(R.r1m,st.M1.toFixed(2));setText(R.r1a,(1/(1-st.M1)).toFixed(2));setText(R.r1b,(1/(1+st.M1)).toFixed(2));
+  setText(R.r2m,st.M2.toFixed(2));setText(R.r2u,st.M2>1.03?(Math.asin(1/st.M2)/DEG).toFixed(0)+'°':'none yet');setText(R.r2a,st.M2>=1?'silence':st.M2>.985?'off the scale':'×'+(1/(1-st.M2)).toFixed(2));
+
+  st.day0=14.765*ramp(mv.tide.p,.4,.72);const dnow=st.day0+T/5,mage=((dnow%SYN)+SYN)%SYN,al=Math.abs(Math.cos(TAU*dnow/SYN)),hc=tideH(dnow);
+  setText(R.r3d,mage.toFixed(1));setText(R.r3s,al>.82?'spring, running high':al<.4?'neap, running low':'in between');setText(R.r3h,hc>.45?'high water':hc<-.2?'low water':'mid tide');
+
+  const p4=mv.sun.p;st.q=smooth(ramp(p4,.12,.18))+smooth(ramp(p4,.25,.31))+smooth(ramp(p4,.38,.44));
+  const md=st.sunMan||MODES[Math.min(3,Math.round(st.q))];setText(R.r4l,''+md[0]);setText(R.r4m,''+md[1]);
+
+  st.front=RING_X*1.08*ramp(mv.rings.p,.16,.42);st.mass=1+ramp(mv.rings.p,.46,.64);
+  setText(R.r5x,Math.round(Math.min(st.front,RING_X)/1000)+' km');setText(R.r5c,(Math.sqrt(2*SAT.K*st.mass)/1000).toFixed(0)+' km');setText(R.r5s,st.mass.toFixed(2));
+
+  st.zeta=lerp(20,50,smooth(ramp(mv.pulsar.p,.12,.32)))*DEG;st.ridge=smooth(ramp(mv.pulsar.p,.62,.7));setText(R.r6z,(st.zeta/DEG).toFixed(0)+'°');
+
+  st.tau=chirpTau(mv.chirp.p);if(!RED&&st.tau>0)st.spin+=TAU*Math.min(fOf(st.tau),250)/30*dt;
+  if(prevTau>0&&st.tau<=0&&mv.chirp.on)ring();prevTau=st.tau;
+  if(st.tau>0){const f=Math.min(fOf(st.tau),250);setText(R.r7f,f.toFixed(0)+' Hz');setText(R.r7t,(st.tau*1000).toFixed(st.tau<.01?1:0)+' ms');setText(R.r7s,sepKm(f).toFixed(0)+' km');setText(R.r7v,vOverC(f).toFixed(2)+' c')}
+  else{const dn=-st.tau>.02;setText(R.r7f,dn?'silent':'250 Hz ring');setText(R.r7t,'merged');setText(R.r7s,'one hole');setText(R.r7v,'at rest')}
+
+  st.s=ramp(mv.redshift.p,.12,.56);const c=COS.at(st.s);
+  setText(R.r8t,(st.s*COS.TLB).toFixed(2)+' Gyr');setText(R.r8l,(380*c.a/.5).toFixed(0)+' nm');setText(R.r8x,(c.a/.5).toFixed(2));setText(R.r8d,(c.a*COS.DC).toFixed(1)+' Gly');
+
+  const p9=mv.firstsound.p;st.g=ramp(p9,.14,.38);st.fz=ramp(p9,.4,.48);st.gal=ramp(p9,.52,.7);st.rul=ramp(p9,.7,.76);
+  if(prevFz<1&&st.fz>=1&&mv.firstsound.on)chime();prevFz=st.fz;
+  const b=BAO.at(st.g);
+  if(st.fz<1){setText(R.r9t,commas(Math.round(b.t/1000)*1000)+' yr');setText(R.r9c,b.cs.toFixed(2)+' c')}else{const yrs=lerp(BAO.TREC,13.8e9,st.gal*st.gal);setText(R.r9t,yrs<1e7?commas(Math.round(yrs/1000)*1000)+' yr':(yrs/1e9).toFixed(1)+' billion yr');setText(R.r9c,'stopped')}
+  setText(R.r9r,b.rs.toFixed(0)+' Mly');
+
+  if(!RED){const u=(T%8)/8;st.tauT=u<.7?T0*Math.pow(T1/T0,u/.7):u<.76?lerp(T1,0,(u-.7)/.06):-lerp(0,.05,ramp(u,.76,.9));if(st.tauT>0)st.spinT+=TAU*Math.min(fOf(st.tauT),250)/30*dt}else st.tauT=T0*.25;
+
+  if(AU.on){try{const act=mv.doppler.on||mv.shock.on,M=mv.shock.on?st.M2:st.M1;let f=220,g=0;
+    if(act){if(st.listen==='a'){if(M<1){f=Math.min(5200,220/(1-M));g=.16*(1-smooth(ramp(M,.9,.995)))}}else{f=220/(1+M);g=.16}}
+    tgt(AU.dop.o.frequency,f,.02);tgt(AU.dop.g.gain,g);
+    AU.sun.forEach((v,i)=>tgt(v.g.gain,mv.sun.on?(i===1?.09:.035)*(.6+.4*Math.sin(T*(.31+i*.17)+i*2)):0,.2));
+    const cg=mv.chirp.on&&st.tau>0&&mv.chirp.p>.02,cf=4*Math.min(fOf(Math.max(st.tau,TC)),250);
+    tgt(AU.chp.o.frequency,cf,.02);tgt(AU.chp.g.gain,cg?.05+.13*Math.sqrt(cf/1000):0,.03);
+    const drop=470/lam;AU.bed.forEach((v,i)=>{tgt(v.o.frequency,[110,165,220][i]*drop,.3);tgt(v.g.gain,[.03,.02,.011][i]*(.75+.25*Math.sin(T*(.11+i*.07))),.4)});
+    tgt(AU.surf.gain,mv.tide.on?.03+.1*clamp((hc+.3)/1.7):0,.25);
+    AU.ring.forEach((v,i)=>tgt(v.g.gain,mv.rings.on?[.05,.032][i]*(.7+.3*Math.sin(T*(.9+i*.6))):0,.2));
+    tgt(AU.rum.g.gain,mv.firstsound.on?.12*st.g*(1-st.fz):0,.1);tgt(AU.rum.o.frequency,98-30*st.g,.1)}catch(e){}}
+
+  if(KI.on){const now=performance.now();if(now>KI.pause){const max=rootEl.scrollHeight-ih;if(Math.abs(window.scrollY-KI.y)>4)KI.y=window.scrollY;KI.y+=.06*ih*dt;
+    if(KI.y>=max){KI.y=max;if(!KI.endHold)KI.endHold=now+6000;else if(now>KI.endHold){KI.endHold=0;KI.y=0}}window.scrollTo(0,KI.y)}}
+}
+
+/* instances */
+const rip0=Ripple(132,60),rip1=Ripple(176,116),rip2=Ripple(176,116),tideS=Tide(),sunS=Sun(170),ringS=Rings(220),pulS=Pulsar(),chS=Chirp(156,104),redS=Redshift(),fsS=FirstSound(156,104);
+const ripA=Ripple(84,84),ripB=Ripple(84,84),tideT=Tide(),sunT=Sun(96),ringT=Rings(110),pulT=Pulsar(),chT=Chirp(88,88),redT=Redshift(),fsT=FirstSound(88,88);
+const clock=()=>RED?.05:performance.now()/1000;
+view('cvHero',(c,w,h)=>rip0(c,w,h,T,0,{span:16}));
+view('cv1',(c,w,h)=>rip1(c,w,h,T,st.M1,{listen:st.listen,full:true}));
+view('cv2',(c,w,h)=>rip2(c,w,h,T,st.M2,{cone:true,full:true,listen:st.M2<1.03?'a':null}));
+view('cv3',(c,w,h)=>tideS(c,w,h,st.day0+T/5,{strip:true,full:true}));
+view('cv4',(c,w,h)=>{if(st.sunMan)sunS(c,w,h,T,st.sunMan,st.sunMan,0);else{const i=Math.min(3,Math.floor(st.q));sunS(c,w,h,T,MODES[i],MODES[Math.min(3,i+1)],st.q-i)}});
+view('cv5',(c,w,h)=>ringS(c,w,h,T,st.front,st.mass,{full:true}));
+view('cv6',(c,w,h)=>{pulS(c,w,h,clock(),st.zeta,{full:true,ridge:st.ridge,bg:st.bg,onPulse:(kk,g)=>{if(mv.pulsar.on){if(g>.3)st.pulses++;tick(g)}}});setText(R.r6n,''+st.pulses)});
+view('cv7',(c,w,h)=>chS(c,w,h,st.tau,st.spin,{strip:true}));
+view('cv8',(c,w,h)=>redS(c,w,h,T,st.s,{bar:true}));
+view('cv9',(c,w,h)=>fsS(c,w,h,T,st.g,st.fz,st.gal,{full:true,ruler:st.rul}));
+view('t1',(c,w,h)=>ripA(c,w,h,T,.5,{span:9}));
+view('t2',(c,w,h)=>ripB(c,w,h,T,2,{span:9,cone:true}));
+view('t3',(c,w,h)=>tideT(c,w,h,T/5,{}));
+view('t4',(c,w,h)=>sunT(c,w,h,T,MODES[3],MODES[3],0));
+view('t5',(c,w,h)=>ringT(c,w,h,T,RING_X*1.08,1,{}));
+view('t6',(c,w,h)=>pulT(c,w,h,clock(),50*DEG,{}));
+view('t7',(c,w,h)=>chT(c,w,h,st.tauT,st.spinT,{}));
+view('t8',(c,w,h)=>redT(c,w,h,T,RED?.6:clamp((T%7.5)/5.5),{}));
+view('t9',(c,w,h)=>{const u=RED?.95:(T%9)/9;fsT(c,w,h,T,ramp(u,0,.4),ramp(u,.42,.5),ramp(u,.52,.85),{})});
+
+function frame(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!RED)T+=dt;
+  try{update(dt);for(const v of views){if(!v.vis)continue;const c=v.ctx;c.setTransform(v.d,0,0,v.d,0,0);c.clearRect(0,0,v.w,v.h);v.draw(c,v.w,v.h)}}catch(e){console.error(e)}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* controls */
+for(const b of $$('[data-snd]'))b.addEventListener('click',()=>setSound(!AU.on));
+const lsA=document.getElementById('lsA'),lsB=document.getElementById('lsB');
+function setListen(k){st.listen=k;lsA.setAttribute('aria-pressed',k==='a'?'true':'false');lsB.setAttribute('aria-pressed',k==='b'?'true':'false')}
+lsA.addEventListener('click',()=>setListen('a'));lsB.addEventListener('click',()=>setListen('b'));
+document.getElementById('playChirp').addEventListener('click',playChirp);
+/* Sun mode steppers */
+const sunAuto=document.getElementById('sunAuto');
+function sunStep(dl,dm){const cur=st.sunMan||MODES[Math.min(3,Math.round(st.q))];let l=clamp(cur[0]+dl,0,24),m=clamp(cur[1]+dm,0,l);st.sunMan=[l,m];sunAuto.setAttribute('aria-pressed','false')}
+document.getElementById('lM').addEventListener('click',()=>sunStep(-1,0));document.getElementById('lP').addEventListener('click',()=>sunStep(1,0));
+document.getElementById('mM').addEventListener('click',()=>sunStep(0,-1));document.getElementById('mP').addEventListener('click',()=>sunStep(0,1));
+sunAuto.addEventListener('click',()=>{st.sunMan=null;sunAuto.setAttribute('aria-pressed','true')});
+/* hold to compare */
+const hold=document.getElementById('hold');
+function setCmp(v){if(st.cmp===v)return;st.cmp=v;hold.classList.toggle('down',v)}
+hold.addEventListener('pointerdown',e=>{e.preventDefault();try{hold.setPointerCapture(e.pointerId)}catch(_){}setCmp(true)});
+for(const ev of['pointerup','pointercancel','lostpointercapture','blur'])hold.addEventListener(ev,()=>setCmp(false));
+hold.addEventListener('contextmenu',e=>e.preventDefault());
+hold.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();setCmp(true)}});hold.addEventListener('keyup',()=>setCmp(false));
+/* kiosk */
+function kiosk(on,fromClick){KI.on=on;document.body.classList.toggle('kiosk',on);rootEl.style.scrollBehavior=on?'auto':'';KI.y=window.scrollY;KI.pause=0;KI.endHold=0;
+  for(const b of $$('[data-kiosk]')){b.setAttribute('aria-pressed',on?'true':'false')}
+  if(fromClick){try{if(on&&rootEl.requestFullscreen){const r=rootEl.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}else if(!on&&document.fullscreenElement){const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}}
+for(const b of $$('[data-kiosk]'))b.addEventListener('click',e=>{e.stopPropagation();kiosk(!KI.on,true)});
+document.getElementById('kx').addEventListener('click',e=>{e.stopPropagation();kiosk(false,true)});
+for(const ev of['wheel','touchstart','pointerdown','keydown'])addEventListener(ev,e=>{if(KI.on&&!(e.target&&e.target.closest&&e.target.closest('[data-kiosk],#kx')))KI.pause=performance.now()+12000},{passive:true});
+if(location.hash==='#kiosk')kiosk(true,false);
+})();
+</script>
+</body>
+</html>
