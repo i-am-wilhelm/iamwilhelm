@@ -10,6 +10,8 @@ order: 47
 status: on-view
 plate: "#1c0a14"
 date: 2026-12-07T05:00:00Z
+series: mythmaking
+seriesNo: 6
 tags: [music, with-sound, the-star-spangled-banner, anacreon, legends]
 ---
 
@@ -18,11 +20,10 @@ Mounted from its approved review prototype
 src/lib/seen.ts; the title is the file's own <title>. The file carries no
 meta description, so the page prints this entry's `description` (the page's
 own dek), which is also the card line. No word of the copy is changed.
-The page names no series, so it is in none and unnumbered: it hangs on the
-Gallery's "Elsewhere" wall and the Archive's Elsewhere shelf, last on the
-wall (`order` 47: Nine Locks took 44 the same day, and the open pull
-request #86 asks for 45 and 46; Justin Murta for
-Governor is at 42). Sound is off
+Mythmaking No. 6, after Those Who Heard the Sky, at the owner's direction;
+the page itself names no series and prints no number, and the series shows
+in its card label, its breadcrumb trail, the series index and the feed.
+`order` 47 is its catalogue number, a sort key. Sound is off
 until the reader presses a play control (the tones are made in the browser;
 no audio files). The plate is the page's ground, its `--bg`. `date` is the
 day it was hung.
@@ -35,5 +36,4 @@ Legend / Coincidence marks; the five bumpers and their art (src/lib/seen.ts,
 FIXES); the two key stages (src/config/scroll-kit.ts).
 TODO(owner): the source ledger's last line still reads "Review draft for
 iamwilhelm.com."; it ships as written until you say otherwise.
-TODO(owner): give it a series if it belongs to one (two fields here).
 TODO(owner): the zodiac `sign` is the schema default; choose one.

@@ -120,8 +120,11 @@ No WebGL, no dithering, no audio on these pages.
   `series` and `seriesNo` place it in a series, `verb` is the card's verb
   line, `date` orders it in the feeds.
 - Series: declared once in `src/config/series.ts` (in-the-original,
-  through-the-lens, futurist, mythmaking, seen, poems, readings); every live piece
-  names one on its collection entry. `src/lib/pieces.ts` is the one view of
+  through-the-lens, futurist, money, mythmaking, poems, seen, machines,
+  readings); a piece in a series names it on its collection entry, and a
+  piece in none hangs on the Elsewhere wall. No two pieces may hold the same
+  number in a series: the build stops on a clash (`src/lib/series-numbers.ts`,
+  run by `src/lib/pieces.ts`). `src/lib/pieces.ts` is the one view of
   both collections (scroll pages and readings) that the cards, rows, series
   indexes (`/writings/<series>/`), the scroll-page foot and the feeds read.
   Feeds: `/rss.xml`, `/atom.xml`, and `/writings/<series>/rss.xml`; readings
@@ -222,7 +225,7 @@ No WebGL, no dithering, no audio on these pages.
   and the tag filter in search. To add a tag, add one entry and name it on
   the pieces; to rename one, change its `label` and keep its id.
 - Breadcrumbs (`src/lib/crumbs.ts`): one trail per page, from the foyer
-  down: Foyer / Gallery / Seen / Fall Line; Foyer / Writings / Readings /
+  down: Foyer / Gallery / Money / Fall Line; Foyer / Writings / Readings /
   Underworld; Foyer / Tags / Gold. A series hangs in the room named by its
   `room` in `src/config/series.ts`, which also lights its nav item. Museum
   pages pass `crumbs` to `Museum.astro`, which draws the line under the nav

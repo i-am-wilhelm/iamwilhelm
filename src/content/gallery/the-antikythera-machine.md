@@ -29,7 +29,6 @@ trains to their ratios (Moon 254/19, Metonic 5/19, Games 1/4, Callippic
 1/76, Saros four turns in 223 months).
 It ends in a link to The Sky in a Box, the story of the find, which draws
 its gears and dials with this same model.
-TODO(owner): the number. Horoskopos and The Pit both carry Machines No. 2,
-so this one is entered as No. 4 on the reading that The Pit becomes No. 3.
-Say which you want and it is one field here.
+Machines No. 4, after The Pit (No. 3), at the owner's direction; its
+eyebrow reads "MACHINES · NO. 4 · HANDS-ON".
 TODO(owner): the zodiac `sign` is the schema default; choose one.

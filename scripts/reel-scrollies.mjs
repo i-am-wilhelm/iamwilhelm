@@ -57,8 +57,8 @@
  *
  * A page that waits for a hand gets one in ACTS: The Snowflake Machine is
  * drawn on before each shot, so its reel is not an empty canvas, and
- * Horoskopos opens its house chart, and The Antikythera Machine is set
- * running.
+ * Horoskopos opens its house chart, The Pit is powered on with its beat
+ * playing, and The Antikythera Machine is set running.
  * A page the scoring reads wrong gets a word in PICKS: `at`, places (in
  * screens from the top) that must be among its stills and lead its loop;
  * `only`, to use those places and nothing else (more moments of them fill
@@ -122,6 +122,20 @@ const ACTS = {
       await page.waitForTimeout(1500);
     }
   },
+  /* The sampler is silent until it is switched on: power it and start the
+     beat, once, so the pads and the grid are moving when the stills are
+     taken (without it the reel finds nothing moving and keeps the colophon). */
+  'the-pit': async (page) => {
+    const play = page.locator('#playBtn');
+    if (await play.isDisabled().catch(() => false)) {
+      await page.locator('#power').click();
+      await page.waitForTimeout(800);
+    }
+    if (!/stop/i.test((await play.textContent().catch(() => null)) ?? '')) {
+      await play.click();
+      await page.waitForTimeout(1200);
+    }
+  },
   /* The machine stands still until it is cranked: set it running, once. */
   'the-antikythera-machine': async (page) => {
     const run = page.locator('#play');
@@ -161,6 +175,8 @@ const PICKS = {
   'everyone-serialized': { at: [0, 19.2, 27.8, 38.55, 49.8], only: true },
   /* The title over its swirl of numbers. */
   'quantum-banking': { at: [0] },
+  /* The sampler playing, its pads and grid in one screen; below it are the help, the mixer and the colophon. */
+  'the-pit': { at: [0], only: true },
   /* Janus over the title, and the face the elements settle into; the door moves only at the edge of pages of copy. */
   'before-and-behind': { at: [0, 2.47], only: true },
   /* The stage is too dark to read as moving, and the rest waits behind the seeds: the split fruit over the title and the narcissus band, the gate and the ledger behind their couplet, and the first seed. */

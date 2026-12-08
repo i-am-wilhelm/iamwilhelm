@@ -14,6 +14,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { series as registry, seriesLabel, type SeriesId } from '../config/series';
 import { tags as tagRegistry, type TagId } from '../config/tags';
 import { SITE_URL } from '../config/site';
+import { numberClashes } from './series-numbers';
 
 export type PieceKind = 'scroll' | 'reading';
 
@@ -55,6 +56,10 @@ async function build(): Promise<Piece[]> {
   const writings = await getCollection('writings', ({ data }) => !data.draft);
   const byId = new Map(writings.map((w) => [w.id, w]));
   const pieces: Piece[] = [];
+
+  /* Every number in a series is held by one piece (src/lib/series-numbers.ts). */
+  const clashes = numberClashes([...gallery, ...writings].map((e) => ({ id: e.id, series: e.data.series, seriesNo: e.data.seriesNo })));
+  if (clashes.length) throw new Error(`Two pieces share a series number. Renumber one:\n  ${clashes.join('\n  ')}`);
 
   for (const g of gallery) {
     if (g.data.status !== 'on-view' || !g.data.href) continue;
@@ -131,9 +136,12 @@ export async function getReadings(): Promise<Piece[]> {
 }
 
 /**
- * One series, newest first. A piece with a scroll page and a reading under
- * the same id (PHARMAKON and its headnote) appears once, as the scroll page,
- * with the reading reachable as `companion`.
+ * One series, newest first; pieces dated to the same moment (the twelve
+ * Seen pages hung on 9 November, Depth Chart and Fall Line) read from the
+ * highest number down, so the order never rests on file order. A piece
+ * with a scroll page and a reading under the same id (PHARMAKON and its
+ * headnote) appears once, as the scroll page, with the reading reachable
+ * as `companion`.
  */
 export async function getSeriesPieces(id: SeriesId): Promise<(Piece & { companion?: Piece })[]> {
   const all = (await getPieces()).filter((p) => p.series === id);
@@ -143,7 +151,7 @@ export async function getSeriesPieces(id: SeriesId): Promise<(Piece & { companio
     if (twin && p.kind === 'reading') continue;
     out.push(twin ? { ...p, companion: twin } : p);
   }
-  return out.sort(newestFirst);
+  return out.sort((a, b) => newestFirst(a, b) || (b.seriesNo ?? 0) - (a.seriesNo ?? 0));
 }
 
 /** The piece by id and kind (a scroll page unless `kind` says otherwise). */

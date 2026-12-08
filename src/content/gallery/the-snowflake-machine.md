@@ -16,8 +16,11 @@ seriesNo: 1
 tags: [hands-on, mirrors, geometry]
 ---
 
-Mounted as delivered from the owner's approved source file
+Mounted from the owner's approved source file
 (_incoming/art-scrollies/the-snowflake-machine.html) by src/lib/seen.ts; the title and the
-card text are the file's own <title> and meta description. First of the
-Machines, the hands-on pages.
+card text are the file's own <title> and meta description. Machines No. 1,
+the first of the hands-on pages. The page has no eyebrow; its foot line
+names the series, "Machines · No. 1 · Play." (in Spanish, "Machines · No. 1
+· Juego."), the one change to the file as delivered, which named the batch
+it arrived with.
 TODO(owner): the zodiac `sign` is the schema default; choose one.

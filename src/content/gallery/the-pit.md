@@ -13,14 +13,16 @@ sign: sagittarius
 plate: "#070709"
 date: 2026-11-28T14:05:00-06:00
 series: machines
-seriesNo: 2
+seriesNo: 3
 tags: [hands-on, with-sound, music]
 ---
 
 Mounted from its source file (_incoming/machines/the-pit.html, named in
 SEEN_SOURCES) by src/lib/seen.ts; the title is the file's own <title>, and
 the page keeps the file's own meta description. The card line and feed
-summary are this entry's. Second of the Machines, the hands-on pages.
+summary are this entry's. Machines No. 3, the hands-on pages, after
+Horoskopos; its eyebrow ("Machines · No. 3") and colophon ("Machines No. 3")
+print the number.
 The file is the sampler from governormurta.com (Justin Murta for Governor,
 hung on the Elsewhere wall), lifted out from under that page's stage by
 taking its stylesheet tokens, its #pit rules, its markup and its engine
