@@ -38,13 +38,15 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     <div class="foyer__byline">
       <p class="foyer__name">Michael Wilhelm</p>
       <p class="foyer__roles">
-        <span>Scrollyteller</span>
-        <span class="foyer__sep" aria-hidden="true">·</span>
+        <span class="foyer__lead">Scrollyteller</span>
+        <span class="foyer__sep foyer__sep--lead" aria-hidden="true">·</span>
         <span>Classicist</span>
         <span class="foyer__sep" aria-hidden="true">·</span>
         <span>Futurist</span>
         <span class="foyer__sep" aria-hidden="true">·</span>
-        <span>Mythmaker</span>
+        <span>Poet</span>
+        <span class="foyer__sep" aria-hidden="true">·</span>
+        <span>Mythographer</span>
       </p>
     </div>
     <a class="foyer__enter" href="#welcome" aria-haspopup="dialog">
@@ -235,12 +237,15 @@ import { MYSTERIES_LABEL } from '../../../config/site';
       font-size: clamp(1.9rem, 8.6vw, 2.9rem);
       white-space: normal;
     }
-    .foyer__sep {
-      display: none;
-    }
+    /* Scrollyteller on a line of its own, the other four beneath it. */
     .foyer__roles {
-      flex-direction: column;
-      align-items: center;
+      column-gap: 0.5rem;
+    }
+    .foyer__lead {
+      flex-basis: 100%;
+    }
+    .foyer__sep--lead {
+      display: none;
     }
     .foyer__mode {
       position: relative;
