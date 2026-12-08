@@ -22,3 +22,13 @@
 /gallery/the-natal-engine /gallery/horoskopos/ 301
 /gallery/the-natal-engine/ /gallery/horoskopos/ 301
 /gallery/the-natal-engine/* /gallery/horoskopos/:splat 301
+
+# The doors page (a bio link's page) answers to the names people type for one.
+/links /doors/ 301
+/links/ /doors/ 301
+/link /doors/ 301
+/link/ /doors/ 301
+/bio /doors/ 301
+/bio/ /doors/ 301
+/linktree /doors/ 301
+/linktree/ /doors/ 301
