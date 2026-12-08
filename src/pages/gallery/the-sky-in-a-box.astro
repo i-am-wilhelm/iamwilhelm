@@ -1,0 +1,16 @@
+---
+/**
+ * The Sky in a Box: mounted from its approved review prototype,
+ * _incoming/elsewhere/the-sky-in-a-box.html (named in SEEN_SOURCES,
+ * src/config/seen.ts). The Antikythera mechanism in three descents: the
+ * find, the mystery, the unanswered. One fixed canvas tells it in pictures
+ * and the cards ride over it. The page is the file; src/lib/seen.ts
+ * documents the few changes made on the way (self-hosted fonts, share and
+ * schema meta, the breadcrumb foot, the scroll kit). Its gears and dials
+ * run on the model of The Antikythera Machine, where it ends.
+ */
+import { seenDocument } from '../../lib/seen';
+const html = await seenDocument('the-sky-in-a-box');
+---
+
+<Fragment set:html={html} />
