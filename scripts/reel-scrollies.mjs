@@ -157,6 +157,8 @@ const PICKS = {
   'the-receipts': { keepWords: true },
   /* The meteor over the title is the piece. */
   'depth-chart': { at: [0] },
+  /* The drawings, not the ladder of levels or the four boxes: the heart over the title, the queue at the Orb, the 1890 tabulator, the people under the model's curve, and the nine eyes. */
+  'everyone-serialized': { at: [0, 19.2, 27.8, 38.55, 49.8], only: true },
   /* The title over its swirl of numbers. */
   'quantum-banking': { at: [0] },
   /* Janus over the title, and the face the elements settle into; the door moves only at the edge of pages of copy. */

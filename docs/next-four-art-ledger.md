@@ -147,19 +147,19 @@ plate and the instrument drawing, on the page's ECG paper by day and its
 black by depth. Every exhibit keeps what it shows and gains the thing it
 is about.
 
-- [ ] The hero: the heart the trace comes from, drawn as an anatomical plate with its leads, beating on the trace; the barcode still prints from it.
-- [ ] Chapter I, the three signatures, each beside its source: the heart, a walker in chronophotograph (a Marey sequence, the joints leaving the gait trace), and a body's shadow in a radio wave.
-- [ ] Chapter II, the room: a cutaway with its furniture and its wall, the access point, the waves bending round a person sitting still, the heartbeat lifted out of them. The Jetson laser on its own long sightline, 200 metres to a shirt.
-- [ ] Chapter III, one signal, two jobs: a street in elevation with lit windows, and where the beam passes, the people in it as radar returns, through the walls.
-- [ ] Chapter IV, the patent: a true patent plate (sheet number, FIG. 1, numbered lead lines, hatching) of a body, a sensor, a server and the coin.
-- [ ] Chapter IV, the scan: a queue at an orb, an eye held to it, the iris unrolled into its code; the twelve million as a field of heads.
-- [ ] Chapter V, smart dust: one mote in cutaway at a cubic millimetre (solar cell, corner-cube reflector, sensor, battery) beside a fingertip's ridges for scale; the cloud of them round a breathing figure.
-- [ ] Chapter VI, the method: the Hollerith card as printed, and the machine that reads it (the pin press, the dial counters, the sorting box), a card dropping to its bin for each field punched.
-- [ ] Chapter VI, the loop: the apparatus (a lever, a hopper, a counter) round the figure, a reading going round faster each time.
-- [ ] Chapter VII, the missing because: a polygraph with its pens on moving paper, the cuff and the chest tube; the five possible reasons each a small drawing (the stairs, the coffee, the kiss, the grief, the fear).
-- [ ] Chapter VII, charged first: the curve with people standing under it, the ones in the tails drawn as who they are.
-- [ ] Chapter VIII, the hope: serialized as one thread run through four desks; attested as four separate seals with nothing between them.
-- [ ] Chapter IX, the colour of their eyes: the code ring turns back into an eye (lid, lashes, the light in it), and each of the nine irises is drawn with its own crypts and collarette.
-- [ ] The coda eye.
-- [ ] Bumpers: each level down, and the way back up to the hope.
-- [ ] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after.
+- [x] The hero: the heart the trace comes from, drawn as an anatomical plate with its leads, beating on the trace; the barcode still prints from it. (01a0e70)
+- [x] Chapter I, the three signatures, each beside its source: the heart, a walker in chronophotograph (a Marey sequence, the joints leaving the gait trace), and a body's shadow in a radio wave. (98fb367)
+- [x] Chapter II, the room: a cutaway with its furniture and its wall, the access point, the waves bending round a person sitting still, the heartbeat lifted out of them. The Jetson laser on its own long sightline, 200 metres to a shirt. (c7bece1)
+- [x] Chapter III, one signal, two jobs: a street in elevation with lit windows, and where the beam passes, the people in it as radar returns, through the walls. (30adb53)
+- [x] Chapter IV, the patent: a true patent plate (sheet number, FIG. 1, numbered lead lines, hatching) of a body, a sensor, a server and the coin. (e4941ba)
+- [x] Chapter IV, the scan: a queue at an orb, an eye held to it, the iris unrolled into its code; the twelve million as a field of heads. (82017f9)
+- [x] Chapter V, smart dust: one mote in cutaway at a cubic millimetre (solar cell, corner-cube reflector, sensor, battery) beside a fingertip's ridges for scale; the cloud of them round a breathing figure. (38a163f)
+- [x] Chapter VI, the method: the Hollerith card as printed, and the machine that reads it (the pin press, the dial counters, the sorting box), a card dropping to its bin for each field punched. (31d1591)
+- [x] Chapter VI, the loop: the apparatus (a lever, a hopper, a counter) round the figure, a reading going round faster each time. (3f0d41a)
+- [x] Chapter VII, the missing because: a polygraph with its pens on moving paper, the cuff and the chest tube; the five possible reasons each a small drawing (the stairs, the coffee, the kiss, the grief, the fear). (38bfa51)
+- [x] Chapter VII, charged first: the curve with people standing under it, the ones in the tails drawn as who they are. (ccaebb8)
+- [x] Chapter VIII, the hope: serialized as one thread run through four desks; attested as four separate seals with nothing between them. (3118fb9)
+- [x] Chapter IX, the colour of their eyes: the code ring turns back into an eye (lid, lashes, the light in it), and each of the nine irises is drawn with its own crypts and collarette. (7258678)
+- [x] The coda eye. (38ab96e)
+- [x] Bumpers: each level down, and the way back up to the hope. (b25767f)
+- [x] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after. (61bd850)
