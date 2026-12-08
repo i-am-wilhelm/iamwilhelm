@@ -16,3 +16,10 @@ html{overflow-x:clip}
 /* Kiosk mode scrolls the page itself, a little every frame. The rest
    points' snap would catch and hold it, so there is none while it runs. */
 html.iw-bumpers-rest:has(body.kiosk){scroll-snap-type:none}
+/* On a phone the stage is pinned over its cards, and the pager parks each
+   card 34px under the stage's foot. It drops a stop that falls within 45%
+   of a screen of the one before, which at the page's own 34svh between
+   cards lost the card after any card of three lines or fewer (the shock
+   cone's third card took two presses and never parked). A little more
+   room between the cards keeps every one a stop; nothing else moves. */
+@media (max-width:899.98px){.mv>.steps{gap:max(34svh,calc(46vh - 56px))}}
