@@ -1,8 +1,8 @@
 /**
  * The Futurist pages mounted exactly as their approved source files (in
  * _incoming/futurist-essays/), by src/lib/futurist.ts: Face Forward, The
- * Receipts, Depth Chart, Quantum Banking and Free Won't, the third to
- * seventh Futurist installments; and one page from another series mounted
+ * Receipts, Depth Chart, Quantum Banking, Free Won't and Nine Locks, the
+ * third to eighth Futurist installments; and one page from another series mounted
  * the same way, The So-Called Count (Mythmaking No. 3), and after it
  * Cannot Be Uninstalled (Mythmaking No. 4).
  *
@@ -39,6 +39,11 @@ export const FUTURIST_SOURCES = {
     sha256: '501aa9169d4266e3dc249b8f13c1572b5800a25f4d1141bd879e497cf3187696',
     night: '#0a0c11',
     preload: ['/fonts/alegreya-latin-wght-normal.woff2', '/fonts/alegreya-latin-wght-italic.woff2'],
+  },
+  'nine-locks': {
+    sha256: '452fc3792b132639cd12bf91131ab0a1b5ea16b95fba5f2e4ff3eb38a473bac2',
+    night: '#04050b',
+    preload: ['/fonts/oxanium-latin-wght-normal.woff2', '/fonts/exo-2-latin-wght-normal.woff2'],
   },
   'the-so-called-count': {
     dir: 'mythmaking',

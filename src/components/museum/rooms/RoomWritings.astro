@@ -1,7 +1,10 @@
 ---
 /**
  * Room III: Writings. The latest pieces from the writings collection, with a
- * way through to the full index at /writings.
+ * way through to the full index at /writings. Beside the list lies the
+ * lexicon on the desk (src/scripts/museum-art/desk.ts): a papyrus roll, a
+ * reed pen writing four of the essays' headwords, a lamp. It is decoration
+ * (aria-hidden); the words it writes are named in that file.
  */
 import Room from '../Room.astro';
 import Placard from '../Placard.astro';
@@ -24,14 +27,73 @@ import WritingsList from '../WritingsList.astro';
         epics and the Septuagint.
       </p>
     </div>
-    <WritingsList limit={4} level={3} />
-    <div data-reveal>
-      <a class="cta" href="/writings/">All writings</a>
+    <div class="wr__body">
+      <div class="wr__list">
+        <WritingsList limit={4} level={3} />
+        <div data-reveal>
+          <a class="cta" href="/writings/">All writings</a>
+        </div>
+      </div>
+      <div class="wr__desk" aria-hidden="true">
+        <canvas class="wr__art" data-desk></canvas>
+      </div>
     </div>
   </div>
 </Room>
 
+<script>
+  import { mountDesk } from '../../../scripts/museum-art/desk';
+  mountDesk(document.querySelector<HTMLCanvasElement>('[data-desk]'));
+</script>
+
 <style>
+  .wr__body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .wr__list {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+  /* The desk keeps pace with the list as it is read. */
+  .wr__desk {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    aspect-ratio: 4 / 5.2;
+    max-height: calc(100svh - var(--nav-h) - 3rem);
+    justify-self: center;
+    width: 100%;
+    max-width: 27rem;
+    opacity: 0;
+    transition: opacity calc(var(--beat) * 2) ease;
+  }
+  .wr__desk.is-art {
+    opacity: 1;
+  }
+  .wr__art {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    /* The lamplight has no edge: it thins out before the canvas ends. */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 4%, #000 96%, transparent);
+    mask-composite: intersect;
+  }
+  @media (max-width: 900px) {
+    .wr__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wr__desk {
+      position: relative;
+      top: auto;
+      order: -1;
+      max-width: 19rem;
+      max-height: none;
+    }
+  }
   .wr {
     display: grid;
     gap: clamp(2.5rem, 2rem + 3vw, 4rem);

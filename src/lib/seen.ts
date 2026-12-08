@@ -66,8 +66,11 @@ import {
 
 const LATIN =
   'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const face = (family: string, style: string, weight: string, file: string) =>
-  `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url('/fonts/${file}.woff2') format('woff2');unicode-range:${LATIN}}`;
+/* The greek and greek-ext subsets, as fonts.gstatic.com declares them. */
+const GREEK = 'U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF';
+const GREEK_EXT = 'U+1F00-1FFF';
+const face = (family: string, style: string, weight: string, file: string, range = LATIN) =>
+  `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url('/fonts/${file}.woff2') format('woff2');unicode-range:${range}}`;
 /* The faces the source files ask Google Fonts for, from public/fonts. */
 const FACES: Record<string, string[]> = {
   'Cormorant+Garamond': [
@@ -157,6 +160,27 @@ const FACES: Record<string, string[]> = {
   'Orbitron:wght@500;700;900': ['500', '700', '900'].map((w) => face('Orbitron', 'normal', w, `orbitron-latin-${w}-normal`)),
   'Outfit:wght@300;400;500;600': ['300', '400', '500', '600'].map((w) => face('Outfit', 'normal', w, `outfit-latin-${w}-normal`)),
   'JetBrains+Mono:wght@400;500': ['400', '500'].map((w) => face('JetBrains Mono', 'normal', w, 'jetbrains-mono-latin-wght-normal')),
+  /* The Myrtle and the Vine: IM Fell Double Pica 400 and 400 italic, IM
+     Fell English SC 400, Noto Serif 500 and IBM Plex Mono 500 (its Libre
+     Caslon Text is the three files above). The page sets its Greek in Noto
+     Serif, so that face is declared three times, latin, greek and
+     greek-ext, each with the unicode-range fonts.gstatic.com gives it for
+     the page's link: the polytonic letters (the breathings, the accents,
+     the koronis in δέκ᾽) are all in greek-ext. The IM Fell Double Pica and
+     Noto Serif files are exactly as fonts.gstatic.com serves them; IM Fell
+     English SC was already here, byte for byte; IBM Plex Mono 500 is the
+     repo's file. The page's canvases set ctx.font by these names. */
+  'IM+Fell+Double+Pica:ital@0;1': [
+    face('IM Fell Double Pica', 'normal', '400', 'im-fell-double-pica-latin-400-normal'),
+    face('IM Fell Double Pica', 'italic', '400', 'im-fell-double-pica-latin-400-italic'),
+  ],
+  'IM+Fell+English+SC': [face('IM Fell English SC', 'normal', '400', 'im-fell-english-sc-latin-400-normal')],
+  'Noto+Serif:wght@500': [
+    face('Noto Serif', 'normal', '500', 'noto-serif-greek-ext-500-normal', GREEK_EXT),
+    face('Noto Serif', 'normal', '500', 'noto-serif-greek-500-normal', GREEK),
+    face('Noto Serif', 'normal', '500', 'noto-serif-latin-500-normal'),
+  ],
+  'IBM+Plex+Mono:wght@500': [face('IBM Plex Mono', 'normal', '500', 'ibm-plex-mono-latin-500-normal')],
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -220,6 +244,19 @@ function liftControls(html: string, slug: string): string {
   if (!scenes) return html;
   return swap(out.join('') + rest, '</style>\n</head>', `${CTL_CSS}</style>\n</head>`, 'the end of the stylesheet', slug);
 }
+
+/* The Myrtle and the Vine: the art its bumpers draw, set into the page's
+   own script (FIXES below), and the three sets of words its script holds,
+   for the plain-text twin. */
+const MYRTLE_BUMPERS = readFileSync(resolve(process.cwd(), 'src/lib/seen-bumpers/the-myrtle-and-the-vine.js'), 'utf8').replace(/\r\n/g, '\n');
+const MYRTLE_COATS = [
+  'Four tabs set four lyrics to the one melody, and each line can be played alone: 1778, Ralph Tomlinson; 1798, Robert Treat Paine Jr.; 1805, Francis Scott Key; 1814, Francis Scott Key. Ralph Tomlinson’s is shown first, and is the list that follows. The other three read:',
+  '1798. Robert Treat Paine Jr.’s Adams and Liberty, verse one. Boston, for the Massachusetts Charitable Fire Society. Rome and Greece are still in the room. Ye sons of Columbia, who bravely have fought, / For those rights, which unstained from your Sires had descended, / May you long taste the blessings your valour has brought, / And your sons reap the soil which their fathers defended. / ’Mid the reign of mild Peace, may your nation increase, / With the glory of Rome, and the wisdom of Greece; / And ne’er shall the sons of Columbia be slaves, / While the earth bears a plant, or the sea rolls its waves.',
+  '1805. When the Warrior Returns, verse one. A tavern dinner in Washington for Decatur and Stewart, where Francis Scott Key reportedly sang it himself. When the warrior returns, from the battle afar, / To the home and the country he nobly defended, / O! warm be the welcome to gladden his ear, / And loud be the joy that his perils are ended: / In the full tide of song let his fame roll along, / To the feast-flowing board let us gratefully throng, / Where, mixt with the olive, the laurel shall wave, / And form a bright wreath for the brows of the brave.',
+  '1814. Francis Scott Key’s Defence of Fort M’Henry, verse one. Baltimore broadside, headed Tune — Anacreon in Heaven. O say can you see, by the dawn’s early light, / What so proudly we hailed at the twilight’s last gleaming, / Whose broad stripes and bright stars through the perilous fight, / O’er the ramparts we watched, were so gallantly streaming? / And the rockets’ red glare, the bombs bursting in air, / Gave proof through the night that our flag was still there; / O say does that star-spangled banner yet wave / O’er the land of the free and the home of the brave?',
+].join(' ');
+const MYRTLE_BIG = (name: string, id: string) =>
+  `<div data-bumper="big" data-bumper-name="${name}" data-bumper-thread="off" aria-hidden="true" style="--bh:150vh;--rest:74%"><canvas class="bmcv" id="${id}"></canvas></div>\n`;
 
 /** Repairs to single pages: [what, the exact source text, its replacement]. */
 const FIXES: Record<string, [string, string, string][]> = {
@@ -444,6 +481,65 @@ const FIXES: Record<string, [string, string, string][]> = {
      says where the real one is; the links that went to the site's own
      /join/ and /donate pages go to governormurta.com. Everything else,
      the Pit included, runs as it does there. */
+  /* The Myrtle and the Vine, hung from its approved review prototype with
+     no word of its copy changed. The prototype carried no bumpers; five go
+     in here (docs/scrolly-standards.md, section 1), each with a move the
+     page's own drawing kit makes:
+       - big, into "The crossing": the view pulls back from the quay under
+         London until the whole Atlantic is in the frame, and the tune goes
+         aboard as notes;
+       - small, into "One tune, four coats": the sea the voyage drew from
+         the melody stills and stands up as the melody's ridge of hills;
+       - big, into "The same night, twice": London's night mirrored in the
+         river, and the reflection clears to Fort McHenry;
+       - big, into "Fifteen": a garland of fifteen lights lets go, six rise
+         and nine settle into the roll call;
+       - small, into the source ledger: the ledger's paper is drawn up over
+         the dark hill, gilt edge first (CSS on --p alone).
+     Each big one ends on the first frame of the stage it leads into, and
+     its picture is whole before the rest point. The canvases are scenes in
+     the page's own registry, so they are drawn by its loop, and under
+     reduced motion on scroll only.
+     The stylesheet gains the standards' overflow-x: clip on html and body
+     (the file sets hidden on the body) and, on a phone, room under the
+     site's foot so its last line ends above the pager's corner; the coats'
+     tab row carries the
+     three sets of words its script holds, for the plain-text twin
+     (data-twin, which the page itself never shows). */
+  'the-myrtle-and-the-vine': [
+    [
+      'the end of the stylesheet',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n</style>\n</head>',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n' +
+        '/* site: nothing wider than the phone, and the bumpers (src/lib/seen.ts) */\n' +
+        'html{overflow-x:clip}\nbody{overflow-x:clip}\n' +
+        '@media (max-width:640px){body .crumb-foot{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}}\n' +
+        '.bmcv{position:sticky;top:22vh;top:22svh;height:56vh;height:56svh;min-height:320px;max-width:820px;margin:0 auto}\n' +
+        '.bmsm{height:100%;max-width:820px;margin:0 auto}\n' +
+        '.bm-ledger{z-index:2;background:linear-gradient(to top,#f1e6d2 calc(var(--p,0)*100%),#f2c063 calc(var(--p,0)*100%),#f2c063 calc(var(--p,0)*100% + 2px),#150a16 calc(var(--p,0)*100% + 2px))}\n' +
+        '.bm-ledger::after{content:"";position:absolute;left:50%;bottom:calc(var(--p,0)*100% - 5px);width:11px;height:11px;margin-left:-6px;background:#f2c063;transform:rotate(45deg)}\n' +
+        '</style>\n</head>',
+    ],
+    ['the bumper into The crossing', '<section class="pin" id="voyage">', MYRTLE_BIG('the-crossing', 'bmCrossCv') + '<section class="pin" id="voyage">'],
+    [
+      'the bumper into One tune, four coats',
+      '<section class="wrap" id="coats">',
+      '<div data-bumper data-bumper-name="sea-to-hills" data-bumper-thread="off" aria-hidden="true"><canvas class="bmsm" id="bmHillsCv"></canvas></div>\n<section class="wrap" id="coats">',
+    ],
+    ['the bumper into The same night, twice', '<section class="pin" id="twice">', MYRTLE_BIG('the-same-night', 'bmTwiceCv') + '<section class="pin" id="twice">'],
+    ['the bumper into Fifteen', '<section class="pin" id="fifteen">', MYRTLE_BIG('fifteen', 'bmFifCv') + '<section class="pin" id="fifteen">'],
+    [
+      'the bumper into the source ledger',
+      '<section id="ledger">',
+      '<div data-bumper data-bumper-name="to-the-ledger" data-bumper-thread="off" aria-hidden="true" class="bm-ledger"></div>\n<section id="ledger">',
+    ],
+    ["the bumpers' art, ahead of the page's scroll loop", '/* ================= scroll and loop ================= */', MYRTLE_BUMPERS + '/* ================= scroll and loop ================= */'],
+    [
+      'the tab row of the four coats',
+      '<div class="tabs" role="tablist" aria-label="Lyrics">',
+      `<div class="tabs" role="tablist" aria-label="Lyrics" data-twin="${MYRTLE_COATS}">`,
+    ],
+  ],
   'governor-murta': [
     [
       "the site's own address, icons and share card",

@@ -58,6 +58,9 @@ const slide = (stage: string, range: string, does: string): KeyStage => ({ stage
 const pick = (stage: string, group: string, does: string): KeyStage => ({ stage, label: `Left and Right ${does}`, lr: `cycle:${group}` });
 
 export const KEYS: Record<string, KeyStage[]> = {
+  /* ---- Futurist ---- */
+  /* Nine Locks: the one control in the piece, the key roller at the end of the Bitcoin chapter. */
+  'nine-locks': [{ stage: '#bitcoin .demo', label: 'Enter rolls a new key', enter: 'click:#roll' }],
   /* ---- Seen: one exhibit a scene, each with its own slider or switches ---- */
   'blake-wrote-it-backwards': [pick('#s4', '#palette button', 'color your own copy')],
   'how-to-throw-a-flame-twenty-miles': [
@@ -118,6 +121,14 @@ export const KEYS: Record<string, KeyStage[]> = {
     slide('#s5', '#halo', 'size the halo'),
   ],
   'those-who-heard-the-sky': [{ stage: '.step:has(.hear)', all: true, label: 'Enter plays it', enter: 'click:.hear' }],
+  /* The Myrtle and the Vine: Enter where a part has one play control (the
+     constellation's seventeen notes, the whole tune). The four coats' tabs
+     are of equal weight and keep their own controls, as do the two plucks
+     under the krater. */
+  'the-myrtle-and-the-vine': [
+    { stage: 'header.hero', label: 'Enter plays the constellation', enter: 'click:#heroPlay' },
+    { stage: '#coats', label: 'Enter plays the tune', enter: 'click:#tunePlay' },
+  ],
 
   /* ---- Futurist ---- */
   'depth-chart': [slide('#gauge', '#hit', 'size the hit')],

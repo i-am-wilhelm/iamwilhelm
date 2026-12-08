@@ -49,21 +49,27 @@ export const SCHEDULER_IS_PLACEHOLDER = false;
 export const NEWSLETTER_EMBED_HTML = '';
 
 /**
- * Primary navigation. `id` is the homepage room; `page` the standalone route,
- * if any. `room: false` marks a page with no room on the homepage: the link
- * always goes to the route, and the homepage scroll-spy leaves it alone.
+ * Primary navigation: pages only. Every item goes to a route of its own,
+ * from every page. The homepage's rooms (the Treasury, the Archive, the
+ * Reading Room, the colophon) are reached by walking the page or through
+ * the Threshold's doors, so nothing here is a jump down the page you are
+ * already on. `id` is the key a page passes as `current`.
  */
 export const NAV = [
-  { label: 'BackGold', id: 'backgold' },
   { label: 'Gallery', id: 'gallery', page: '/gallery/' },
-  { label: 'Horoskopos', id: 'horoskopos', page: '/gallery/horoskopos/', room: false },
-  { label: 'Scrollbrief', id: 'scrollbrief', page: '/scrollbrief/', room: false },
-  { label: 'Futurist', id: 'futurist', page: '/writings/futurist/', room: false },
   { label: 'Writings', id: 'writings', page: '/writings/' },
-  { label: 'Commissions', id: 'services', page: '/services/', room: false },
-  { label: 'Earl', id: 'earl', page: '/earl/', room: false },
-  { label: 'Contact', id: 'contact' },
+  { label: 'Futurist', id: 'futurist', page: '/writings/futurist/' },
+  { label: 'Horoskopos', id: 'horoskopos', page: '/gallery/horoskopos/' },
+  { label: 'Scrollbrief', id: 'scrollbrief', page: '/scrollbrief/' },
+  { label: 'Commissions', id: 'services', page: '/services/' },
+  { label: 'Earl', id: 'earl', page: '/earl/' },
 ] as const;
+
+/**
+ * The homepage's night mode: the name on its switch in the Foyer. A working
+ * title; change it here and nowhere else.
+ */
+export const MYSTERIES_LABEL = 'The Mysteries';
 
 /** The site feeds, linked from every page head and listed in the footer. */
 export const FEEDS = [

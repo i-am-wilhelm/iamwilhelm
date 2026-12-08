@@ -32,6 +32,14 @@
  * plain section between the Foyer and Now on view (the <noscript> rules at
  * the foot of the markup), so every door is still a link.
  *
+ * It is the one dark panel outside the Treasury: bronze-dark stone, the
+ * colour tokens re-set on itself the way the Treasury does, and a wall
+ * drawn behind the words (src/scripts/museum-art/threshold.ts): the coin in
+ * an arched niche, a line of sight each way, the forum and its people at
+ * the foot of the elder's side, the hearth and the lararium at the foot of
+ * the youth's. The coin is struck in bronze here (the :global rules under
+ * "The coin, struck").
+ *
  * To change where an answer leads, edit the arrays below. `id` is what the
  * page remembers, so keep it stable once it has shipped.
  */
@@ -153,6 +161,8 @@ const wings = [
   </div>
 
   <div class="thr__scroll" data-thr-scroll>
+   <div class="thr__stage" data-thr-stage>
+    <canvas class="thr__art" aria-hidden="true" data-thr-art></canvas>
     <header class="thr__head">
       <h2 class="thr__title display" id="welcome-title" tabindex="-1" data-thr-title>What brought you here?</h2>
       <p class="thr__lede lede">
@@ -223,6 +233,7 @@ const wings = [
       </p>
       <figcaption class="mono">Janus, to Ovid &middot; Fasti 1.135&ndash;136</figcaption>
     </figure>
+   </div>
   </div>
 </dialog>
 
@@ -243,10 +254,13 @@ const wings = [
       border: 0;
       box-shadow: none;
       overflow: visible;
-      background: linear-gradient(180deg, transparent, rgba(227, 217, 198, 0.55) 12%, rgba(227, 217, 198, 0.55) 88%, transparent);
+      background: #14110d;
     }
     #welcome.thr::before,
     #welcome.thr .thr__close {
+      display: none;
+    }
+    #welcome.thr .thr__art {
       display: none;
     }
     #welcome.thr .thr__bar,
@@ -259,6 +273,8 @@ const wings = [
 </noscript>
 
 <script>
+  import { mountThreshold } from '../../../scripts/museum-art/threshold';
+
   /*
    * The Threshold is a popup. This opens and closes it, and keeps the
    * face that looks behind: the last door taken is remembered (in this
@@ -274,6 +290,8 @@ const wings = [
 
   const root = document.documentElement;
   const dlg = document.querySelector<HTMLDialogElement>('[data-threshold]');
+  /* The wall behind the words (drawn only while the popup is open). */
+  mountThreshold(dlg);
 
   if (dlg) {
     const doors = Array.from(dlg.querySelectorAll<HTMLAnchorElement>('[data-door]'));
@@ -419,6 +437,14 @@ const wings = [
 <style>
   /* ---- The panel ---------------------------------------------------- */
   .thr {
+    /* The wall is dark, so the tokens turn over (as in the Treasury). */
+    --wall: #14110d;
+    --ink: #f6eedd;
+    --ink-soft: #ddd2bc;
+    --ink-faint: #b3a892;
+    --gilt-ink: #e0c07c;
+    --rule: rgba(243, 234, 216, 0.2);
+    --focus: #ecd292;
     --room-accent: var(--gilt-ink);
     --thr-pad: clamp(1.25rem, 0.6rem + 2.4vw, 2.75rem);
     /* One thirty-second note at the site tempo: the popup's parts arrive
@@ -434,13 +460,14 @@ const wings = [
     padding: 0;
     border: 1px solid var(--gilt);
     background:
-      radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 244, 0.9), transparent 70%),
-      var(--wall);
+      radial-gradient(90% 60% at 50% 0%, rgba(214, 170, 84, 0.16), transparent 70%),
+      linear-gradient(180deg, #1a1611, #0e0c09 60%, #120f0b);
     color: var(--ink);
     overflow: hidden;
     box-shadow:
-      0 50px 90px -40px rgba(20, 14, 6, 0.7),
-      0 18px 40px -22px rgba(20, 14, 6, 0.45);
+      0 0 0 1px #0b0906,
+      0 60px 110px -40px rgba(10, 7, 3, 0.9),
+      0 18px 40px -22px rgba(10, 7, 3, 0.6);
   }
   /* Closed means gone, stated here as well so a browser that does not
      know <dialog> cannot leave the panel stuck on screen. */
@@ -457,11 +484,12 @@ const wings = [
     content: '';
     position: absolute;
     inset: 6px;
-    border: 1px solid color-mix(in srgb, var(--gilt) 38%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gilt) 45%, transparent);
     pointer-events: none;
+    z-index: 3;
   }
   .thr::backdrop {
-    background: #18120a99;
+    background: #0c0905b8;
   }
   .thr[open]::backdrop {
     animation: thr-dim calc(var(--beat) * 0.9) ease both;
@@ -629,7 +657,23 @@ const wings = [
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-color: #5b4a2a transparent;
+  }
+  /* The stage is as tall as the column, so the wall scrolls with the doors. */
+  .thr__stage {
+    position: relative;
     padding: clamp(0.5rem, 0.2rem + 1vw, 1.25rem) var(--thr-pad) clamp(1.5rem, 1rem + 1.6vw, 2.5rem);
+  }
+  .thr__stage > :not(.thr__art) {
+    position: relative;
+  }
+  .thr__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    pointer-events: none;
   }
 
   .thr__head {
@@ -641,7 +685,9 @@ const wings = [
   }
   .thr__title {
     font-size: clamp(2.1rem, 1.35rem + 3vw, 3.75rem);
+    font-weight: 500;
     color: var(--ink);
+    text-shadow: 0 2px 18px #000;
   }
   /* The title takes focus when the popup opens so it is read first; it is
      not a control, so it wears no ring. */
@@ -685,6 +731,8 @@ const wings = [
   .thr__coin {
     grid-area: coin;
     align-self: end;
+    /* Headroom for the arch over the niche. */
+    padding-top: clamp(1.4rem, 1rem + 1.6vw, 2.6rem);
   }
   .thr__between {
     grid-area: between;
@@ -730,6 +778,8 @@ const wings = [
     border-bottom: 1px solid var(--rule);
   }
   .door {
+    /* The room's hue, lifted until it reads on the dark wall. */
+    --door-ink: color-mix(in oklab, var(--door-accent) 34%, #ffe9bd);
     position: relative;
     display: grid;
     gap: 0.15rem;
@@ -744,7 +794,8 @@ const wings = [
     position: absolute;
     inset: -1px 0 auto;
     height: 1px;
-    background: var(--door-accent);
+    background: var(--door-ink);
+    height: 2px;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform calc(var(--beat) * 0.9) var(--ease-settle);
@@ -757,9 +808,10 @@ const wings = [
     transform: scaleX(1);
   }
   .door__answer {
-    font-family: var(--font-display);
+    font-family: var(--font-text);
     font-style: italic;
-    font-weight: 400;
+    font-weight: 500;
+    text-shadow: 0 1px 10px #000;
     font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem);
     line-height: 1.15;
     color: var(--ink);
@@ -768,14 +820,14 @@ const wings = [
   }
   .door:hover .door__answer,
   .door:focus-visible .door__answer {
-    color: var(--door-accent);
+    color: var(--door-ink);
   }
   .door__dest {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.1rem 0.7rem;
-    color: var(--door-accent);
+    color: var(--door-ink);
   }
   .thr__wing--out .door__dest {
     justify-content: flex-end;
@@ -805,13 +857,38 @@ const wings = [
   }
 
   /* Pointing at a door wakes the face that looks toward it. */
-  .thr:has(.thr__wing--out .door:is(:hover, :focus-visible)) :global(.janus__face--out),
-  .thr:has(.thr__wing--in .door:is(:hover, :focus-visible)) :global(.janus__face--in) {
-    color: var(--ink);
-  }
   .thr:has(.thr__wing--out .door:is(:hover, :focus-visible)) :global(.janus__face--in),
   .thr:has(.thr__wing--in .door:is(:hover, :focus-visible)) :global(.janus__face--out) {
-    opacity: 0.35;
+    opacity: 0.3;
+  }
+
+  /* ---- The coin, struck: bronze in the niche, the engraving cut dark --- */
+  .thr :global(.coin__turn) {
+    color: #2c1f07;
+  }
+  .thr :global(.coin__side) {
+    background:
+      radial-gradient(circle at 34% 26%, rgba(255, 246, 214, 0.95) 0%, rgba(255, 246, 214, 0) 34%),
+      radial-gradient(circle at 50% 50%, transparent 86%, rgba(60, 40, 8, 0.55) 87%, transparent 92%),
+      radial-gradient(circle at 42% 34%, #efd595 0%, #cfa95c 42%, #9c7a34 74%, #6a4f1c 100%);
+    box-shadow:
+      0 2px 0 rgba(255, 244, 205, 0.7) inset,
+      0 -3px 6px rgba(50, 32, 6, 0.5) inset,
+      0 0 0 1px #4a3610,
+      0 26px 40px -18px #000,
+      0 0 60px -10px rgba(214, 170, 84, 0.5);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.35));
+  }
+  .thr :global(.coin__rim) {
+    color: #5a4212;
+  }
+  .thr :global(.coin__caption) {
+    text-shadow: 0 1px 8px #000;
+  }
+  /* The sill of the niche stands between the coin and its caption. */
+  .thr :global(.coin) {
+    gap: 1.6rem;
   }
 
   .thr__between {
@@ -829,9 +906,10 @@ const wings = [
     align-items: center;
     min-height: 44px;
     padding-inline: 0.5rem;
-    font-family: var(--font-display);
+    font-family: var(--font-text);
     font-style: italic;
-    font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+    font-weight: 500;
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
     color: var(--ink-soft);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--gilt) 70%, transparent);
@@ -858,8 +936,9 @@ const wings = [
     text-align: center;
   }
   .thr__epigraph blockquote {
-    font-family: var(--font-display);
+    font-family: var(--font-text);
     font-style: italic;
+    font-weight: 500;
     font-size: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
     line-height: 1.3;
     color: var(--ink);
@@ -878,7 +957,7 @@ const wings = [
   /* Short windows (most laptops), in three trims, so the six doors stay
      in view without scrolling: first the couplet lets its gloss go, then
      the couplet goes, then the type and the doors draw in. */
-  @media (min-width: 621px) and (max-height: 820px) {
+  @media (min-width: 621px) and (max-height: 920px) {
     .thr__gloss {
       display: none;
     }
@@ -899,7 +978,7 @@ const wings = [
     .thr__bar {
       padding-top: 0.5rem;
     }
-    .thr__scroll {
+    .thr__stage {
       padding-top: 0.25rem;
       padding-bottom: 1.25rem;
     }
@@ -1006,9 +1085,10 @@ const wings = [
       padding-top: 0.35rem;
       border-bottom: 1px solid var(--rule);
     }
-    .thr__scroll {
+    .thr__stage {
       padding-top: 1.1rem;
-      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      /* Room at the foot of the wall for the forum and the hearth. */
+      padding-bottom: calc(10rem + env(safe-area-inset-bottom, 0px));
     }
     .thr__plan {
       grid-template-columns: minmax(0, 1fr);
@@ -1023,7 +1103,10 @@ const wings = [
       width: min(6rem, 30vw);
     }
     .thr__coin :global(.coin) {
-      gap: 0.6rem;
+      gap: 1.15rem;
+    }
+    .thr__epigraph blockquote {
+      font-size: 0.98rem;
     }
     .thr__wing-head,
     .thr__wing--out .thr__wing-head {

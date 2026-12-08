@@ -96,6 +96,13 @@ const FACES: Record<string, string[]> = {
     faceOf('Newsreader', 'italic', '400 600', 'newsreader-latin-opsz-italic'),
   ],
   'Courier+Prime:wght@400;700': [400, 700].map((w) => face('Courier Prime', w, `courier-prime-latin-${w}-normal`)),
+  /* Nine Locks asks for its three families in one link: Oxanium for the
+     titles, Exo 2 for the text, JetBrains Mono for the readouts and for
+     every label its canvases set (ctx.font names it). Variable latin files,
+     named once per weight asked for. */
+  'Exo+2:wght@500;700': [500, 700].map((w) => face('Exo 2', w, 'exo-2-latin-wght-normal')),
+  'Oxanium:wght@700;800': [700, 800].map((w) => face('Oxanium', w, 'oxanium-latin-wght-normal')),
+  'JetBrains+Mono:wght@500;700': [500, 700].map((w) => face('JetBrains Mono', w, 'jetbrains-mono-latin-wght-normal')),
   /* The So-Called Count asks for its five families in one link: the
      Mythmaking faces Questions Wearing Teeth declares (Bodoni Moda, Literata,
      Martian Mono, GFS Didot; the same files, subsets and ranges), and Pinyon
@@ -219,6 +226,23 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
      sentences (data-twin), the share-card frame (data-og-frame) and the
      marks that keep its top bar out of both. */
   'free-wont': [],
+  /* Nine Locks ships as delivered: its file already carries the twin's
+     sentences (data-twin on the hero sky, each drawing and the two key
+     readouts), the marks that keep its chapter rail out of the share card
+     and the twin, and the kit's own markup (cards as .step, a small bumper
+     between two cards, a gate before each chapter as a bumper, four of
+     them big). One repair since it was hung, at the owner's direction: the
+     source ledger's "FCMP++ testing, November 2026" entry is taken out,
+     its page (wearethefrontier.org) having been removed (410 Gone on
+     7 December 2026). The sentence it stood behind keeps the entry above
+     it, "Monero under the hood: rings and FCMP++ status". */
+  'nine-locks': [
+    [
+      'the removed FCMP++ testing source',
+      '    <li><a href="https://wearethefrontier.org/world/2026/11/29/monero-fcmp-privacy-upgrade-stress-testing">FCMP++ testing, November 2026</a></li>\n',
+      '',
+    ],
+  ],
   /* The So-Called Count ships as delivered but for the weight of its
      Bodoni: the title, the alias line under it and the closing heading
      were set at 400, where the face's hairlines all but vanish on a
@@ -316,6 +340,8 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
  * counter (fixed, later in the page) always rides above it; the body's own
  * bottom padding keeps the counter clear of the foot's last line.
  *
+ * Nine Locks: after the page's own footer, described at its entry.
+ *
  * Free Won't: inside the page's closing band, after the sources, so it
  * sits on the band's opaque ground above the fixed sky and takes the
  * page's colours as they turn from night to daylight. It runs the width of
@@ -338,6 +364,7 @@ const FOOT_AFTER: Record<FuturistSlug, [string, string]> = {
   'depth-chart': ['the end of <main>', '</main>\n'],
   'quantum-banking': ['the end of the sources sheet', '    </ol>\n  </div>\n</section>\n'],
   'free-wont': ['the end of the sources', 'reading of each source.</p>\n  </section>\n'],
+  'nine-locks': ["the page's own footer", '</footer>\n'],
   'the-so-called-count': ['the colophon', 'checked against the sources listed.</p>\n'],
   'cannot-be-uninstalled': ["the page's own footer", '</footer>\n'],
 };
@@ -353,6 +380,12 @@ const FOOT_CSS: Record<FuturistSlug, string> = {
     '.scroll-foot.site-foot{--log:var(--typed);max-width:1240px;margin-top:0;padding-left:0;padding-right:0;border-top-color:var(--rule)}' +
     '.scroll-foot.site-foot .scroll-foot__k,.scroll-foot.site-foot .scroll-foot__status,.scroll-foot.site-foot .scroll-foot__btn,' +
     '.scroll-foot.site-foot .scroll-foot__next-label,.scroll-foot.site-foot .scroll-foot__commission,.scroll-foot.site-foot .scroll-foot__door{font-weight:700;opacity:.92}',
+  /* Nine Locks: after the page's own footer (the sources), on the page's
+     black, above the data rain that runs behind everything, in the
+     footer's 66rem column, with its small type in the page's mono. */
+  'nine-locks':
+    '.scroll-foot.site-foot{--log:var(--mono);position:relative;z-index:1;max-width:none;margin-top:0;padding-left:max(20px,calc(50% - 33rem));padding-right:max(20px,calc(50% - 33rem));' +
+    'background:var(--bg);color:var(--ink);border-top-color:var(--line)}',
   'the-so-called-count':
     '.scroll-foot.site-foot{--log:var(--mono);max-width:760px;margin-top:6vh;padding-left:0;padding-right:0;color:var(--bone);border-top-color:rgba(217,181,90,.3)}',
   'cannot-be-uninstalled':
@@ -381,6 +414,14 @@ const back = (slug: FuturistSlug, label: string, href: string): [string, string,
       '    <div class="eyebrow">Mythmaking · No. 3 · By Michael Wilhelm</div>\n',
       `    <div class="eyebrow"><a href="${href}" ${a}>${esc(label)}</a> · <span style="white-space:nowrap">By <a href="/" rel="author" ${a}>Michael Wilhelm</a></span>` +
         `<span data-og-hide data-twin-skip> · <a href="/gallery/" ${a}>The Gallery</a></span></div>\n`,
+    ];
+  }
+  if (slug === 'nine-locks') {
+    return [
+      'the byline',
+      '    <p class="by">By Michael Wilhelm · December 2026</p>\n',
+      `    <p class="by"><a href="${href}" ${a}>${esc(label)}</a> · <span style="white-space:nowrap">By <a href="/" rel="author" ${a}>Michael Wilhelm</a></span> · December 2026` +
+        `<span data-og-hide data-twin-skip> · <a href="/gallery/" ${a}>The Gallery</a></span></p>\n`,
     ];
   }
   if (slug === 'free-wont') {
