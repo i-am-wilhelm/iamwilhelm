@@ -17,10 +17,11 @@
   body.amazons .gorgonart{position:absolute;left:calc(var(--gx) * -1);top:calc(var(--gt) * -1);width:calc(100% + var(--gx) * 2);height:calc(100% + var(--gt) + 10px);pointer-events:none;z-index:0}
   body.amazons .gorgon-head{aspect-ratio:600/540}
   body.amazons #vialplay::before{z-index:2}
-  body.amazons .gorgon .vials{position:relative;z-index:1;align-items:end}
-  body.amazons .gorgon .vial{background:rgba(11,12,10,.18);border-color:rgba(183,132,58,.34)}
+  body.amazons .gorgon .vials{position:relative;z-index:1;align-items:stretch}
+  body.amazons .gorgon .vial{background:rgba(11,12,10,.18);border-color:rgba(183,132,58,.34);align-content:start}
+  body.amazons .gorgon .vials .mid{align-self:end}
   body.amazons .gorgon .vial:hover{border-color:var(--bronze-hi)}
-  body.amazons .gorgon .vial .glass{display:block;width:72px;height:112px}
+  body.amazons .gorgon .vial .glass{display:block;width:72px;height:112px;order:-1}
   body.amazons .patientbed{width:210px;height:150px}
   body.amazons .patientbed .patient{display:none}
   @media (max-width:899px){
