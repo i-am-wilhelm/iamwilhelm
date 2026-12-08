@@ -66,8 +66,9 @@ export const NAV = [
 ] as const;
 
 /**
- * The homepage's night mode: the name on its switch in the Foyer. A working
- * title; change it here and nowhere else.
+ * The museum's night mode: the name on its switch (Mysteries.astro, the
+ * plate at the bottom left of every page). A working title; change it here
+ * and nowhere else.
  */
 export const MYSTERIES_LABEL = 'The Mysteries';
 

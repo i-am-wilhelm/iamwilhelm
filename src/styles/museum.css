@@ -87,6 +87,8 @@
   --room-iii: #34495b;
   --room-iv: #5a3c63;
   --room-v: #3d5a4b;
+  /* Scrollbrief's navy (Room V, /scrollbrief/). */
+  --room-scrollbrief: #23456b;
   --room-accent: var(--gilt-ink);
 
   --font-display: 'Cormorant Garamond', 'Garamond Fallback', Georgia, serif;
@@ -409,9 +411,10 @@ a {
 }
 
 /*
- * ---- The Mysteries: the homepage under night ---------------------------
- * A mode of the homepage only (the Foyer's switch sets data-mode on <html>;
- * no other page ever carries it). The tokens turn over the way they do in
+ * ---- The Mysteries: the museum under night -----------------------------
+ * A mode of every museum page (the plate at the bottom left sets data-mode
+ * on <html>; the scrollies have their own layouts and never carry it). The
+ * tokens turn over the way they do in
  * the Treasury, so every room follows; the rules after that are the few
  * places that paint a light wall by hand. The canvases read the mode
  * themselves (src/scripts/museum-art/).
@@ -431,6 +434,7 @@ html[data-mode='mysteries'] {
   --room-iii: #a5bdd2;
   --room-iv: #c9a8d6;
   --room-v: #a0c9b2;
+  --room-scrollbrief: #a3bfe6;
   color-scheme: dark;
 }
 html[data-mode='mysteries'] body {

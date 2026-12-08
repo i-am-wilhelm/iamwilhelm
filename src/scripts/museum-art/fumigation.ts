@@ -15,9 +15,9 @@
  */
 import { TAU, clamp01, hash, lerp, smooth } from '../scroll-art/kit';
 
-const DAY = ['92,84,72', '170,124,36', '112,104,92', '186,142,52'];
+export const DAY = ['92,84,72', '170,124,36', '112,104,92', '186,142,52'];
 /* saffron, myrrh, the purple of the fumigation, herbs, frankincense */
-const NIGHT = ['255,170,58', '214,58,78', '156,92,232', '64,206,176', '244,226,190'];
+export const NIGHT = ['255,170,58', '214,58,78', '156,92,232', '64,206,176', '244,226,190'];
 
 /* two-dimensional value noise, for the body of a puff */
 const h2 = (x: number, y: number, s: number) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -46,14 +46,19 @@ function puff(seed: number, rgb: string) {
 
 export type Draught = { cx: number; cy: number; R0: number; w: number; h: number; t: number; night: boolean };
 
-export function makeFumigation() {
+/** Puffs of each colour, made the first time they are asked for and kept. */
+export function spriteBank() {
   const sprites = new Map<string, HTMLCanvasElement>();
-  const sprite = (rgb: string, k: number) => {
+  return (rgb: string, k: number) => {
     const key = rgb + ':' + k;
     let s = sprites.get(key);
     if (!s) { s = puff(k * 7 + 3, rgb); sprites.set(key, s); }
     return s;
   };
+}
+
+export function makeFumigation() {
+  const sprite = spriteBank();
   return function draw(c: CanvasRenderingContext2D, o: Draught) {
     const cols = o.night ? NIGHT : DAY, P = cols.length, small = o.w < 640;
     const per = small ? 11 : 20, far = Math.hypot(o.w, o.h) / 2 * 1.08, near = o.R0 * 0.7;

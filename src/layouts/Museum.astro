@@ -11,6 +11,7 @@ import Nav from '../components/museum/Nav.astro';
 import Breadcrumbs from '../components/museum/Breadcrumbs.astro';
 import { breadcrumbSchema, type Crumb } from '../lib/crumbs';
 import SiteFooter from '../components/museum/SiteFooter.astro';
+import Mysteries from '../components/museum/Mysteries.astro';
 import ScrollKit from '../components/scroll/ScrollKit.astro';
 import {
   ALM_URL,
@@ -143,16 +144,12 @@ const jsonLd = {
     <meta name="twitter:image:alt" content={imageAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    {
-      home && (
-        <script is:inline>
-          // The homepage's night mode (the Foyer's switch), set before first paint.
-          try {
-            if (localStorage.getItem('iw:mode') === 'mysteries') document.documentElement.dataset.mode = 'mysteries';
-          } catch (e) {}
-        </script>
-      )
-    }
+    <script is:inline>
+      // The Mysteries (night mode, the plate at the bottom left), set before first paint.
+      try {
+        if (localStorage.getItem('iw:mode') === 'mysteries') document.documentElement.dataset.mode = 'mysteries';
+      } catch (e) {}
+    </script>
     <script is:inline>
       // Reveal-on-scroll arms only with script and without reduced motion;
       // if museum.ts never boots, everything shows after a short grace.
@@ -175,6 +172,7 @@ const jsonLd = {
     <SiteFooter />
     {/* The keys and buttons that walk any page of the site (src/scroll-kit/). */}
     <ScrollKit page />
+    <Mysteries home={home} />
     <script>
       import { initMuseum } from '../scripts/museum';
       initMuseum();

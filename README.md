@@ -71,11 +71,14 @@ No WebGL, no dithering, no audio on these pages.
   its coin is struck in bronze there. Now on view carries a brass picture
   light (CSS in `FeatureMimics.astro`).
 - The Foyer's mark is the M of the logo over water (`public/brand/m-mark.png`),
-  and smoke and embers go up to the eye (`museum-art/fumigation.ts`). The
-  switch at the Foyer's foot turns the homepage to night: the mode is
-  `html[data-mode='mysteries']` (homepage only, `localStorage` key
-  `iw:mode`), its name is `MYSTERIES_LABEL` in `src/config/site.ts`, its
-  tokens are at the foot of `museum.css`, and the canvases read it.
+  and smoke and embers go up to the eye (`museum-art/fumigation.ts`).
+- The Mysteries (`Mysteries.astro`, mounted on every page by `Museum.astro`):
+  a plate fixed at the bottom left turns the museum to night. The mode is
+  `html[data-mode='mysteries']` (`localStorage` key `iw:mode`, set before
+  first paint), its name is `MYSTERIES_LABEL` in `src/config/site.ts`, its
+  tokens are at the foot of `museum.css`, and the canvases read it. The same
+  component mounts the veil (`museum-art/veil.ts`): smoke up the margins of
+  every museum page. The scrollies have their own layouts and carry neither.
 - The nav (`NAV` in `src/config/site.ts`) lists pages only. The homepage's
   rooms are not in it: they are walked to, or reached through the
   Threshold's doors.

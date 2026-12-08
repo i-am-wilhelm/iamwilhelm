@@ -12,16 +12,14 @@
  * the rest. On a phone the eye ([data-eye]) holds only the mark and the
  * headline, and the name and roles stand on the wall under the dome.
  *
- * The switch at the foot turns the homepage to night (MYSTERIES_LABEL in
- * src/config/site.ts names it; the mode is html[data-mode='mysteries'],
- * styled at the foot of museum.css and kept in localStorage 'iw:mode').
+ * Under the Mysteries (the plate at the bottom left of every page,
+ * Mysteries.astro) the dome goes under night.
  *
  * The headline settles in with CSS alone (no script), so it paints at first
  * render and stays the page's LCP. The tour begins at the Threshold
  * (#welcome): "Begin the tour" opens the doorkeeper's popup.
  */
 import ZodiacRing from '../ZodiacRing.astro';
-import { MYSTERIES_LABEL } from '../../../config/site';
 ---
 
 <section class="foyer" aria-labelledby="foyer-title">
@@ -48,43 +46,12 @@ import { MYSTERIES_LABEL } from '../../../config/site';
       <span class="foyer__arrow" aria-hidden="true"></span>
     </a>
   </div>
-  <button class="foyer__mode" type="button" aria-pressed="false" data-mysteries hidden>
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-      <path d="M12 3c1 3-2.6 4.6-2.6 7.6A2.7 2.7 0 0 0 12 13.4a2.7 2.7 0 0 0 2.6-2.8C14.6 8.4 12.6 7 12 3Z" fill="currentColor"></path>
-      <path d="M6 15h12l-1.6 3H7.600Z M10 18v3 M14 18v3 M8 21h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-    </svg>
-    <span class="smallcaps">{MYSTERIES_LABEL}</span>
-  </button>
 </section>
 
 <script>
   import { mountRotunda } from '../../../scripts/museum-art/rotunda';
   mountRotunda(document.querySelector<HTMLCanvasElement>('[data-rotunda]'));
 
-  /* The switch to night. The mode itself is put on <html> before first
-     paint by the inline script in Museum.astro; this keeps the button in
-     step and tells the canvases to paint again. */
-  const KEY = 'iw:mode';
-  const root = document.documentElement;
-  const btn = document.querySelector<HTMLButtonElement>('[data-mysteries]');
-  if (btn) {
-    btn.hidden = false;
-    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.mode === 'mysteries'));
-    sync();
-    btn.addEventListener('click', () => {
-      const on = root.dataset.mode !== 'mysteries';
-      if (on) root.dataset.mode = 'mysteries';
-      else delete root.dataset.mode;
-      try {
-        if (on) localStorage.setItem(KEY, 'mysteries');
-        else localStorage.removeItem(KEY);
-      } catch {
-        /* Nothing to remember with: the mode lasts for this page. */
-      }
-      sync();
-      dispatchEvent(new CustomEvent('iw:mode'));
-    });
-  }
 </script>
 
 <style>
@@ -190,34 +157,6 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     background: linear-gradient(var(--gilt), transparent);
   }
 
-  /* The switch to night: a small plate on the wall, bottom left. */
-  .foyer__mode {
-    position: absolute;
-    left: var(--gutter);
-    bottom: 1.25rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 44px;
-    padding: 0 0.95rem 0 0.75rem;
-    border: 1px solid var(--gilt);
-    background: color-mix(in srgb, var(--wall) 88%, transparent);
-    color: var(--gilt-ink);
-    font: inherit;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition:
-      background-color 400ms var(--ease-settle),
-      color 400ms var(--ease-settle);
-  }
-  .foyer__mode:hover,
-  .foyer__mode:focus-visible,
-  .foyer__mode[aria-pressed='true'] {
-    background: var(--gilt-ink);
-    border-color: var(--gilt-ink);
-    color: var(--wall);
-  }
-
   /* Opacity starts above zero so the headline is a paint candidate at once. */
   @keyframes settle {
     from {
@@ -261,14 +200,6 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     .foyer__roles {
       flex-direction: column;
       align-items: center;
-    }
-    .foyer__mode {
-      position: relative;
-      left: auto;
-      bottom: auto;
-      margin: 1rem auto 0;
-      display: flex;
-      width: fit-content;
     }
   }
 </style>

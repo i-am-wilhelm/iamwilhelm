@@ -62,3 +62,12 @@ canvas lives in `src/scripts/museum-art/`. Screens, desktop and phone:
 - [x] The Mysteries: a switch at the foot of the Foyer (`MYSTERIES_LABEL` in `src/config/site.ts`, a working title). Homepage only; kept in `localStorage` (`iw:mode`) and set before first paint. Tokens turn over at the foot of `museum.css`. The dome goes under night, the eye shows stars, the letter is lit as in the logo, and five plumes burn saffron, myrrh red, purple, green and frankincense white. The portico goes under night with it.
 - [ ] Night is a first pass below the Foyer: the rooms follow the tokens, and the cabinet, the papyrus and the featured frame stay lit objects. No room has night art of its own yet.
 - [ ] The Threshold and the Treasury are the same in both modes.
+
+## Third pass: the whole museum
+
+- [x] The Mysteries is a mode of every page on the museum layout (`Mysteries.astro`, mounted by `Museum.astro`): the switch is a plate fixed at the bottom left of every page (a round flame on a phone), the choice follows the visitor from page to page, and it is set before first paint everywhere. The Foyer's own switch is gone.
+- [x] The veil (`veil.ts`): smoke up both margins of every page with embers on the draught, gold and grey by day, six coloured plumes at night. One fixed canvas behind the page, 24 frames a second, still under reduced motion, held back on the homepage until the Foyer has scrolled by.
+- [x] Swept at night, desktop: Gallery, Writings, a reading, the Futurist index, Commissions, Scrollbrief, Search, Tags, Method, Support, About, What is a scrolly, the 404. Scrollbrief's navy became a token (`--room-scrollbrief`) so it lifts at night.
+- [ ] The scrollies (their own layouts), Horoskopos, the machines and /earl do not carry the mode or the veil.
+- [ ] Series accents set inline (`--series-accent`) keep their day hue at night except in the reading-room rows; a few are dim on the dark wall.
+- [ ] The inner pages were swept at desktop width only.
