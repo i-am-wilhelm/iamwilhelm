@@ -1,43 +1,70 @@
 ---
 /**
- * True Amazons, step III: a kurgan in section. Closed, it is a mound with
- * grass on it. "Open the mounds" cuts it: the heaped earth in its layers,
- * the shaft, the timber chamber, and the woman laid in it with her bow, her
- * quiver of arrows and her mirror. Bones as a few strokes; no face.
+ * True Amazons, step III: a kurgan in section, on a plain of them.
+ *
+ * The canvas underneath (scroll-art/amazons/scene-kurgan.ts) paints the
+ * steppe at dusk, the cemetery receding to the horizon, the mound under its
+ * turf and, once "Open the mounds" is pressed, the cut: sod, the heaped
+ * earth in its layers, the stone ring at the foot, the pit roofed in
+ * timber and the chamber with the woman laid in it. This svg keeps the line
+ * drawing on top, in the same 600 x 262 units: the mound's outline and its
+ * grass, the cut lines, the bones and her bow. Bones as a few strokes; no
+ * face.
  */
-const grass = Array.from({ length: 26 }, (_, i) => {
-  const u = (i + 0.5) / 26, x = 70 + u * 460, y = 150 - Math.sin(u * Math.PI) * 108;
+/* the mound's own profile, so the grass stands on it */
+const bez = (t: number, a: number, b: number, c: number, d: number) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+const grass = Array.from({ length: 30 }, (_, i) => {
+  const s = (i + 0.5) / 30, left = s < 0.5, t = left ? 0.08 + (s * 2) * 0.92 : 1 - ((s - 0.5) * 2) * 0.92;
+  const x0 = bez(t, 70, 150, 190, 300), y = bez(t, 150, 150, 42, 42), x = left ? x0 : 600 - x0;
   return [x, y, (i % 3) - 1];
 });
 ---
-<svg class="plateart kurgan" id="kurgan" viewBox="0 0 600 262" aria-hidden="true">
-  <!-- the steppe, and the mound standing on it -->
-  <path class="ink ground" pathLength="1" d="M0 152 L70 150 M530 150 L600 152"/>
-  <path class="mound" d="M70 150 C150 150 190 42 300 42 C410 42 450 150 530 150 Z"/>
-  <path class="ink moundline" pathLength="1" d="M70 150 C150 150 190 42 300 42 C410 42 450 150 530 150"/>
-  <g class="grass mass">{grass.map(([x, y, l]) => <path d={`M${x.toFixed(1)} ${y.toFixed(1)} q${l * 2} -6 ${l * 4} -11 M${(x + 3).toFixed(1)} ${(y + 1).toFixed(1)} q${l + 1} -5 ${l * 2 + 3} -8`}/>)}</g>
-  <!-- cut open -->
-  <g class="inside">
-    <!-- the heaped layers: sod, earth, a ring of stones at the foot -->
-    <path class="cut strata" pathLength="1" d="M112 136 C170 126 214 70 300 68 C386 70 430 126 488 136"/>
-    <path class="cut strata" pathLength="1" d="M150 142 C200 132 236 96 300 94 C364 96 400 132 450 142"/>
-    <path class="cut stones" pathLength="1" d="M84 150 q5 -8 11 0 q5 -8 11 0 q5 -8 11 0 M483 150 q5 -8 11 0 q5 -8 11 0 q5 -8 11 0"/>
-    <g transform="translate(300 150) scale(1.5) translate(-300 -150)">
-    <!-- the shaft down from the old surface, and the chamber roofed in timber -->
-    <path class="pit" d="M214 150 L214 214 L386 214 L386 150 Z"/>
-    <path class="cut chamber" pathLength="1" d="M214 150 L214 214 L386 214 L386 150"/>
-    <path class="cut timber" pathLength="1" d="M204 150 L396 150 M204 156 L396 156 M224 150 l0 6 M252 150 l0 6 M280 150 l0 6 M308 150 l0 6 M336 150 l0 6 M364 150 l0 6"/>
-    <!-- the burial: head to the left, on her back -->
-    <g class="bones">
-      <ellipse cx="240" cy="198" rx="8" ry="7"/>
-      <path d="M249 199 L318 200 M256 193 q4 6 0 12 M263 193 q4 6 0 12 M270 193 q4 6 0 12 M277 194 q4 6 0 11 M284 194 q4 5 0 11"/>
-      <path d="M254 192 L280 188 L300 191 M254 206 L282 209 L302 207"/>
-      <path d="M312 194 q10 6 0 13 M318 196 L346 193 L372 195 M318 204 L346 207 L372 205 M372 195 l6 -3 M372 205 l6 3"/>
+<div class="kurganwrap">
+  <canvas class="kurganart" id="kurgan-art" aria-hidden="true"></canvas>
+  <svg class="plateart kurgan" id="kurgan" viewBox="0 0 600 262" aria-hidden="true">
+    <!-- the mound standing on the steppe -->
+    <path class="ink moundline" pathLength="1" d="M70 150 C150 150 190 42 300 42 C410 42 450 150 530 150"/>
+    <g class="grass mass">{grass.map(([x, y, l]) => <path d={`M${x.toFixed(1)} ${y.toFixed(1)} q${l * 2} -5 ${l * 4} -9 M${(x + 3).toFixed(1)} ${(y + 0.6).toFixed(1)} q${l + 1} -4 ${l * 2 + 3} -7`}/>)}</g>
+    <!-- cut open -->
+    <g class="inside">
+      <!-- the old ground the mound was raised on -->
+      <path class="cut turfline" pathLength="1" d="M0 150 L156 150 M444 150 L600 150"/>
+      <!-- the heaped layers, and the ring of stones at the foot -->
+      <path class="cut strata" pathLength="1" d="M112 150 C177.4 150 210.1 68 300 68 C389.9 68 422.6 150 488 150"/>
+      <path class="cut strata" pathLength="1" d="M150 150 C202.2 150 228.3 94 300 94 C371.7 94 397.8 150 450 150"/>
+      <path class="cut stones" pathLength="1" d="M104 150 q5 -9 10 0 q5 -8 10 0 q4.5 -7 9 0 M467 150 q4.5 -7 9 0 q5 -8 10 0 q5 -9 10 0"/>
+      <!-- the pit down from the old surface, and the chamber running back from the cut -->
+      <path class="cut chamber" pathLength="1" d="M171 160 L171 246 L429 246 L429 160"/>
+      <path class="cut chamber back" pathLength="1" d="M171 246 L225 210 L375 210 L429 246 M225 160 L225 210 M375 160 L375 210"/>
+      <!-- the burial: head to the left, on her back -->
+      <g class="bones">
+        <ellipse cx="222" cy="232.5" rx="6.6" ry="5.6"/>
+        <path d="M230 233.5 L300 234 M238 229 q3.5 4.5 0 9 M245.5 228.6 q3.5 5 0 9.8 M253 228.6 q3.5 5 0 9.8 M260.5 229 q3.5 4.5 0 9 M268 229.5 q3 4 0 8"/>
+        <path d="M235 228 L262 225.6 L288 228 M235 239 L264 241.4 L290 240"/>
+        <path d="M298 229 q9 5 0 10.5 M304 231 L338 229.6 L372 231 M304 237.5 L338 239.4 L372 238.5 M372 231 l6 -2.5 M372 238.5 l6 2.5"/>
+      </g>
+      <!-- her bow beside her, unstrung -->
+      <path class="cut bowg" pathLength="1" d="M246 221 C257 213.5 270 215.5 282 221.5 C294 215.5 307 213.5 318 221"/>
     </g>
-    <!-- her bow beside her, unstrung; the quiver with its bronze points; the mirror by her head -->
-    <path class="cut bowg" pathLength="1" d="M252 180 C262 174 274 176 282 182 C290 176 304 174 314 180"/>
-    <g class="quiver"><path d="M330 176 L372 172 L374 182 L332 186 Z"/><path d="M372 172 l9 -4 M373 176 l10 -2 M374 180 l9 0 M381 168 l4 -1 l-3 3 Z M383 174 l4 -1 l-3 3 Z M383 180 l4 0 l-3 2 Z"/></g>
-    <g class="mirror"><circle cx="226" cy="178" r="7"/><path d="M226 185 L226 194"/></g>
-    </g>
-  </g>
-</svg>
+  </svg>
+</div>
+<style is:global>
+  body.amazons .kurganwrap{position:relative;border:1px solid rgba(183,132,58,.3);overflow:hidden;background:#0b0c0a}
+  body.amazons .kurganart{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  body.amazons .kurganwrap .kurgan{position:relative;filter:none}
+  body.amazons .kurgan .moundline{stroke:var(--bronze-hi);stroke-width:1.3;opacity:.8}
+  body.amazons .kurgan .grass path{stroke:var(--verdigris-hi);stroke-width:1.1;opacity:.85}
+  body.amazons .kurgan .cut{stroke-width:1.3}
+  body.amazons .kurgan .turfline{stroke:var(--bronze-hi);opacity:.7}
+  body.amazons .kurgan .strata,body.amazons .kurgan .stones{stroke:var(--bronze-hi);opacity:.6}
+  body.amazons .kurgan .chamber{stroke:var(--bronze-hi);stroke-width:1.5}
+  body.amazons .kurgan .chamber.back{stroke-width:1;opacity:.55}
+  body.amazons .kurgan .bowg{stroke:var(--bronze-hi);stroke-width:1.5;transition-delay:.7s}
+  body.amazons .kurgan .bones{stroke-width:1.9;transition:opacity .9s ease .7s;filter:drop-shadow(0 0 2px rgba(228,221,200,.35))}
+  @media (max-width:560px){
+    body.amazons .kurgan .bones{stroke-width:2.3}
+    body.amazons .kurgan .cut{stroke-width:1.7}
+    body.amazons .kurgan .chamber.back{stroke-width:1.3}
+    body.amazons .kurgan .grass path{stroke-width:1.5}
+  }
+</style>
