@@ -22,6 +22,7 @@ import SeriesMark from '../../components/scroll/SeriesMark.astro';
 import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 ---
 
 <Poem
@@ -34,21 +35,13 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   bodyClass="mimics"
   preload={['/fonts/bodoni-moda-latin-opsz-normal.woff2', '/fonts/literata-latin-opsz-normal.woff2']}
 >
-<canvas id="sea" aria-hidden="true" data-twin="A fixed canvas behind the page is the water column: light rays at the surface, bubbles, marine snow in the twilight, bioluminescence in the dark. A depth readout and a gauge at the edge track the metres as the reader sinks and climbs back up."></canvas>
+<canvas id="sea" aria-hidden="true" data-twin="A fixed canvas behind the page is the whole water column, drawn. At the top the sea is seen from above, swell running to a horizon with the feed's cards afloat on it. Below the surface shafts of light die away with depth, plankton drifts, marine snow falls through the twilight, and in the dark there are only the small lights of animals. A diver on a shot line goes down the right edge of the page beside the reader with a lamp, turns at the bottom and comes back up. In the hadal zone rock walls close in from both edges. A tap in the dark makes a pool of light that shows whatever is near it. The single drawings along the way are described where they stand. A depth readout and a gauge at the edge track the metres down and back."></canvas>
 <div class="readout" aria-hidden="true" data-og-hide><span class="ro-depth">0 m</span><span class="ro-zone">The surface</span></div>
 <div class="gauge" aria-hidden="true" data-og-hide><i style="top:13.5%"></i><i style="top:30.2%"></i><i style="top:60.5%"></i><i style="top:74.1%"></i><i style="top:100%"></i><b></b></div>
 
 <main>
 
 <header class="cover water day" data-depth="0,0" data-ink="day" style="--from:#eef4f5;--to:#e2edef">
-  <div class="feed" aria-hidden="true">
-    <div class="tile" style="--x:-7%;--y:1%;--r:-7deg;--d:0s;--g1:#ff9a8b;--g2:#ffc3a0"><b></b><i></i><span>♥ 48.2K</span></div>
-    <div class="tile" style="--x:36%;--y:-4%;--r:4deg;--d:-2s;--g1:#a1c4fd;--g2:#c2e9fb"><b></b><i></i><span>♥ 1.1M</span></div>
-    <div class="tile" style="--x:76%;--y:2%;--r:-4deg;--d:-4s;--g1:#f6d365;--g2:#fda085"><b></b><i></i><span>♥ 312K</span></div>
-    <div class="tile" style="--x:-9%;--y:81%;--r:6deg;--d:-1s;--g1:#fbc2eb;--g2:#a6c1ee"><b></b><i></i><span>♥ 9.8K</span></div>
-    <div class="tile" style="--x:38%;--y:88%;--r:-3deg;--d:-3s;--g1:#d4fc79;--g2:#96e6a1"><b></b><i></i><span>♥ 77K</span></div>
-    <div class="tile" style="--x:77%;--y:80%;--r:8deg;--d:-5s;--g1:#ffecd2;--g2:#fcb69f"><b></b><i></i><span>♥ 2.4M</span></div>
-  </div>
   <div class="col">
     <p class="eyebrow"><SeriesMark id="mimics-and-mythmakers" /> &middot; An essay in six depths and one ascent</p>
     <SplitText as="div" readAs="h1" readClass="title" ghostClass="reflection" parts={[{ text: 'Mimics' }, { text: '& Mythmakers', tag: 'em' }]} />
@@ -68,12 +61,14 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     </header>
     <p class="lead">Men are mimics. We learn to be men by mirroring other men, years before we know we're doing it. The walk. The laugh. The way your father set his jaw when he was angry. It lives in you before you can spell it.</p>
     <p>Psychologists showed it with a puzzle box. Show a young chimpanzee and a three-year-old how to get a treat out, and throw in a few pointless moves: slide a bolt for no reason, tap the lid with a stick. Make the box see-through, so anyone can tell those moves do nothing. The chimp skips them. The child copies every single one.</p>
+    <div class="sea-plate" data-sea="p-box" aria-hidden="true" data-twin="A drawing: the clear puzzle box, a bolt lying across a hole in its lid and a door open in its front, the treat in plain sight behind the door. A chimpanzee's arm goes straight in at the door. A child's hand, above, taps the lid with the stick first."></div>
     <p>Scientists call it over-imitation. We are the animal that copies the useless steps too. It's how a culture survives a thousand years. It's also how idiocracy spreads in an afternoon.</p>
     <p>So the stories leaders tell carry real weight. The depth of the myth has to touch equally deep parts of the souls of the men matching it.</p>
     <p class="pull">Look at what we're matching now. Meme pages give us our dopamine. Leaders give us idiocracy, with orders. And people follow.</p>
     <p>The Greeks already told this story. Echo was a mountain nymph cursed so she could never speak first. All she could say were the last few words someone else had just said to her.<SplitText as="span" class="echo" ghosts={['said to her.', 'to her.', 'her.']} /></p>
     <p>She fell for Narcissus, a beautiful boy who could only love the face he found on the surface of a pool. Ancient writers heard <i>narkē</i> (<span class="gk" lang="grc">νάρκη</span>) in his name. Numbness. It's the root of our word <i>narcotic</i>.</p>
     <p>In Ovid's telling, Echo wastes away until only her voice is left. Narcissus wastes away at the edge of the pool. She repeats. He stares. Neither one ever goes in.</p>
+    <div class="sea-plate" data-sea="p-echo" style="--ph:52vh" aria-hidden="true" data-twin="A drawing: Narcissus kneels at the lip of a pool, propped on his arms and hung over the water, a narcissus nodding beside his hands. The water lights his face from below, and the lit patch has the shape of a screen. On the slope behind him Echo sits with her arms round her knees. She is solid only on the side that faces him. Her back thins to contour lines, and past them rings of sound go out."></div>
     <p>Meet the pick-me man. Echo with a phone. He mimics the memes and the energy of a page, then pines after the woman behind it, like the page and the woman are the same thing.</p>
     <p class="pull">Shallow parasociality. Low vibe stories create low vibe men.</p>
   </div>
@@ -84,7 +79,9 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
   <SplitText as="p" class="wl-text" text="So go in." readClass="wl-a" ghostClass="wl-b" />
 </div>
 
-<section class="zone water night" data-depth="40,200" data-ink="night" style="--from:#1d6d84;--to:#134a5e">
+<div class="water night bump" style="--from:#1d6d84;--to:#1d6d84" data-twin="A stretch with no words, going under: the surface is seen from below as Snell's window, the whole sky in one bright disc overhead with the dark mirror of the deep round it and the feed's cards as small dark tiles on it. A net of caustics lies on the first metres and the bubbles of the entry go up."><Bumper big name="going-under" thread={false} /></div>
+
+<section class="zone water night" data-zone-id="sun" data-depth="40,200" data-ink="night" style="--from:#1d6d84;--to:#134a5e">
   <div class="col flow">
     <header class="zone-head">
       <p class="eyebrow">Sunlight zone · 0–200 m</p>
@@ -95,10 +92,12 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     </header>
     <p>Up here, life runs on borrowed light. The sun hits the water, plankton turn it into food, and nearly everything in the shallows lives off that one source.</p>
     <p class="lead">This is where the mimic lives. Warm, lit, and running on somebody else's sun.</p>
+    <div class="sea-plate" data-sea="p-mimic" style="--ph:56vh" aria-hidden="true" data-twin="A drawing: the mimic octopus, banded brown and white, its eyes on stalks. As the section passes it does its three impressions, each with the animal it is taking off far behind it: a lionfish, arms held out stiff all round; a banded sea snake, six arms down a burrow and two laid out in a line; a flatfish, every arm swept back into one leaf over the sand."></div>
     <p>Mimics are men ignorant of their own idiocratic nature. Some of them are avoiding something. Pain. Grief. Shame. Fear. The shallows feel safe when the deep is holding what you're running from.</p>
     <p>Others are comfortable here. Nostalgic about the myths they've heard. They quote the heroes, wear the heroes, argue about the heroes in the comments, and stay unaware that they, too, could make meaning like the stories they cope with.</p>
     <p class="pull">Every story a mimic leans on was made by a man who went deeper than the mimic is willing to go.</p>
     <p>The shallows keep one secret. Every hero and every villain you ever followed was just a dude in a costume. He made the costume himself. So can you.</p>
+    <div class="sea-plate" data-sea="p-self" aria-hidden="true" data-twin="A drawing: at this line the octopus lets the impressions go. It sits on the sand with its mantle up and its eight arms curling as they like, and is an octopus."></div>
   </div>
 </section>
 
@@ -117,11 +116,14 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     <p>The Greeks used one word for both halves of this, <i>zēlos</i> (<span class="gk" lang="grc">ζῆλος</span>). It meant wanting to be like a man, and it meant wanting what he has. Emulation and envy in the same breath.</p>
     <p>René Girard spent a career on that knot. We borrow our desires from the people we watch. When two men want the same thing, imitation curdles into rivalry.</p>
     <p>A swapper studies what you want, then wants it louder. He hands your reflection back with a few edits, and if you aren't anchored in your own depth, you'll take the edited copy and call it yours.</p>
+    <div class="sea-plate" data-sea="p-swap" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: three hatchetfish, each as deep as a hatchet blade and as thin, with tube eyes that look straight up and a comb of lamps along the keel. Their flanks are mirrors. Each turns slowly on its own axis, and when a flank faces the reader it shows lines of the page back with a few of them moved."></div>
     <p class="pull">Every idea lives in the collective unconscious. If the man it shows up for won't use it, it finds someone who will. Swappers feed on destinies left floating in the shallows.</p>
   </div>
 </section>
 
-<section class="zone water night" data-depth="1000,4000" data-ink="night" style="--from:#0a2a39;--to:#04121c">
+<div class="water night bump" style="--from:#0a2a39;--to:#0a2a39" data-twin="A stretch with no words, the last of the sun: the glow overhead closes like an eye and is gone. Then a siphonophore, one long chain of swimming bells and curtains of stinging thread, draws itself across the dark, the first light made down here."><Bumper big name="last-of-the-sun" thread={false} /></div>
+
+<section class="zone water night" data-zone-id="midnight" data-depth="1000,4000" data-ink="night" style="--from:#0a2a39;--to:#04121c">
   <div class="col flow">
     <header class="zone-head">
       <p class="eyebrow">Midnight zone · 1,000–4,000 m</p>
@@ -130,6 +132,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <h2>The Dive</h2>
     </header>
     <p>Past a thousand meters, the sun is gone for good. Whatever light you see down here, something alive made it.</p>
+    <div class="sea-plate" data-sea="p-angler" style="--ph:46vh" aria-hidden="true" data-twin="A drawing: an anglerfish, a black globe that is mostly mouth, with long needle teeth and a pinhead eye. The rod on her brow ends in a lit bulb, and that lamp shows her brow and her teeth and nothing else. A tap nearby shows the rest of her."></div>
     <p>Researchers at the Monterey Bay Aquarium Research Institute went through seventeen years of deep-sea video, from the surface to almost four kilometers down. Three of every four animals they saw in the open water could make their own light. Their lab calls it almost certainly the most common way living things communicate on this planet.</p>
     <figure class="fig glow" style="--mark:var(--biolum);--track:rgba(127,208,255,.13)">
       <p class="fig-num">76<small>of every 100</small></p>
@@ -137,11 +140,13 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <div class="key" data-twin-skip><span>Can make light</span><span class="off">Can't</span></div>
       <figcaption>Animals seen in the open water off California, surface to 3,900 m. Martini &amp; Haddock, <i>Scientific Reports</i>, 2017.</figcaption>
     </figure>
+    <div class="sea-plate" data-sea="p-comb" style="--ph:48vh" aria-hidden="true" data-twin="A drawing: a comb jelly, a glass egg with two long tentacles trailing behind it. Rows of combs run down its sides, and a wave of every colour runs down each row as the combs beat."></div>
     <p class="lead">Down here, the only light is the light you make.</p>
     <p class="hint" data-twin="Tap the dark: in the midnight zone a tap on the page makes a point of light, the way three in four animals down here do.">Tap the dark</p>
+    <div class="sea-plate" data-sea="p-atolla" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: Atolla, the crown jelly, deep red: a dome set in a groove, a ring of lappets, stiff tentacles held up round the rim and one far longer than the rest trailing below. A faint wheel of blue light turns round its rim. A tap near it sets the wheel running fast and bright, which is its alarm."></div>
     <p class="lead">This is the work. Look around and feel the world around you. Reach deep and create the meaning in yourself. Test it. Dive deeper. Test it. Repeat.</p>
     <figure class="fig dive">
-      <svg viewBox="0 0 360 232" role="img" aria-label="Dive profile: down to reach, up to test, deeper, up to test, deeper, up to test with others, then back to the dive">
+      <svg viewBox="0 0 360 232" role="img" aria-label="Dive profile: down to reach, up to test, deeper, up to test, deeper, up to test with others, then back to the dive. A small diver with a lamp swims along the line, the same one who goes down the edge of the page">
         <line class="surf" x1="0" y1="28" x2="360" y2="28"/>
         <text class="lbl" x="0" y="18">surface</text>
         <text class="lbl" x="274" y="18" text-anchor="middle">test with others</text>
@@ -159,19 +164,21 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
         <text class="lbl" x="182" y="64" text-anchor="middle">test</text>
         <text class="lbl" x="236" y="188" text-anchor="middle">deeper</text>
         <text class="lbl" x="352" y="222" text-anchor="end">back to the dive</text>
-        <circle class="diver" r="3.5"><animateMotion dur="10s" repeatCount="indefinite" path="M10,28 L58,98 L94,58 L146,134 L182,76 L236,166 L274,38 L350,198"/></circle>
+        <g class="diver" transform="translate(10,28)"><path d="M-9.5,-2.4 L-5.5,-0.5 L-9.5,2.4 Z"/><rect x="-6" y="-1.1" width="4.4" height="2.2" rx="1"/><rect x="-2.4" y="-1.9" width="6" height="3.8" rx="1.8"/><rect x="-1.8" y="-3.6" width="4.6" height="1.5" rx=".7"/><circle cx="5.3" cy="0" r="2"/><circle class="lamp" cx="7.8" cy="1.7" r="1.1"/></g>
       </svg>
       <figcaption>A dive computer would log this as a yo-yo profile: down, up, down again, deeper each time. Divers get warned off it. Meaning makers don't get a choice.</figcaption>
     </figure>
     <p>Then you test the meaning out in the world. With other men. With women. With children. Much of the time, those tests send you right back to the dive. Good. The trip back down is part of the work.</p>
+    <div class="sea-plate" data-sea="p-dragon" style="--ph:34vh" aria-hidden="true" data-twin="A drawing: a dragonfish, long and black, with fangs, a lit barbel hanging from its chin and two rows of small lamps along its belly. Under its eye is a red lamp, and red light goes out ahead of it."></div>
     <p>When the meaning holds and the myth is relatable, people form around it. Friends. Allies. Wives. Children. Tribes.</p>
     <p class="pull">The depth of the meaning is directly tied to the depth of the identity attached to it.</p>
     <p class="lead">Shallow meaning makes a costume. Deep meaning makes a man.</p>
+    <div class="sea-plate" data-sea="p-vamp" style="--ph:50vh" aria-hidden="true" data-twin="A drawing: a vampire squid, dark red, with two fins like ears and a great pale blue eye. Its eight arms are joined by a cloak of web with soft spines down the inside and a lamp at each arm tip, and the cloak opens and closes as it swims."></div>
     <p>Now look at the tribes. In 1990, 3 in 100 American men said they had no close friends. By 2021 it was 15 in 100.</p>
     <figure class="fig" style="--mark:var(--biolum);--track:rgba(127,208,255,.13)">
       <div class="pair">
-        <div><p>1990</p><div class="units sm" data-n="3" role="img" aria-label="1990: 3 of 100 men reported no close friends"></div><p class="val">3 in 100</p></div>
-        <div><p>2021</p><div class="units sm" data-n="15" role="img" aria-label="2021: 15 of 100 men reported no close friends"></div><p class="val">15 in 100</p></div>
+        <div><p>1990</p><div class="units sm" data-n="3" role="img" aria-label="1990: 3 of 100 men reported no close friends. Drawn as a shoal of a hundred fish, three of them lit and swimming apart from it"></div><p class="val">3 in 100</p></div>
+        <div><p>2021</p><div class="units sm" data-n="15" role="img" aria-label="2021: 15 of 100 men reported no close friends. Drawn as a shoal of a hundred fish, fifteen of them lit and swimming apart from it"></div><p class="val">15 in 100</p></div>
       </div>
       <div class="key" data-twin-skip><span>No close friends</span><span class="off">At least one</span></div>
       <figcaption>American men. Survey Center on American Life, 2021, against a 1990 Gallup poll. The method changed between the two, and some later polls find a smaller gap.</figcaption>
@@ -189,9 +196,12 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <h2>Blood Memory</h2>
     </header>
     <p>Four thousand meters down, the water presses in at about four hundred times the pressure at the surface. Anything built for the shallows gets crushed. Anything built for the deep holds its shape.</p>
+    <div class="sea-plate" data-sea="p-plain" style="--ph:46vh" aria-hidden="true" data-twin="A drawing: the abyssal plain. A tripod fish stands on the silt on three long fin rays, facing the current, its pectoral rays held up like aerials. Beside it sea pens stand like quills and run light up their leaves, and brittle stars lie among black nodules."></div>
     <p class="lead">Identity works the same way. So does a family line.</p>
+    <div class="sea-plate wide" data-sea="p-whale" style="--pd:58vh;--ph:40vh" aria-hidden="true" data-twin="A drawing: a whale fall. The skeleton of a great whale lies along the bottom, the long arched jaw, the spine dwindling to the tail, the cage of ribs, the bones of one flipper. A town lives on it: red tufts of bone-eating worms, hagfish winding through the ribs, squat lobsters on the spine, mussels, a pale mat of bacteria glowing under it all, and a rattail passing over."></div>
     <p class="pull">Experiences live in our blood.</p>
     <p>Homer knew it. In the <i>Odyssey</i>, Odysseus digs a pit at the edge of the world and fills it with blood for the dead. His mother, who died of grief waiting for him to come home, sits beside it in silence, unable to look at her own son. She drinks. Then she knows him. Then she speaks.</p>
+    <div class="sea-plate wide" data-sea="p-pit" style="--pd:52vh;--ph:46vh" aria-hidden="true" data-twin="A drawing: Odysseus at the pit. He is on one knee in his felt cap, solid and warm from the offering fire behind him, his sword held out over a trench full of dark blood. The shades of the dead crowd in from every side, pale and footless. His mother kneels at the lip, veiled. As the line passes she bends and drinks, then lifts her head and sees him, then speaks."></div>
     <p>The science is younger and louder. People conceived during the Dutch Hunger Winter of 1944 still carried chemical marks on their genes six decades later. Whether marks like that travel further down a family line is still a live fight in biology.</p>
     <p>The reason it's so hard to settle is the best part. Researchers struggle to separate the biology from everything else a family hands down: habits, fears, the way a man carries himself, the stories. The story rides the bloodline so closely that science has trouble pulling the two apart.</p>
     <p class="pull">We have a duty to give our line a better story. A higher story.</p>
@@ -210,13 +220,18 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
       <h2>The Storyteller</h2>
     </header>
     <p>The deepest water on Earth is named for the underworld. Hadal, from Hades.</p>
+    <div class="sea-plate" data-sea="p-hadal" style="--ph:36vh" aria-hidden="true" data-twin="A drawing: two hadal snailfish, pale pink and soft, thin enough to see into, with one fin running right round the tail. Beside them a swarm of amphipods, curled like commas. The walls of the trench have begun to come in from both edges of the page."></div>
     <p>The Greeks had a word for the hero's trip down there, <i>katabasis</i> (<span class="gk" lang="grc">κατάβασις</span>), the going-down. Orpheus went down for love. Heracles went down for a three-headed dog. Odysseus sailed to the edge of the dead to ask for directions home. The ones who came back up carried something the living couldn't get any other way.</p>
+    <div class="sea-plate" data-sea="p-relics" style="--ph:48vh" aria-hidden="true" data-twin="A drawing: three things left on ledges of the trench wall, each with a little gold light of its own. A lyre with a tortoise shell for a belly, one string still sounding, for Orpheus. A lion's skin hung over the rock with a knotted club beside it, for Heracles. An oar planted blade up, for Odysseus."></div>
     <p class="lead">That's the storyteller. He brings it all together. The meaning maker. The one willing to reach the deepest inside himself, check what he finds against the world and against society, and then relate it, the widest and the deepest at once.</p>
     <p>The leader and the mimic both carry a mirror. The mimic points his at you, to take your story. The leader points his at the world and shows it back to you accurately and justly, so you can find your own place in it.</p>
+    <div class="sea-plate" data-sea="p-mirrors" style="--ph:42vh" aria-hidden="true" data-twin="A drawing: two hand mirrors. The mimic's is held in a banded octopus arm and faces the reader; the reader's head and shoulders are in the glass, and lines of text are drawn down out of it into the handle. The leader's is held in a man's hand and turned on the world; in it are a level horizon, the sun on it and a sea, and its light goes out toward the reader."></div>
     <p class="pull">A true leader's story sends you into your own dive. Orders are what a leader hands out when his story isn't deep enough to move you.</p>
     <p>For tens of thousands of years before anyone wrote a word down, the story was the archive, the law, the map and the medicine. A people that loses its stories forgets who it is. Someone else is always happy to tell it.</p>
   </div>
 </section>
+
+<div class="water night bump" style="--from:#000000;--to:#000000" data-twin="A stretch with no words, the bottom: the bathyscaphe Trieste comes down between the walls of the trench onto a floor of pale ooze. A long float like a hull, a steel sphere slung under it with one small lit window, two hoppers of ballast, a lamp on a boom throwing a beam ahead. Her guide chain touches first, and the silt goes up round her as she lands."><Bumper big name="the-bottom" thread={false} /></div>
 
 <section class="bottom water night" data-depth="10935,10935" data-ink="night" data-zone="Challenger Deep" style="--from:#000000;--to:#000000">
   <div class="col">
@@ -236,6 +251,7 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
     </header>
     <p class="lead">Coming back up, you see the surface for what it is.</p>
     <p>Plato described prisoners chained in place since childhood, facing a wall, watching shadows thrown by things carried along behind them. They handed out honors to whoever was quickest to name the passing shadows and best at guessing which would come next. Twenty-four centuries later, we put the cave in your pocket.</p>
+    <div class="sea-plate wide" data-sea="p-cave" style="--pd:60vh;--ph:58vh" aria-hidden="true" data-twin="A drawing: Plato's cave. A row of prisoners sits chained by the neck and the ankle, facing a wall. Behind them is a low parapet, and behind that people walk past holding shapes up on poles: a horse, a jar, a man. A fire behind them all throws the shadows of the shapes on the wall. Far up at one side is a hole full of daylight, and the one who got loose stands at it shading his eyes. As the drawing goes by, the wall squares off into a phone's screen, the shadows line up on it as a feed, and its cold light falls on the prisoners' faces."></div>
     <p>When one of them got loose, saw the sun, and came back down to tell the others, they laughed at him. Plato wrote that if they could get their hands on whoever tried to free them, they'd kill him.</p>
     <p class="pull">People are strapped to a world that is going to break their minds if they can't keep up with an accurate story about reality.</p>
     <p class="lead">Look at what we're keeping up with.</p>
@@ -271,6 +287,8 @@ import MethodLink from '../../components/scroll/MethodLink.astro';
 </section>
 
 <div class="surfacing" data-depth="40,0" data-phase="up" data-ink="split" style="--from:#3a2a22;--to:#e4c48c" aria-hidden="true"></div>
+
+<div class="water day bump day" style="--from:#e4c48c;--to:#e4c48c" data-twin="A stretch with no words, breaking the surface: Snell's window, gold now and with the Twins still in it, widens until it is the whole view. Then the waterline goes down past the eye. Above it is the sea from above again at dawn: a level horizon, the sun coming over it with its glitter on the swell, Castor and Pollux going out in the light, and the diver's head in the water, looking at it."><Bumper big name="breaking-the-surface" thread={false} /></div>
 
 <section class="final water day" data-depth="0,0" data-phase="up" data-ink="day" style="--from:#e4c48c;--to:#f1ddb3">
   <div class="col">
@@ -369,6 +387,15 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 .mimics p{text-wrap:pretty}
 .mimics i,.mimics em{font-style:italic}
 
+/* plates: room for a drawing between two paragraphs. Folded away on a desk, where the drawing stands in the margin beside its line, unless marked wide. */
+.mimics .sea-plate{display:none;pointer-events:none}
+.mimics .sea-plate.wide{display:block;height:var(--pd,64vh)}
+@media (max-width:1143px){.mimics .sea-plate,.mimics .sea-plate.wide{display:block;height:var(--ph,44vh)}}
+
+/* a bumper is water too */
+.mimics .bump{--bumper-ink:rgba(232,239,241,.5)}
+.mimics .bump.day{--bumper-ink:rgba(13,26,32,.4)}
+
 /* type */
 .mimics .eyebrow{margin:0;font:600 .7rem/1.5 var(--font-mono);letter-spacing:.13em;text-transform:uppercase;opacity:.82}
 .mimics .lead{font-size:1.3rem;line-height:1.5}
@@ -390,12 +417,6 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 
 /* cover: the surface, with the feed floating on it */
 .mimics .cover{position:relative;overflow:hidden;padding:15vh 0 20vh}
-.mimics .feed{position:absolute;inset:0}
-.mimics .tile{position:absolute;left:var(--x);top:var(--y);width:7.2rem;padding:.42rem .42rem .5rem;border-radius:.85rem;background:rgba(255,255,255,.6);box-shadow:0 10px 28px rgba(13,26,32,.08);opacity:.62;transform:rotate(var(--r));animation:mm-bob 7s ease-in-out var(--d) infinite alternate}
-.mimics .tile b{display:block;height:4.2rem;border-radius:.55rem;background:linear-gradient(135deg,var(--g1),var(--g2))}
-.mimics .tile i{display:block;height:.3rem;width:72%;margin-top:.4rem;border-radius:.2rem;background:rgba(13,26,32,.12)}
-.mimics .tile span{display:block;margin-top:.38rem;font:600 .6rem/1 var(--font-mono);color:rgba(13,26,32,.55)}
-@keyframes mm-bob{from{transform:translateY(-6px) rotate(var(--r))}to{transform:translateY(6px) rotate(calc(var(--r) * -1))}}
 .mimics .cover .eyebrow{margin-bottom:1.1rem}
 .mimics .title,.mimics .reflection{margin:0;font-family:var(--font-display);font-weight:560;font-variation-settings:"opsz" 20;font-size:clamp(2.5rem,11.6vw,6rem);line-height:.98;letter-spacing:-.008em}
 .mimics .title span,.mimics .title em,.mimics .reflection span,.mimics .reflection em{display:block}
@@ -440,11 +461,12 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 .mimics .units i.on{background:var(--mark)}
 .mimics .glow .units i.on{box-shadow:0 0 9px 1px rgba(127,208,255,.55);animation:mm-pulse 3.4s ease-in-out var(--d,0s) infinite}
 @keyframes mm-pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.mimics .pair{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;max-width:22rem}
+.mimics .pair{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;max-width:30rem}
 .mimics .pair>div{display:grid;gap:.55rem}
 .mimics .pair p{margin:0;font:400 .74rem/1.3 var(--font-mono)}
 .mimics .pair .val{font-weight:600;font-size:1.05rem}
-.mimics .units.sm{width:100%;gap:4px}
+.mimics .units.sm{display:block;width:100%}
+.mimics .units.sm canvas{display:block;width:100%;aspect-ratio:1/.86}
 .mimics .meter{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;max-width:26rem}
 .mimics .meter i{display:block;height:18px;border-radius:3px;background:var(--track)}
 .mimics .meter i.on{background:var(--mark)}
@@ -463,7 +485,8 @@ body.mimics{margin:0;background:var(--abyss);color:var(--ink-night);font-family:
 .mimics .dive .surf{stroke:currentColor;stroke-opacity:.4;stroke-width:1}
 .mimics .dive .path{fill:none;stroke:var(--biolum);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(127,208,255,.6))}
 .mimics .dive .pt{fill:var(--biolum);stroke:#061b26;stroke-width:2}
-.mimics .dive .diver{fill:#fff;filter:drop-shadow(0 0 6px rgba(127,208,255,.9))}
+.mimics .dive .diver{fill:#fff;filter:drop-shadow(0 0 5px rgba(127,208,255,.9))}
+.mimics .dive .diver .lamp{fill:var(--biolum)}
 .mimics .dive .lbl{fill:currentColor;fill-opacity:.85;font:400 10px var(--font-mono)}
 
 /* the bottom, the surfacing, the dawn */
@@ -505,7 +528,6 @@ html[data-ink="day"] body.mimics .gauge b{background:var(--ink-day);box-shadow:n
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .mimics .dive .diver{display:none}
 }
 
 /* The gallery exit, matched to the depth readout: dark glass in the deep,
@@ -527,7 +549,8 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
   const fmt = new Intl.NumberFormat('en-US');
 
   // unit charts and meters
-  document.querySelectorAll('.units').forEach(el => {
+  // the two small grids are drawn as shoals by src/scripts/scroll-art/sea/friends
+  document.querySelectorAll('.units:not(.sm)').forEach(el => {
     const n = +el.dataset.n || 0;
     const frag = document.createDocumentFragment();
     for (let i = 0; i < 100; i++) {
@@ -598,154 +621,52 @@ html[data-phase="up"] body.mimics .poem-exit{border-color:rgba(226,176,98,.4)}
     mark.style.transform = 'translate3d(0,' + (f * gH).toFixed(1) + 'px,0)';
   }
 
-  // the sea: rays, bubbles, marine snow, bioluminescence
-  const cvs = document.getElementById('sea');
-  const ctx = cvs.getContext('2d');
-  let W = 0, H = 0;
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    W = window.innerWidth; H = window.innerHeight;
-    cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function sprite(rgb) {
-    const s = document.createElement('canvas'); s.width = s.height = 64;
-    const c = s.getContext('2d'); const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(0.22, 'rgba(' + rgb + ',.6)');
-    g.addColorStop(0.55, 'rgba(' + rgb + ',.14)'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
-    c.fillStyle = g; c.fillRect(0, 0, 64, 64); return s;
-  }
-  const BLUE = sprite('127,208,255'), GOLD = sprite('242,198,122');
-  const R = (a, b) => a + Math.random() * (b - a);
-  const snow = Array.from({ length: 64 }, () => ({ x: R(0, 1), y: R(0, 1), r: R(.5, 1.7), v: R(.006, .02), p: R(.25, .7), w: R(0, 6.28) }));
-  const sparks = Array.from({ length: 42 }, () => ({ x: R(0, 1), y: R(0, 1), s: R(5, 16), ph: R(0, 6.28), sp: R(.6, 1.8), p: R(.15, .45), v: R(-.004, .004) }));
-  const bubbles = Array.from({ length: 22 }, () => ({ x: R(0, 1), y: R(0, 1), r: R(1.2, 4), v: R(.03, .08), w: R(0, 6.28), p: R(.3, .8) }));
-  const rays = Array.from({ length: 5 }, (_, i) => ({ x: (i + .5) / 5 + R(-.08, .08), w: R(40, 120), ph: R(0, 6.28) }));
-  const bursts = [];
-  const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-  function weights() {
-    const d = S.depth, up = S.phase === 'up';
-    return {
-      rays: up ? c01(1 - d / 320) : (d > 0 ? c01(1 - d / 230) : 0),
-      bubbles: up ? 0 : (d > 0 ? c01(1 - d / 450) : 0),
-      snow: c01((d - 120) / 900),
-      sparks: c01((d - 800) / 1800)
-    };
-  }
-  function wrap(p) {
-    if (p.y < -0.05) p.y += 1.1; else if (p.y > 1.05) p.y -= 1.1;
-    if (p.x < -0.05) p.x += 1.1; else if (p.x > 1.05) p.x -= 1.1;
-  }
-  let scrollDelta = 0, lastY = window.scrollY, T = 0;
-  function step(dt) {
-    const sd = scrollDelta / Math.max(1, H); scrollDelta = 0;
-    const dir = S.phase === 'up' ? -1 : 1;
-    for (const p of snow) { p.y += p.v * dt - sd * p.p * dir; p.x += Math.sin(T * .3 + p.w) * .0006; wrap(p); }
-    for (const p of sparks) { p.y += p.v * dt - sd * p.p * dir; wrap(p); }
-    for (const p of bubbles) { p.y -= p.v * dt + sd * p.p * dir; p.x += Math.sin(T * 1.4 + p.w) * .0008; wrap(p); }
-    for (let i = bursts.length - 1; i >= 0; i--) {
-      const b = bursts[i]; b.life -= dt;
-      if (b.life <= 0) { bursts.splice(i, 1); continue; }
-      b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .965; b.vy *= .965; b.vy -= 6 * dt;
-    }
-  }
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    const w = weights();
-    if (w.rays > 0.01) {
-      const gold = S.phase === 'up', c = gold ? '242,198,122' : '220,238,245';
-      ctx.globalCompositeOperation = 'lighter';
-      for (const r of rays) {
-        const x = (r.x + Math.sin(T * .15 + r.ph) * .03) * W;
-        const a = w.rays * (gold ? .16 : .1) * (.6 + .4 * Math.sin(T * .4 + r.ph));
-        const g = ctx.createLinearGradient(0, 0, 0, H);
-        g.addColorStop(0, 'rgba(' + c + ',' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + c + ',0)');
-        ctx.fillStyle = g; ctx.beginPath();
-        ctx.moveTo(x - r.w * .5, 0); ctx.lineTo(x + r.w * .5, 0);
-        ctx.lineTo(x + r.w * 1.6 + H * .18, H); ctx.lineTo(x - r.w * 1.1 + H * .18, H);
-        ctx.closePath(); ctx.fill();
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    if (w.bubbles > 0.01) {
-      ctx.lineWidth = 1;
-      for (const b of bubbles) {
-        ctx.strokeStyle = 'rgba(235,246,250,' + ((.18 + .3 * b.p) * w.bubbles).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(b.x * W, b.y * H, b.r, 0, 6.283); ctx.stroke();
-      }
-    }
-    if (w.snow > 0.01) {
-      for (const p of snow) {
-        ctx.fillStyle = 'rgba(214,228,234,' + (p.p * .55 * w.snow).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, 6.283); ctx.fill();
-      }
-    }
-    ctx.globalCompositeOperation = 'lighter';
-    if (w.sparks > 0.01) {
-      const spr = S.phase === 'up' && S.depth < 2600 ? GOLD : BLUE;
-      for (const p of sparks) {
-        const k = .5 + .5 * Math.sin(T * p.sp + p.ph);
-        const a = w.sparks * (p.p + (1 - p.p) * k * k) * .85;
-        if (a < .02) continue;
-        ctx.globalAlpha = a; const s = p.s * (.7 + .3 * k);
-        ctx.drawImage(spr, p.x * W - s, p.y * H - s, s * 2, s * 2);
-      }
-    }
-    for (const b of bursts) {
-      const a = Math.pow(b.life / b.max, 1.3); ctx.globalAlpha = a;
-      const s = b.s * (.6 + .4 * a);
-      ctx.drawImage(b.spr, b.x - s, b.y - s, s * 2, s * 2);
-    }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  }
-  let running = false, tPrev = 0;
-  function frame(now) {
-    if (!running) return;
-    const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now; T += dt;
-    step(dt); draw();
-    requestAnimationFrame(frame);
-  }
-  function start() { if (running || reduce) return; running = true; tPrev = performance.now(); requestAnimationFrame(frame); }
-  function stop() { running = false; }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
-
+  // the sea itself is drawn by src/scripts/scroll-art/sea; it reads the depth from here
+  window.__mm = S;
   // tap the dark: light you make
-  function burst(x, y, spr) {
-    for (let i = 0; i < 20; i++) {
-      const a = R(0, 6.283), v = R(20, 150), l = R(1, 2.2);
-      bursts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: l, max: l, s: R(4, 13), spr });
-    }
-    if (bursts.length > 160) bursts.splice(0, bursts.length - 160);
-  }
   window.addEventListener('click', e => {
-    if (reduce) return;
     if (e.target.closest && e.target.closest('a, button')) return;
-    const w = weights();
-    if (!(w.sparks > .12 || (S.phase === 'up' && S.depth > 300))) return;
-    burst(e.clientX, e.clientY, S.phase === 'up' && S.depth < 2600 ? GOLD : BLUE);
+    const d = S.depth, up = S.phase === 'up';
+    if (!((d - 800) / 1800 > .12 || (up && d > 300))) return;
+    window.dispatchEvent(new CustomEvent('mm:tap', { detail: { x: e.clientX, y: e.clientY, gold: up && d < 2600 } }));
   });
 
   // scroll, resize, start
   let ticking = false;
   window.addEventListener('scroll', () => {
-    const y = window.scrollY; scrollDelta += y - lastY; lastY = y;
     if (!ticking) {
       ticking = true;
-      requestAnimationFrame(() => { ticking = false; update(); if (reduce) draw(); });
+      requestAnimationFrame(() => { ticking = false; update(); });
     }
   }, { passive: true });
   let rT = 0;
   window.addEventListener('resize', () => {
     clearTimeout(rT);
-    rT = setTimeout(() => { measure(); resize(); update(); if (reduce) draw(); }, 120);
+    rT = setTimeout(() => { measure(); update(); }, 120);
   });
   document.getElementById('again').addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
   });
 
-  measure(); resize(); update();
-  if (reduce) draw(); else start();
+  measure(); update();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); update(); });
   window.addEventListener('load', () => { measure(); update(); });
 })();
+</script>
+
+<script>
+  import { mountSea } from '../../scripts/scroll-art/sea/mount';
+  import { water } from '../../scripts/scroll-art/sea/water';
+  import { cover } from '../../scripts/scroll-art/sea/cover';
+  import { mirror } from '../../scripts/scroll-art/sea/mirror';
+  import { shallows } from '../../scripts/scroll-art/sea/shallows';
+  import { twilight } from '../../scripts/scroll-art/sea/twilight';
+  import { midnight } from '../../scripts/scroll-art/sea/midnight';
+  import { diver } from '../../scripts/scroll-art/sea/diver';
+  import { abyss } from '../../scripts/scroll-art/sea/abyss';
+  import { hadal } from '../../scripts/scroll-art/sea/hadal';
+  import { ascent } from '../../scripts/scroll-art/sea/ascent';
+  import { mountFriends } from '../../scripts/scroll-art/sea/friends';
+  mountFriends();
+  mountSea([diver, cover, mirror, water, shallows, twilight, midnight, abyss, hadal, ascent]);
 </script>
