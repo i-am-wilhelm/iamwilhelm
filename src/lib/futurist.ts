@@ -231,8 +231,18 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
      readouts), the marks that keep its chapter rail out of the share card
      and the twin, and the kit's own markup (cards as .step, a small bumper
      between two cards, a gate before each chapter as a bumper, four of
-     them big). */
-  'nine-locks': [],
+     them big). One repair since it was hung, at the owner's direction: the
+     source ledger's "FCMP++ testing, November 2026" entry is taken out,
+     its page (wearethefrontier.org) having been removed (410 Gone on
+     7 December 2026). The sentence it stood behind keeps the entry above
+     it, "Monero under the hood: rings and FCMP++ status". */
+  'nine-locks': [
+    [
+      'the removed FCMP++ testing source',
+      '    <li><a href="https://wearethefrontier.org/world/2026/11/29/monero-fcmp-privacy-upgrade-stress-testing">FCMP++ testing, November 2026</a></li>\n',
+      '',
+    ],
+  ],
   /* The So-Called Count ships as delivered but for the weight of its
      Bodoni: the title, the alias line under it and the closing heading
      were set at 400, where the face's hairlines all but vanish on a
