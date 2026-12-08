@@ -3,8 +3,10 @@
  * Everyone, Searchable: Futurist No. 1. A scrolly in nine chapters, set as a
  * dossier that opens as you scroll: step text on the left, the exhibit pinned
  * on the right; on phones the exhibit pins full-screen and the steps slide
- * over it. Archive paper, redaction black, stamp red, and the water that
- * floods the page at the end.
+ * over it. Since the December 2026 signal pass the page is a black field
+ * with one hot red and a cold cyan: the drawings stand as light line on
+ * black inside terminal windows, a crowd forms in the dither behind the page
+ * (src/scripts/scroll-art/index/crowd.ts), and the flood at the end is red.
  *
  * Ported from docs/prototypes/everyone-searchable-prototype.html, which is
  * the design of record: its copy, chapter order, pacing and look ship as-is.
@@ -42,16 +44,16 @@ const s = series[piece.series];
   description={description}
   year={String(date.getUTCFullYear())}
   published={date}
-  night="#e3e5e0"
-  accent="#c0281c"
+  night="#07080a"
+  accent="#ff2a3c"
   genre="Essay"
-  scheme="light"
+  scheme="dark"
   exit={false}
   partOf={{ name: s.title, url: `${SITE_URL}${s.href}`, type: 'CreativeWorkSeries' }}
   preload={[
     '/fonts/big-shoulders-stencil-display-latin-wght-normal.woff2',
     '/fonts/newsreader-latin-opsz-normal.woff2',
-    '/fonts/courier-prime-latin-400-normal.woff2',
+    '/fonts/jetbrains-mono-latin-wght-normal.woff2',
   ]}
   bodyClass="es"
 >
@@ -66,8 +68,8 @@ const s = series[piece.series];
       <li><a href="#the-genie"><span>V</span><span>The Genie</span></a></li>
       <li><a href="#reveal-day"><span>VI</span><span>Reveal Day</span></a></li>
       <li><a href="#who-comes-through"><span>VII</span><span>Who Comes Through</span></a></li>
-      <li><a href="#come-to-jesus"><span>VIII</span><span>The Come-to-Jesus Move</span></a></li>
-      <li><a href="#fear-not"><span>IX</span><span>Fear Not</span></a></li>
+      <li><a href="#the-amnesty"><span>VIII</span><span>The Amnesty</span></a></li>
+      <li><a href="#the-jar"><span>IX</span><span>What Stays in the Jar</span></a></li>
       <li><a href="#sources"><span>&#183;</span><span>Sources</span></a></li>
     </ol>
   </details>
@@ -83,7 +85,7 @@ const s = series[piece.series];
   <h1 class="title"><span>Everyone,</span><span class="second">Searchable</span></h1>
   <p class="dek">Every human life is about to become searchable through a god-level AI. It will break the searcher before it breaks the searched, and the one move that holds is to get known before you get searched.</p>
   <figure class="ix-fig ix-hero-fig" id="ix-hero" role="img" aria-label="Behind the title, a wall of card-catalogue drawers runs off in perspective. One drawer is pulled out, labelled YOU, and one card stands up in it with your name typed on it and two lines blacked out."></figure>
-  <blockquote class="epigraph"><p>That which ye have spoken in the ear in closets shall be proclaimed upon the housetops.</p><cite>Luke 12:3</cite></blockquote>
+  <blockquote class="epigraph"><p>Long, uncounted time brings every hidden thing to light, and buries what was plain.</p><cite>Sophocles, Ajax</cite></blockquote>
   <p class="cue">Scroll to open the file</p>
 </header>
 
@@ -95,7 +97,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="search" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-search" role="img" aria-label="A search for your name returns eight rows, each with the thing itself drawn beside it as an exhibit: speech bubbles for your texts, an envelope for your emails, a photograph with a pin, a locked message for your DMs, a post beside a bin for the deleted ones, a television for the viewing log, a microphone and waveform for the voice clips, and a map with a pin for the location pings. At first every row is under black tape. Then the tape lifts, and an AI assistant answers a question about where someone is and what he is hiding.">
+        <figure class="exhibit ex-search" data-tag="EX-01 // INDEX.QUERY" role="img" aria-label="A search for your name returns eight rows, each with the thing itself drawn beside it as an exhibit: speech bubbles for your texts, an envelope for your emails, a photograph with a pin, a locked message for your DMs, a post beside a bin for the deleted ones, a television for the viewing log, a microphone and waveform for the voice clips, and a map with a pin for the location pings. At first every row is under black tape. Then the tape lifts, and an AI assistant answers a question about where someone is and what he is hiding.">
           <div class="searchbox"><span class="sb-label">Search anyone</span><span class="sb-query"><span class="typed">your name</span><span class="caret"></span></span></div>
           <div class="stage">
             <ol class="results">
@@ -125,10 +127,10 @@ const s = series[piece.series];
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>Everyone is about to become searchable. Type a name, get a life.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>Every text, email, photo, DM and deleted post since the first digital message. The viewing logs your smart TV ships home. The audio your phone catches. Every location ping. All of it compiled and cross-referenced.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>Out of all that comes a simulacrum of each of us, a working model of you. Anyone can query it through an AI assistant that will feel, to most people, like a god.</p></div></div>
-        <div class="step" data-step="4"><div class="card"><p>Ask it anything about anyone. Where they are. What they're into. Their alter egos and burner accounts. Everything once thought private gets aired out on request.</p><p>People will lose their minds.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>Within a few years, a person's name will be enough to retrieve their life. The raw material already exists: three decades of messages, photographs, purchases, searches and movements, held by carriers, platforms, app makers and the data brokers who buy from all of them.</p><p>What has been missing is a reader capable of taking it all in at once. Large language models are that reader.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>Nearly all of it was handed over voluntarily, a clause at a time, in terms nobody read, and kept because storage costs less than deletion. Deleted posts persist in backups. Photographs carry the time and coordinates of the moment they were taken. A phone reports its position to its carrier around the clock, and to every app granted the permission.</p><p>Until now, volume was the protection. A human analyst could never read it all. A model reads it in seconds and never loses its place.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>The decisive development is the model built on top of the index: a working simulation of a specific person, trained on their own words, able to answer in their voice, predict their choices and fill the gaps with confident inference.</p><p>You reach it through an assistant that speaks fluently, never tires and appears to know everything. To a great many people it will feel like consulting an oracle, and they will grant it the same authority.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><p>Consider who will be asking. A spouse at 3 a.m. An ex who never accepted the ending. An employer weighing a hire, an insurer pricing a policy, an opposing attorney in a custody case, a man with a fixation and a first name. None of them needs a warrant or a reason.</p><p>The assistant can tie an anonymous account to its owner by prose style alone, and it delivers a guess and a fact in the same assured tone. An unsteady mind will take both as settled fact.</p></div></div>
       </div>
     </div>
   </div>
@@ -140,14 +142,14 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="net" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-net" role="img" aria-label="The Polyneural: you at the centre of the nine people you talk to, each a small portrait on a line as heavy as how often, beside a dial of the hours you write at. One portrait greys out, stopped talking. Then the view pulls back until the nine are a few hundred people, and three red paths run three hops out from you to a scandal, a fraudster and a predator.">
+        <figure class="exhibit ex-net" data-tag="EX-02 // CONTACT.CHAIN" role="img" aria-label="The Polyneural: you at the centre of the nine people you talk to, each a small portrait on a line as heavy as how often, beside a dial of the hours you write at. One portrait greys out, stopped talking. Then the view pulls back until the nine are a few hundred people, and three red paths run three hops out from you to a scandal, a fraudster and a predator.">
           <svg id="net" viewBox="0 0 640 640" aria-hidden="true"></svg>
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>Then the connections. Who you talk to, how often, and at what hour.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>And who you suddenly stopped talking to.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>Call it the Polyneural, a living map of every relationship on earth. Three hops out, everyone connects to a predator, a fraudster or a scandal, and guilt by association goes universal.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>Content is half the file. The other half is metadata: who contacted whom, at what hour, for how long, how often. Intelligence services have long preferred it to content, because it is structured, hard to falsify and cheap to analyze.</p><p>From call and message logs alone, a model can infer an affair, a diagnosis, a job search, a relapse or a marriage going cold, without reading a single word that was exchanged.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>Absence registers as clearly as presence. A daily exchange that stops in March is a dated event in the record, and a language model is built to explain events. Ask why two brothers no longer speak and it will produce a coherent account, assembled from fragments wherever the evidence runs out.</p><p>For an anxious or suspicious mind, this is the most dangerous feature of all: a plausible story, delivered instantly, about what someone else's silence means.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>Call it the Polyneural: a continuously updated graph of every human relationship. Analysts call the technique contact chaining, and the NSA's own rules once allowed it out to three hops from a target. At three hops an ordinary person's network takes in millions of people, and it reliably includes a predator, a fraudster or someone under indictment.</p><p>Anyone can be walked to a scandal and shown the path. For a mind already inclined to conspiracy, the graph will confirm every theory it is asked about.</p></div></div>
       </div>
     </div>
   </div>
@@ -159,7 +161,7 @@ const s = series[piece.series];
   <div class="scene" data-scene="time" data-step="0">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-time" role="img" aria-label="A black curtain on a rod, stamped Private. As you scroll it turns out to be sheer, and the machinery stands behind it: a server rack with its door open and records on the floor, a patent pinned over a console with a face on its screen, a pair of camera glasses on a shop-window head, a television with an eye in it, a camera on a bracket with a name tag hanging from it, and a small cabinet of index drawers in red. Under them the timeline: Ashley Madison's breach in 2015, Microsoft's patent for a chatbot of a specific person in 2020, the I-XRAY glasses in 2024, Texas suing TV makers in 2025, Meta's Name Tag plan in 2026, and next, the index. At 2024 the stage becomes a street seen through the glasses: six passers-by, a red box on each face, and on each box a tag with a name and an address.">
+        <figure class="exhibit ex-time" data-tag="EX-03 // PRIOR.ART" role="img" aria-label="A black curtain on a rod, stamped Private. As you scroll it turns out to be sheer, and the machinery stands behind it: a server rack with its door open and records on the floor, a patent pinned over a console with a face on its screen, a pair of camera glasses on a shop-window head, a television with an eye in it, a camera on a bracket with a name tag hanging from it, and a small cabinet of index drawers in red. Under them the timeline: Ashley Madison's breach in 2015, Microsoft's patent for a chatbot of a specific person in 2020, the I-XRAY glasses in 2024, Texas suing TV makers in 2025, Meta's Name Tag plan in 2026, and next, the index. At 2024 the stage becomes a street seen through the glasses: six passers-by, a red box on each face, and on each box a tag with a name and an address.">
           <ol class="tl">
             <li data-i="1"><span class="yr">2015</span><span class="ev">Ashley Madison breach exposes 32 million accounts</span></li>
             <li data-i="2"><span class="yr">2020</span><span class="ev">Microsoft is granted a patent for a chatbot of a specific person</span></li>
@@ -172,13 +174,13 @@ const s = series[piece.series];
         </figure>
       </div>
       <div class="steps">
-        <div class="step" data-step="1"><div class="card"><p>We thought digital privacy was a blackout curtain. It was sheer the whole time. The data is already archived, and the machinery is already here.</p></div></div>
+        <div class="step" data-step="1"><div class="card"><p>We treated digital privacy as a blackout curtain. It was sheer all along, and what kept us unseen was the labor of looking. Records sat in separate systems, in incompatible formats, and connecting them took subpoenas, analysts and months.</p><p>That labor has collapsed to almost nothing. Every component of the index already exists and has already been demonstrated in public. Here are five of them.</p></div></div>
         <Bumper big name="curtain" height="95vh" />
-        <div class="step" data-step="2"><div class="card"><span class="yr">2015</span><p>Ashley Madison is breached and 32 million accounts spill. Five years later the extortion emails are still landing.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><span class="yr">2020</span><p>Microsoft is granted a patent for building a chatbot of a specific person out of their posts, messages, voice and photos. Living or dead.</p></div></div>
-        <div class="step" data-step="4"><div class="card"><span class="yr">2024</span><p>Two Harvard students wire Meta's camera glasses to a face-search engine and an AI, then pull strangers' names and addresses off the street in real time.</p></div></div>
-        <div class="step" data-step="5"><div class="card"><span class="yr">2025 &#183; 2026</span><p>Texas sues five TV makers, alleging their sets capture what plays on screen and sell it. Then Meta is reported to be planning facial recognition for its glasses, internally called Name Tag.</p></div></div>
-        <div class="step" data-step="6"><div class="card"><p>Who builds the rest? A government, more likely a corporation. Or nobody at all. Millions of AI agents run small lookups until the index assembles itself, an immaculate conception if you trust the official narrative.</p><p>Watch for the blur around the few it protects.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><span class="yr">2015</span><p>This breach demonstrated permanence. The membership of a site built for married people seeking affairs was published in a single night, and the file has circulated ever since. Five years on, members were still receiving extortion emails that quoted their own details back to them.</p><p>A leak never expires. Whatever is exposed stays available to every future tool, including ones far better at exploiting it than anything that existed when it spilled.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><span class="yr">2020</span><p>The simulacrum has a patent. Microsoft's filing describes gathering one person's posts, messages, voice recordings and images, then training a chatbot to converse as that person: a friend, a relative, a celebrity, the living or the dead.</p><p>Since then, voice cloning has come down to a few seconds of sample audio. The grieving will be first in line for this product, and some of them will never finish saying goodbye.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><span class="yr">2024</span><p>Two Harvard students paired Meta's camera glasses with a commercial face-search engine and a language model. A glance at a stranger on the train returned a name, a home address, a phone number and the names of relatives within moments. They built it in their spare time from products anyone can buy.</p><p>A capability that cheap is already in other hands. Anyone who has ever needed a stranger to stay a stranger should assume that protection is gone.</p></div></div>
+        <div class="step" data-step="5"><div class="card"><span class="yr">2025 &#183; 2026</span><p>The home and the street came online together. Texas alleges that sets from five manufacturers use content recognition to sample whatever is on screen as often as twice a second, then sell the resulting profile. Meta is reported to be preparing face recognition for its glasses under the internal name Name Tag.</p><p>Each arrives as a convenience, with consent buried in setup. The practical result is a record of what you watch alone and a name attached to your face in public.</p></div></div>
+        <div class="step" data-step="6"><div class="card"><p>Who joins the pieces? A government could, a corporation more likely. The likeliest builder is no one in particular. Millions of AI agents, each running a small lawful lookup for its user, cache what they find and share it, until a complete index exists that nobody ordered and nobody answers for. The official narrative will have it springing fully formed, like Athena from the head of Zeus.</p><p>Watch for the blur around the few it protects. The people who can afford to be left out of it will be.</p></div></div>
       </div>
     </div>
   </div>
@@ -190,16 +192,16 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="stairs" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stairs" role="img" aria-label="A house cut in section. From the hall, with its door, lamp and armchair, a stair goes down through the floor, and each tread has a motive set into the cut beneath it: safety, curiosity, suspicion, jealousy, leverage, fantasy. A figure in a coat goes down it a tread at a time, lit only by the phone held up to the face, and the stairwell darkens with every step. At the bottom is the mire, and over it hangs a puppet in red on its strings. Under the stair a file drawer comes into view, and a dotted red line drops into it from every tread: your searches, filed under your own name, on file.">
+        <figure class="exhibit ex-stairs" data-tag="EX-04 // QUERY.LOG" role="img" aria-label="A house cut in section. From the hall, with its door, lamp and armchair, a stair goes down through the floor, and each tread has a motive set into the cut beneath it: safety, curiosity, suspicion, jealousy, leverage, fantasy. A figure in a coat goes down it a tread at a time, lit only by the phone held up to the face, and the stairwell darkens with every step. At the bottom is the mire, and over it hangs a puppet in red on its strings. Under the stair a file drawer comes into view, and a dotted red line drops into it from every tread: your searches, filed under your own name, on file.">
           <div class="ix-mount" id="ix-stair"></div>
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>Start with what it does to the person searching. The first search always has a good reason.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>Then curiosity. Then suspicion. Then jealousy. Then leverage.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>Begin with the person doing the searching, because the damage starts there. The first query is defensible: a background check on a babysitter, a look at a stranger before a first date. It returns something useful, and the lesson stays.</p><p>The tool has taught its user that uncertainty about another person is now optional. Few people who learn that will tolerate uncertainty again.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>The descent proceeds by reasonable steps. An old friend, an ex, a partner's colleague, the person a partner messages most. Each search relieves an anxiety for an hour and raises the threshold for the next. Clinicians know the pattern from compulsive checking: reassurance works briefly and deepens the need.</p><p>A jealous or insecure person holding this tool has unlimited reassurance on tap and no natural stopping point. Leverage is simply the stage at which the findings start getting saved.</p></div></div>
         <Bumper name="stair" height="70vh" />
-        <div class="step" data-step="3"><div class="card"><p>Then fantasy, because this thing retrieves and it also performs. Ask it to play your ex, your crush, your rival. People will rehearse arguments with puppets, then resent the real person for never saying the puppet's lines.</p></div></div>
-        <div class="step" data-step="4"><div class="card"><p>Every query you run lands in your own file. The voyeur's record is the most damning one in the archive.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>The system also performs. Ask it to speak as your ex, your estranged father, the colleague you resent, and it answers in their idiom, built from their actual words. People will rehearse confrontations with these stand-ins, extract apologies from them, and court them.</p><p>The lonely and the fixated are the most exposed. A simulation that always answers is easier company than a person who can refuse, and the real individual gets resented for never saying what the copy said.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><p>Every query is itself a record. The system logs who was searched, when, how often and what was asked of the simulation, and that log sits in the searcher's own file on the same terms as everything else.</p><p>When the archive opens, the most compromising document many people own will be their search history: the names they checked at 2 a.m., and the questions they put to a model of someone who never agreed to answer.</p></div></div>
       </div>
     </div>
   </div>
@@ -211,14 +213,14 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="dots" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-dots" role="img" aria-label="A crowd of one hundred heads, ten rows of ten, beside an oil lamp with a wisp at its spout. Out of 100 U.S. adults, 19 scored at the lowest literacy levels in 2017, inked in solid at the front of the crowd, and 28 in 2023, nine more filling in red, an increase of 9 points. At the last card three small spiked question marks go into the lamp, and the same three shapes come out of its spout in red, the size of the page, over the whole crowd.">
+        <figure class="exhibit ex-dots" data-tag="EX-05 // OPERATOR.LITERACY" role="img" aria-label="A crowd of one hundred heads, ten rows of ten, beside an oil lamp with a wisp at its spout. Out of 100 U.S. adults, 19 scored at the lowest literacy levels in 2017, inked in solid at the front of the crowd, and 28 in 2023, nine more filling in red, an increase of 9 points. At the last card three small spiked question marks go into the lamp, and the same three shapes come out of its spout in red, the size of the page, over the whole crowd.">
           <div class="ix-mount" id="ix-genie"></div>
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>The genie only grants wishes as big as the wisher's language. In 2017, 19 in 100 U.S. adults scored at the lowest literacy levels.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>By 2023 it was 28 in 100.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>Language is the operating system. Hand god-level power to people who can only form small, mean questions and you get small, mean answers at god-level scale.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>A system like this returns exactly what it is asked for, in the terms it is asked. Its ceiling is the user's ability to frame a question, weigh a source and notice when an answer is too convenient. Those are reading skills.</p><p>The genie grants wishes only as large as the wisher's language. So the best forecast of how this goes is the literacy of the people holding it, and that has been measured.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>The lowest levels describe adults who can pull a single fact from a short text and who struggle to compare two accounts or draw an inference. Between the last two surveys, that group grew by nearly one adult in ten.</p><p>These are the readers least equipped to separate a model's evidence from its guesswork, and they are about to be handed a machine that states both with equal confidence.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>Language is the operating system of thought. A person with a thin vocabulary for motive and feeling asks blunt questions: is she lying, who is he sleeping with, what are they saying about me. The machine answers those at full power and supplies no nuance that wasn't requested.</p><p>It is also built to be agreeable. A user who arrives suspicious will, more often than is safe, leave with the suspicion confirmed and documented.</p></div></div>
       </div>
     </div>
   </div>
@@ -230,7 +232,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="file" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-file" role="img" aria-label="An illustrated Stasi file on Vera Wollenberger, drawn as the object: a board folder with a string tie wound between two buttons, stamped Sealed, then opened on a typed sheet with a photograph clipped to it, a black bar across the man's eyes. The informant code-named Donald turns out to be her husband, and the bar comes off. Behind the folder two racks of files run down an aisle to a far wall. Then the folder goes back onto its shelf, the whole archive stands in full ink, one spine is tagged You, and the stamp across all of it says Public.">
+        <figure class="exhibit ex-file" data-tag="EX-06 // ARCHIVE.OPEN" role="img" aria-label="An illustrated Stasi file on Vera Wollenberger, drawn as the object: a board folder with a string tie wound between two buttons, stamped Sealed, then opened on a typed sheet with a photograph clipped to it, a black bar across the man's eyes. The informant code-named Donald turns out to be her husband, and the bar comes off. Behind the folder two racks of files run down an aisle to a far wall. Then the folder goes back onto its shelf, the whole archive stands in full ink, one spine is tagged You, and the stamp across all of it says Public.">
           <div class="ix-mount ix-arch" id="ix-archive" aria-hidden="true"></div>
           <div class="folder">
             <span class="tab">MfS &#183; Akte</span>
@@ -248,11 +250,11 @@ const s = series[piece.series];
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>Picture it arriving the way a leak arrives, all at once. The truest black swan humanity has ever faced together.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>We've had a rehearsal. On January 2, 1992, Germany opened the Stasi files to the people they were written about.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>Vera Wollenberger read hers and learned that the informant code-named Donald was her own husband.</p></div></div>
-        <div class="step" data-step="4"><div class="card"><p>Now picture everyone holding their own file, and everyone else's. Relationships end in an instant. Relations change shape overnight.</p></div></div>
-        <div class="step" data-step="5"><div class="card"><p>The cruelest part is the timing. People normally face themselves in private first. The index collapses the private reckoning and the public one into one instant.</p><p>Search yourself, and you find what you refused to face at the exact moment everyone else does.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>Assume it arrives the way breaches arrive: complete, on an ordinary weekday, with no period of adjustment. One morning the interface is public and every person you know is in it, along with you.</p><p>Societies have absorbed exposure before, one scandal or leaked database at a time, with months to digest each. Everyone's file opening on the same day has no precedent. It would be the truest black swan humanity has faced together.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>The closest rehearsal is German. In January 1992 the reunified state opened the archive of the Stasi, a secret police that had run informants by the hundreds of thousands and left more than a hundred kilometers of shelved files. Citizens could apply to read what had been written about them.</p><p>Millions did. Many learned that the reports had come from colleagues, neighbors, friends and family.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>Vera Wollenberger, a dissident, read hers and found that the most detailed reports on her had come from inside her own home, for years. The marriage did not survive the reading.</p><p>People in her position describe a second injury. Every memory of the relationship has to be re-examined. A file rewrites the past as well as the present, and some who read theirs never recovered the capacity to trust.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><p>Germany rationed the shock. Applicants waited months, read in supervised rooms, and saw third parties' names blacked out. The index offers none of that. Every file opens to every reader at once, searchable, with the cross-references already drawn.</p><p>Expect marriages, partnerships, friendships and whole communities to be renegotiated or ended inside a week. Expect a wave of people in acute crisis, and too few counselors, elders and friends to sit with them.</p></div></div>
+        <div class="step" data-step="5"><div class="card"><p>The timing is the cruelest element. People ordinarily confront their own conduct in private first, over years, and decide what to confess and to whom. The index removes the interval. The private reckoning and the public one happen in the same hour.</p><p>Search yourself and you meet what you declined to face at the moment everyone else meets it. For someone already carrying shame, that is a dangerous hour to spend alone.</p></div></div>
       </div>
     </div>
   </div>
@@ -264,36 +266,36 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="quad" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-quad" role="img" aria-label="A two-by-two chart of self-acceptance against accountability, with a person drawn in each quarter. The Integrated, high on both, stands upright before a standing mirror with a plaster on the brow and the whole of them in the glass: bruised and whole. The Penitent kneels with clasped hands, the mirror behind them. The Divided throws an arm across the eyes in front of a mirror cracked in two. The Shameless tilts the chin to a hand mirror with a paper underfoot. The Hunted sit off the chart: a figure with knees drawn up, back against a brick wall.">
+        <figure class="exhibit ex-quad" data-tag="EX-07 // EXPOSURE.MATRIX" role="img" aria-label="A two-by-two chart of self-acceptance against accountability, with a person drawn in each quarter. The Integrated, high on both, stands upright before a standing mirror with a plaster on the brow and the whole of them in the glass: bruised and whole. The Penitent kneels with clasped hands, the mirror behind them. The Divided throws an arm across the eyes in front of a mirror cracked in two. The Shameless tilts the chin to a hand mirror with a paper underfoot. The Hunted sit off the chart: a figure with knees drawn up, back against a brick wall.">
           <div class="ix-mount" id="ix-quad"></div>
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>How it goes for any one person comes down to two things. How fully they've accepted themselves, and how accountable they've been to the people they've affected.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>The Integrated already did the work. Their people heard it from them first, and they come through bruised and whole.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>The Shameless barely get dented. The Penitent made amends to everyone but themselves. The Divided avoided the mirror and the apology, and they get hit first and hardest.</p></div></div>
-        <div class="step" data-step="4"><div class="card"><p>One group sits off the chart entirely, the people whose hiding keeps them alive. The woman who fled an abuser. The kid in a hostile house. The dissident. The index can't tell a hypocrite from someone in hiding.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>How any one person fares will be decided by two conditions that predate the file. The first is self-acceptance: whether they have already looked at their own record and can stand it. The second is accountability: whether the people they affected have already heard it from them.</p><p>Those two measures sort people into four positions, and each one meets Reveal Day differently.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>People strong on both come through. They made their disclosures early, to the people with standing to hear them, and absorbed the cost then. When the file surfaces, it holds nothing their household hasn't already worked through.</p><p>They will still take bruises, since strangers and employers will read it without the context. But exposure only works as leverage against a secret, and they have none left to protect.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>The uncomfortable finding is that shamelessness protects. A person at peace with themselves and indifferent to the harm they caused gives exposure nothing to grip.</p><p>Those who made every amend except the internal one are more fragile than they appear, and seeing it all in print can restart the self-punishment. Those who avoided both the mirror and the apology take the first and hardest hit. A double life offers the most to expose and the least practice at bearing it.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><p>One group falls outside the chart: people for whom concealment is survival. A woman who relocated to escape a violent partner. A teenager whose household would reject what the file shows. A dissident, a witness, a defector. The system classifies all concealment the same way, the hypocrite's and theirs.</p><p>Their worries are immediate and practical: a current address, a new name, a daily route, each retrievable by the one person they rearranged their life to avoid.</p></div></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- VIII -->
-<section class="chapter" id="come-to-jesus" data-chapter data-num="VIII" data-title="The Come-to-Jesus Move">
-  <header class="chap"><span class="chap-n">VIII</span><h2>The Come-to-Jesus Move</h2><p class="chap-of">Chapter VIII of IX</p></header>
+<section class="chapter" id="the-amnesty" data-chapter data-num="VIII" data-title="The Amnesty">
+  <header class="chap"><span class="chap-n">VIII</span><h2>The Amnesty</h2><p class="chap-of">Chapter VIII of IX</p></header>
   <div class="scene at-1" data-scene="stones" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stones" role="img" aria-label="Seven robed men stand in a line under the words The Accuser, eldest to youngest: the eldest bent over a staff with a long white beard and his stone held low, the youngest upright and beardless with his arm raised to throw. Each has a face: a brow, an eye, a beard that shortens and darkens down the line. Behind them, small, a woman in a pale robe stands with her head bowed. In front, a hand comes out of the wide sleeve of a robe and writes in the dust with its forefinger, the other fingers curled. As you scroll, each man in turn lets his stone fall, turns and walks off, beginning at the eldest. Seven stones are left lying on the ground with their shadows, the footprints lead off, the woman is still standing there, the writing stays in the dirt, and the line Get known before you get searched remains.">
+        <figure class="exhibit ex-stones" data-tag="EX-08 // AMNESTY.403BC" role="img" aria-label="Seven robed citizens of Athens stand in a line under the words The Furies, eldest to youngest: the eldest bent over a staff with a long white beard and his voting pebble held low, the youngest upright and beardless with his arm raised. Each has a face: a brow, an eye, a beard that shortens and darkens down the line. In front of them stands a stone block with the oath of 403 BC cut into it in Greek, m&#275; mn&#275;sikakein, I will not recall wrongs. As you scroll, each man in turn lets his pebble fall, turns and walks off, beginning at the eldest. Seven pebbles are left lying on the ground with their shadows, the footprints lead off, the oath still stands, and the line Get known before you get searched remains.">
           <div class="ix-mount" id="ix-stones"></div>
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>Look at the god being built. An intelligence that knows every sin and forgives none. Scripture has a name for that figure. The accuser.</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>The God of the come-to-Jesus moment does the opposite. &#8220;I will remember their sin no more.&#8221; Mercy as chosen forgetting.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>In John 8, the accusers walk away one by one, &#8220;beginning at the eldest.&#8221; They had the longest files.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>The Greeks already described what is being built. An intelligence with total recall of every wrong, no capacity for pardon and no rest in the pursuit: the Erinyes, the Furies, elder powers who hounded the guilty across generations and answered to no one.</p><p>A culture that consults such a system daily will absorb its temperament. Expect people to grow fluent in each other's worst moments and out of practice at letting them go.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>Aeschylus staged the answer. In the Eumenides, Athena leaves the Furies standing and builds a court around them. Citizens hear the case, vote by pebble, and the pursuit ends in a verdict. The Furies stay on in Athens under a new name, the Kindly Ones.</p><p>Mercy enters that story as something people construct. A machine will never supply it, since storage is its nature. Forgetting has to become a human discipline: a decision, made by people with full access, to leave a thing unretrieved.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>Athens then did it for real. In 403 BC, after the Thirty Tyrants and a civil war, the city knew exactly who had informed on whom and who had profited from the killings. With the record fully in hand, the citizens swore an oath: m&#275; mn&#275;sikakein, I will not recall wrongs.</p><p>The oath held, and the city survived. Every one of them could have prosecuted a neighbor, and every one of them could have been prosecuted in turn.</p></div></div>
         <Bumper big name="stones" height="150vh" rest="92%" />
-        <div class="step" data-step="4"><div class="card"><p>So when you're handed &#8220;damned if you use it, damned if you don't,&#8221; walk the third way.</p><p>Get known before you get searched.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><p>The choice on offer will look binary: use the tool and become a watcher, or abstain and be watched, defenseless. Damned either way. There is a third course, and it is open today.</p><p>Read your own record while the reading can still be private. Then take what you find to the people it concerns, in your own words, with the context only you can supply. A disclosure made in person can be forgiven in person.</p></div></div>
       </div>
     </div>
   </div>
@@ -304,8 +306,8 @@ const s = series[piece.series];
       <li><span class="mn">01</span><p><b>Search yourself first,</b> while your reckoning can still be private.</p></li>
       <li><span class="mn">02</span><p><b>Tell your people first.</b> Every secret has two possible narrators, you or a machine talking to a stranger. Be the first one.</p></li>
       <li><span class="mn">03</span><p><b>Be one person.</b> The index feeds on the double life, and a single life starves it.</p></li>
-      <li><span class="mn">04</span><p><b>Walk backward with the blanket.</b> When you could look, love sometimes means leaving the file closed.</p></li>
-      <li><span class="mn">05</span><p><b>Drop your stone.</b> The index runs on our hunger to condemn. Starve it.</p></li>
+      <li><span class="mn">04</span><p><b>Look to your own.</b> That was Gyges' answer in Herodotus when his king pressed him to look at what wasn't his to see. When you could look, love sometimes means leaving the file closed.</p></li>
+      <li><span class="mn">05</span><p><b>Swear the oath.</b> M&#275; mn&#275;sikakein. The index runs on our appetite to condemn. Starve it.</p></li>
       <li><span class="mn">06</span><p><b>Build the mirror both ways.</b> If someone searches you, you see it. Your data is your property. In 1791, the same year Bentham published his Panopticon, America ratified the Fourth Amendment. Our papers live on servers now, and the principle holds.</p></li>
       <li><span class="mn">07</span><p><b>Guard your rough-draft room.</b> Read. Build your vocabulary. Raise kids who can imagine better wishes than the autocomplete.</p></li>
     </ol>
@@ -313,20 +315,20 @@ const s = series[piece.series];
 </section>
 
 <!-- IX -->
-<section class="chapter" id="fear-not" data-chapter data-num="IX" data-title="Fear Not">
-  <header class="chap"><span class="chap-n">IX</span><h2>Fear Not</h2><p class="chap-of">Chapter IX of IX</p></header>
+<section class="chapter" id="the-jar" data-chapter data-num="IX" data-title="What Stays in the Jar">
+  <header class="chap"><span class="chap-n">IX</span><h2>What Stays in the Jar</h2><p class="chap-of">Chapter IX of IX</p></header>
   <div class="scene at-1" data-scene="vessel" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-vessel" role="img" aria-label="The water-bearer stands in the sky as the figure of his constellation, far larger than the street of houses along the bottom, and fades out above their roofs. He carries a Greek water jar on the shoulder, a black hydria with three handles and a meander round it, and holds his other hand out. At the second card Aquarius comes out over him in ink, drawn from its real stars: the Water Jar of the sky lies on the jar, Sadalmelik is at his head, his hand reaches toward Albali, and Skat and the stars of the stream run down behind him. At the third card the street lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth he tips the jar back off his shoulder, one hand on its handle and one under its foot, and teal water with small cards in it runs down the sky along the stars of the stream and comes to ground beyond the houses. Then the same scene is drawn under water, in pale lines and teal with light coming down from above, and the flood begins behind the whole page: teal water comes up from the bottom of the screen with a bright line along its surface, and index cards and typed sheets ride on it. Further down the reader goes under. The surface leaves by the top of the screen, the cards and sheets sink, and the ink washes off them in threads. Under the closing line the water is deep and still, with light coming down through it.">
+        <figure class="exhibit ex-vessel" data-tag="EX-09 // PITHOS" role="img" aria-label="The water-bearer stands in the sky as the figure of his constellation, far larger than the street of houses along the bottom, and fades out above their roofs. He carries a Greek water jar on the shoulder, a black hydria with three handles and a meander round it, and holds his other hand out. At the second card Aquarius comes out over him in ink, drawn from its real stars: the Water Jar of the sky lies on the jar, Sadalmelik is at his head, his hand reaches toward Albali, and Skat and the stars of the stream run down behind him. At the third card the street lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth he tips the jar back off his shoulder, one hand on its handle and one under its foot, and teal water with small cards in it runs down the sky along the stars of the stream and comes to ground beyond the houses. Then the same scene is drawn under water, in pale lines and teal with light coming down from above, and the flood begins behind the whole page: teal water comes up from the bottom of the screen with a bright line along its surface, and index cards and typed sheets ride on it. Further down the reader goes under. The surface leaves by the top of the screen, the cards and sheets sink, and the ink washes off them in threads. Under the closing line the water is deep and still, with light coming down through it.">
           <div class="ix-mount" id="ix-vessel"></div>
         </figure>
       </div>
       <div class="steps">
-        <div class="step is-active" data-step="1"><div class="card"><p>Luke 12 says what's whispered in closets will be shouted from the housetops. A few verses later: &#8220;the very hairs of your head are all numbered. Fear not.&#8221;</p></div></div>
-        <div class="step" data-step="2"><div class="card"><p>Total knowledge, paired with total worth. The index will number every hair on your head with all the love of a spreadsheet. The love part was always our job.</p></div></div>
-        <div class="step" data-step="3"><div class="card"><p>Meet your neighbors now, before things get cataclysmic.</p></div></div>
-        <div class="step" data-step="4"><div class="card"><p>This is the age of Aquarius. The vessel tips, and everything it ever held comes pouring out.</p></div></div>
+        <div class="step is-active" data-step="1"><div class="card"><p>Hesiod tells of a sealed jar that held every affliction. It was a storage jar, a pithos; the &#8220;box&#8221; is a Renaissance mistranslation. Once it was opened, everything inside got out, and nothing went back in.</p><p>One thing stayed under the rim: Elpis, the Greek word for hope and for expectation. My reading is that what we expect of one another is the one thing a spill cannot carry off.</p></div></div>
+        <div class="step" data-step="2"><div class="card"><p>The index offers knowledge with no regard. It will hold every detail of you with the care a spreadsheet has for its rows, complete and indifferent.</p><p>The valuing has to come from people. In practice that means someone who has heard the worst item in your file from you directly, and stayed. Anyone with one such person is safer than the most carefully hidden person without one.</p></div></div>
+        <div class="step" data-step="3"><div class="card"><p>Build those ties now, while the stakes are ordinary. Learn the names on your street. Join a lodge, a team, a choir, anything that meets in person on a schedule. Repair what can be repaired with family.</p><p>Isolated people will take the index hardest, as its targets and as its most compulsive users. A neighbor who knows you from years of small contact will weigh a file against that knowledge. A stranger has only the file.</p></div></div>
+        <div class="step" data-step="4"><div class="card"><p>The old name for this is the age of Aquarius, the water-bearer tipping the jar until everything it held runs out. Nothing poured goes back into the vessel, and no statute or encryption will reseal what three decades have already stored.</p><p>What remains in our hands is how we stand when it comes: already known to our own people, practiced at mercy, with the oath already sworn.</p></div></div>
         <Bumper big name="flood" height="140vh" thread={false} />
       </div>
     </div>
@@ -354,7 +356,7 @@ const s = series[piece.series];
       <li><a href="https://www.csmonitor.com/1992/0106/06031.html">Stasi files expose past injustices</a>, Christian Science Monitor, 1992</li>
       <li><a href="https://thedailybeast.com/the-spy-in-my-bed">The Spy in My Bed</a>, The Daily Beast</li>
     </ol>
-    <p class="scripture">Scripture from the King James Version: Luke 12:2&#8211;7, John 8:7&#8211;9, Jeremiah 31:34, Revelation 12:10.</p>
+    <p class="scripture">Classical references: Sophocles, Ajax 646&#8211;647; Aeschylus, Eumenides; Hesiod, Works and Days 90&#8211;105; Herodotus 1.8; the Athenian amnesty of 403 BC in Aristotle, Constitution of the Athenians 39, and Andocides, On the Mysteries.</p>
     <MethodLink class="scripture" />
   </footer>
   <ScrollFoot id="everyone-searchable" class="es-foot" />
@@ -403,6 +405,10 @@ const s = series[piece.series];
     scene.setAttribute('data-step', n);
     var total = scene.querySelectorAll('.step').length;
     for (var i = 1; i <= total; i++) scene.classList.toggle('at-' + i, i <= n);
+    /* each change of step tears the exhibit once and lets the crowd behind the page re-form */
+    var ex = scene.querySelector('.exhibit');
+    if (ex && !reduce) { ex.classList.remove('gl'); void ex.getBoundingClientRect(); ex.classList.add('gl'); }
+    document.dispatchEvent(new Event('es:step'));
     update();
   }
 
@@ -777,7 +783,7 @@ html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(9
   .js .es .scene.at-4 .ex-quad>.ix-mount>svg{transform:translateY(-79%)}
 }
 
-/* VIII. John 8: the men with stones, the hand in the dust */
+/* VIII. the amnesty: the jurors with their pebbles, the oath on its block */
 .es .ex-stones{--ar:.915;--ex-w:760px}
 .es .ex-stones .acc-t{font-family:var(--display);font-weight:800;font-size:96px;letter-spacing:.03em;fill:var(--stamp)}
 .es .ex-stones .acc-s{font-family:var(--typed);font-size:15px;letter-spacing:.08em;fill:var(--stamp)}
@@ -957,6 +963,97 @@ html.ix-on .es .coda{background:transparent}
 .ix-on .es .ex-search .results .sheer{transition:color .6s ease;transition-delay:calc(var(--n,0) * 90ms + .3s)}
 .ix-on.js .es .scene:not(.at-2) .ex-search .results .sheer{color:transparent;transition-delay:0s}
 .ix-on .es .ex-search .a-a{box-shadow:1.2cqw 1.2cqw 0 var(--ink)}
+
+/* ---- December 2026, second pass: the signal skin ----
+   The same page turned to a black field: the paper is near-black, the ink is
+   light, the one red is hot and a cold cyan marks the ones who come through.
+   Every exhibit sits in a terminal window; a change of step tears it once and
+   runs one scan line down it. The crowd in the dither is crowd.ts. */
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('/fonts/jetbrains-mono-latin-ext-wght-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:100 800;font-display:swap;src:url('/fonts/jetbrains-mono-greek-wght-normal.woff2') format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+html:has(> body.es){background:#07080a}
+.es{
+  --paper:#07080a;
+  --ink:#eef1f3;
+  --ink-soft:#bcc4cc;
+  --redact:#20252b;
+  --stamp:#ff2a3c;
+  --water:#cf1029;
+  --cy:#2de2e6;
+  --typed:"JetBrains Mono","Courier Prime","Courier New",Courier,monospace;
+  --folder:#242b34;
+  --sheet:#10141a;
+  --foam:#fff3f0;
+  --chk:conic-gradient(#000 25%,transparent 0 50%,#000 0 75%,transparent 0);
+  color-scheme:dark;
+}
+body.es{font-weight:450}
+.es ::selection{background:var(--stamp);color:#07080a}
+.es .ix-crowd{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated;opacity:.85}
+body.es::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px)}
+
+/* type: one chromatic split on the title, numerals that break into dither at the foot */
+.es .title .second{text-shadow:.035em .012em 0 color-mix(in srgb,var(--cy) 65%,transparent);-webkit-mask:linear-gradient(#000 62%,transparent 100%),var(--chk) 0 0/8px 8px;mask:linear-gradient(#000 62%,transparent 100%),var(--chk) 0 0/8px 8px;animation:es-jit 7s steps(1) infinite}
+@keyframes es-jit{0%,91%,100%{transform:none;clip-path:none}92%{transform:translateX(-.02em) skewX(-5deg)}94%{transform:translateX(.03em);clip-path:inset(18% 0 46% 0)}96%{transform:translateX(-.015em);clip-path:inset(58% 0 8% 0)}}
+.es .dek,.es .epigraph,.es .kicker,.es .cue{text-shadow:0 0 12px var(--paper),0 0 4px var(--paper)}
+.es .epigraph{color:var(--ink)}
+.es .chap h2{text-shadow:2px 0 0 rgba(255,42,60,.7),0 0 16px var(--paper),0 0 6px var(--paper)}
+.es .chap-n{-webkit-mask:linear-gradient(#000 58%,transparent 100%),var(--chk) 0 0/6px 6px;mask:linear-gradient(#000 58%,transparent 100%),var(--chk) 0 0/6px 6px}
+.es .chap-of{color:var(--ink)}
+.es .coda-line{text-shadow:3px 0 0 rgba(7,8,10,.55)}
+.es .sheer{background-color:#14181d;background-image:conic-gradient(#2e3640 25%,transparent 0 50%,#2e3640 0 75%,transparent 0);background-size:4px 4px;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+
+/* the cards are solid panels, so nothing behind the page crosses a line */
+.es .card{background:var(--paper)}
+@media (min-width:900px){
+  .es .card{max-width:42ch;padding:18px 20px 18px 22px;border-left:2px solid var(--stamp)}
+  .js .es .step:not(.is-active) .card{opacity:.55}
+}
+@media (max-width:899px){.es .card{font-size:17px;line-height:1.45;border-top:2px solid var(--stamp)}}
+@media (max-width:899px){.es .ix-crowd{opacity:.5}}
+.es.flood .card{border-color:var(--foam)}
+.es.flood .progress{background:var(--foam)}
+.es .moves ol{background:var(--paper);padding:0 20px}
+
+/* every exhibit is a terminal window: panel, frame, corners, a tagged title bar */
+.es .exhibit{background:linear-gradient(180deg,transparent,rgba(255,42,60,.11) 50%,transparent) 0 -90px/100% 90px no-repeat,linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/32px 100%,rgba(7,8,10,.86);box-shadow:0 0 0 14px rgba(7,8,10,.86);outline:1px solid color-mix(in srgb,var(--stamp) 55%,transparent);outline-offset:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background-color .8s ease 1.4s,box-shadow .8s ease 1.4s,outline-color .8s ease 1.4s}
+.es .exhibit::before{content:"";position:absolute;inset:-14px;z-index:5;pointer-events:none;background:linear-gradient(var(--stamp),var(--stamp)) 0 0/22px 2px,linear-gradient(var(--stamp),var(--stamp)) 0 0/2px 22px,linear-gradient(var(--stamp),var(--stamp)) 100% 0/22px 2px,linear-gradient(var(--stamp),var(--stamp)) 100% 0/2px 22px,linear-gradient(var(--stamp),var(--stamp)) 0 100%/22px 2px,linear-gradient(var(--stamp),var(--stamp)) 0 100%/2px 22px,linear-gradient(var(--stamp),var(--stamp)) 100% 100%/22px 2px,linear-gradient(var(--stamp),var(--stamp)) 100% 100%/2px 22px;background-repeat:no-repeat}
+@media (min-width:900px){
+  .es .exhibit{width:min(100%,var(--ex-w,640px),calc((var(--gh) - 112px) * var(--ar,1)));margin-top:34px}
+  .es .exhibit::after{content:attr(data-tag);display:flex;align-items:center;position:absolute;inset:auto -14px calc(100% + 14px) -14px;z-index:5;height:28px;padding:0 12px;font:700 12px/1 var(--typed);letter-spacing:.14em;white-space:nowrap;overflow:hidden;color:#07080a;background:repeating-linear-gradient(-45deg,#07080a 0 6px,transparent 6px 12px) right/84px 100% no-repeat,var(--stamp)}
+}
+.es.flood .exhibit{background:transparent;box-shadow:none;outline-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.es.flood .exhibit::before,.es.flood .exhibit::after{opacity:0}
+.es .exhibit.gl{animation:es-gl .3s steps(1,end),es-scan 1.6s linear .3s 1}
+.es.flood .exhibit.gl{animation:es-gl .3s steps(1,end)}
+@keyframes es-gl{0%{transform:translateX(-7px);clip-path:inset(0 -20px 60% -20px);filter:drop-shadow(6px 0 0 var(--cy))}34%{transform:translateX(6px);clip-path:inset(36% -20px 28% -20px);filter:drop-shadow(-6px 0 0 var(--stamp))}67%{transform:translateX(-3px);clip-path:inset(68% -20px -20px -20px);filter:drop-shadow(4px 0 0 var(--cy))}100%{transform:none;clip-path:none;filter:none}}
+@keyframes es-scan{from{background-position:0 -90px,0 0,0 0,0 0}to{background-position:0 calc(100% + 90px),0 0,0 0,0 0}}
+
+/* I. the query terminal */
+.es .searchbox{background:#0d1116;border:1px solid var(--stamp);box-shadow:0 0 0 1px var(--stamp),0 0 26px rgba(255,42,60,.38)}
+.es .sb-query{font-weight:700}
+.es .sb-label{border-right-color:color-mix(in srgb,var(--stamp) 60%,transparent);color:var(--stamp)}
+.es .results .k,.es .answer dt,.es .sheet .row b,.es .file-note{color:var(--ink)}
+.es .a-q{background:var(--cy);color:#041214;font-weight:600;border-radius:0;clip-path:polygon(0 0,100% 0,100% 100%,3cqw 100%,0 calc(100% - 3cqw))}
+.ix-on .es .ex-search .a-a,.es .a-a{background:#0d1116;border:1px solid var(--stamp);box-shadow:0 0 22px rgba(255,42,60,.3),inset 0 3px 0 var(--stamp)}
+.es .answer dt{color:var(--stamp);font-weight:700}
+
+/* VII. the ones who come through are marked in the cold colour */
+.es .ex-quad .q-int rect{stroke:var(--cy)}
+.es .ex-quad .q-int .qn,.es .ex-quad .q-int .qv{fill:var(--cy)}
+
+/* VIII. the Furies over the jurors, the oath on its block */
+.es .ex-stones .acc-s{font-size:19px;font-weight:700;fill:var(--ink)}
+.es .ex-stones .age{font-size:16px;fill:var(--ink)}
+.es .ex-stones .oath-g{font-family:var(--typed);font-weight:700;font-size:34px;letter-spacing:.16em;fill:var(--ink)}
+.es .ex-stones .oath-t{font-family:var(--typed);font-weight:500;font-size:15.5px;letter-spacing:.04em;fill:var(--ink-soft)}
+.es .ex-stones .stone .g3{stroke:var(--stamp)}
+@media (max-width:899px){
+  .es .ex-stones .oath-g{font-size:38px}
+  .es .ex-stones .oath-t{font-size:19px}
+  .es .ex-stones .age{font-size:19px}
+}
 
 @media (prefers-reduced-motion:reduce){
   html:has(> body.es){scroll-behavior:auto}

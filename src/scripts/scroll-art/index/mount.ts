@@ -21,6 +21,7 @@ import { dropStones, stones } from './stones';
 import { panopticon } from './panopticon';
 import { vessel } from './vessel';
 import { mountFlood } from './flood';
+import { mountCrowd } from './crowd';
 
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null;
 const put = (id: string, html: string) => { const e = document.getElementById(id); if (e) e.innerHTML = html; return e; };
@@ -44,7 +45,7 @@ function start() {
   put('ix-stair', stair());
   const walker = $('.es .ex-stairs .walker') as unknown as SVGGElement | null;
   const stairScene = $('.es [data-scene="stairs"]');
-  const curious = phrase(stairScene, 'Then curiosity');
+  const curious = phrase(stairScene, 'The descent proceeds');
   let stairP = 0, tread = -1;
   const descend = () => {
     if (!walker) return;
@@ -74,7 +75,9 @@ function start() {
   put('ix-quad', quad());
   put('ix-vessel', vessel());
   const flood = mountFlood(document.getElementById('coda'), $('.es [data-scene="vessel"]'));
-  /* the stones are composed again for a phone, so the hand sits above the card */
+  /* the crowd in the dither stands over the water and behind the page */
+  mountCrowd();
+  /* the pebbles are composed again for a phone, so the hand sits above the card */
   let st = put('ix-stones', stones(phone.matches)), stoneP = 0;
   dropStones(st, 0);
   phone.addEventListener('change', () => { st = put('ix-stones', stones(phone.matches)); dropStones(st, stoneP); });
