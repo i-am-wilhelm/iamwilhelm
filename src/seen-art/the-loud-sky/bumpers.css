@@ -1,0 +1,18 @@
+/* site: The Loud Sky's bumpers (src/seen-art/the-loud-sky/, set in by src/lib/seen.ts) */
+/* Nothing wider than the phone: the page clips its body; the standard asks the same of the root. */
+html{overflow-x:clip}
+/* A bumper has no ground of its own, so the page's drift from blue to red
+   shows through it, and its thread takes the page's accent as it drifts.
+   The thread stands in the left margin, clear of the drawing, as the
+   cards' own rule stands at their left. */
+.lsb{--bumper-ink:var(--acc)}
+.lsb[data-bumper]>[data-bumper-thread]{margin-left:max(6px,calc(50vw - 564px));z-index:1}
+.lsb-a{position:absolute;inset:0;pointer-events:none}
+.lsb-a>canvas{display:block;width:100%;height:100%}
+/* A big bumper's drawing is pinned under the page's bar while the scroll
+   drives it, and is still pinned, finished, at the rest point (80%). Its
+   top and bottom edges fade into the ground. */
+.lsb[data-bumper=big]>.lsb-a>canvas{position:sticky;top:calc(var(--hud) + 8vh);height:64vh;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 10%,#000 90%,transparent)}
+/* Kiosk mode scrolls the page itself, a little every frame. The rest
+   points' snap would catch and hold it, so there is none while it runs. */
+html.iw-bumpers-rest:has(body.kiosk){scroll-snap-type:none}

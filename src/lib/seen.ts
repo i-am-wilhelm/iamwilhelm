@@ -66,8 +66,14 @@ import {
 
 const LATIN =
   'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const face = (family: string, style: string, weight: string, file: string) =>
-  `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};font-display:swap;src:url('/fonts/${file}.woff2') format('woff2');unicode-range:${LATIN}}`;
+/* Google's latin-ext and greek ranges, for a page whose characters reach them. */
+const LATIN_EXT =
+  'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF';
+const GREEK = 'U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF';
+/* `weight` is one weight or a variable file's range ("100 900"); `stretch`
+   is a width axis's range, and `range` a subset other than latin. */
+const face = (family: string, style: string, weight: string, file: string, more: { stretch?: string; range?: string } = {}) =>
+  `@font-face{font-family:'${family}';font-style:${style};font-weight:${weight};${more.stretch ? `font-stretch:${more.stretch};` : ''}font-display:swap;src:url('/fonts/${file}.woff2') format('woff2');unicode-range:${more.range ?? LATIN}}`;
 /* The faces the source files ask Google Fonts for, from public/fonts. */
 const FACES: Record<string, string[]> = {
   'Cormorant+Garamond': [
@@ -157,6 +163,29 @@ const FACES: Record<string, string[]> = {
   'Orbitron:wght@500;700;900': ['500', '700', '900'].map((w) => face('Orbitron', 'normal', w, `orbitron-latin-${w}-normal`)),
   'Outfit:wght@300;400;500;600': ['300', '400', '500', '600'].map((w) => face('Outfit', 'normal', w, `outfit-latin-${w}-normal`)),
   'JetBrains+Mono:wght@400;500': ['400', '500'].map((w) => face('JetBrains Mono', 'normal', w, 'jetbrains-mono-latin-wght-normal')),
+  /* The Loud Sky: Archivo (one variable file, weight 100 to 900 and width
+     62% to 125%, declared with both ranges as Google declares it: the page
+     sets its title at 900 and 125%), Atkinson Hyperlegible 400 and 700, and
+     JetBrains Mono 500 and 700. The latin files are exactly as
+     fonts.gstatic.com serves them for the page's link; JetBrains Mono's is
+     jetbrains-mono-var, already here and byte for byte Google's. Google
+     also serves this link the subsets the page's formulas reach, so they
+     are declared too, each under Google's own unicode-range: JetBrains
+     Mono greek (λ, μ, θ and the rest of the formulas' Greek) and latin-ext
+     (the ℓ of the Sun's modes) from the files already here, and Atkinson
+     Hyperlegible latin-ext 400 and 700 (the ℓ in the running text and in
+     the ruler's rows) as Google serves them. The page's canvases set
+     ctx.font by these family names. */
+  'Archivo:wdth,wght@62..125,100..900': [face('Archivo', 'normal', '100 900', 'archivo-latin-wdth-wght-normal', { stretch: '62% 125%' })],
+  'Atkinson+Hyperlegible:wght@400;700': ['400', '700'].flatMap((w) => [
+    face('Atkinson Hyperlegible', 'normal', w, `atkinson-hyperlegible-latin-ext-${w}-normal`, { range: LATIN_EXT }),
+    face('Atkinson Hyperlegible', 'normal', w, `atkinson-hyperlegible-latin-${w}-normal`),
+  ]),
+  'JetBrains+Mono:wght@500;700': ['500', '700'].flatMap((w) => [
+    face('JetBrains Mono', 'normal', w, 'jetbrains-mono-greek-wght-normal', { range: GREEK }),
+    face('JetBrains Mono', 'normal', w, 'jetbrains-mono-latin-ext-wght-normal', { range: LATIN_EXT }),
+    face('JetBrains Mono', 'normal', w, 'jetbrains-mono-var'),
+  ]),
 };
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -220,6 +249,14 @@ function liftControls(html: string, slug: string): string {
   if (!scenes) return html;
   return swap(out.join('') + rest, '</style>\n</head>', `${CTL_CSS}</style>\n</head>`, 'the end of the stylesheet', slug);
 }
+
+/* A page's bumper drawings, kept as plain files beside the mount
+   (src/seen-art/<slug>/) and set into the page by its FIXES. */
+const art = (file: string): string => readFileSync(resolve(process.cwd(), 'src/seen-art', file), 'utf8').replace(/\r\n/g, '\n').trim();
+/* The Loud Sky's bumper markup: a canvas for the drawing its script makes
+   (bumpers.js there). A big one is 140vh with its rest point at 80%. */
+const loudSkyBumper = (name: string, big = false): string =>
+  `<div class="lsb" data-bumper${big ? '="big"' : ''} data-bumper-name="${name}"${big ? ' style="--bh:140vh;--rest:80%"' : ''}><div class="lsb-a"><canvas></canvas></div></div>\n`;
 
 /** Repairs to single pages: [what, the exact source text, its replacement]. */
 const FIXES: Record<string, [string, string, string][]> = {
@@ -473,6 +510,62 @@ const FIXES: Record<string, [string, string, string][]> = {
         '      <p class="bg-fallback" style="margin-top:12px">Checkout not showing? <a href="/donate?utm_source=governormurta.com&amp;utm_medium=website&amp;utm_campaign=donate-fallback">Open the donate page</a></p>',
       '<p class="bg-fallback">Design preview: the live checkout mounts here. <a href="https://governormurta.com/#donate" rel="noopener">Give at governormurta.com</a></p>',
     ],
+  ],
+  /* The Loud Sky, an approved review prototype. No word of it changes.
+     The prototype carries no bumpers, so they go in here, each set in
+     front of the part it leads into, with their rules at the end of the
+     head's stylesheet and their script after the page's own
+     (src/seen-art/the-loud-sky/, where each drawing is described).
+     Four big ones, each with a rest point, before the four jarring beats:
+       leave-the-air    before Act II: the street's rings thin out with
+                        the air and stop; a world comes up and is pulled
+                        into two bulges
+       the-wave-alone   before Act III: Saturn and its spiral wave fall
+                        away to a point; a wave alone crosses to the
+                        observer
+       no-source        before Act IV: the last rings leave and their
+                        source is gone; a grid comes up carrying a wave
+                        with no centre, and stretches
+       one-ruler        before "Nine waves on one ruler": eight waves
+                        gather into the ruler's eight dots
+     Four small ones inside the acts, where one movement's picture gives
+     way to a different one (none between Doppler and the shock cone, which
+     share one wave field): the last movement's trace settles into the
+     next one's.
+     The rules also clip the root sideways, as the standards ask (the page
+     clips its body), and take the rest points' scroll snap off while kiosk
+     mode runs: kiosk mode scrolls the page itself a little every frame,
+     and the snap caught it at the first rest point and held it there.
+     A second short script (kiosk-keys.js) lets a pager key pause kiosk
+     mode when the focus is still on the kiosk button; its header says
+     why. */
+  'the-loud-sky': [
+    ['the end of the stylesheet', '</style>\n</head>', `${art('the-loud-sky/bumpers.css')}\n</style>\n</head>`],
+    [
+      'Act II, "Leave the air"',
+      '<section class="bridge">\n  <p class="act">Act II · Worlds that ring</p>',
+      `${loudSkyBumper('leave-the-air', true)}<section class="bridge">\n  <p class="act">Act II · Worlds that ring</p>`,
+    ],
+    ['movement 4, the Sun', '<section class="mv" id="sun" data-mv="sun">', `${loudSkyBumper('tide-to-sun')}<section class="mv" id="sun" data-mv="sun">`],
+    ['movement 5, Saturn\'s rings', '<section class="mv" id="rings" data-mv="rings">', `${loudSkyBumper('sun-to-rings')}<section class="mv" id="rings" data-mv="rings">`],
+    [
+      'Act III, "Farther out, the wave is all that arrives"',
+      '<section class="bridge">\n  <p class="act">Act III · Signals</p>',
+      `${loudSkyBumper('the-wave-alone', true)}<section class="bridge">\n  <p class="act">Act III · Signals</p>`,
+    ],
+    ['movement 7, the chirp', '<section class="mv" id="chirp" data-mv="chirp">', `${loudSkyBumper('pulsar-to-chirp')}<section class="mv" id="chirp" data-mv="chirp">`],
+    [
+      'Act IV, "The last two have no source to point at"',
+      '<section class="bridge">\n  <p class="act">Act IV · The universe</p>',
+      `${loudSkyBumper('no-source', true)}<section class="bridge">\n  <p class="act">Act IV · The universe</p>`,
+    ],
+    [
+      'movement 9, the first sound',
+      '<section class="mv" id="firstsound" data-mv="firstsound">',
+      `${loudSkyBumper('redshift-to-first-sound')}<section class="mv" id="firstsound" data-mv="firstsound">`,
+    ],
+    ['"Nine waves on one ruler"', '<section class="plain" id="ruler">', `${loudSkyBumper('one-ruler', true)}<section class="plain" id="ruler">`],
+    ['the end of the page\'s script', '})();\n</script>\n</body>', `})();\n</script>\n<script>\n${art('the-loud-sky/bumpers.js')}\n</script>\n<script>\n${art('the-loud-sky/kiosk-keys.js')}\n</script>\n</body>`],
   ],
 };
 

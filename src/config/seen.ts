@@ -58,6 +58,11 @@ export const SEEN_SOURCES: Record<string, string> = {
   'root-rectangles-in-desmos': '_incoming/art-scrollies/root-rectangles-in-desmos.html',
   'the-paranoiac-critical-method-applied': '_incoming/art-scrollies/the-paranoiac-critical-method-applied.html',
   'those-who-heard-the-sky': '_incoming/elsewhere/those-who-heard-the-sky.html',
+  /* The Loud Sky: an approved review prototype, hung beside Those Who
+     Heard the Sky. Outside SEEN_CHAIN (it names no previous piece and
+     carries no making-of line). Its bumpers and their drawings go in
+     through src/lib/seen.ts FIXES; the file ships as delivered. */
+  'the-loud-sky': '_incoming/elsewhere/the-loud-sky.html',
   'backgold-scrolly': '_incoming/elsewhere/backgold-scrolly.html',
   'lla-scrolly-homepage': '_incoming/elsewhere/lla-scrolly-homepage.html',
   /* Seen No. 18, from its published artifact with the approval notes taken
@@ -100,6 +105,9 @@ export const SEEN_CRUMB_EXIT: Record<string, { side?: 'right'; tone?: 'light' } 
   'the-pit': 'none',
   'per-my-last-memo': 'none',
   'the-snowflake-machine': 'none',
+  /* The Loud Sky keeps its own bar pinned across the top (the nine
+     movement dots, the wavelength, the sound switch), corner to corner. */
+  'the-loud-sky': 'none',
 };
 
 /**

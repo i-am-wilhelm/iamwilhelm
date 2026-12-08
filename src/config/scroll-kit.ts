@@ -118,6 +118,16 @@ export const KEYS: Record<string, KeyStage[]> = {
     slide('#s5', '#halo', 'size the halo'),
   ],
   'those-who-heard-the-sky': [{ stage: '.step:has(.hear)', all: true, label: 'Enter plays it', enter: 'click:.hear' }],
+  /* The Loud Sky: movement 1 has one pair of switches (listen from ahead
+     or behind) and movement 7 one play button. Movement 4's steppers and
+     "Follow scroll" are of equal weight, and so are the nine tiles of "All
+     nine, live", so neither is a stage. The page's own keys (Space or
+     Enter held on "Press and hold…") call preventDefault, so the pager
+     already leaves them alone. */
+  'the-loud-sky': [
+    pick('#doppler', '.seg button', 'move the listener'),
+    { stage: '#chirp', label: 'Enter plays it at real speed', enter: 'click:#playChirp' },
+  ],
 
   /* ---- Futurist ---- */
   'depth-chart': [slide('#gauge', '#hit', 'size the hit')],
