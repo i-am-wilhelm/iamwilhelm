@@ -57,7 +57,8 @@
  *
  * A page that waits for a hand gets one in ACTS: The Snowflake Machine is
  * drawn on before each shot, so its reel is not an empty canvas, and
- * Horoskopos opens its house chart.
+ * Horoskopos opens its house chart, and The Antikythera Machine is set
+ * running.
  * A page the scoring reads wrong gets a word in PICKS: `at`, places (in
  * screens from the top) that must be among its stills and lead its loop;
  * `only`, to use those places and nothing else (more moments of them fill
@@ -119,6 +120,14 @@ const ACTS = {
     if (await open.isVisible().catch(() => false)) {
       await open.click();
       await page.waitForTimeout(1500);
+    }
+  },
+  /* The machine stands still until it is cranked: set it running, once. */
+  'the-antikythera-machine': async (page) => {
+    const run = page.locator('#play');
+    if ((await run.getAttribute('aria-pressed').catch(() => 'true')) === 'false') {
+      await run.click();
+      await page.waitForTimeout(600);
     }
   },
   'the-snowflake-machine': async (page) => {
