@@ -1,16 +1,19 @@
 /**
- * True Amazons, step VII: the Gorgon's head, as a carved thing.
+ * True Amazons, step VII: the Gorgon's head.
  *
  * Μέδουσα, "the ruler", of the beautiful type: a woman's head in the round,
  * an oval narrowing to a fine chin, high cheekbones, a long straight nose,
  * full lips shut and level, large heavy-lidded eyes set wide. Nothing in
  * the face moves and nothing in it is ugly; what frightens is the stare.
  * The face is let sink into shadow and the pale irises are the brightest
- * thing on the plate.
+ * thing on the plate. They are ringed in heavy tyrian-purple liner, winged,
+ * and it has run: thin uneven drips of it down both cheeks, let down as the
+ * step arrives and still after that.
  *
  * It is built the way limen/head.ts builds the Janus head, a volume with
  * engraver's lines following its planes, but frontal: the volume is a small
- * height field lit once from each side into its own layer, tyrian from the
+ * height field: matte skin, pale and a little cool, lit once from each side
+ * into its own layer of coloured light, tyrian from the
  * side that kills and verdigris from the side that raises, each with its
  * form shadow, a cast shadow and a little light thrown back up from below.
  * The seam of the two lights runs down the middle of the face and either
