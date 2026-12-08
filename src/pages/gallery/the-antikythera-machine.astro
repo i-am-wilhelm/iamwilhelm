@@ -1,0 +1,16 @@
+---
+/**
+ * The Antikythera Machine (Machines): mounted from its source file,
+ * _incoming/machines/the-antikythera-machine.html (named in SEEN_SOURCES,
+ * src/config/seen.ts). A working model of the Antikythera mechanism: a
+ * crank, a date, four views (#front, #back, #inside, #moon) and a note on
+ * every part. The page is the file; src/lib/seen.ts documents the few
+ * changes made on the way (self-hosted fonts, share and schema meta, the
+ * breadcrumb foot). A machine takes no pager (src/config/scroll-kit.ts).
+ * Its story is The Sky in a Box, which runs on the same model.
+ */
+import { seenDocument } from '../../lib/seen';
+const html = await seenDocument('the-antikythera-machine');
+---
+
+<Fragment set:html={html} />

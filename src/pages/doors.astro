@@ -1,0 +1,1382 @@
+---
+/**
+ * The doors (/doors/): every way out of iamwilhelm.com on one page, the
+ * page a bio link opens. Janus keeps doors (ianua, the door, is his word),
+ * so this is his post.
+ *
+ *   The post   the oculus (the Foyer's eye hung on the wall as a bronze
+ *              medallion: the M on the water and the W beneath it, smoke
+ *              and embers going up to it; src/scripts/museum-art/oculus.ts),
+ *              the name, the roles, and the one instruction.
+ *   The hall   Now hanging (the newest piece on the walls, read from the
+ *              gallery collection, so it changes on its own), then four
+ *              wings of doors (src/config/doors.ts), then the seals: the
+ *              profiles elsewhere, struck as bronze rounds.
+ *   The foot   the calling card (a QR code for handing over in person, with
+ *              a back to turn it over to), the share button, a door with no
+ *              handle, and the way to the front door.
+ *
+ * A door is a link whose leaf swings on its hinge: a little on hover, all
+ * the way on the press, while the browser goes. Nothing waits on the
+ * animation, and modified clicks (new tab, new window) are left alone.
+ *
+ * The page stands alone (Museum's `bare`: no nav, footer or scroll kit) and
+ * carries the Mysteries switch, the same one as the Foyer's, under the same
+ * key, so a visitor's night follows them between the two.
+ */
+import { getCollection } from 'astro:content';
+import Museum from '../layouts/Museum.astro';
+import JanusMark from '../components/museum/JanusMark.astro';
+import { GLYPHS, SIGN_NAMES } from '../components/museum/zodiac';
+import { SEALS, WINGS, whereOf } from '../config/doors';
+import { DOORS_QR } from '../config/doors-qr';
+import { MYSTERIES_LABEL, SITE_URL } from '../config/site';
+
+const pieces = (await getCollection('gallery')).filter((e) => e.data.status === 'on-view' && e.data.href);
+const count = pieces.length;
+const hung = pieces
+  .filter((e) => e.data.date)
+  .sort((a, b) => +b.data.date! - +a.data.date!)[0]?.data;
+const hungOn = hung?.date
+  ? hung.date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  : '';
+
+const wings = WINGS.map((w) => ({
+  ...w,
+  doors: w.doors.filter((d) => !d.hidden).map((d) => ({ ...d, line: d.line.replace('{count}', String(count)) })),
+})).filter((w) => w.doors.length);
+const seals = SEALS.filter((s) => !s.hidden && s.href);
+
+const outbound = (href: string) => /^https?:\/\//.test(href);
+
+/* Engraved line drawings for the seals, on a 24 grid. Generic objects, never a platform's own mark. */
+const GLYPH: Record<string, string> = {
+  note: 'M11 17.2V4.2c.9 2.9 5.6 3.6 5.6 7.6M5 17.2a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  camera: 'M4.5 7.5h3l1.6-2.5h5.8l1.6 2.5h3a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5ZM8.2 13.3a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0',
+  page: 'M6 3h8.5L19 7.5V21H6ZM14.5 3v4.5H19M9 11.5h7M9 14.5h7M9 17.5h4.5',
+  play: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M10.2 8.6v6.8l5.6-3.4Z',
+  card: 'M3.5 6h17v12h-17ZM6.5 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0M5.8 15.8c.6-1.4 1.5-2 2.7-2s2.1.6 2.7 2M13.5 10h4.5M13.5 13h4.5',
+  letter: 'M3.5 6h17v12h-17ZM3.8 6.6 12 12.8l8.2-6.2',
+};
+
+const title = 'The Doors · Michael Wilhelm';
+const description =
+  "Every door into Michael Wilhelm's work, on one page: BackGold, Websites by Wilhelm, Scrollbrief, scrolly commissions, the Gallery, Horoskopos, and where to follow along.";
+const pageUrl = `${SITE_URL}/doors/`;
+const schema = [
+  {
+    '@type': 'ProfilePage',
+    '@id': `${pageUrl}#page`,
+    url: pageUrl,
+    name: 'The Doors',
+    description,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    mainEntity: { '@id': `${SITE_URL}/#person` },
+    hasPart: {
+      '@type': 'ItemList',
+      itemListElement: wings
+        .flatMap((w) => w.doors)
+        .map((d, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: d.title,
+          url: outbound(d.href) ? d.href : new URL(d.href, SITE_URL).href,
+        })),
+    },
+  },
+  /* The profiles, on this page only: the Person node's sameAs, merged by @id. */
+  { '@type': 'Person', '@id': `${SITE_URL}/#person`, sameAs: seals.filter((s) => outbound(s.href)).map((s) => s.href) },
+];
+const year = new Date().getFullYear();
+---
+
+<Museum {title} {description} image="/og/doors.jpg" imageAlt="The Doors: a bronze medallion with the M standing on water and the W beneath it." schema={schema} bare mysteries>
+  <div class="doors" data-doors>
+    <header class="bar wrap">
+      <a class="bar__home" href="/">
+        <JanusMark size={18} />
+        <span>iamwilhelm.com</span>
+      </a>
+      <button class="bar__mode" type="button" aria-pressed="false" data-mysteries hidden>
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
+          <path d="M12 3c1 3-2.6 4.6-2.6 7.6A2.7 2.7 0 0 0 12 13.4a2.7 2.7 0 0 0 2.6-2.8C14.6 8.4 12.6 7 12 3Z" fill="currentColor"></path>
+          <path d="M6 15h12l-1.6 3H7.6Z M10 18v3 M14 18v3 M8 21h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="smallcaps">{MYSTERIES_LABEL}</span>
+      </button>
+    </header>
+
+    <div class="grid wrap">
+      <!-- The post: the oculus, the name, the one instruction. -->
+      <section class="post" aria-labelledby="doors-title">
+        <div class="oculus" data-oculus>
+          <canvas class="oculus__art" aria-hidden="true" data-oculus-art></canvas>
+          <button class="oculus__eye" type="button" aria-label="Touch the water" data-oculus-eye>
+            <span class="oculus__still" aria-hidden="true">
+              <span class="oculus__m"></span>
+              <span class="oculus__w"></span>
+            </span>
+          </button>
+        </div>
+        <p class="post__kicker smallcaps">Ianua · the doors</p>
+        <h1 class="post__title display" id="doors-title">Pick a door.</h1>
+        <p class="post__name">Michael Wilhelm</p>
+        <p class="post__roles">
+          <span>CEO &amp; Co-Founder, BackGold</span>
+          <span>Co-Founder, Advancing Liberty Media</span>
+          <span>Founder, Scrollbrief</span>
+        </p>
+        <p class="post__line">Janus keeps every door in this house. Behind each one is something I built, wrote, or run.</p>
+      </section>
+
+      <div class="seam" aria-hidden="true"><span class="seam__mark"><JanusMark size={22} /></span></div>
+
+      <!-- The hall: what is new, then the wings, then the seals. -->
+      <nav class="hall" aria-label="The doors">
+        {
+          hung && (
+            <a class="hung" href={hung.href} style={`--plate:${hung.plate}`} data-door="now-hanging" data-reveal>
+              <span class="hung__light" aria-hidden="true" />
+              <span class="hung__head">
+                <span class="hung__label smallcaps">Now hanging</span>
+                <svg class="hung__sign" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                  <path d={GLYPHS[hung.sign]} fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span class="sr-only">{SIGN_NAMES[hung.sign]}</span>
+              </span>
+              <span class="hung__title">{hung.title}</span>
+              {hung.epigraph && <span class="hung__epigraph">{hung.epigraph}</span>}
+              <span class="hung__foot">
+                {hung.verb && <span class="hung__verb">{hung.verb}</span>}
+                {hungOn && <span class="hung__date">Hung {hungOn}</span>}
+              </span>
+              <span class="hung__go smallcaps">Step inside</span>
+            </a>
+          )
+        }
+
+        {
+          wings.map((w) => (
+            <section class={`wing wing--${w.id}`} style={`--hue: var(${w.hue})`} aria-labelledby={`wing-${w.id}`}>
+              <h2 class="wing__head" id={`wing-${w.id}`} data-reveal>
+                <span class="wing__num">{w.numeral}</span>
+                <span class="wing__name smallcaps">{w.name}</span>
+              </h2>
+              <ul class="wing__doors" role="list">
+                {w.doors.map((d) => (
+                  <li data-reveal>
+                    <a class:list={['door', { 'door--gold': d.gold }]} href={d.href} rel={outbound(d.href) ? 'noopener' : undefined} data-door={d.id}>
+                      <span class="door__arch" aria-hidden="true">
+                        <span class="door__glow" />
+                        <span class="door__leaf" />
+                      </span>
+                      <span class="door__text">
+                        {d.gold && <span class="door__first smallcaps">Start here</span>}
+                        <span class="door__title">{d.title}</span>
+                        <span class="door__line">{d.line}</span>
+                        <span class="door__where smallcaps">{whereOf(d)}</span>
+                      </span>
+                      <span class="door__go" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        }
+
+        <section class="seals" aria-labelledby="seals-title">
+          <h2 class="wing__head" id="seals-title" data-reveal>
+            <span class="wing__num">V</span>
+            <span class="wing__name smallcaps">Elsewhere</span>
+          </h2>
+          <ul class="seals__row" role="list">
+            {
+              seals.map((s) => (
+                <li data-reveal>
+                  <a class="seal" href={s.href} rel={outbound(s.href) ? 'noopener me' : undefined} data-door={s.id}>
+                    <span class="seal__coin" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+                        <path class="seal__lit" d={GLYPH[s.glyph]} />
+                        <path class="seal__cut" d={GLYPH[s.glyph]} />
+                      </svg>
+                    </span>
+                    <span class="seal__label smallcaps">{s.label}</span>
+                    <span class="seal__handle">
+                      {s.handle.split(/(?=[.@])/).map((part, i) => (i ? [<wbr />, part] : part))}
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <footer class="foot">
+          <div class="foot__actions">
+            <button class="cta cta--gilt" type="button" data-card-open aria-haspopup="dialog">Hand someone the card</button>
+            <button class="cta" type="button" data-share>Share the link</button>
+          </div>
+          <p class="foot__status" role="status" aria-live="polite" data-status></p>
+          <div class="keyhole">
+            <button class="keyhole__btn" type="button" aria-label="A door with no handle" aria-expanded="false" aria-controls="keyhole-line" data-keyhole>
+              <svg viewBox="0 0 24 32" width="18" height="24" aria-hidden="true" focusable="false">
+                <path d="M2 31V12a10 10 0 0 1 20 0v19Z" fill="none" stroke="currentColor" stroke-width="1.2" />
+                <path d="M12 12.5a2.6 2.6 0 0 0-1.3 4.9L9.8 23h4.4l-.9-5.6A2.6 2.6 0 0 0 12 12.5Z" fill="currentColor" />
+              </svg>
+            </button>
+            <p class="keyhole__line" id="keyhole-line" hidden>Some doors open from the other side.</p>
+          </div>
+          <p class="foot__credit">
+            <JanusMark size={18} link />
+            <a href="/#welcome">The front door</a>
+            <span aria-hidden="true">·</span>
+            <span>Michael Wilhelm © {year}</span>
+          </p>
+        </footer>
+      </nav>
+    </div>
+
+    <!-- The calling card: a QR code to hand over in person, and its back. -->
+    <dialog class="callcard" aria-labelledby="card-name" data-card>
+      <div class="callcard__flip" data-flip>
+        <div class="callcard__face callcard__front">
+          <p class="callcard__name" id="card-name">Michael Wilhelm</p>
+          <p class="callcard__roles">CEO &amp; Co-Founder, BackGold<br />Co-Founder, Advancing Liberty Media<br />Founder, Scrollbrief</p>
+          <div class="callcard__code">
+            <svg viewBox={`-1 -1 ${DOORS_QR.size + 2} ${DOORS_QR.size + 2}`} role="img" aria-label={`QR code for ${DOORS_QR.url}`} shape-rendering="crispEdges">
+              <path d={DOORS_QR.d} fill="none" stroke="currentColor" stroke-width="1" />
+            </svg>
+            <span class="callcard__plate" aria-hidden="true"><span class="callcard__m"></span></span>
+          </div>
+          <p class="callcard__url">iamwilhelm.com/doors</p>
+        </div>
+        <div class="callcard__face callcard__back" aria-hidden="true">
+          <span class="callcard__janus"><JanusMark size="100%" /></span>
+          <p class="callcard__motto">Please touch the exhibits.</p>
+        </div>
+      </div>
+      <div class="callcard__actions">
+        <button class="cta" type="button" data-flip-btn>Turn it over</button>
+        <button class="cta cta--gilt" type="button" data-card-close>Close</button>
+      </div>
+    </dialog>
+  </div>
+</Museum>
+
+<script>
+  import { mountOculus } from '../scripts/museum-art/oculus';
+
+  const root = document.documentElement;
+  const oculus = document.querySelector<HTMLElement>('[data-oculus]');
+  if (mountOculus(document.querySelector<HTMLCanvasElement>('[data-oculus-art]'), document.querySelector<HTMLElement>('[data-oculus-eye]'))) {
+    oculus?.classList.add('is-art');
+  }
+
+  /* The switch to night: the Foyer's, under the same key (iw:mode). */
+  const KEY = 'iw:mode';
+  const mode = document.querySelector<HTMLButtonElement>('[data-mysteries]');
+  if (mode) {
+    mode.hidden = false;
+    const sync = () => mode.setAttribute('aria-pressed', String(root.dataset.mode === 'mysteries'));
+    sync();
+    mode.addEventListener('click', () => {
+      const on = root.dataset.mode !== 'mysteries';
+      if (on) root.dataset.mode = 'mysteries';
+      else delete root.dataset.mode;
+      try {
+        if (on) localStorage.setItem(KEY, 'mysteries');
+        else localStorage.removeItem(KEY);
+      } catch {
+        /* Nothing to remember with: the mode lasts for this page. */
+      }
+      sync();
+      dispatchEvent(new CustomEvent('iw:mode'));
+    });
+  }
+
+  /* A door swings all the way open on the press while the browser goes.
+     Modified clicks (a new tab, a new window) leave the door as it was. */
+  document.querySelectorAll<HTMLAnchorElement>('.door, .hung').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      a.classList.add('is-open');
+    });
+  });
+  /* Back from where a door led (the page restored from cache): every door shut again. */
+  addEventListener('pageshow', () => document.querySelectorAll('.is-open').forEach((el) => el.classList.remove('is-open')));
+
+  /* Share: the device's own sheet where there is one, else the clipboard. */
+  const status = document.querySelector<HTMLElement>('[data-status]');
+  const say = (text: string) => {
+    if (!status) return;
+    status.textContent = text;
+    clearTimeout(Number(status.dataset.t));
+    status.dataset.t = String(setTimeout(() => (status.textContent = ''), 4000));
+  };
+  const URL_ = 'https://iamwilhelm.com/doors/';
+  document.querySelector('[data-share]')?.addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'The Doors · Michael Wilhelm', url: URL_ });
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(URL_);
+      say('Copied: iamwilhelm.com/doors');
+    } catch {
+      say('Copy this: iamwilhelm.com/doors');
+    }
+  });
+
+  /* The calling card. */
+  const card = document.querySelector<HTMLDialogElement>('[data-card]');
+  const flip = card?.querySelector<HTMLElement>('[data-flip]');
+  const flipBtn = card?.querySelector<HTMLButtonElement>('[data-flip-btn]');
+  const turn = (back: boolean) => {
+    flip?.classList.toggle('is-turned', back);
+    if (flipBtn) flipBtn.textContent = back ? 'Turn it back' : 'Turn it over';
+  };
+  document.querySelector('[data-card-open]')?.addEventListener('click', () => {
+    if (!card) return;
+    turn(false);
+    if (typeof card.showModal === 'function') card.showModal();
+    else card.setAttribute('open', '');
+  });
+  card?.querySelector('[data-card-close]')?.addEventListener('click', () => card.close());
+  flipBtn?.addEventListener('click', () => turn(!flip?.classList.contains('is-turned')));
+  /* A press on the backdrop puts the card away. */
+  card?.addEventListener('click', (e) => {
+    if (e.target === card) card.close();
+  });
+
+  /* The door with no handle. */
+  const key = document.querySelector<HTMLButtonElement>('[data-keyhole]');
+  const line = document.getElementById('keyhole-line');
+  key?.addEventListener('click', () => {
+    const open = key.getAttribute('aria-expanded') !== 'true';
+    key.setAttribute('aria-expanded', String(open));
+    if (line) line.hidden = !open;
+  });
+</script>
+
+<style>
+  /*
+   * VOICE   the museum's own: ivory walls, charcoal ink, gilt, one muted hue per wing.
+   * IDEA    a vestibule of doors under Janus: each link is a doorway whose leaf swings open.
+   * PICTURE the oculus, a bronze medallion with the M on the water and the W beneath it.
+   * TYPE    Cormorant Garamond 500 (never the 300 here), EB Garamond, small caps for labels.
+   * LAYOUT  phone: one column, the post above the hall. Desk: the post held still at left,
+   *         the hall scrolling at right, the seam between them with Janus at its middle.
+   */
+  .doors {
+    min-height: 100svh;
+  }
+
+  /* ---- The bar ---- */
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: var(--nav-h);
+    padding-block: 0.4rem;
+  }
+  .bar__home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
+    font-size: 1.05rem;
+  }
+  .bar__home :global(.janus-mark) {
+    color: var(--gilt-ink);
+  }
+  .bar__home:hover {
+    color: var(--ink);
+  }
+  .bar__mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.9rem 0 0.7rem;
+    border: 1px solid var(--gilt);
+    background: color-mix(in srgb, var(--wall) 88%, transparent);
+    color: var(--gilt-ink);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition:
+      background-color 400ms var(--ease-settle),
+      color 400ms var(--ease-settle);
+  }
+  .bar__mode:hover,
+  .bar__mode:focus-visible,
+  .bar__mode[aria-pressed='true'] {
+    background: var(--gilt-ink);
+    border-color: var(--gilt-ink);
+    color: var(--wall);
+  }
+
+  /* ---- The grid ---- */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1.12fr);
+      column-gap: clamp(2rem, 1rem + 3vw, 4.5rem);
+      align-items: start;
+    }
+  }
+
+  /* ---- The post ---- */
+  .post {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding-block: 0.5rem 2.5rem;
+  }
+  @media (min-width: 960px) {
+    .post {
+      position: sticky;
+      top: 0;
+      min-height: calc(100svh - var(--nav-h));
+      align-content: center;
+      padding-block: 1rem 3rem;
+    }
+  }
+  .oculus {
+    position: relative;
+    width: min(100%, 23rem);
+    aspect-ratio: 1;
+    margin-bottom: 0.4rem;
+  }
+  @media (min-width: 960px) and (max-height: 800px) {
+    .oculus {
+      width: min(100%, 19rem);
+    }
+  }
+  /* On a phone the medallion gives way so the first door shows on the first screen. */
+  @media (max-width: 959px) {
+    .oculus {
+      width: min(68vw, 17rem);
+      margin-bottom: 0;
+    }
+  }
+  /* The smoke wants room: the canvas runs past the box and fades at its edges. */
+  .oculus__art {
+    position: absolute;
+    inset: -14%;
+    width: 128%;
+    height: 128%;
+    max-width: none;
+    opacity: 0;
+    transition: opacity calc(var(--beat) * 2) ease;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
+    mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  }
+  .oculus.is-art .oculus__art {
+    opacity: 1;
+  }
+  .oculus__eye {
+    position: absolute;
+    inset: 14%;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .oculus__eye:focus-visible {
+    outline-offset: 6px;
+    border-radius: 50%;
+  }
+  /* Without the canvas: a plain gilt ring with the letter and its reflection. */
+  .oculus__still {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    border-radius: 50%;
+    border: 10px double var(--gilt);
+    background: radial-gradient(circle at 50% 35%, #fffdf7, var(--wall-deep));
+    transition: opacity calc(var(--beat) * 2) ease;
+  }
+  .oculus.is-art .oculus__still {
+    opacity: 0;
+  }
+  .oculus__m,
+  .oculus__w {
+    width: 42%;
+    aspect-ratio: 729 / 572;
+    -webkit-mask: url('/brand/m-mark.png') center / contain no-repeat;
+    mask: url('/brand/m-mark.png') center / contain no-repeat;
+  }
+  .oculus__m {
+    background: var(--ink);
+  }
+  .oculus__w {
+    background: linear-gradient(var(--gilt-ink), transparent 85%);
+    transform: scaleY(-1);
+    opacity: 0.8;
+  }
+
+  .post__kicker {
+    color: var(--gilt-ink);
+    font-size: 1rem;
+    animation: settle calc(var(--beat) * 2.4) var(--ease-settle) both;
+  }
+  .post__title {
+    font-weight: 500;
+    font-size: clamp(2.4rem, 1.6rem + 3vw, 3.6rem);
+    margin-top: 0.15rem;
+    animation: settle calc(var(--beat) * 3) var(--ease-settle) calc(var(--beat) * 0.5) both;
+  }
+  .post__name {
+    margin-top: 0.85rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+    letter-spacing: 0.18em;
+    font-variant-caps: all-small-caps;
+    animation: settle calc(var(--beat) * 2.4) var(--ease-settle) calc(var(--beat) * 1) both;
+  }
+  .post__roles {
+    display: grid;
+    gap: 0.05rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    animation: settle calc(var(--beat) * 2.4) var(--ease-settle) calc(var(--beat) * 1.25) both;
+  }
+  .post__line {
+    max-width: 26rem;
+    margin-top: 1rem;
+    color: var(--ink-soft);
+    font-size: 1.06rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+    animation: settle calc(var(--beat) * 2.4) var(--ease-settle) calc(var(--beat) * 1.6) both;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0.12;
+      transform: translate3d(0, 16px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---- The seam: Janus at the hinge between the post and the hall ---- */
+  .seam {
+    display: none;
+  }
+  @media (min-width: 960px) {
+    .seam {
+      display: block;
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      background: linear-gradient(transparent 6%, var(--rule) 30%, var(--rule) 70%, transparent 94%);
+    }
+    .seam__mark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 2.6rem;
+      height: 2.6rem;
+      translate: -50% -50%;
+      border: 1px solid var(--gilt);
+      border-radius: 50%;
+      background: var(--wall);
+      color: var(--gilt-ink);
+    }
+  }
+
+  /* ---- The hall ---- */
+  .hall {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2vw, 3rem);
+    padding-block: 0.5rem 3rem;
+    max-width: 40rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  @media (min-width: 960px) {
+    .hall {
+      padding-block: clamp(2rem, 6vh, 4.5rem) 4rem;
+    }
+  }
+  /* On a phone the company's doors come first, then what is newly hung, then the rest. */
+  @media (max-width: 959px) {
+    .hall > * {
+      order: 3;
+    }
+    .hall > .wing--company {
+      order: 1;
+    }
+    .hall > .hung {
+      order: 2;
+    }
+    .post {
+      padding-bottom: 1.75rem;
+    }
+    .post__roles {
+      font-size: 0.98rem;
+    }
+    .post__line {
+      margin-top: 0.7rem;
+      font-size: 1rem;
+    }
+  }
+
+  /* Now hanging: the newest frame, under its picture light. */
+  .hung {
+    position: relative;
+    display: grid;
+    gap: 0.55rem;
+    padding: 2.1rem clamp(1.25rem, 1rem + 1.5vw, 2rem) 1.5rem;
+    background: var(--plate, #1a1712);
+    color: #f3ead8;
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow:
+      0 0 0 1px rgba(176, 138, 67, 0.55),
+      0 0 0 7px var(--wall-deep),
+      0 0 0 8px rgba(176, 138, 67, 0.45),
+      0 18px 36px -18px rgba(40, 28, 10, 0.55);
+    margin: 8px;
+  }
+  .hung__light {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  /* the brass lamp, and the cone it throws */
+  .hung__light::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 38%;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(#f3dfa6, #b08a43 55%, #6b4f1c);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  }
+  .hung__light::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 85% at 50% -12%, rgba(255, 236, 190, 0.3), rgba(255, 236, 190, 0.08) 55%, transparent 80%);
+    opacity: 0.6;
+    transition: opacity 700ms var(--ease-settle);
+  }
+  .hung:hover .hung__light::after,
+  .hung:focus-visible .hung__light::after,
+  .hung.is-open .hung__light::after {
+    opacity: 1;
+  }
+  .hung__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: #dcbb76;
+  }
+  .hung__label {
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+  }
+  .hung__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .hung__epigraph {
+    max-width: 32rem;
+    color: #e3d8c2;
+    font-style: italic;
+    font-size: 1.06rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .hung__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    color: #bfb39b;
+    font-size: 0.92rem;
+  }
+  .hung__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.4rem;
+    color: #dcbb76;
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+  }
+  .hung__go::after {
+    content: '';
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+    transition: width 500ms var(--ease-settle);
+  }
+  .hung:hover .hung__go::after,
+  .hung:focus-visible .hung__go::after {
+    width: 3rem;
+  }
+
+  /* ---- The wings ---- */
+  .wing {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .wing__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    font-weight: 400;
+  }
+  .wing__head::after {
+    content: '';
+    flex: 1;
+    align-self: center;
+    height: 1px;
+    background: linear-gradient(90deg, var(--rule), transparent);
+  }
+  .wing__num {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.45rem;
+    line-height: 1;
+    color: var(--hue, var(--gilt-ink));
+  }
+  .wing__name {
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    letter-spacing: 0.16em;
+  }
+  .wing__doors {
+    list-style: none;
+  }
+
+  /* ---- A door ---- */
+  .door {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.05rem;
+    padding: 0.95rem 0.4rem 1rem 0.3rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
+  }
+  li:last-child > .door {
+    border-bottom: 1px solid var(--rule);
+  }
+  /* the light from the open door, thrown across the row */
+  .door::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgba(212, 170, 88, 0.3), rgba(212, 170, 88, 0.07) 55%, transparent 90%);
+    opacity: 0;
+    transform: scaleX(0.25);
+    transform-origin: left center;
+    transition:
+      opacity 500ms var(--ease-settle),
+      transform 700ms var(--ease-settle);
+  }
+  .door:hover::before,
+  .door:focus-visible::before,
+  .door.is-open::before {
+    opacity: 1;
+    transform: none;
+  }
+  .door__arch {
+    position: relative;
+    width: 2.6rem;
+    height: 3.5rem;
+    border: 1.5px solid var(--gilt);
+    border-bottom-width: 3px;
+    border-radius: 1.3rem 1.3rem 1px 1px;
+    perspective: 9rem;
+    background: var(--wall-deep);
+  }
+  /* At night, a line of light under each shut door. */
+  .door__arch::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #f5d993 30%, #f5d993 70%, transparent);
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+  :global(html[data-mode='mysteries']) .door__arch::after {
+    opacity: 0.9;
+    box-shadow: 0 0 8px 1px rgba(245, 217, 147, 0.55);
+  }
+  .door__glow,
+  .door__leaf {
+    position: absolute;
+    inset: 2px;
+    border-radius: 1.1rem 1.1rem 0 0;
+  }
+  .door__glow {
+    background: radial-gradient(120% 95% at 50% 100%, #fff4d2, #e9c574 42%, #a87e34 85%);
+    opacity: 0.35;
+    transition: opacity 600ms var(--ease-settle);
+  }
+  .door__leaf {
+    transform-origin: left center;
+    background:
+      radial-gradient(circle at 80% 58%, var(--gilt) 0 1.6px, transparent 2.2px),
+      linear-gradient(90deg, color-mix(in srgb, var(--wall-shade) 70%, var(--ink) 6%), var(--wall-shade));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+    transition: transform 650ms var(--ease-settle);
+  }
+  /* two panels on the leaf */
+  .door__leaf::before,
+  .door__leaf::after {
+    content: '';
+    position: absolute;
+    left: 22%;
+    right: 22%;
+    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .door__leaf::before {
+    top: 22%;
+    height: 26%;
+    border-radius: 0.6rem 0.6rem 1px 1px;
+  }
+  .door__leaf::after {
+    top: 56%;
+    height: 30%;
+    border-radius: 1px;
+  }
+  .door:hover .door__leaf,
+  .door:focus-visible .door__leaf {
+    transform: rotateY(-58deg);
+  }
+  .door:hover .door__glow,
+  .door:focus-visible .door__glow {
+    opacity: 1;
+  }
+  .door.is-open .door__leaf,
+  .door:active .door__leaf {
+    transform: rotateY(-104deg);
+  }
+  .door.is-open .door__glow,
+  .door:active .door__glow {
+    opacity: 1;
+    filter: brightness(1.15);
+  }
+
+  .door__text {
+    display: grid;
+    gap: 0.12rem;
+    transition: transform 600ms var(--ease-settle);
+  }
+  .door:hover .door__text,
+  .door:focus-visible .door__text {
+    transform: translateX(3px);
+  }
+  .door__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.42rem;
+    line-height: 1.12;
+  }
+  .door__line {
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.42;
+    text-wrap: pretty;
+  }
+  .door__where {
+    margin-top: 0.15rem;
+    color: var(--hue, var(--gilt-ink));
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+  }
+  .door__go {
+    width: 1.3rem;
+    height: 1px;
+    background: var(--gilt);
+    transition: width 500ms var(--ease-settle);
+  }
+  .door:hover .door__go,
+  .door:focus-visible .door__go {
+    width: 2.1rem;
+  }
+
+  /* The gold door: the one to open first. */
+  .door--gold {
+    padding-block: 1.25rem 1.3rem;
+    background: linear-gradient(90deg, rgba(212, 170, 88, 0.14), transparent 80%);
+  }
+  .door--gold .door__arch {
+    width: 3rem;
+    height: 4.1rem;
+    border-color: var(--gilt-ink);
+    border-width: 2px 2px 4px;
+    border-radius: 1.5rem 1.5rem 1px 1px;
+  }
+  .door--gold .door__glow,
+  .door--gold .door__leaf {
+    border-radius: 1.3rem 1.3rem 0 0;
+  }
+  .door--gold .door__leaf {
+    background:
+      radial-gradient(circle at 80% 58%, #fff3cf 0 1.8px, transparent 2.4px),
+      linear-gradient(100deg, #8a6a2c, #d9b970 38%, #b08a43 62%, #7a5a1f);
+  }
+  .door--gold .door__leaf::before,
+  .door--gold .door__leaf::after {
+    border-color: rgba(60, 42, 10, 0.45);
+  }
+  .door--gold .door__title {
+    font-size: 1.75rem;
+  }
+  .door__first {
+    color: var(--gilt-ink);
+    font-size: 0.95rem;
+    letter-spacing: 0.16em;
+  }
+
+  /* ---- The seals ---- */
+  .seals {
+    display: grid;
+    gap: 1rem;
+  }
+  /* Centred rows of seals: two to a row on a phone, three at the desk. */
+  .seals__row {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem 0.5rem;
+  }
+  .seals__row > li {
+    flex: 0 1 10rem;
+    min-width: 0;
+  }
+  .seal {
+    display: grid;
+    justify-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.25rem;
+    color: var(--ink);
+    text-align: center;
+    text-decoration: none;
+  }
+  .seal__coin {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff3cf, #d9b970 30%, #b08a43 55%, #7a5a1f 82%, #5b431a);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 244, 205, 0.45),
+      inset 0 0 0 4px rgba(107, 79, 28, 0.35),
+      inset 0 -4px 7px rgba(60, 42, 10, 0.45),
+      0 4px 10px -2px rgba(70, 52, 24, 0.4);
+    transition:
+      transform 500ms var(--ease-settle),
+      box-shadow 500ms var(--ease-settle);
+  }
+  .seal__coin svg {
+    width: 1.65rem;
+    height: 1.65rem;
+    overflow: visible;
+  }
+  .seal__lit,
+  .seal__cut {
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* engraved: a bright lower edge under a dark cut */
+  .seal__lit {
+    stroke: rgba(255, 242, 200, 0.85);
+    transform: translate(0.6px, 0.8px);
+  }
+  .seal__cut {
+    stroke: #3a2808;
+  }
+  .seal:hover .seal__coin,
+  .seal:focus-visible .seal__coin {
+    transform: translateY(-3px) rotate(-8deg);
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 244, 205, 0.6),
+      inset 0 0 0 4px rgba(107, 79, 28, 0.35),
+      inset 0 -4px 7px rgba(60, 42, 10, 0.45),
+      0 10px 18px -6px rgba(70, 52, 24, 0.5);
+  }
+  .seal__label {
+    margin-top: 0.2rem;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+  }
+  .seal__handle {
+    max-width: 100%;
+    color: var(--ink-faint);
+    font-size: 0.9rem;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  /* ---- The foot ---- */
+  .foot {
+    display: grid;
+    justify-items: center;
+    gap: 1.1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+  }
+  .foot__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .foot__status {
+    min-height: 1.5em;
+    color: var(--gilt-ink);
+    font-style: italic;
+  }
+  .keyhole {
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+  }
+  .keyhole__btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+    opacity: 0.55;
+    transition:
+      opacity 400ms ease,
+      color 400ms ease;
+  }
+  .keyhole__btn:hover,
+  .keyhole__btn:focus-visible,
+  .keyhole__btn[aria-expanded='true'] {
+    opacity: 1;
+    color: var(--gilt-ink);
+  }
+  .keyhole__line {
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-style: italic;
+    font-size: 1.2rem;
+    animation: settle calc(var(--beat) * 2.4) var(--ease-settle) both;
+  }
+  .foot__credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem 0.6rem;
+    color: var(--ink-faint);
+    font-size: 0.95rem;
+  }
+  .foot__credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--gilt-ink);
+    text-decoration: none;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.12em;
+    font-size: 1.05rem;
+  }
+  .foot__credit a:hover {
+    text-decoration: underline;
+  }
+
+  /* ---- The calling card ---- */
+  .callcard {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #1d1b18;
+    overflow: visible;
+    max-width: calc(100vw - 2rem);
+  }
+  .callcard::backdrop {
+    background: rgba(18, 15, 10, 0.62);
+    backdrop-filter: blur(3px);
+  }
+  .callcard[open] {
+    animation: settle calc(var(--beat) * 1.4) var(--ease-settle) both;
+  }
+  .callcard__flip {
+    position: relative;
+    width: min(21rem, calc(100vw - 2rem));
+    aspect-ratio: 2 / 3.1;
+    transform-style: preserve-3d;
+    transition: transform 900ms var(--ease-settle);
+  }
+  .callcard__flip.is-turned {
+    transform: rotateY(180deg);
+  }
+  .callcard__face {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.6rem;
+    padding: 1.75rem 1.5rem;
+    border-radius: 6px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    /* polished stone: a pale marble wash, veined faintly, with a gilt edge */
+    background:
+      radial-gradient(120% 70% at 20% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
+      linear-gradient(115deg, transparent 38%, rgba(150, 140, 125, 0.16) 40%, transparent 43%, transparent 66%, rgba(150, 140, 125, 0.12) 67.5%, transparent 70%),
+      linear-gradient(160deg, #f8f4ec, #ece4d4);
+    box-shadow:
+      inset 0 0 0 1px rgba(176, 138, 67, 0.7),
+      inset 0 0 0 6px #f6f1e6,
+      inset 0 0 0 7px rgba(176, 138, 67, 0.45),
+      0 30px 60px -20px rgba(0, 0, 0, 0.6);
+  }
+  .callcard__back {
+    transform: rotateY(180deg);
+    gap: 1.25rem;
+  }
+  .callcard__name {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.6rem;
+    letter-spacing: 0.16em;
+    font-variant-caps: all-small-caps;
+  }
+  .callcard__roles {
+    margin-top: -0.2rem;
+    color: #46403a;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .callcard__code {
+    position: relative;
+    width: 72%;
+    margin-top: 0.4rem;
+    padding: 0.6rem;
+    background: #fffdf7;
+    box-shadow: inset 0 0 0 1px rgba(176, 138, 67, 0.5);
+  }
+  .callcard__code svg {
+    width: 100%;
+    height: auto;
+    color: #1d1b18;
+  }
+  .callcard__plate {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    background: #fffdf7;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px #fffdf7,
+      inset 0 0 0 1.5px #b08a43;
+  }
+  .callcard__m {
+    width: 62%;
+    aspect-ratio: 729 / 572;
+    background: #7a5a1f;
+    -webkit-mask: url('/brand/m-mark.png') center / contain no-repeat;
+    mask: url('/brand/m-mark.png') center / contain no-repeat;
+  }
+  .callcard__url {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    color: #46403a;
+  }
+  .callcard__janus {
+    display: block;
+    width: 46%;
+    aspect-ratio: 1;
+    color: #b9a88a;
+    /* embossed: lit from above left, shadowed below right */
+    filter: drop-shadow(-1px -1px 0 rgba(255, 255, 255, 0.95)) drop-shadow(1.5px 1.5px 0 rgba(96, 70, 22, 0.45));
+  }
+  .callcard__janus :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .callcard__motto {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 1.45rem;
+    color: #46403a;
+  }
+  .callcard__actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .callcard__actions .cta {
+    background: #f4eee2;
+    border-color: #f4eee2;
+    color: #1d1b18;
+  }
+  .callcard__actions .cta--gilt {
+    background: #7a5a1f;
+    border-color: #7a5a1f;
+    color: #f4eee2;
+  }
+
+  /* ---- Night ---- */
+  :global(html[data-mode='mysteries']) .door__glow {
+    opacity: 0.55;
+  }
+  :global(html[data-mode='mysteries']) .door::before {
+    background: linear-gradient(90deg, rgba(236, 200, 120, 0.22), rgba(236, 200, 120, 0.05) 55%, transparent 90%);
+  }
+  :global(html[data-mode='mysteries']) .door--gold {
+    background: linear-gradient(90deg, rgba(236, 200, 120, 0.1), transparent 80%);
+  }
+  :global(html[data-mode='mysteries']) .oculus__still {
+    background: radial-gradient(circle at 50% 35%, #1f2f3e, #0c1016);
+  }
+  :global(html[data-mode='mysteries']) .hung {
+    box-shadow:
+      0 0 0 1px rgba(220, 187, 118, 0.6),
+      0 0 0 7px var(--wall-shade),
+      0 0 0 8px rgba(220, 187, 118, 0.4),
+      0 18px 40px -16px rgba(0, 0, 0, 0.8);
+  }
+
+  @media (max-width: 520px) {
+    .bar__mode {
+      padding: 0 0.7rem 0 0.55rem;
+      font-size: 0.88rem;
+    }
+    .bar__home {
+      font-size: 0.98rem;
+      letter-spacing: 0.1em;
+    }
+  }
+  @media (max-width: 420px) {
+    .door {
+      gap: 0.8rem;
+    }
+    .door__go {
+      display: none;
+    }
+    .door {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  /* The share card (scripts/og-doors.mjs puts the class og on <html> and shoots
+     1200x630 under night): the post alone, the medallion beside the words. */
+  :global(html.og) .bar,
+  :global(html.og) .seam,
+  :global(html.og) .hall {
+    display: none;
+  }
+  :global(html.og) .grid {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+  :global(html.og) .post {
+    position: relative;
+    min-height: 630px;
+    grid-template-columns: 25rem 35rem;
+    column-gap: 3.5rem;
+    justify-content: center;
+    align-content: center;
+    justify-items: start;
+    text-align: left;
+    padding: 0;
+  }
+  :global(html.og) .oculus {
+    grid-row: 1 / span 6;
+    width: 25rem;
+    align-self: center;
+  }
+  :global(html.og) .post > :not(.oculus) {
+    grid-column: 2;
+  }
+  :global(html.og) .post__title {
+    font-size: 4.2rem;
+  }
+  :global(html.og) .post__roles,
+  :global(html.og) .post__line {
+    font-size: 1.15rem;
+  }
+  :global(html.og) .post__line {
+    max-width: 30rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .door__leaf,
+    .door__glow,
+    .door::before,
+    .door__text,
+    .callcard__flip,
+    .seal__coin {
+      transition: none;
+    }
+    .door:hover .door__leaf,
+    .door:focus-visible .door__leaf {
+      transform: none;
+    }
+  }
+</style>

@@ -57,7 +57,8 @@
  *
  * A page that waits for a hand gets one in ACTS: The Snowflake Machine is
  * drawn on before each shot, so its reel is not an empty canvas, and
- * Horoskopos opens its house chart.
+ * Horoskopos opens its house chart, and The Antikythera Machine is set
+ * running.
  * A page the scoring reads wrong gets a word in PICKS: `at`, places (in
  * screens from the top) that must be among its stills and lead its loop;
  * `only`, to use those places and nothing else (more moments of them fill
@@ -121,6 +122,14 @@ const ACTS = {
       await page.waitForTimeout(1500);
     }
   },
+  /* The machine stands still until it is cranked: set it running, once. */
+  'the-antikythera-machine': async (page) => {
+    const run = page.locator('#play');
+    if ((await run.getAttribute('aria-pressed').catch(() => 'true')) === 'false') {
+      await run.click();
+      await page.waitForTimeout(600);
+    }
+  },
   'the-snowflake-machine': async (page) => {
     const c = page.viewportSize();
     const cx = c.width / 2;
@@ -164,6 +173,8 @@ const PICKS = {
   'the-pretty-toy': { at: [0, 1.66, 3.05, 4.95, 5.72, 6.52, 9.3], only: true },
   /* The painted plates: arrows over the camp behind the title, the steppe's grass under the storm, Echidna in her cave, the hearth's fire, and the Gorgon risen in her bumper with the serpents moving (her plate stands too close under that to be a second place). */
   'true-amazons': { at: [0, 4.5, 11.55, 15.45, 17.6], only: true },
+  /* Five of the nine waves, each with its stage pinned whole: the shock cone past Mach 2, the Sun's modes, the spiral in Saturn's rings, the chirp near merger, and the shells of the first sound. Left to itself the walk lands between movements, on the bumpers and on stages half off the screen. */
+  'the-loud-sky': { at: [7.13, 15.92, 20, 30.28, 41.16], only: true },
 };
 
 /* ---- which pages --------------------------------------------------------- */

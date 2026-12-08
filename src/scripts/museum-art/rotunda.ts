@@ -17,6 +17,9 @@
  * (html[data-mode='mysteries']) the dome is under night: the stone goes
  * dark, the eye shows stars, the letter is lit, the smoke burns in colour.
  *
+ * The doors page hangs the same eye on the wall as a medallion
+ * (./oculus), with this file's band engraving and letter tints.
+ *
  * The dome is painted once per size and mode; each frame lays it down and
  * adds what moves: the sky, the water, the patch of light that crosses the
  * coffers, the band turning with the scroll, the smoke.
@@ -27,7 +30,7 @@ import { CHART } from '../natal/chart.michael';
 import { layer, mountStage, rgba } from './stage';
 import { makeFumigation } from './fumigation';
 
-const MARK_SRC = '/brand/m-mark.png', MARK_ASPECT = 729 / 572;
+export const MARK_SRC = '/brand/m-mark.png', MARK_ASPECT = 729 / 572;
 export const isNight = () => document.documentElement.dataset.mode === 'mysteries';
 
 /* stone, bronze and sky */
@@ -150,7 +153,7 @@ function paintDome(c: CanvasRenderingContext2D, w: number, h: number, eye?: Eye)
 }
 
 /** The engraving on the band, in the band's own frame (centre at 0,0), turned as one piece. */
-function paintBand(c: CanvasRenderingContext2D, size: number, R0: number) {
+export function paintBand(c: CanvasRenderingContext2D, size: number, R0: number) {
   const lip = R0 * 1.045 + R0 * 0.03, band = R0 * 1.3 - R0 * 0.03, mid = (lip + band) / 2, ht = band - lip;
   c.translate(size / 2, size / 2);
   const ang = (lon: number) => Math.PI - ((lon - CHART.asc) * Math.PI) / 180;
@@ -210,7 +213,7 @@ function paintBand(c: CanvasRenderingContext2D, size: number, R0: number) {
 
 
 /** A canvas the size of the mark, the letter filled with a colour (or a gradient). */
-function tinted(img: HTMLImageElement, fill: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
+export function tinted(img: HTMLImageElement, fill: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
   const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
   const c = cv.getContext('2d');
   if (c) { c.drawImage(img, 0, 0); c.globalCompositeOperation = 'source-in'; fill(c, cv.width, cv.height); }

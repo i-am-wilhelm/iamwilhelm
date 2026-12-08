@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Antikythera Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: one committed dark world, the wreck site. Sea-black ground, bronze instrument, verdigris and gold accents.
+   Layout: instrument on the left, live readout on the right, notes beneath. */
+:root{color-scheme:dark;--sea:#0a1312;--deep:#101d1b;--plate:#15262a;--line:#2f4742;--bronze:#c98b43;--gold:#ecc66b;--verd:#58b8a5;--bone:#f0e7d3;--mute:#a9b6ac;--silver:#c3cfdb;
+  --display:"Alegreya SC","Alegreya",Georgia,serif;--body:"Alegreya Sans","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sea);color:var(--bone);font:500 17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:800;text-wrap:balance;margin:0;letter-spacing:.02em}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 8px}
+.eyebrow{font:700 13px/1 var(--display);letter-spacing:.16em;color:var(--verd);margin:0 0 10px}
+.top h1{font-size:clamp(30px,5vw,50px);line-height:1.05;color:var(--gold)}
+.top p{max-width:62ch;margin:10px 0 0;color:var(--mute)}
+.top .story{color:var(--gold);font-weight:700;white-space:nowrap}
+html,body{overflow-x:clip}
+</style>
+<header class="top">
+  <p class="eyebrow">MACHINES · HANDS-ON</p>
+  <h1>The Antikythera Machine</h1>
+  <p>A bronze calculator built in Greece about 2,100 years ago. Turn the crank and it shows where the Sun, Moon and planets stand, what the calendar says, and when an eclipse is due. <a class="story" href="/gallery/the-sky-in-a-box/">How it was found: The Sky in a Box ▸</a></p>
+</header>
+
+<style>
+.bench{max-width:1180px;margin:0 auto;padding:16px 20px 8px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media (max-width:980px){.bench{grid-template-columns:minmax(0,1fr)}}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.views button{background:var(--deep);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font:700 15px/1 var(--display);letter-spacing:.06em;color:var(--mute)}
+.views button[aria-selected="true"]{background:var(--bronze);border-color:var(--bronze);color:#1a1206}
+.stage{background:radial-gradient(130% 80% at 50% -10%,#1d4a4c 0%,#102a2c 38%,#0a1716 72%,#060d0c 100%);border:1px solid #3a2a14;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #6d4619 inset,0 0 0 5px #1a1208 inset,0 0 0 6px #6d4619 inset,0 24px 60px rgba(0,0,0,.55)}
+#stage{display:block;width:100%;touch-action:pan-y;cursor:ew-resize}
+.stage{position:relative}
+.views .ghost{margin-left:auto;background:transparent;border-style:dashed;color:var(--gold)}
+.views .ghost[aria-pressed="false"]{color:var(--mute)}
+.note{position:absolute;z-index:2;width:min(300px,calc(100% - 16px));background:rgba(8,17,16,.95);border:1px solid var(--bronze);border-radius:12px;padding:14px 14px 10px;box-shadow:0 14px 40px rgba(0,0,0,.65),0 0 0 1px rgba(236,198,107,.18) inset;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.note h3{font-size:20px;line-height:1.15;color:var(--bone);margin:2px 26px 6px 0}
+.ntag{margin:0 26px 0 0;font:800 12px/1.3 var(--display);letter-spacing:.12em;color:var(--gold)}
+.nbody{margin:0;font-size:16px;line-height:1.42;color:#d6dccf}
+.nlive{margin:8px 0 0;padding:6px 9px;border-left:3px solid var(--verd);background:rgba(88,184,165,.1);font-size:15px;font-weight:700;color:var(--bone);border-radius:0 6px 6px 0}
+.nlive:empty{display:none}
+.nx{position:absolute;right:6px;top:4px;width:30px;height:30px;border:0;background:transparent;font-size:22px;line-height:1;cursor:pointer;color:var(--mute)}
+.nnav{display:flex;align-items:center;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.nnav button{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;font-weight:700;font-size:14px}
+.nnav span{flex:1;text-align:center;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (max-width:600px){.note{position:static;width:auto;border-radius:0;border-width:1px 0 0;box-shadow:none}}
+.caption{margin:12px 2px 0;color:var(--mute);max-width:70ch;min-height:3em}
+.gearinfo{margin:10px 0 0;padding:12px 14px;border-left:3px solid var(--gold);background:var(--deep);border-radius:0 10px 10px 0}
+
+.pull{display:flex;gap:12px;align-items:center;font:700 14px/1 var(--display);letter-spacing:.08em;color:var(--mute)}
+.pull input{flex:1;accent-color:var(--gold);min-width:0}
+.gearinfo b{font-family:var(--display);color:var(--gold);letter-spacing:.04em}
+.gearinfo span{color:var(--mute)}
+.controls{margin:16px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--deep)}
+@media (max-width:560px){.controls{grid-template-columns:minmax(0,1fr);justify-items:center}}
+.crank{width:112px;height:112px;border-radius:50%;position:relative;touch-action:none;cursor:grab;flex:none;
+  background:radial-gradient(circle at 35% 30%,rgba(255,236,190,.55),rgba(255,236,190,0) 45%),repeating-conic-gradient(#b9803a 0 6deg,#8a5a24 6deg 12deg);border:3px solid #6d4619;box-shadow:inset 0 0 0 9px #9a6427,inset 0 0 0 11px #4a2f10,inset 0 0 22px rgba(0,0,0,.55),0 8px 22px rgba(0,0,0,.6)}
+.crank:active{cursor:grabbing}
+.crank i{position:absolute;left:50%;top:50%;width:44%;height:8px;margin-top:-4px;background:#3b2610;border-radius:4px;transform-origin:0 50%}
+.crank i::after{content:"";position:absolute;right:-9px;top:-7px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3cf,var(--gold) 55%,#9b7421);border:2px solid #3b2610}
+.crank::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#3b2610}
+.panel{display:grid;gap:12px;min-width:0}
+.date{font:800 clamp(22px,3.4vw,30px)/1.1 var(--display);color:var(--bone);font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{background:var(--plate);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--bronze)}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#1a1206}
+.field{background:#0c1716;border:1px solid var(--line);border-radius:9px;padding:7px 10px;min-width:0}
+.hint{margin:0;color:var(--mute);font-size:15px}
+kbd{font:700 13px/1 var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 6px;background:var(--plate);color:var(--bone)}
+</style>
+<main class="bench">
+  <section>
+    <nav class="views" role="tablist" aria-label="Views of the machine">
+      <button role="tab" data-view="front" aria-selected="true">Front dial</button>
+      <button role="tab" data-view="back" aria-selected="false">Back dials</button>
+      <button role="tab" data-view="inside" aria-selected="false">Inside</button>
+      <button role="tab" data-view="moon" aria-selected="false">The Moon trick</button>
+      <button id="notesToggle" class="ghost" aria-pressed="true">Points of note: on</button>
+    </nav>
+    <div class="stage" id="stageWrap">
+      <canvas id="stage" tabindex="0" role="img" aria-label="The machine, drawn for the date shown below. Drag sideways to turn the crank."></canvas>
+      <div class="note" id="note" hidden role="dialog" aria-labelledby="nTitle">
+        <button class="nx" id="nClose" aria-label="Close this note">×</button>
+        <p class="ntag" id="nTag"></p>
+        <h3 id="nTitle"></h3>
+        <p class="nbody" id="nBody"></p>
+        <p class="nlive" id="nLive"></p>
+        <div class="nnav"><button id="nPrev" aria-label="Previous point">◀</button><span id="nCount"></span><button id="nNext" aria-label="Next point">Next point ▶</button></div>
+      </div>
+    </div>
+    <p class="caption" id="caption">Hover or tap any glowing point for its name and story. The front dial: the gold pointer is the Sun and the date. The silver pointer is the Moon, carrying a ball that turns from black to white with its phase. Stones on the rings mark the five planets the Greeks could see.</p>
+    <div class="gearinfo" id="gearInfo" hidden><label class="pull" for="explode"><span>Shut</span><input type="range" id="explode" min="0" max="100" value="100" aria-label="Pull the gear trains apart"><span>Pulled apart</span></label><p style="margin:10px 0 0"><b id="giName"></b> <span id="giText"></span></p></div>
+
+    <div class="controls">
+      <div class="crank" id="crank" role="slider" tabindex="0" aria-label="Crank. One turn moves the machine about 78 days." aria-valuetext=""><i id="crankArm"></i></div>
+      <div class="panel">
+        <div class="date" id="bigDate">&nbsp;</div>
+        <div class="row">
+          <button class="btn" id="stepBack" aria-label="Back one day">◀ Day</button>
+          <button class="btn" id="stepFwd" aria-label="Forward one day">Day ▶</button>
+          <button class="btn go" id="play" aria-pressed="false">Run it</button>
+          <label class="row" for="speed" style="gap:6px"><span class="hint">Speed</span>
+            <select class="field" id="speed">
+              <option value="3">3 days a second</option>
+              <option value="30" selected>A month a second</option>
+              <option value="365.2422">A year a second</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <button class="btn" id="today">Set to today</button>
+          <label class="row" for="date" style="gap:6px"><span class="hint">or pick a day</span><input class="field" type="date" id="date"></label>
+          <button class="btn" id="wind">Wind it there</button>
+        </div>
+        <div class="row" id="presets">
+          <button class="btn" data-y="2026" data-m="7" data-d="12">12 Aug 2026 eclipse</button>
+          <button class="btn" data-y="2024" data-m="3" data-d="8">8 Apr 2024 eclipse</button>
+          <button class="btn" data-y="1969" data-m="6" data-d="20">Moon landing</button>
+          <button class="btn" data-y="-204" data-m="5" data-d="21">205 BC</button>
+        </div>
+        <p class="hint">Drag the crank, or drag sideways on the machine. <kbd>←</kbd> <kbd>→</kbd> one day · hold <kbd>Shift</kbd> for a month · <kbd>[</kbd> <kbd>]</kbd> a year · <kbd>Space</kbd> runs it · <kbd>N</kbd> next point of note.</p>
+      </div>
+    </div>
+  </section>
+
+<style>
+.readout{border:1px solid var(--line);border-radius:14px;background:var(--deep);padding:18px;display:grid;gap:16px}
+.readout h2{font-size:15px;letter-spacing:.14em;color:var(--verd)}
+.readout dl{margin:0;display:grid;gap:9px}
+.readout dt{font:700 13px/1.2 var(--display);letter-spacing:.1em;color:var(--mute)}
+.readout dd{margin:2px 0 0;font-variant-numeric:tabular-nums}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pl li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:9px;align-items:center;font-variant-numeric:tabular-nums}
+.pl .dot{width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.pl small{color:var(--mute);font-size:15px}
+.chip{font:700 12px/1 var(--body);letter-spacing:.06em;padding:3px 7px;border-radius:999px;background:#3a1d18;color:#f0a892;border:1px solid #6b3327;margin-left:6px}
+.ecl{padding:10px 12px;border-radius:10px;background:var(--plate);border:1px solid var(--line)}
+.ecl.on{border-color:var(--gold);background:#2a2412}
+</style>
+  <aside class="readout" aria-live="off">
+    <div>
+      <h2>WHAT THE FRONT SAYS</h2>
+      <dl>
+        <div><dt>SUN</dt><dd id="rSun">&nbsp;</dd></div>
+        <div><dt>MOON</dt><dd id="rMoon">&nbsp;</dd></div>
+        <div><dt>EGYPTIAN CALENDAR RING</dt><dd id="rEgypt">&nbsp;</dd></div>
+      </dl>
+    </div>
+    <div>
+      <h2>THE WANDERERS</h2>
+      <ul class="pl" id="rPlanets"></ul>
+    </div>
+    <div>
+      <h2>WHAT THE BACK SAYS</h2>
+      <dl>
+        <div><dt>METONIC CALENDAR · 235 MONTHS</dt><dd id="rMetonic">&nbsp;</dd></div>
+        <div><dt>GAMES DIAL · 4 YEARS</dt><dd id="rGames">&nbsp;</dd></div>
+        <div><dt>SAROS ECLIPSE DIAL · 223 MONTHS</dt><dd id="rSaros">&nbsp;</dd></div>
+      </dl>
+      <div class="ecl" id="rEclipse" style="margin-top:10px">&nbsp;</div>
+    </div>
+    <div>
+      <h2>HOW FAR OFF IS IT?</h2>
+      <p class="hint" id="rDrift">&nbsp;</p>
+    </div>
+  </aside>
+</main>
+
+<style>
+.notes{max-width:1180px;margin:0 auto;padding:22px 20px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.notes h2{font-size:18px;color:var(--gold);margin-bottom:8px}
+.notes ul{margin:0;padding-left:18px;color:var(--mute)}
+.notes li{margin:0 0 7px}
+.notes li b{color:var(--bone)}
+</style>
+<section class="notes">
+  <div>
+    <h2>What is solid</h2>
+    <ul>
+      <li><b>The back trains.</b> Thirty gears survive, and their tooth counts were read from X-ray scans, a few of them uncertain by a tooth or two. Six gears in these trains are lost (m3, n1, n2, p1, p2, q1). Their counts are the ones the dials require.</li>
+      <li><b>The pin and slot.</b> Two 50-tooth gears on offset axes, riding a 223-tooth turntable, give the Moon its changing speed.</li>
+      <li><b>The dials.</b> Month names, the four-year games cycle, and the Greek letters Η and Σ for Sun and Moon eclipses are read from the inscriptions.</li>
+      <li><b>Venus and Saturn.</b> The cover inscription gives a 462-year cycle for Venus and a 442-year cycle for Saturn.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>What is reconstructed</h2>
+    <ul>
+      <li><b>The planet gearing is lost.</b> Positions here use the Venus and Saturn cycles above and the cycles proposed for Mercury, Mars and Jupiter in the 2021 UCL model, on circular orbits.</li>
+      <li><b>The gear layout is a schematic.</b> Counts and ratios are true. Positions, layers and the cut-out spokes are arranged so every gear can be seen.</li>
+      <li><b>Eclipse marks are computed</b> from the Saros relation. The originals were engraved by hand, cell by cell.</li>
+      <li><b>Dial start points are my choice.</b> Both spirals begin at the new moon of 1 September 2016. Leap months are spread evenly through the 19 years.</li>
+      <li><b>Dates</b> use the modern calendar run backward. Each time you wind to a date, the pointers are set true for that day, and cranking from there runs on gear ratios alone.</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(()=>{
+'use strict';
+const TAU=Math.PI*2, DEG=Math.PI/180, YEAR=365.2422, SYN=29.530589;
+const mod=(a,n)=>((a%n)+n)%n;
+const wrap180=a=>mod(a+180,360)-180;
+
+/* ---------- the gears ---------- */
+const G={a1:48,b1:223,b2:64,b3:32,c1:38,c2:48,d1:24,d2:127,e1:32,e2:32,e3:223,e4:188,e5:50,e6:50,k1:50,k2:50,
+  f1:53,f2:30,g1:54,g2:20,h1:60,h2:15,i1:60,l1:38,l2:53,m1:96,m2:15,m3:27,n1:53,n2:15,n3:57,o1:60,p1:60,p2:12,q1:60};
+const R={};
+R.moon=(G.b2/G.c1)*(G.c2/G.d1)*(G.d2/G.e2);          // 254/19 turns a year
+R.m=(G.b2/G.l1)*(G.l2/G.m1);
+R.apse=R.m*G.m3/G.e3;                                // turntable, once in ~8.88 years
+R.metonic=R.m*G.m2/G.n1;                             // 5/19
+R.games=R.metonic*G.n3/G.o1;                         // 1/4
+R.callippic=R.metonic*(G.n2/G.p1)*(G.p2/G.q1);       // 1/76
+R.saros=R.apse*(G.e4/G.f1)*(G.f2/G.g1);              // 4 turns in 223 months
+R.exel=R.saros*(G.g2/G.h1)*(G.h2/G.i1);
+R.syn=R.moon-1;                                      // 235/19 months a year
+R.drac=R.syn*242/223;                                // Saros: 223 months = 242 node crossings
+const K=360/YEAR;
+const GR={sun:K,moon:R.moon*K,anom:(R.moon-R.apse)*K,F:R.drac*K};
+const REAL={sun:0.98564736,moon:13.17639648,anom:13.06499295,F:13.22935024};
+const J0={sun:280.466,moon:218.316,anom:134.963,F:93.272};
+const RHO=0.11; // pin offset over pin radius
+
+const PLAN=[
+ {id:'mercury',god:'Hermes',name:'Mercury',a:0.3871,L0:252.251,real:4.09237706,cyc:1513,yrs:480,inner:true,color:'#49c5c0',ring:.30},
+ {id:'venus',god:'Aphrodite',name:'Venus',a:0.7233,L0:181.980,real:1.60216874,cyc:289,yrs:462,inner:true,color:'#5d86e6',ring:.38},
+ {id:'mars',god:'Ares',name:'Mars',a:1.5237,L0:355.433,real:0.52407109,cyc:133,yrs:284,color:'#d95c44',ring:.54},
+ {id:'jupiter',god:'Zeus',name:'Jupiter',a:5.2026,L0:34.351,real:0.08312944,cyc:315,yrs:344,color:'#efe9d6',ring:.62},
+ {id:'saturn',god:'Kronos',name:'Saturn',a:9.5549,L0:50.077,real:0.03349791,cyc:427,yrs:442,color:'#a3a86f',ring:.70}];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',');
+PLAN.forEach(p=>p.rgb=hx(p.color));
+PLAN.forEach(p=>p.gr=(p.inner?1+p.cyc/p.yrs:1-p.cyc/p.yrs)*K);
+
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const ZOD=['ΚΡΙΟΣ','ΤΑΥΡΟΣ','ΔΙΔΥΜΟΙ','ΚΑΡΚΙΝΟΣ','ΛΕΩΝ','ΠΑΡΘΕΝΟΣ','ΧΗΛΑΙ','ΣΚΟΡΠΙΟΣ','ΤΟΞΟΤΗΣ','ΑΙΓΟΚΕΡΩΣ','ΥΔΡΟΧΟΟΣ','ΙΧΘΥΕΣ'];
+const EG=['Thoth','Phaophi','Athyr','Choiak','Tybi','Mechir','Phamenoth','Pharmouthi','Pachon','Payni','Epeiph','Mesore'];
+const MONTHS=['Phoinikaios','Kraneios','Lanotropios','Machaneus','Dodekateus','Eukleios','Artemisios','Psydreus','Gameilios','Agrianios','Panamos','Apellaios'];
+const GAMES=['Isthmia and Olympia','Nemea and Naa','Isthmia and Pythia','Nemea and Halieia'];
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- time ---------- */
+const tFromDate=(y,m,d,h=12)=>{const D=new Date(0);D.setUTCFullYear(y,m,d);D.setUTCHours(h,0,0,0);return D.getTime()/864e5+2440587.5-2451545;};
+const dateFromT=T=>new Date((T+2451545-2440587.5)*864e5);
+const tNow=()=>Date.now()/864e5+2440587.5-2451545;
+function fmtDate(T){const D=dateFromT(T),Y=D.getUTCFullYear();return D.getUTCDate()+' '+MON[D.getUTCMonth()]+' '+(Y>0?Y:(1-Y)+' BC');}
+
+/* ---------- the model ---------- */
+function calibrate(Tc){return {T:Tc,sun:J0.sun+REAL.sun*Tc,moon:J0.moon+REAL.moon*Tc,anom:J0.anom+REAL.anom*Tc,F:J0.F+REAL.F*Tc,pl:PLAN.map(p=>p.L0+p.real*Tc)};}
+const wob=A=>{const a=A*DEG;return wrap180((Math.atan2(Math.sin(a),Math.cos(a)-RHO)-a)/DEG);};
+const A_T=tFromDate(2016,8,1,9);
+const A0=Math.round(((J0.moon+REAL.moon*A_T)-(J0.sun+REAL.sun*A_T))/360);
+let cal=calibrate(tNow());
+function geo(p,sun,Lp){const Le=(sun+180)*DEG,L=Lp*DEG;return mod(Math.atan2(p.a*Math.sin(L)-Math.sin(Le),p.a*Math.cos(L)-Math.cos(Le))/DEG,360);}
+function base(T){const dt=T-cal.T;return {sun:cal.sun+GR.sun*dt,moon:cal.moon+GR.moon*dt,anom:cal.anom+GR.anom*dt,F:cal.F+GR.F*dt};}
+function planets(T){const dt=T-cal.T,sun=cal.sun+GR.sun*dt;return PLAN.map((p,i)=>geo(p,sun,cal.pl[i]+p.gr*dt));}
+function yearStart(y){return Math.ceil(y*235/19-1e-9);}
+function read(T){
+  const b=base(T),s={T};
+  s.sun=mod(b.sun,360); s.anom=mod(b.anom,360);
+  s.moon=mod(b.moon+wob(b.anom),360);
+  s.elong=mod(s.moon-s.sun,360);
+  const b2=base(T+.05),b1=base(T-.05);
+  s.moonSpeed=wrap180((b2.moon+wob(b2.anom))-(b1.moon+wob(b1.anom)))/.1;
+  const lon=planets(T),la=planets(T+.5),lb=planets(T-.5);
+  s.pl=lon.map((l,i)=>({lon:l,retro:wrap180(la[i]-lb[i])<0}));
+  const D=(b.moon-b.sun)/360; s.index=Math.floor(D); s.frac=D-s.index;
+  const n=s.index-A0;
+  s.mk=mod(n,235); s.mpos=s.mk+s.frac;
+  s.myear=Math.min(18,Math.floor((s.mk+1e-9)*19/235)); while(yearStart(s.myear)>s.mk)s.myear--; while(s.myear<18&&yearStart(s.myear+1)<=s.mk)s.myear++;
+  s.mmonth=s.mk-yearStart(s.myear);
+  const ylen=yearStart(s.myear+1)-yearStart(s.myear);
+  const years=Math.floor(n/235)*19+s.myear, yfrac=(s.mmonth+s.frac)/ylen;
+  s.gamesYear=mod(years,4); s.gamesPos=(s.gamesYear+yfrac)/4;
+  s.callPos=mod(n,940)/940+s.frac/940;
+  s.sk=mod(n,223); s.spos=s.sk+s.frac; s.sbase=s.index-s.sk;
+  s.exel=mod(Math.floor(n/223),3); s.exelPos=(s.exel+s.spos/223)/3;
+  const jdn=Math.floor(T+2451545+.5), e=jdn-1448638, doy=mod(e,365);
+  s.egDoy=doy+mod(T+2451545+.5,1); s.egMonth=Math.floor(doy/30); s.egDay=doy%30+1;
+  s.drift=wrap180(b.moon-(J0.moon+REAL.moon*T));
+  return s;
+}
+let eclKey='',eclCache=null;
+function eclipses(sbase){
+  const key=sbase+'|'+cal.T; if(key===eclKey)return eclCache;
+  const out=[],D0=cal.moon-cal.sun,rate=GR.moon-GR.sun;
+  const nodeDist=i=>{const dt=(i*360-D0)/rate,F=mod(cal.F+GR.F*dt,180);return Math.min(F,180-F);};
+  for(let j=0;j<223;j++)out.push({sol:nodeDist(sbase+j+1)<17,lun:nodeDist(sbase+j+.5)<12});
+  eclKey=key;eclCache=out;return out;
+}
+window.__AK={read,calibrate,eclipses,R,tFromDate,setCal:T=>{cal=calibrate(T);},fmtDate};
+
+/* ---------- state ---------- */
+let T=cal.T,Tt=T,view='front',dirty=true,playing=false,windAnim=null,selected='b1',explode=1,explodeAnim=null,viewT0=0,lastReadT=NaN;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const cv=$('stage'),ctx=cv.getContext('2d'),wrapEl=$('stageWrap');
+let W=0,H=0,DPR=1;
+const C={bronze:'#c98b43',gold:'#ecc66b',verd:'#58b8a5',bone:'#f0e7d3',mute:'#a9b6ac',silver:'#c3cfdb',line:'#2f4742',sea:'#0a1312',ink:'#24150a'};
+const FD="'Alegreya SC','Alegreya',Georgia,serif",FB="'Alegreya Sans','Segoe UI',sans-serif";
+const rngOf=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const ang=l=>(-90+l)*DEG;
+
+/* ---------- materials ---------- */
+function mk(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*DPR));c.height=Math.max(1,Math.ceil(h*DPR));c._w=w;c._h=h;const x=c.getContext('2d');x.scale(DPR,DPR);return [c,x];}
+const blit=(c,s,x,y)=>c.drawImage(s,x-s._w/2,y-s._h/2,s._w,s._h);
+const noise=(()=>{const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d'),id=x.createImageData(220,220),r=rngOf(11);
+  for(let i=0;i<220*220;i++){const v=r()<.5?20:235;id.data[i*4]=v;id.data[i*4+1]=v*.92;id.data[i*4+2]=v*.8;id.data[i*4+3]=r()*r()*150;}x.putImageData(id,0,0);return c;})();
+function conic(c,cx,cy,a0){
+  if(!c.createConicGradient){const g=c.createLinearGradient(cx-200,cy-200,cx+200,cy+200);g.addColorStop(0,'#f3d08f');g.addColorStop(.5,'#a8712f');g.addColorStop(1,'#e2b06a');return g;}
+  const g=c.createConicGradient(a0||0,cx,cy),st=['#d9a55c','#f6d898','#b47a36','#80521f','#d9a55c','#f6d898','#b47a36','#80521f','#d9a55c'];
+  st.forEach((s,i)=>g.addColorStop(i/8,s));return g;}
+function patina(c,r,seed,amount,inner){ // call inside a clip; centre at 0,0
+  const R=rngOf(seed);c.save();
+  c.globalAlpha=.5;c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(-r-8,-r-8,2*r+16,2*r+16);c.globalAlpha=1;
+  for(let i=0;i<amount;i++){const a=R()*TAU,d=r*((inner||.35)+R()*(1-(inner||.35))),s=r*(.05+R()*.2),x=d*Math.cos(a),y=d*Math.sin(a);
+    const g=c.createRadialGradient(x,y,0,x,y,s),al=.18+R()*.3;g.addColorStop(0,'rgba(86,176,156,'+al+')');g.addColorStop(.6,'rgba(52,120,108,'+al*.5+')');g.addColorStop(1,'rgba(52,120,108,0)');
+    c.fillStyle=g;c.fillRect(x-s,y-s,2*s,2*s);}
+  for(let i=0;i<amount*.6;i++){const a=R()*TAU,d=r*R(),s=r*(.03+R()*.1),x=d*Math.cos(a),y=d*Math.sin(a);
+    const g=c.createRadialGradient(x,y,0,x,y,s);g.addColorStop(0,'rgba(30,16,4,.4)');g.addColorStop(1,'rgba(30,16,4,0)');c.fillStyle=g;c.fillRect(x-s,y-s,2*s,2*s);}
+  c.restore();}
+function arcText(c,str,r,mid,size,color,engrave,font){
+  c.save();c.font='800 '+size+'px '+(font||FD);c.textAlign='center';c.textBaseline='middle';
+  const ch=[...str],ws=ch.map(k=>c.measureText(k).width+size*.14),tot=ws.reduce((a,b)=>a+b,0);let a=mid-tot/(2*r);
+  for(let i=0;i<ch.length;i++){const aa=a+ws[i]/(2*r);c.save();c.translate(r*Math.cos(aa),r*Math.sin(aa));c.rotate(aa+Math.PI/2);
+    if(engrave){c.fillStyle='rgba(255,236,190,.55)';c.fillText(ch[i],.9,.9);}c.fillStyle=color;c.fillText(ch[i],0,0);c.restore();a+=ws[i]/r;}
+  c.restore();}
+function groove(c,a,r0,r1,w,light){const x0=r0*Math.cos(a),y0=r0*Math.sin(a),x1=r1*Math.cos(a),y1=r1*Math.sin(a);
+  if(light!==false){c.beginPath();c.moveTo(x0+.8,y0+.8);c.lineTo(x1+.8,y1+.8);c.strokeStyle='rgba(255,236,190,.5)';c.lineWidth=w;c.stroke();}
+  c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.strokeStyle=C.ink;c.lineWidth=w;c.stroke();}
+function bevelRing(c,r,w){ // raised edge at radius r
+  c.beginPath();c.arc(0,0,r,0,TAU);c.strokeStyle='rgba(20,10,2,.85)';c.lineWidth=w;c.stroke();
+  c.beginPath();c.arc(0,0,r-w*.6,0,TAU);c.strokeStyle='rgba(255,236,190,.45)';c.lineWidth=Math.max(1,w*.45);c.stroke();}
+function glow(x,y,r,rgb,al){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+rgb+','+al+')');g.addColorStop(1,'rgba('+rgb+',0)');
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();}
+function gem(x,y,r,color,rgb,retro){
+  glow(x,y,r*3.6,rgb,.5);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=r;ctx.shadowOffsetY=r*.35;
+  ctx.beginPath();ctx.arc(x,y,r*1.28,0,TAU);ctx.fillStyle=conic(ctx,x,y,1);ctx.fill();ctx.restore();
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.28,color);g.addColorStop(1,'rgba(0,0,0,.75)');
+  ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=color;ctx.fill();ctx.fillStyle=g;ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;
+  ctx.beginPath();ctx.ellipse(x-r*.3,y-r*.38,r*.3,r*.17,-.6,0,TAU);ctx.fillStyle='rgba(255,255,255,.8)';ctx.fill();
+  if(retro){ctx.beginPath();ctx.arc(x,y,r*2.1,0,TAU);ctx.strokeStyle='#ffb49c';ctx.lineWidth=1.6;ctx.setLineDash([4,4]);ctx.lineDashOffset=-performance.now()/90;ctx.stroke();ctx.setLineDash([]);}
+}
+function hand(cx,cy,a,len,w0,w1,c0,c1,tail){
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(a);ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=8;ctx.shadowOffsetX=3;ctx.shadowOffsetY=5;
+  const g=ctx.createLinearGradient(0,-w0,0,w0);g.addColorStop(0,c0);g.addColorStop(.5,'#fffbe8');g.addColorStop(.55,c0);g.addColorStop(1,c1);
+  ctx.beginPath();ctx.moveTo(-(tail||0),-w0*.7);ctx.lineTo(len*.86,-w1);ctx.lineTo(len,0);ctx.lineTo(len*.86,w1);ctx.lineTo(-(tail||0),w0*.7);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.shadowColor='transparent';ctx.strokeStyle='rgba(20,10,2,.7)';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+function moonBall(x,y,r,elong){
+  glow(x,y,r*2.6,'200,215,235',.35*(.35+.65*(1-Math.cos(elong*DEG))/2));
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=r*.7;ctx.shadowOffsetY=r*.3;ctx.beginPath();ctx.arc(x,y,r*1.16,0,TAU);ctx.fillStyle=conic(ctx,x,y,2);ctx.fill();ctx.restore();
+  const k=Math.cos(elong*DEG),wax=elong<180;
+  ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.clip();
+  ctx.fillStyle='#0c1116';ctx.fillRect(x-r,y-r,2*r,2*r);
+  ctx.fillStyle='#f6f2e4';ctx.fillRect(wax?x:x-r,y-r,r,2*r);
+  ctx.beginPath();ctx.ellipse(x,y,Math.max(.01,r*Math.abs(k)),r,0,0,TAU);ctx.fillStyle=k>0?'#0c1116':'#f6f2e4';ctx.fill();
+  const sh=ctx.createRadialGradient(x-r*.3,y-r*.35,r*.2,x,y,r);sh.addColorStop(0,'rgba(255,255,255,.12)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.5)');
+  ctx.fillStyle=sh;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.restore();}
+
+/* ---------- ambient: light through water ---------- */
+const motes=(()=>{const r=rngOf(5);return Array.from({length:54},()=>({x:r(),y:r(),r:.5+r()*1.7,s:.3+r(),p:r()*TAU}));})();
+function ambient(t){
+  const tt=reduce?0:t;
+  for(let i=0;i<6;i++){const x=W*(-.05+.2*i)+Math.sin(tt*.00021+i*1.9)*W*.06,w=W*(.035+.025*((i*7)%3)),sl=W*.16;
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(140,235,215,'+(.07+.025*Math.sin(tt*.0006+i))+')');g.addColorStop(1,'rgba(140,235,215,0)');
+    ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+w,0);ctx.lineTo(x+w*2.6+sl,H);ctx.lineTo(x+sl-w,H);ctx.closePath();ctx.fillStyle=g;ctx.fill();}
+  motes.forEach(m=>{const y=mod(m.y-tt*.000012*m.s,1)*H,x=(m.x+Math.sin(tt*.0004*m.s+m.p)*.012)*W;ctx.beginPath();ctx.arc(x,y,m.r,0,TAU);ctx.fillStyle='rgba(200,240,225,'+(.12+.14*Math.sin(tt*.001*m.s+m.p)**2)+')';ctx.fill();});
+}
+
+/* ---------- front ---------- */
+let frontSpr=null;
+function buildFront(Rr){
+  const S=2*Rr+4,[pl,c]=mk(S,S);c.translate(S/2,S/2);
+  // zodiac ring: brushed bronze, engraved
+  c.save();c.beginPath();c.arc(0,0,Rr*.9,0,TAU);c.arc(0,0,Rr*.76,0,TAU,true);c.clip('evenodd');
+  c.fillStyle=conic(c,0,0,.4);c.fillRect(-Rr,-Rr,2*Rr,2*Rr);
+  const dk=c.createRadialGradient(0,0,Rr*.76,0,0,Rr*.9);dk.addColorStop(0,'rgba(40,22,6,.45)');dk.addColorStop(.25,'rgba(40,22,6,0)');dk.addColorStop(.8,'rgba(40,22,6,0)');dk.addColorStop(1,'rgba(40,22,6,.4)');c.fillStyle=dk;c.fillRect(-Rr,-Rr,2*Rr,2*Rr);
+  patina(c,Rr*.9,31,46,.8);c.restore();
+  for(let i=0;i<12;i++){groove(c,ang(i*30),Rr*.765,Rr*.895,1.6);
+    for(let d=1;d<30;d++)groove(c,ang(i*30+d),d%10===0?Rr*.865:d%5===0?Rr*.875:Rr*.884,Rr*.895,1,false);
+    arcText(c,ZOD[i],Rr*.812,ang(i*30+15),Math.max(8,Rr*.044),C.ink,true);}
+  // the cosmos: night field with ring tracks
+  c.save();c.beginPath();c.arc(0,0,Rr*.76,0,TAU);c.clip();
+  const ng=c.createRadialGradient(0,-Rr*.2,Rr*.05,0,0,Rr*.78);ng.addColorStop(0,'#1c4552');ng.addColorStop(.55,'#0f2733');ng.addColorStop(1,'#07121a');c.fillStyle=ng;c.fillRect(-Rr,-Rr,2*Rr,2*Rr);
+  const R=rngOf(77);for(let i=0;i<260;i++){const a=R()*TAU,d=Math.sqrt(R())*Rr*.75,s=R();c.beginPath();c.arc(d*Math.cos(a),d*Math.sin(a),s<.92?.6+s*.5:1.5,0,TAU);c.fillStyle='rgba(235,240,255,'+(.15+s*.5)+')';c.fill();}
+  [...PLAN.map(p=>p.ring),.46,.22].forEach(r=>{c.beginPath();c.arc(0,0,Rr*r,0,TAU);c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=Math.max(3,Rr*.014);c.stroke();
+    c.beginPath();c.arc(0,0,Rr*r,0,TAU);c.strokeStyle=conic(c,0,0,r*9);c.lineWidth=Math.max(1.4,Rr*.006);c.globalAlpha=.8;c.stroke();c.globalAlpha=1;});
+  const ed=c.createRadialGradient(0,0,Rr*.6,0,0,Rr*.76);ed.addColorStop(0,'rgba(0,0,0,0)');ed.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=ed;c.fillRect(-Rr,-Rr,2*Rr,2*Rr);
+  c.restore();
+  bevelRing(c,Rr*.76,Math.max(2,Rr*.012));bevelRing(c,Rr*.9,Math.max(2,Rr*.012));
+  // Egyptian ring, its own sprite because it turns
+  const [eg,e]=mk(S,S);e.translate(S/2,S/2);
+  e.save();e.beginPath();e.arc(0,0,Rr,0,TAU);e.arc(0,0,Rr*.9,0,TAU,true);e.clip('evenodd');
+  e.fillStyle=conic(e,0,0,2.1);e.fillRect(-Rr,-Rr,2*Rr,2*Rr);e.fillStyle='rgba(70,34,8,.28)';e.fillRect(-Rr,-Rr,2*Rr,2*Rr);
+  e.beginPath();e.arc(0,0,Rr*.95,360/365*TAU,TAU);e.strokeStyle='rgba(236,198,107,.9)';e.lineWidth=Rr*.1;e.stroke();
+  patina(e,Rr,53,60,.9);e.restore();
+  for(let d=0;d<365;d++){const m=d%30===0&&d<=360;groove(e,d/365*TAU,m?Rr*.905:d%5===0?Rr*.965:Rr*.98,Rr*.995,m?1.8:1,m);}
+  if(Rr>150)for(let m=0;m<12;m++)arcText(e,EG[m].toUpperCase().slice(0,Rr>260?9:4),Rr*.935,(m*30+15)/365*TAU,Math.max(9,Rr*.037),C.ink,true);
+  bevelRing(e,Rr,Math.max(2.5,Rr*.014));
+  frontSpr={Rr,pl,eg};
+}
+function drawFront(s){
+  const cx=W/2,cy=H/2,Rr=Math.min(W,H)/2-12;
+  if(!frontSpr||frontSpr.Rr!==Rr)buildFront(Rr);
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=30;ctx.shadowOffsetY=12;ctx.beginPath();ctx.arc(cx,cy,Rr,0,TAU);ctx.fillStyle='#07100f';ctx.fill();ctx.restore();
+  blit(ctx,frontSpr.pl,cx,cy);
+  const eb=ang(s.sun)-(s.egDoy/365)*TAU;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(eb);blit(ctx,frontSpr.eg,0,0);ctx.restore();
+  const sa=ang(s.sun),ma=ang(s.moon),br=Math.max(5,Rr*.027);
+  // sunlight falling across the cosmos
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,Rr*.76,0,TAU);ctx.clip();glow(cx+Rr*.46*Math.cos(sa),cy+Rr*.46*Math.sin(sa),Rr*.5,'255,200,110',.22);ctx.restore();
+  hand(cx,cy,ma,Rr*.75,Rr*.022,Rr*.006,'#c9d3df','#5d6873',Rr*.07);
+  hand(cx,cy,sa,Rr*.9,Rr*.026,Rr*.008,'#f1cd7a','#8a611d',Rr*.09);
+  ctx.font='700 '+Math.max(11,Rr*.036)+'px '+FB;ctx.textBaseline='middle';
+  PLAN.forEach((p,i)=>{const a=ang(s.pl[i].lon),x=cx+Rr*p.ring*Math.cos(a),y=cy+Rr*p.ring*Math.sin(a);gem(x,y,br,p.color,p.rgb,s.pl[i].retro);
+    if(Rr>=200){const right=Math.cos(a)>=0,w=ctx.measureText(p.god).width,lx=x+(right?br*1.6+5:-br*1.6-5);ctx.textAlign=right?'left':'right';
+      ctx.fillStyle='rgba(6,14,18,.72)';ctx.beginPath();ctx.roundRect(right?lx-5:lx-w-5,y-10,w+10,20,10);ctx.fill();ctx.fillStyle=C.bone;ctx.fillText(p.god,lx,y+.5);}});
+  const sx=cx+Rr*.46*Math.cos(sa),sy=cy+Rr*.46*Math.sin(sa);
+  glow(sx,sy,br*7,'255,196,90',.55);gem(sx,sy,br*1.3,'#f7c64f','255,200,90',false);
+  moonBall(cx+Rr*.22*Math.cos(ma),cy+Rr*.22*Math.sin(ma),Math.max(9,Rr*.062),s.elong);
+  // Earth boss
+  const er=Math.max(7,Rr*.055);ctx.save();ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=8;ctx.shadowOffsetY=3;ctx.beginPath();ctx.arc(cx,cy,er*1.3,0,TAU);ctx.fillStyle=conic(ctx,cx,cy,.7);ctx.fill();ctx.restore();
+  const eg=ctx.createRadialGradient(cx-er*.35,cy-er*.4,1,cx,cy,er);eg.addColorStop(0,'#a8e0ee');eg.addColorStop(.4,'#2e7f9d');eg.addColorStop(1,'#0b2634');
+  ctx.beginPath();ctx.arc(cx,cy,er,0,TAU);ctx.fillStyle=eg;ctx.fill();
+  const P2=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)],mr=Math.max(9,Rr*.062);
+  note('egypt',...P2(-1.05,Rr*.95));note('zodiac',...P2(-Math.PI/2,Rr*.83));
+  note('sun',sx,sy,{r:br*2,dx:-br*2.6,dy:-br*2.6});
+  note('moon',cx+Rr*.22*Math.cos(ma),cy+Rr*.22*Math.sin(ma),{r:mr*1.2,dx:mr*1.5,dy:-mr*1.5});
+  PLAN.forEach((p,i)=>{const a=ang(s.pl[i].lon);note(p.id,...P2(a,Rr*p.ring),{r:br*2.2,quiet:true});});
+  note('earth',cx,cy,{r:er*1.4,quiet:true});note('rings',...P2(.95,Rr*.66));
+  // glass
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,Rr,0,TAU);ctx.clip();
+  const gl=ctx.createRadialGradient(cx-Rr*.45,cy-Rr*.6,0,cx-Rr*.45,cy-Rr*.6,Rr*1.05);gl.addColorStop(0,'rgba(255,255,255,.13)');gl.addColorStop(.5,'rgba(255,255,255,.03)');gl.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gl;ctx.fillRect(cx-Rr,cy-Rr,2*Rr,2*Rr);ctx.restore();
+}
+
+/* ---------- back ---------- */
+const spPt=(rin,band,t,off)=>{const a=-Math.PI/2+t*TAU,r=rin+band*(t+off);return [r*Math.cos(a),r*Math.sin(a)];};
+const backSpr={};
+function buildBack(key,Ro,turns,cells,color,rgb,bold,marks,seed){
+  const S=2*Ro+36,[sp,c]=mk(S,S);c.translate(S/2,S/2);
+  const rin=Ro*.44,band=(Ro-rin)/(turns+1),per=cells/turns,Rp=Ro+14;
+  // plate
+  c.save();c.beginPath();c.arc(0,0,Rp,0,TAU);c.clip();c.fillStyle=conic(c,0,0,seed);c.fillRect(-Rp,-Rp,2*Rp,2*Rp);c.fillStyle='rgba(50,26,6,.25)';c.fillRect(-Rp,-Rp,2*Rp,2*Rp);patina(c,Rp,seed*13,70,.2);c.restore();
+  // dark spiral field cut into the plate
+  c.save();c.beginPath();c.arc(0,0,Ro+3,0,TAU);c.arc(0,0,rin-3,0,TAU,true);c.clip('evenodd');
+  const fg=c.createRadialGradient(0,0,rin,0,0,Ro);fg.addColorStop(0,'#0c1b1b');fg.addColorStop(1,'#07100f');c.fillStyle=fg;c.fillRect(-Rp,-Rp,2*Rp,2*Rp);c.restore();
+  bevelRing(c,Ro+3,2.5);bevelRing(c,rin-3,2.5);bevelRing(c,Rp,3);
+  // spiral groove, inlaid
+  const line=(w,st,al)=>{c.beginPath();for(let i=0;i<=(turns+1)*120;i++){const p=spPt(rin,band,i/120,0);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.strokeStyle=st;c.lineWidth=w;c.globalAlpha=al;c.stroke();c.globalAlpha=1;};
+  line(4,'rgba('+rgb+',1)',.16);line(1.7,color,1);
+  for(let j=0;j<=cells;j++){const t=j/per,a=spPt(rin,band,t,0),b=spPt(rin,band,t,1),bd=bold&&bold(j);
+    c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=bd?C.bone:'rgba(240,231,211,.3)';c.lineWidth=bd?2.2:1;c.stroke();}
+  if(marks)for(let j=0;j<cells;j++){const m=marks[j];if(!m)continue;const dot=(t,off,col,rg)=>{const p=spPt(rin,band,t,off),r=Math.max(2,band*.17);
+      const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r*2.6);g.addColorStop(0,'rgba('+rg+',.5)');g.addColorStop(1,'rgba('+rg+',0)');c.fillStyle=g;c.fillRect(p[0]-r*3,p[1]-r*3,r*6,r*6);
+      c.beginPath();c.arc(p[0],p[1],r,0,TAU);c.fillStyle=col;c.fill();c.beginPath();c.arc(p[0]-r*.3,p[1]-r*.3,r*.35,0,TAU);c.fillStyle='rgba(255,255,255,.8)';c.fill();};
+    if(m.sol)dot((j+.85)/per,.7,C.gold,'236,198,107');if(m.lun)dot((j+.5)/per,.3,'#dfe7f1','200,215,235');}
+  sp.rin=rin;sp.band=band;sp.per=per;backSpr[key]={sp,Ro,tag:marks};
+}
+function subDial(cx,cy,r,n,labels,pos,title){
+  ctx.save();ctx.translate(cx,cy);
+  ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.fillStyle='#0b1918';ctx.fill();bevelRing(ctx,r,2);
+  for(let i=0;i<n;i++){const a=-Math.PI/2+i/n*TAU;ctx.beginPath();ctx.moveTo(r*.2*Math.cos(a),r*.2*Math.sin(a));ctx.lineTo(r*.95*Math.cos(a),r*.95*Math.sin(a));ctx.strokeStyle='rgba(240,231,211,.4)';ctx.lineWidth=1;ctx.stroke();
+    if(labels&&labels[i]&&r>22){const b=-Math.PI/2+(i+.5)/n*TAU;ctx.font='800 '+Math.max(10,r*.3)+'px '+FD;ctx.fillStyle=C.bone;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(labels[i],r*.62*Math.cos(b),r*.62*Math.sin(b));}}
+  ctx.restore();
+  hand(cx,cy,-Math.PI/2+pos*TAU,r*.9,Math.max(2,r*.07),1,'#f1cd7a','#8a611d',r*.15);
+  ctx.beginPath();ctx.arc(cx,cy,Math.max(2.5,r*.09),0,TAU);ctx.fillStyle=C.ink;ctx.fill();
+  ctx.font='800 '+Math.max(10,r*.3)+'px '+FD;ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(title.toUpperCase(),cx,cy+r+4);
+}
+function spiralHand(c0,spr,pos,rgb,pulse){
+  const {rin,band,per}=spr.sp,j=Math.floor(pos);
+  ctx.save();ctx.translate(c0[0],c0[1]);ctx.globalCompositeOperation='lighter';
+  ctx.beginPath();for(let i=0;i<=8;i++){const p=spPt(rin,band,(j+i/8)/per,.5);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);}
+  ctx.strokeStyle='rgba('+rgb+','+(.3+.35*pulse)+')';ctx.lineWidth=band*.92;ctx.shadowColor='rgba('+rgb+',1)';ctx.shadowBlur=10+18*pulse;ctx.stroke();ctx.restore();
+  const pp=spPt(rin,band,pos/per,.5),x=c0[0]+pp[0],y=c0[1]+pp[1],len=Math.hypot(pp[0],pp[1]);
+  hand(c0[0],c0[1],Math.atan2(pp[1],pp[0]),len+band*.2,Math.max(3,band*.42),1.5,'#e9e0c8','#6c6657',band);
+  glow(x,y,band*2.2,'255,214,120',.7);
+  ctx.beginPath();ctx.arc(x,y,Math.max(3.5,band*.3),0,TAU);ctx.fillStyle=C.gold;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+}
+let starts=null;
+function drawBack(s,t){
+  const wide=W>=640;
+  const c1=wide?[W*.26,H*.545]:[W/2,H*.275],c2=wide?[W*.74,H*.545]:[W/2,H*.775];
+  const Ro=Math.round(wide?Math.min(W*.212,H*.385):Math.min(W*.42,H*.205));
+  if(!starts){starts=new Set();for(let y=0;y<=19;y++)starts.add(yearStart(y));}
+  const marks=eclipses(s.sbase);
+  if(!backSpr.m||backSpr.m.Ro!==Ro)buildBack('m',Ro,5,235,C.gold,'236,198,107',j=>starts.has(j),null,1.3);
+  if(!backSpr.s||backSpr.s.Ro!==Ro||backSpr.s.tag!==marks)buildBack('s',Ro,4,223,C.verd,'88,184,165',null,marks,4.1);
+  const title=(tx,c)=>{ctx.font='800 '+Math.max(13,Ro*.09)+'px '+FD;ctx.fillStyle=C.gold;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(tx,c[0],c[1]-Ro-24);};
+  title('METONIC · 235 MONTHS',c1);title('SAROS · 223 MONTHS',c2);
+  [[c1,backSpr.m],[c2,backSpr.s]].forEach(([c,b])=>{ctx.save();ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=26;ctx.shadowOffsetY=10;ctx.beginPath();ctx.arc(c[0],c[1],Ro+13,0,TAU);ctx.fillStyle='#07100f';ctx.fill();ctx.restore();blit(ctx,b.sp,c[0],c[1]);});
+  const r1=backSpr.m.sp.rin,r2=backSpr.s.sp.rin;
+  subDial(c1[0]-r1*.47,c1[1]-r1*.08,r1*.33,4,null,s.callPos,'76 years');
+  subDial(c1[0]+r1*.47,c1[1]-r1*.08,r1*.33,4,['LΑ','LΒ','LΓ','LΔ'],s.gamesPos,'Games');
+  subDial(c2[0],c2[1]+r2*.36,r2*.35,3,['','Η','Ις'],s.exelPos,'Exeligmos');
+  const m=marks[s.sk],hot=m.sol||m.lun,pulse=hot?(reduce?1:.5+.5*Math.sin(t*.005)):0;
+  spiralHand(c1,backSpr.m,s.mpos,'236,198,107',0);
+  spiralHand(c2,backSpr.s,s.spos,hot?(m.sol?'255,196,90':'200,215,235'):'88,184,165',pulse);
+  [c1,c2].forEach(c=>{ctx.beginPath();ctx.arc(c[0],c[1],6,0,TAU);ctx.fillStyle=conic(ctx,c[0],c[1],1);ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();});
+  const at=(c,b,t,off)=>{const p=spPt(b.sp.rin,b.sp.band,t,off);return [c[0]+p[0],c[1]+p[1]];},mt=backSpr.m,st=backSpr.s;
+  note('metonic',...at(c1,mt,2.12,.5));note('yearmark',...at(c1,mt,yearStart(13)/47,.5));
+  const tip=at(c1,mt,s.mpos/47,.5);note('month',tip[0],tip[1],{r:12,dx:0,dy:-mt.sp.band*1.3});
+  note('pin',(c1[0]+tip[0])/2,(c1[1]+tip[1])/2);
+  note('callippic',c1[0]-r1*.47,c1[1]-r1*.08-r1*.33);note('games',c1[0]+r1*.47,c1[1]-r1*.08-r1*.33);
+  note('saros',...at(c2,st,1.62,.5));
+  let gj=marks.findIndex((q,j)=>q.sol&&j>60&&j<160);if(gj<0)gj=marks.findIndex(q=>q.sol||q.lun);
+  if(gj>=0)note('glyph',...at(c2,st,(gj+.85)/st.sp.per,.7),{dx:9,dy:-9});
+  note('exel',c2[0]+r2*.35,c2[1]+r2*.36);
+}
+
+/* ---------- gears ---------- */
+const AX={};
+(function layout(){
+  const pol=(r,d)=>({x:r*Math.cos(d*DEG),y:r*Math.sin(d*DEG)}),add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
+  const isect=(c1,r1,c2,r2,pick)=>{const dx=c2.x-c1.x,dy=c2.y-c1.y,d=Math.hypot(dx,dy),a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),mx=c1.x+a*dx/d,my=c1.y+a*dy/d;
+    const A={x:mx+h*dy/d,y:my-h*dx/d},B={x:mx-h*dy/d,y:my+h*dx/d};return pick(A,B);};
+  AX.b={x:0,y:0};AX.e={x:0,y:G.e1+G.b3};
+  AX.a=pol(G.b1+G.a1,180);
+  AX.c=pol(G.b2+G.c1,-150);AX.d=isect(AX.c,G.c2+G.d1,AX.e,G.d2+G.e2,(A,B)=>A.x<B.x?A:B);
+  AX.l=pol(G.b2+G.l1,-30);AX.m=isect(AX.l,G.l2+G.m1,AX.e,G.m3+G.e3,(A,B)=>A.x>B.x?A:B);
+  AX.n=add(AX.m,pol(G.m2+G.n1,-95));AX.o=add(AX.n,pol(G.n3+G.o1,-172));
+  AX.p=add(AX.n,pol(G.n2+G.p1,-5));AX.q=add(AX.p,pol(G.p2+G.q1,75));
+  AX.f=add(AX.e,pol(G.e4+G.f1,62));AX.g=add(AX.f,pol(G.f2+G.g1,5));
+  AX.h=add(AX.g,pol(G.g2+G.h1,-80));AX.i=add(AX.h,pol(G.h2+G.i1,-20));
+})();
+const TR={drive:C.bronze,moon:C.silver,cal:C.gold,ecl:C.verd};
+const GEARS=[['a1','a','drive'],['b1','b','drive'],['b2','b','drive'],['b3','b3','moon'],['c1','c','moon'],['c2','c','moon'],['d1','d','moon'],['d2','d','moon'],
+ ['e2','ei','moon'],['e5','ei','moon'],['e3','tt','ecl'],['e4','tt','ecl'],['k1','k1','moon'],['k2','k2','moon'],['e6','eo','moon'],['e1','eo','moon'],
+ ['l1','l','cal'],['l2','l','cal'],['m1','m','cal'],['m2','m','cal'],['m3','m','ecl'],['n1','n','cal'],['n2','n','cal'],['n3','n','cal'],['o1','o','cal'],['p1','p','cal'],['p2','p','cal'],['q1','q','cal'],
+ ['f1','f','ecl'],['f2','f','ecl'],['g1','g','ecl'],['g2','g','ecl'],['h1','h','ecl'],['h2','h','ecl'],['i1','i','ecl']].map(([id,ax,train])=>({id,ax,train,N:G[id]}));
+const AXRATE={a:G.b1/G.a1,b:1,b3:R.moon,c:G.b2/G.c1,d:(G.b2/G.c1)*(G.c2/G.d1),ei:R.moon,tt:R.apse,k1:R.moon-R.apse,k2:R.moon-R.apse,eo:R.moon,l:G.b2/G.l1,m:R.m,n:R.metonic,o:R.games,p:R.metonic*G.n2/G.p1,q:R.callippic,f:R.apse*G.e4/G.f1,g:R.saros,h:R.saros*G.g2/G.h1,i:R.exel};
+const ROLE={
+ a1:'Crown gear on the crank. One turn of the crank moves the main wheel 48 teeth, about 78 days.',
+ b1:'The main drive wheel. One turn is one year. The corroded rim reads as 223 or 224 teeth.',
+ b2:'Rides the main wheel and feeds both the Moon train and the calendar trains.',
+ b3:'Carries the Moon pointer on the front dial.',
+ c1:'First step of the Moon train.',c2:'Moon train. Doubles the speed into the next gear.',d1:'Moon train.',
+ d2:'127 teeth, half of 254. With its neighbours it sends the Moon round the zodiac 254 times in 19 years.',
+ e2:'Brings the Moon motion to the centre of the turntable.',e5:'Drives the pin-and-slot pair that rides the turntable.',
+ e3:'The turntable. It carries the pin-and-slot gears and turns once in about 8.9 years, the time the Moon’s oval orbit takes to swing round.',
+ e4:'Fixed to the turntable. Passes its slow turn on to the eclipse dial.',
+ k1:'Carries the pin.',k2:'Carries the slot. Its axle sits a hair off its partner’s, so the Moon speeds up and slows down.',
+ e6:'Takes the wobbling Moon motion back to the centre.',e1:'Hands the finished Moon motion to the pointer.',
+ l1:'Shared by the calendar and eclipse trains.',l2:'Shared by the calendar and eclipse trains.',m1:'Shared by the calendar and eclipse trains.',
+ m2:'Feeds the Metonic calendar.',m3:'27 teeth against the turntable’s 223. That prime number is the count of months in the Saros eclipse cycle.',
+ n1:'Metonic pointer. Five turns in 19 years, 47 months to a turn.',n2:'Feeds the 76-year Callippic dial.',n3:'Feeds the Games dial.',
+ o1:'Games pointer. One turn in four years.',p1:'Step down toward the Callippic dial.',p2:'Step down toward the Callippic dial.',q1:'Callippic pointer. One turn in 76 years.',
+ f1:'Eclipse train.',f2:'Eclipse train.',g1:'Saros pointer. Four turns in 223 months.',g2:'Feeds the Exeligmos dial.',
+ h1:'Step down toward the Exeligmos dial.',h2:'Step down toward the Exeligmos dial.',i1:'Exeligmos pointer. One turn in three Saros cycles, about 54 years.'};
+const mesh=(thP,Np,Nc,phi)=>phi+Math.PI+Math.PI/Nc-(thP-phi)*Np/Nc;
+const dirA=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+function gearAngles(Tn){
+  const th={};th.b=TAU*(Tn/YEAR);
+  th.a=mesh(th.b,G.b1,G.a1,dirA(AX.b,AX.a));
+  th.c=mesh(th.b,G.b2,G.c1,dirA(AX.b,AX.c));th.d=mesh(th.c,G.c2,G.d1,dirA(AX.c,AX.d));th.ei=mesh(th.d,G.d2,G.e2,dirA(AX.d,AX.e));
+  th.l=mesh(th.b,G.b2,G.l1,dirA(AX.b,AX.l));th.m=mesh(th.l,G.l2,G.m1,dirA(AX.l,AX.m));
+  th.tt=mesh(th.m,G.m3,G.e3,dirA(AX.m,AX.e));
+  th.n=mesh(th.m,G.m2,G.n1,dirA(AX.m,AX.n));th.o=mesh(th.n,G.n3,G.o1,dirA(AX.n,AX.o));th.p=mesh(th.n,G.n2,G.p1,dirA(AX.n,AX.p));th.q=mesh(th.p,G.p2,G.q1,dirA(AX.p,AX.q));
+  th.f=mesh(th.tt,G.e4,G.f1,dirA(AX.e,AX.f));th.g=mesh(th.f,G.f2,G.g1,dirA(AX.f,AX.g));th.h=mesh(th.g,G.g2,G.h1,dirA(AX.g,AX.h));th.i=mesh(th.h,G.h2,G.i1,dirA(AX.h,AX.i));
+  const orb=th.tt,kc={x:AX.e.x+100*Math.cos(orb),y:AX.e.y+100*Math.sin(orb)};
+  th.k1=mesh(th.ei,50,50,orb);
+  const eps=5,rp=40,k2c={x:kc.x+eps*Math.cos(orb+Math.PI/2),y:kc.y+eps*Math.sin(orb+Math.PI/2)};
+  const P={x:kc.x+rp*Math.cos(th.k1),y:kc.y+rp*Math.sin(th.k1)};
+  th.k2=Math.atan2(P.y-k2c.y,P.x-k2c.x);
+  th.eo=mesh(th.k2,50,50,orb+Math.PI);th.b3=mesh(th.eo,G.e1,G.b3,dirA(AX.e,AX.b));
+  const pos=Object.assign({},AX,{k1:kc,k2:k2c,ei:AX.e,tt:AX.e,eo:AX.e,b3:AX.b});
+  return {th,pos,P};
+}
+
+const ZL={h2:0,i1:0,g2:1,h1:1,f2:2,g1:2,e4:3,f1:3,m3:4,e3:4,n3:4,o1:4,p2:4,q1:4,e5:5,k1:5,n2:5,p1:5,k2:5.5,e6:5.5,d2:6,e2:6,m2:6,n1:6,c2:7,d1:7,l2:7,m1:7,b2:8,c1:8,l1:8,b1:9,a1:9,e1:10,b3:10};
+const TRGB={drive:'#e08a3c',moon:'#cfd9e6',cal:'#f2cf6a',ecl:'#5fd0b8'};
+function gearSprite(N,r,train,opt){
+  opt=opt||{};const th=Math.max(1.3,Math.min(7,r*TAU/N*.5)),S=2*(r+th+3),[spr,c]=mk(S,S);c.translate(S/2,S/2);
+  const p=new Path2D();
+  for(let k=0;k<N;k++){const a=k/N*TAU,b=(k+.5)/N*TAU;p.lineTo((r+th/2)*Math.cos(a),(r+th/2)*Math.sin(a));p.lineTo((r-th/2)*Math.cos(b),(r-th/2)*Math.sin(b));}
+  p.closePath();
+  const sp=r<17||opt.solid?0:N>=150?4:N>=90?5:N>=45?4:3,ri=Math.max(4,r*.3),ro=r-Math.max(th*1.6+2,r*.14);
+  if(sp&&ro-ri>5){const hw=Math.max(2.2,r*.06)/((ri+ro)/2),hwI=Math.max(2.2,r*.06)/ri*.9,hwO=Math.max(2.2,r*.06)/ro;
+    for(let i=0;i<sp;i++){const a0=i/sp*TAU+Math.PI/sp*0,a1=(i+1)/sp*TAU;p.moveTo(ro*Math.cos(a0+hwO),ro*Math.sin(a0+hwO));p.arc(0,0,ro,a0+hwO,a1-hwO);p.lineTo(ri*Math.cos(a1-hwI),ri*Math.sin(a1-hwI));p.arc(0,0,ri,a1-hwI,a0+hwI,true);p.closePath();}}
+  const g=c.createRadialGradient(0,0,r*.05,0,0,r+th);g.addColorStop(0,'#f0c684');g.addColorStop(.5,'#bd853d');g.addColorStop(.86,'#99652b');g.addColorStop(1,'#6a4217');
+  c.fillStyle=g;c.fill(p,'evenodd');
+  c.save();c.clip(p,'evenodd');c.globalAlpha=.42;c.fillStyle=conic(c,0,0,N*.37);c.fillRect(-S/2,-S/2,S,S);c.globalAlpha=1;
+  patina(c,r+th,N*31+train.length,Math.round(6+r*.12),.3);
+  c.beginPath();c.arc(0,0,r-th*.9,0,TAU);c.strokeStyle='rgba(255,238,196,.4)';c.lineWidth=1;c.stroke();
+  c.beginPath();c.arc(0,0,r-th*.9-1.2,0,TAU);c.strokeStyle='rgba(30,16,4,.45)';c.lineWidth=1;c.stroke();
+  c.restore();
+  c.strokeStyle='#241405';c.lineWidth=1;c.lineJoin='round';c.stroke(p);
+  // hub with the train's colour inlaid
+  const rh=Math.max(2.6,Math.min(r*.2,14));
+  c.beginPath();c.arc(0,0,rh*1.5,0,TAU);c.fillStyle=conic(c,0,0,1);c.fill();c.strokeStyle='#241405';c.stroke();
+  c.beginPath();c.arc(0,0,rh*1.1,0,TAU);c.strokeStyle=TRGB[train];c.lineWidth=Math.max(1.4,rh*.32);c.stroke();
+  c.beginPath();c.arc(0,0,rh*.5,0,TAU);c.fillStyle='#0d0803';c.fill();
+  // one engraved mark so the turn is easy to follow
+  c.beginPath();c.moveTo(r-th*1.2,0);c.lineTo(Math.max(rh*1.7,r*.82),0);c.strokeStyle=TRGB[train];c.lineWidth=Math.max(1.2,r*.02);c.stroke();
+  if(opt.slot){const rp=opt.slot;c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(rp*.5,0);c.lineTo(rp*1.18,0);c.lineCap='round';c.lineWidth=opt.pinR*2.6;c.strokeStyle='#000';c.stroke();
+    c.globalCompositeOperation='source-over';c.lineCap='butt';}
+  return spr;
+}
+function darkCopy(s,col){const [d,c]=mk(s._w,s._h);c.drawImage(s,0,0,s._w,s._h);c.globalCompositeOperation='source-in';c.fillStyle=col||'#33200b';c.fillRect(0,0,s._w,s._h);return d;}
+let ins=null,hits=[];
+function insFit(e){
+  const k=1-.46*e,Lu=40*e;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  GEARS.forEach(g=>{const mov=g.ax==='k1'||g.ax==='k2',p=mov?AX.e:POS0[g.ax],r=mov?152:g.N+3,y=p.y*k-ZL[g.id]*Lu;
+    x0=Math.min(x0,p.x-r);x1=Math.max(x1,p.x+r);y0=Math.min(y0,y-r*k);y1=Math.max(y1,y+r*k);});
+  const pad=16,foot=30,sc=Math.min((W-2*pad)/(x1-x0),(H-2*pad-foot)/(y1-y0));
+  return {k,Lu,sc,ox:W/2-(x0+x1)/2*sc,oy:(H-foot)/2-(y0+y1)/2*sc};
+}
+const POS0=Object.assign({},AX,{k1:AX.e,k2:AX.e,ei:AX.e,tt:AX.e,eo:AX.e,b3:AX.b});
+function buildInside(){
+  const sc=Math.max(insFit(0).sc,insFit(1).sc),sp={};
+  GEARS.forEach(g=>{const top=gearSprite(g.N,g.N*sc,g.train,g.id==='k2'?{slot:40*sc,pinR:Math.max(2,3.2*sc)}:null);sp[g.id]={top,side:darkCopy(top)};});
+  ins={W,H,sc,sp};
+}
+function drawInside(){
+  if(!ins||ins.W!==W||ins.H!==H)buildInside();
+  const f=insFit(explode),{th,pos,P}=gearAngles(T),s=f.sc/ins.sc,ex=explode;
+  const list=GEARS.map(g=>({g,z:ZL[g.id]}));
+  list.sort(ex<.12?(a,b)=>b.g.N-a.g.N:(a,b)=>a.z-b.z||b.g.N-a.g.N);
+  // soft floor under the stack
+  if(ex>.2){const fy=f.oy+AX.e.y*f.k*f.sc+260*f.k*f.sc;const g=ctx.createRadialGradient(W/2,fy,0,W/2,fy,W*.5);g.addColorStop(0,'rgba(0,0,0,'+.4*ex+')');g.addColorStop(1,'rgba(0,0,0,0)');ctx.save();ctx.translate(0,fy);ctx.scale(1,.3);ctx.translate(0,-fy);ctx.fillStyle=g;ctx.fillRect(0,fy-W,W,2*W);ctx.restore();}
+  hits=[];const lastAx={},alpha=.6+.4*ex,XY=(p,z)=>[f.ox+p.x*f.sc,f.oy+p.y*f.k*f.sc-z*f.Lu*f.sc];
+  const pinAt=()=>{const [x,y]=XY(P,5.25);glow(x,y,10*f.sc+6,'255,214,120',.8);ctx.beginPath();ctx.ellipse(x,y,Math.max(2.5,3.4*f.sc),Math.max(2.5,3.4*f.sc)*f.k,0,0,TAU);ctx.fillStyle=C.gold;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1;ctx.stroke();};
+  list.forEach(({g,z})=>{
+    const [X,Y]=XY(pos[g.ax],z),a=th[g.ax],spr=ins.sp[g.id];
+    if(ex>.05&&lastAx[g.ax]){const q=lastAx[g.ax];ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(X,Y);ctx.strokeStyle='#1c1106';ctx.lineWidth=Math.max(3,5*f.sc);ctx.globalAlpha=ex;ctx.stroke();ctx.strokeStyle='#d9a55c';ctx.lineWidth=Math.max(1.4,2.2*f.sc);ctx.stroke();ctx.globalAlpha=1;}
+    lastAx[g.ax]=[X,Y];
+    if(g.id==='k2')pinAt();
+    const put=(im,dy)=>{ctx.save();ctx.translate(X,Y+dy);ctx.scale(s,s*f.k);ctx.rotate(a);blit(ctx,im,0,0);ctx.restore();};
+    ctx.globalAlpha=alpha;
+    if(ex>.12){const tk=Math.max(2,Math.round(4*f.sc*ex+1));for(let i=tk;i>=1;i--)put(spr.side,i);}
+    put(spr.top,0);ctx.globalAlpha=1;
+    if(g.id===selected){ctx.save();ctx.translate(X,Y);ctx.scale(1,f.k);ctx.beginPath();ctx.arc(0,0,(g.N+4)*f.sc,0,TAU);ctx.restore();ctx.save();ctx.strokeStyle='#fff3c4';ctx.lineWidth=2.5;ctx.shadowColor='#ffd76a';ctx.shadowBlur=18;ctx.stroke();ctx.stroke();ctx.restore();}
+    hits.push({id:g.id,x:X,y:Y,rx:(g.N+3)*f.sc,ry:(g.N+3)*f.sc*f.k});
+    note('g:'+g.id,X,Y,{nohit:true,plain:!NOTABLE.has(g.id),quiet:!NOTABLE.has(g.id),r:Math.min(22,(g.N+3)*f.sc*f.k),dy:-9});
+  });
+  if(ex<=.12)pinAt();
+  const items=[['Drive',TRGB.drive],['Moon',TRGB.moon],['Calendar',TRGB.cal],['Eclipses',TRGB.ecl]];
+  ctx.font='700 13px '+FB;ctx.textBaseline='middle';ctx.textAlign='left';let lx=16;
+  ctx.fillStyle=C.mute;ctx.fillText('Hub colour:',lx,H-15);lx+=ctx.measureText('Hub colour:').width+12;
+  items.forEach(([tx,c])=>{ctx.beginPath();ctx.arc(lx+6,H-16,5,0,TAU);ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=C.bone;ctx.fillText(tx,lx+17,H-15);lx+=ctx.measureText(tx).width+34;});
+}
+function hitGear(x,y){let best=null;hits.forEach(h=>{if(((x-h.x)/h.rx)**2+((y-h.y)/h.ry)**2<=1&&(!best||h.rx<=best.rx))best=h;});return best?best.id:null;}
+function showGear(id){
+  selected=id;const g=GEARS.find(x=>x.id===id),rate=AXRATE[g.ax];
+  const every=rate>=1?(YEAR/rate<10?(YEAR/rate).toFixed(2):(YEAR/rate).toFixed(1))+' days':(1/rate<10?(1/rate).toFixed(2):(1/rate).toFixed(1))+' years';
+  $('giName').textContent='Gear '+id+' · '+g.N+' teeth.';
+  $('giText').textContent=ROLE[id]+' It turns once every '+every+'.';
+  dirty=true;
+}
+
+/* ---------- the Moon trick ---------- */
+let moonSpr=null;const trail=[];
+function drawMoon(s){
+  const wide=W>=640,cx=wide?W*.3:W/2,cy=wide?H*.5:H*.22,Rg=Math.round(wide?Math.min(W*.2,H*.36):Math.min(W*.34,H*.17));
+  if(!moonSpr||moonSpr.Rg!==Rg){const rp=Rg*.78,pr=Math.max(4,Rg*.07);const k1=gearSprite(50,Rg,'moon'),k2=gearSprite(50,Rg,'ecl',{slot:rp,pinR:pr,solid:true});moonSpr={Rg,rp,pr,k1,k2,k1d:darkCopy(k1),k2d:darkCopy(k2),sh:darkCopy(k2,'#000')};}
+  const {rp,pr}=moonSpr,eps=RHO*rp,a=(s.anom-90)*DEG,A={x:cx,y:cy+eps/2-8},B={x:cx,y:cy-eps/2-8};
+  const P={x:A.x+rp*Math.cos(a),y:A.y+rp*Math.sin(a)},b=Math.atan2(P.y-B.y,P.x-B.x);
+  const put=(im,p,an,dx,dy,al)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(p.x+dx,p.y+dy);ctx.rotate(an);blit(ctx,im,0,0);ctx.restore();};
+  put(moonSpr.sh,A,a,8,16,.45);for(let i=4;i>=1;i--)put(moonSpr.k1d,A,a,0,i,1);put(moonSpr.k1,A,a,0,0,1);
+  // pin standing on the lower gear
+  put(moonSpr.sh,B,b,5,9,.3);for(let i=3;i>=1;i--)put(moonSpr.k2d,B,b,0,i-10,.5);put(moonSpr.k2,B,b,0,-10,.8);
+  glow(P.x,P.y-10,pr*4,'255,214,120',.7);
+  const pg=ctx.createRadialGradient(P.x-pr*.3,P.y-10-pr*.3,1,P.x,P.y-10,pr);pg.addColorStop(0,'#fff6d5');pg.addColorStop(.5,C.gold);pg.addColorStop(1,'#7c5a14');
+  ctx.beginPath();ctx.arc(P.x,P.y-10,pr,0,TAU);ctx.fillStyle=pg;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.font='700 '+Math.max(13,Rg*.1)+'px '+FB;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillStyle=TRGB.moon;ctx.fillText('Below: the pin gear, steady',cx,cy+Rg+34);ctx.fillStyle=TRGB.ecl;ctx.fillText('Above: the slot gear, surging',cx,cy+Rg+54);
+  // the orbit it imitates
+  const ox=wide?W*.72:W/2,oy=wide?H*.3:H*.62,oa=wide?Math.min(W*.16,H*.26):Math.min(W*.3,H*.1),ec=.42,ob=oa*Math.sqrt(1-ec*ec);
+  const nu=(s.anom+wob(s.anom))*DEG,rr=oa*(1-ec*ec)/(1+ec*Math.cos(nu)),ex=ox+oa*ec,mx=ex+rr*Math.cos(nu),my=oy-rr*Math.sin(nu);
+  ctx.beginPath();ctx.ellipse(ox,oy,oa,ob,0,0,TAU);ctx.strokeStyle='rgba(195,207,219,.35)';ctx.lineWidth=1.5;ctx.setLineDash([3,6]);ctx.stroke();ctx.setLineDash([]);
+  trail.push([mx,my]);if(trail.length>26)trail.shift();
+  if(Math.hypot(trail[0][0]-mx,trail[0][1]-my)>oa*1.6)trail.length=0;
+  trail.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],1+i*.14,0,TAU);ctx.fillStyle='rgba(220,230,245,'+i/trail.length*.5+')';ctx.fill();});
+  glow(ex,oy,oa*.5,'90,190,230',.35);
+  const eg=ctx.createRadialGradient(ex-4,oy-5,1,ex,oy,oa*.13);eg.addColorStop(0,'#a8e0ee');eg.addColorStop(.4,'#2e7f9d');eg.addColorStop(1,'#0b2634');ctx.beginPath();ctx.arc(ex,oy,oa*.13,0,TAU);ctx.fillStyle=eg;ctx.fill();
+  moonBall(mx,my,Math.max(6,oa*.075),s.elong);
+  ctx.font='700 13px '+FB;ctx.fillStyle=C.mute;ctx.textAlign='center';ctx.fillText('The Moon’s oval path, stretched to show it',ox,oy+ob+26);
+  // speed
+  const gx=wide?W*.56:W*.1,gw=wide?W*.34:W*.8,gy=wide?H*.82:H*.94,lo=11.4,hi=15.2,px=v=>gx+(v-lo)/(hi-lo)*gw,mean=GR.moon;
+  ctx.textAlign='left';ctx.fillStyle=C.gold;ctx.font='800 '+Math.max(14,Rg*.1)+'px '+FD;ctx.fillText('MOON SPEED',gx,gy-84);
+  ctx.fillStyle=C.bone;ctx.font='800 '+Math.max(22,Rg*.2)+'px '+FD;ctx.fillText(s.moonSpeed.toFixed(2)+'° a day',gx,gy-46);
+  const tg=ctx.createLinearGradient(gx,0,gx+gw,0);tg.addColorStop(0,'#274a5c');tg.addColorStop(.5,'#3d5a52');tg.addColorStop(1,'#a8842f');
+  ctx.strokeStyle='#07100f';ctx.lineWidth=16;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(gx,gy-22);ctx.lineTo(gx+gw,gy-22);ctx.stroke();ctx.strokeStyle=tg;ctx.lineWidth=10;ctx.stroke();ctx.lineCap='butt';
+  ctx.beginPath();ctx.moveTo(px(mean),gy-34);ctx.lineTo(px(mean),gy-10);ctx.strokeStyle=C.bone;ctx.lineWidth=2;ctx.stroke();
+  glow(px(s.moonSpeed),gy-22,26,'255,214,120',.7);ctx.beginPath();ctx.arc(px(s.moonSpeed),gy-22,9,0,TAU);ctx.fillStyle=C.gold;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();
+  ctx.font='700 13px '+FB;ctx.fillStyle=C.mute;ctx.textAlign='left';ctx.fillText('Slowest, far from Earth',gx,gy+4);ctx.textAlign='right';ctx.fillText('Fastest, close in',gx+gw,gy+4);
+  note('mpin',P.x,P.y-10,{r:pr*1.6,dx:pr*2.4,dy:-pr*2.4});note('axles',cx,B.y-10,{dx:-Rg*.2,dy:-Rg*.14});
+  note('orbit',ox-oa,oy);note('gauge',px(mean),gy-22,{dy:-22});
+}
+
+/* ---------- readout ---------- */
+function signOf(l){return SIGNS[Math.floor(l/30)]+' '+Math.floor(l%30)+'°';}
+function phaseName(e){const n=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+  if(e<8||e>352)return n[0];if(Math.abs(e-90)<8)return n[2];if(Math.abs(e-180)<8)return n[4];if(Math.abs(e-270)<8)return n[6];return n[e<90?1:e<180?3:e<270?5:7];}
+const plList=$('rPlanets');
+PLAN.forEach(p=>{const li=document.createElement('li');li.innerHTML='<span class="dot" style="background:'+p.color+'"></span><span>'+p.god+' <small>'+p.name+'</small></span><span id="pl-'+p.id+'"></span>';plList.appendChild(li);});
+function updateReadout(s){
+  $('bigDate').textContent=fmtDate(T);
+  $('crank').setAttribute('aria-valuetext',fmtDate(T));
+  $('rSun').textContent='Helios in '+signOf(s.sun);
+  $('rMoon').textContent='Selene in '+signOf(s.moon)+' · '+phaseName(s.elong)+', day '+(Math.floor(s.frac*SYN)+1);
+  $('rEgypt').textContent=s.egMonth<12?s.egDay+' '+EG[s.egMonth]:'Extra day '+s.egDay+' of 5';
+  PLAN.forEach((p,i)=>{$('pl-'+p.id).innerHTML=signOf(s.pl[i].lon)+(s.pl[i].retro?'<span class="chip">BACKWARD</span>':'');});
+  $('rMetonic').textContent='Year '+(s.myear+1)+' of 19 · '+(s.mmonth<12?MONTHS[s.mmonth]:'leap month')+' (cell '+(s.mk+1)+')';
+  $('rGames').textContent='Year '+(s.gamesYear+1)+' · '+GAMES[s.gamesYear];
+  $('rSaros').textContent='Cell '+(s.sk+1)+(s.exel?' · add '+(s.exel*8)+' hours (Exeligmos)':'');
+  const ec=eclipses(s.sbase),m=ec[s.sk],box=$('rEclipse');
+  if(m.sol||m.lun){box.className='ecl on';box.textContent=(m.sol?'Η  A Sun eclipse is possible at the new moon that ends this month. ':'')+(m.lun?'Σ  A Moon eclipse is possible at this full moon.':'');}
+  else{let k=1;while(k<223&&!(ec[(s.sk+k)%223].sol||ec[(s.sk+k)%223].lun))k++;const nx=ec[(s.sk+k)%223];box.className='ecl';box.textContent='No eclipse this month. Next mark in '+k+(k===1?' month':' months')+': '+(nx.sol&&nx.lun?'Sun and Moon':nx.sol?'Sun':'Moon')+'.';}
+  const yrs=Math.abs(T-cal.T)/YEAR,dr=Math.abs(s.drift);
+  $('rDrift').textContent=yrs<.01?'The pointers were just set true for this day. Crank away and watch the gear ratios hold.':'Cranked '+(yrs<1?(yrs*YEAR).toFixed(0)+' days':yrs.toFixed(1)+' years')+' on gears alone. The Moon pointer has slipped '+(dr<.01?'under 0.01':dr.toFixed(2))+'° from the true average Moon.';
+}
+
+
+/* ---------- points of note ---------- */
+let notes=[],openId=null,pinned=false,showNotes=true,closeTimer=null,cardFor=null;
+const note=(id,x,y,o)=>{notes.push(Object.assign({id,x,y,r:16,dx:0,dy:0},o||{}));};
+const PN={mercury:['ΣΤΙΛΒΩΝ · THE GLEAMER','Hermes, our Mercury','Never far from the Sun, so it darts ahead of the Sun bead and falls back again. No Mercury gears survive. The 2021 UCL model gives it 1,513 cycles in 480 years.'],
+ venus:['ΦΩΣΦΟΡΟΣ · THE LIGHT-BRINGER','Aphrodite, our Venus','The front cover inscription carries the number 462. In 462 years Venus runs through 289 rounds of morning star and evening star, a far finer cycle than anyone expected to find here.'],
+ mars:['ΠΥΡΟΕΙΣ · THE FIERY ONE','Ares, our Mars','Mars makes the widest backward loops of any planet and is the hardest to gear. The cycle proposed for it is 133 loops in 284 years.'],
+ jupiter:['ΦΑΕΘΩΝ · THE RADIANT ONE','Zeus, our Jupiter','About twelve years to cross all twelve signs, close to a sign a year. The cycle proposed for it is 315 loops in 344 years.'],
+ saturn:['ΦΑΙΝΩΝ · THE SHINING ONE','Kronos, our Saturn','The slowest wanderer, about 29 years round the zodiac. The cover inscription gives its cycle: 442 years, in which it makes 427 backward loops.']};
+const NOTE={
+ egypt:{tag:'ΑΙΓΥΠΤΙΟΣ · CALENDAR RING',title:'The Egyptian year',body:'365 days: twelve months of 30 and five extra days. Greek astronomers kept this calendar because its year never changed length. With no leap day it slid a day against the seasons every four years, so the ring lifts off and resets on pegs. Whether it had 365 peg holes or 354 is still argued.',live:s=>'Under the Sun pointer now: '+(s.egMonth<12?s.egDay+' '+EG[s.egMonth]:'extra day '+s.egDay+' of 5')+'.'},
+ zodiac:{tag:'ΖΩΔΙΑΚΟΣ · ZODIAC DIAL',title:'Twelve signs in Greek',body:'360 degrees, thirty to a sign. Libra reads ΧΗΛΑΙ, the Claws, because the Greeks first drew those stars as the Scorpion’s pincers. Small index letters on this ring pointed to a star almanac engraved on the plate, listing which stars rose and set as the year went round.'},
+ sun:{tag:'ΗΛΙΟΣ · SUN AND DATE HAND',title:'One turn, one year',body:'This hand reads the date on the outer ring and the Sun’s sign on the inner one. The main wheel behind it turns at the same pace, so every other motion in the machine is geared off the year.',live:s=>'Helios stands in '+signOf(s.sun)+'.'},
+ moon:{tag:'ΣΕΛΗΝΗ · MOON HAND AND PHASE BALL',title:'A moon that waxes and wanes',body:'The Moon laps the zodiac 254 times in 19 years. Its hand carries a small ball, half pale and half black, that rolls over once from new moon to new moon. A tiny gear on the hand subtracts the Sun’s motion from the Moon’s to turn it.',live:s=>phaseName(s.elong)+', day '+(Math.floor(s.frac*SYN)+1)+' of the month.'},
+ earth:{tag:'ΓΗ · EARTH',title:'The still centre',body:'Earth sits fixed in the middle. This face shows the sky as it looks from the ground, which is why the planets sometimes slow, stop and run backward.'},
+ rings:{tag:'ΚΟΣΜΟΣ · THE RINGS',title:'The Greek order of the heavens',body:'Outward from Earth: Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn. The inscription on the back cover speaks of little spheres. No planet gear survives, so this face is rebuilt from that text and from the space left inside the case.'},
+ metonic:{tag:'ΜΕΤΩΝ · 19-YEAR CALENDAR',title:'Where Sun and Moon agree',body:'235 lunar months come to 19 years almost exactly. Follow the spiral and the Moon’s calendar falls back into step with the seasons. Five turns, 47 months to a turn. It carries the name of Meton of Athens, who announced the cycle in 432 BC.',live:s=>'Now in year '+(s.myear+1)+' of 19.'},
+ yearmark:{tag:'YEAR MARK',title:'Twelve months, or thirteen',body:'Each bold line opens one of the 19 years. Twelve of them hold 12 months and seven hold 13. That extra month, slipped in seven times, is what keeps a Moon calendar from drifting through the seasons.'},
+ month:{tag:'ΜΗΝ · THE MONTH CELL',title:'A clue to the owner',body:'Every cell was engraved with a month name. Names such as Phoinikaios, Kraneios and Machaneus belong to the calendar family of Corinth and its colonies, the strongest hint we have of where this machine was meant to be used.',live:s=>'This cell: '+(s.mmonth<12?MONTHS[s.mmonth]:'the leap month')+', cell '+(s.mk+1)+' of 235.'},
+ pin:{tag:'THE RIDING PIN',title:'A hand that grows',body:'A pin at the tip of the hand rides in the spiral groove, and the hand slides out along its arm to follow it. At the end of the spiral the owner lifted the pin and set it back at the start.'},
+ games:{tag:'ΟΛΥΜΠΙΑ · GAMES DIAL',title:'A sports calendar in a sky machine',body:'Four years, four sectors, marked LΑ to LΔ. Around the rim: Olympia, Nemea, Isthmia and Pythia, the four great games, plus Naa at Dodona and Halieia on Rhodes. Scholars took this for more astronomy until the names were read in 2008.',live:s=>'Year '+(s.gamesYear+1)+': '+GAMES[s.gamesYear]+'.'},
+ callippic:{tag:'ΚΑΛΛΙΠΠΟΣ · 76-YEAR DIAL',title:'Four calendars deep',body:'Four Metonic cycles make 76 years. Callippus found that dropping a single day in that span keeps the calendar truer still. This dial counts which of the four cycles you are in.'},
+ saros:{tag:'ΣΑΡΟΣ · ECLIPSE CYCLE',title:'Eclipses come back',body:'223 months, a little over 18 years. After that span the Sun, the Moon and the Moon’s tilted path line up the same way, and the eclipses repeat. Babylonian sky-watchers found it in centuries of records. 223 is a prime number, so the machine needed a gear with 223 teeth.',live:s=>'Now at month '+(s.sk+1)+' of 223.'},
+ glyph:{tag:'Η AND Σ · ECLIPSE MARKS',title:'The warning lights',body:'Η stands for Helios, an eclipse of the Sun. Σ stands for Selene, an eclipse of the Moon. The engraved marks also gave the hour. Here a gold stone is a Sun eclipse and a pale one a Moon eclipse, computed from the cycle.'},
+ exel:{tag:'ΕΞΕΛΙΓΜΟΣ · THE TRIPLE SAROS',title:'Eight hours late',body:'A Saros runs eight hours past a whole number of days, so each repeat eclipse lands a third of a day later. This dial tells you what to add: nothing, 8 hours (Η) or 16 (Ις). After three rounds, 54 years, the clock comes right again.',live:s=>s.exel?'Add '+(s.exel*8)+' hours to the eclipse times.':'Nothing to add this round.'},
+ mpin:{tag:'THE PIN',title:'A peg in a slot',body:'The pin is fixed to the lower gear and pokes up into the slot. Its distance from the upper gear’s axle keeps changing, so it shoves that gear along quickly, then slowly, once a lap.'},
+ axles:{tag:'TWO AXLES',title:'A hair apart',body:'The two gears do not share a centre. In the original the gap is roughly a millimetre. That small offset is the whole trick, and the pair rides a turntable that takes nearly nine years a turn, so the fast spot drifts round the sky the way the real one does.'},
+ orbit:{tag:'ΙΠΠΑΡΧΟΣ · THE MOON’S ANOMALY',title:'Theory, cast in bronze',body:'Hipparchus, working on Rhodes between about 140 and 120 BC, pinned down the Moon’s changing speed. The pin and slot give the same wobble his theory does. The oval here is stretched so you can see it.',live:s=>'Moon speed now: '+s.moonSpeed.toFixed(2)+'° a day.'},
+ gauge:{tag:'MOON SPEED',title:'Twelve to fifteen degrees a day',body:'The Moon covers about 13.2 degrees of sky a day on average. Close to Earth it tops 14.5. Far away it drops under 12. The front dial’s Moon hand moves with exactly this surge.'}};
+PLAN.forEach(p=>{const [tag,title,body]=PN[p.id];NOTE[p.id]={tag,title,body,live:s=>{const q=s.pl[PLAN.indexOf(p)];return 'In '+signOf(q.lon)+(q.retro?'. Running backward right now.':'.');}};});
+const GT={a1:'The crank gear',b1:'The main drive wheel',b3:'The Moon’s way out',d2:'The 127',e3:'The turntable',e4:'Turntable to eclipses',k1:'The pin gear',k2:'The slot gear',m3:'27 against 223',n1:'Metonic hand',o1:'Games hand',q1:'Callippic hand',g1:'Saros hand',i1:'Exeligmos hand'};
+const LOST=new Set(['m3','n1','n2','p1','p2','q1']);
+const GX={b1:' Its four spokes survive in the largest fragment.',a1:' The handle itself is lost, so crank or knob is anyone’s guess.',k2:' See it close up on The Moon trick.',k1:' See it close up on The Moon trick.',d2:' 127 is prime, which is why the makers could not get this ratio from smaller, easier gears.'};
+const TT={drive:'Drive',moon:'Moon train',cal:'Calendar train',ecl:'Eclipse train'},NOTABLE=new Set(['b1','a1','d2','e3','k2','m3','n1','g1','b3']);
+function infoOf(id,s){
+  if(id.startsWith('g:')){const g=GEARS.find(x=>x.id===id.slice(2)),rate=AXRATE[g.ax];
+    const every=rate>=1?(YEAR/rate<10?(YEAR/rate).toFixed(2):(YEAR/rate).toFixed(1))+' days':(1/rate<10?(1/rate).toFixed(2):(1/rate).toFixed(1))+' years';
+    return {tag:'GEAR '+g.id+' · '+g.N+' TEETH'+(LOST.has(g.id)?' · LOST':''),title:GT[g.id]||TT[g.train],body:ROLE[g.id]+(GX[g.id]||'')+(LOST.has(g.id)?' This gear did not survive. Its tooth count is the one the dial needs.':''),live:'One turn every '+every+'.'};}
+  const n=NOTE[id];return {tag:n.tag,title:n.title,body:n.body,live:n.live?n.live(s):''};
+}
+const card=$('note');
+function tourList(){return notes.filter(n=>!n.plain);}
+function openNote(id,pin){clearTimeout(closeTimer);if(pin)pinned=true;if(openId!==id){openId=id;cardFor=null;card.hidden=false;card.style.animation='none';void card.offsetWidth;card.style.animation='';}
+  if(id.startsWith('g:')&&selected!==id.slice(2))showGear(id.slice(2));dirty=true;}
+function closeNote(){openId=null;pinned=false;card.hidden=true;dirty=true;}
+function softClose(){if(pinned)return;clearTimeout(closeTimer);closeTimer=setTimeout(()=>{if(!pinned&&!card.matches(':hover'))closeNote();},260);}
+function noteAt(x,y){let best=null,bd=1e9;notes.forEach(n=>{if(n.nohit)return;const d=Math.min(Math.hypot(x-n.x,y-n.y)-n.r,Math.hypot(x-n.x-n.dx,y-n.y-n.dy)-15);if(d<=0&&d<bd){bd=d;best=n;}});
+  if(best)return best.id;if(view==='inside'){const g=hitGear(x,y);if(g)return 'g:'+g;}return null;}
+function stepNote(dir){const l=tourList();if(!l.length)return;let i=l.findIndex(n=>n.id===openId);i=i<0?(dir>0?0:l.length-1):(i+dir+l.length)%l.length;openNote(l[i].id,true);}
+function drawNotes(s,now){
+  const pulse=reduce?.5:(now%1800)/1800;
+  if(showNotes)notes.forEach(n=>{if(n.quiet)return;const x=n.x+n.dx,y=n.y+n.dy,on=n.id===openId;
+    ctx.beginPath();ctx.arc(x,y,6+pulse*11,0,TAU);ctx.strokeStyle='rgba(255,226,150,'+(.7*(1-pulse))+')';ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,on?8:6.5,0,TAU);ctx.fillStyle='rgba(8,17,16,.85)';ctx.fill();ctx.strokeStyle=on?'#fff':C.gold;ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,on?3.6:2.6,0,TAU);ctx.fillStyle=on?'#fff':C.gold;ctx.fill();});
+  if(!openId)return;
+  const n=notes.find(q=>q.id===openId);if(!n){closeNote();return;}
+  const inf=infoOf(openId,s);
+  if(cardFor!==openId){$('nTag').textContent=inf.tag;$('nTitle').textContent=inf.title;$('nBody').textContent=inf.body;
+    const l=tourList(),i=l.findIndex(q=>q.id===openId);$('nCount').textContent=i>=0?(i+1)+' of '+l.length:'';}
+  if($('nLive').textContent!==inf.live)$('nLive').textContent=inf.live;
+  const ax=n.x+n.dx,ay=n.y+n.dy;
+  if(cardFor!==openId||Math.hypot(ax-card._ax,ay-card._ay)>70){cardFor=openId;card._ax=ax;card._ay=ay;
+    const cw=card.offsetWidth,ch=card.offsetHeight;let x,y;
+    if(W<560){x=(W-cw)/2;y=ay>H/2?10:H-ch-10;}
+    else{const gap=Math.max(64,n.r+48),need=n.r+30,cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+      const side=[[ax+gap,ay-ch*.3],[ax-gap-cw,ay-ch*.3]],vert=[[ax-cw/2,ay+gap],[ax-cw/2,ay-gap-ch]];
+      if(ax>W/2)side.reverse();if(ay>H/2)vert.reverse();
+      const dist=(rx,ry,px,py)=>Math.hypot(px-cl(px,rx,rx+cw),py-cl(py,ry,ry+ch));let best=null,bd=-1;
+      for(const c of side.concat(vert)){const rx=cl(c[0],8,W-cw-8),ry=cl(c[1],8,H-ch-8),d=Math.min(dist(rx,ry,n.x,n.y),dist(rx,ry,ax,ay));
+        if(d>=need){best=[rx,ry];break;}if(d>bd){bd=d;best=[rx,ry];}}
+      x=best[0];y=best[1];}
+    card.style.left=x+'px';card.style.top=y+'px';}
+  const cl=card.offsetLeft,ct=card.offsetTop,cw=card.offsetWidth,ch=card.offsetHeight,tx=Math.max(cl,Math.min(cl+cw,ax)),ty=Math.max(ct,Math.min(ct+ch,ay));
+  if(W>=560){ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(tx,ty);ctx.strokeStyle='rgba(236,198,107,.9)';ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.stroke();ctx.setLineDash([]);}
+  if(n.quiet||!showNotes){ctx.beginPath();ctx.arc(n.x,n.y,n.r+4,0,TAU);ctx.strokeStyle='rgba(255,243,196,.9)';ctx.lineWidth=2;ctx.stroke();}
+}
+
+/* ---------- loop ---------- */
+function resize(){
+  const w=wrapEl.clientWidth;let h;
+  if(view==='back')h=w>=640?w*.62:w*2.05;
+  else if(view==='moon')h=w>=640?w*.62:w*1.75;
+  else if(view==='inside')h=Math.min(w*1.02,800);
+  else h=Math.min(w,720);
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=w;H=Math.round(h);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.height=H+'px';
+  frontSpr=null;ins=null;moonSpr=null;backSpr.m=backSpr.s=null;dirty=true;
+}
+function draw(now){
+  const s=read(T);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);notes=[];
+  ambient(now);
+  const fade=reduce?1:Math.min(1,(now-viewT0)/380);
+  ctx.save();ctx.globalAlpha=fade;if(fade<1){const z=.965+.035*fade;ctx.translate(W/2,H/2);ctx.scale(z,z);ctx.translate(-W/2,-H/2);}
+  if(view==='front')drawFront(s);else if(view==='back')drawBack(s,now);else if(view==='inside')drawInside();else drawMoon(s);
+  ctx.restore();
+  // vignette
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  drawNotes(s,now);
+  if(T!==lastReadT){lastReadT=T;updateReadout(s);$('crankArm').style.transform='rotate('+(mod(T/(YEAR*G.a1/G.b1),1)*360-90)+'deg)';}
+}
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(explodeAnim){const u=Math.min(1,(now-explodeAnim.t0)/1500),e=1-Math.pow(1-u,3);explode=explodeAnim.from+(explodeAnim.to-explodeAnim.from)*e;$('explode').value=Math.round(explode*100);dirty=true;if(u>=1)explodeAnim=null;}
+  if(windAnim){const u=Math.min(1,(now-windAnim.t0)/windAnim.dur),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;Tt=windAnim.from+(windAnim.to-windAnim.from)*e;T=Tt;dirty=true;if(u>=1)windAnim=null;}
+  else{
+    if(playing){Tt+=parseFloat($('speed').value)*dt;}
+    if(T!==Tt){const d=Tt-T;T=Math.abs(d)<1e-3?Tt:T+d*(1-Math.exp(-dt*12));dirty=true;}
+  }
+  if(dirty||!reduce){dirty=false;draw(now);}
+  requestAnimationFrame(frame);
+}
+function nudge(days){windAnim=null;Tt+=days;}
+function windTo(target){
+  cal=calibrate(target);eclKey='';lastReadT=NaN;
+  if(reduce){T=Tt=target;windAnim=null;dirty=true;return;}
+  const span=Math.abs(target-T);windAnim={from:T,to:target,t0:performance.now(),dur:Math.min(4200,900+Math.log10(span+1)*620)};
+}
+function setPlaying(p){playing=p;$('play').textContent=p?'Stop':'Run it';$('play').setAttribute('aria-pressed',p);}
+
+/* ---------- controls ---------- */
+const CAP={
+ front:'Hover or tap any glowing point for its name and story. The front dial: the gold pointer is the Sun and the date. The silver pointer is the Moon, carrying a ball that turns from black to white with its phase. Stones on the rings mark the five planets the Greeks could see.',
+ back:'The back dials. The gold spiral is a 19-year calendar of 235 lunar months, with small dials for the games and a 76-year cycle. The green spiral is the 223-month eclipse cycle. A gold dot marks a possible Sun eclipse, a silver dot a Moon eclipse.',
+ inside:'Inside, pulled apart. Every gear has its real tooth count and turns at its real ratio. Slide it shut to see the trains lock together. Tap a gear to learn its job.',
+ moon:'The Moon trick. Two 50-tooth gears sit on axles a hair apart. A pin on the lower one rides in a slot cut through the upper one, so the upper gear surges and slackens once each lap. That is the Moon racing past Earth and easing off far away.'};
+function setView(v,fromHash){
+  if(!CAP[v])v='front';view=v;
+  document.querySelectorAll('.views [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
+  $('caption').textContent=CAP[v];$('gearInfo').hidden=v!=='inside';viewT0=performance.now();trail.length=0;closeNote();
+  if(v==='inside'){showGear(selected);if(!reduce){explode=0;explodeAnim={from:0,to:1,t0:performance.now()+250};}}
+  if(!fromHash){try{history.replaceState(null,'','#'+v);}catch(e){}}
+  resize();
+}
+document.querySelectorAll('.views [data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+window.addEventListener('hashchange',()=>setView(location.hash.slice(1),true));
+window.addEventListener('resize',resize);
+$('stepBack').onclick=()=>nudge(-1);$('stepFwd').onclick=()=>nudge(1);
+$('play').onclick=()=>setPlaying(!playing);
+const isoOf=t=>{const D=dateFromT(t);return D.getUTCFullYear()>0&&D.getUTCFullYear()<10000?D.toISOString().slice(0,10):'';};
+$('today').onclick=()=>{setPlaying(false);const t=tNow();$('date').value=isoOf(t);windTo(t);};
+$('wind').onclick=()=>{const v=$('date').value;if(!v)return;const [y,m,d]=v.split('-').map(Number);setPlaying(false);windTo(tFromDate(y,m-1,d));};
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setPlaying(false);const t=tFromDate(+b.dataset.y,+b.dataset.m,+b.dataset.d);$('date').value=isoOf(t);windTo(t);});
+// crank
+(function(){const el=$('crank');let lastA=null;
+  const aOf=e=>{const r=el.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);};
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);lastA=aOf(e);setPlaying(false);});
+  el.addEventListener('pointermove',e=>{if(lastA===null)return;const a=aOf(e);let d=a-lastA;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;lastA=a;nudge(d/TAU*YEAR*G.a1/G.b1);});
+  const up=()=>{lastA=null;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){nudge(1);e.preventDefault();e.stopPropagation();}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){nudge(-1);e.preventDefault();e.stopPropagation();}});
+})();
+// drag on the machine
+(function(){let lx=null,moved=0;
+  cv.addEventListener('pointerdown',e=>{lx=e.clientX;moved=0;cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(lx===null)return;const d=e.clientX-lx;lx=e.clientX;moved+=Math.abs(d);if(moved>4){setPlaying(false);nudge(d*(view==='moon'?.08:.5));}});
+  const up=e=>{if(lx!==null&&moved<=4){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+      const id=noteAt(x,y);if(id)openNote(id,true);else closeNote();}lx=null;};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{lx=null;});
+  cv.addEventListener('pointermove',e=>{if(lx!==null||e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect(),id=noteAt(e.clientX-r.left,e.clientY-r.top);
+    cv.style.cursor=id?'pointer':'ew-resize';if(id){if(!pinned)openNote(id,false);}else softClose();});
+  cv.addEventListener('pointerleave',softClose);card.addEventListener('pointerleave',softClose);
+})();
+document.addEventListener('keydown',e=>{
+  const t=e.target.tagName;if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA')return;
+  if(e.key==='ArrowRight'){nudge(e.shiftKey?SYN:1);e.preventDefault();}
+  else if(e.key==='ArrowLeft'){nudge(e.shiftKey?-SYN:-1);e.preventDefault();}
+  else if(e.key===']'){nudge(YEAR);}
+  else if(e.key==='['){nudge(-YEAR);}
+  else if(e.key==='n'||e.key==='N'){stepNote(e.shiftKey?-1:1);}
+  else if(e.key==='Escape'){closeNote();}
+  else if(e.key===' '&&t!=='BUTTON'){setPlaying(!playing);e.preventDefault();}
+});
+
+$('explode').addEventListener('input',e=>{explodeAnim=null;explode=e.target.value/100;dirty=true;});
+$('nClose').onclick=closeNote;$('nNext').onclick=()=>stepNote(1);$('nPrev').onclick=()=>stepNote(-1);
+$('notesToggle').onclick=e=>{showNotes=!showNotes;e.currentTarget.setAttribute('aria-pressed',showNotes);e.currentTarget.textContent='Points of note: '+(showNotes?'on':'off');dirty=true;};
+$('date').value=isoOf(T);
+setView(location.hash.slice(1)||'front',true);
+/* The dials are drawn once and kept. Ask for every face the canvas sets (the Greek ones too), and draw them again when they land. */
+if(document.fonts){const F=document.fonts,again=()=>{frontSpr=null;ins=null;moonSpr=null;backSpr.m=backSpr.s=null;dirty=true;};
+  if(F.load)Promise.all(['500','700','800'].flatMap(w=>[F.load(w+' 20px "Alegreya SC"','A'),F.load(w+' 20px "Alegreya SC"','\u03a3')]).concat(['400','500','700'].map(w=>F.load(w+' 20px "Alegreya Sans"','A')))).then(again,again);
+  if(F.ready)F.ready.then(again);if(F.addEventListener)F.addEventListener('loadingdone',again);}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

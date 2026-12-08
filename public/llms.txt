@@ -1,6 +1,6 @@
 # iamwilhelm.com
 
-> Michael Wilhelm writes and builds scrollies: essays, poems, and stories read in the original languages and set as interactive web pages. Commissions from $2,500.
+> Michael Wilhelm writes and builds scrollies: essays, poems, and stories read in the original languages and set as interactive web pages. Commissions from $1,400.
 
 ## Start here
 - [What is a scrolly?](https://iamwilhelm.com/what-is-a-scrolly): definition, parts, cost, examples
@@ -10,6 +10,7 @@
 - [Futurist](https://iamwilhelm.com/writings/futurist/): the Futurist installments, a series of essays on what comes next
 - [Method](https://iamwilhelm.com/method): epistemic tagging, what is read in the original, what is machine-assisted
 - [Tags](https://iamwilhelm.com/tags/): the subject index, every piece filed by subject (Greek words, the underworld, money, light, the sea and more)
+- [The Doors](https://iamwilhelm.com/doors/): every way into Michael Wilhelm's work on one page: BackGold, Websites by Wilhelm, Scrollbrief, commissions, the Gallery, and his profiles elsewhere
 
 ## Pieces (plain-text twins)
 - [The Only Sighted One](https://iamwilhelm.com/gallery/the-only-sighted-one/) — twin: https://iamwilhelm.com/gallery/the-only-sighted-one/twin/
@@ -49,15 +50,18 @@
 - [The Label Comes Last](https://iamwilhelm.com/gallery/the-label-comes-last/) — twin: https://iamwilhelm.com/gallery/the-label-comes-last/twin/
 - [The Snowflake Machine](https://iamwilhelm.com/gallery/the-snowflake-machine/) — twin: https://iamwilhelm.com/gallery/the-snowflake-machine/twin/
 - [The Pit](https://iamwilhelm.com/gallery/the-pit/) — twin: https://iamwilhelm.com/gallery/the-pit/twin/
+- [The Antikythera Machine](https://iamwilhelm.com/gallery/the-antikythera-machine/) — twin: https://iamwilhelm.com/gallery/the-antikythera-machine/twin/
 - [Horoskopos](https://iamwilhelm.com/gallery/horoskopos/) — twin: https://iamwilhelm.com/gallery/horoskopos/twin/
 - [Due Space](https://iamwilhelm.com/gallery/due-space/) — twin: https://iamwilhelm.com/gallery/due-space/twin/
 - [Nine Hundred Lights](https://iamwilhelm.com/gallery/nine-hundred-lights/) — twin: https://iamwilhelm.com/gallery/nine-hundred-lights/twin/
 - [Per My Last Memo](https://iamwilhelm.com/gallery/per-my-last-memo/) — twin: https://iamwilhelm.com/gallery/per-my-last-memo/twin/
 - [Those Who Heard the Sky](https://iamwilhelm.com/gallery/those-who-heard-the-sky/) — twin: https://iamwilhelm.com/gallery/those-who-heard-the-sky/twin/
+- [The Loud Sky](https://iamwilhelm.com/gallery/the-loud-sky/) — twin: https://iamwilhelm.com/gallery/the-loud-sky/twin/
 - [BackGold Scrolly](https://iamwilhelm.com/gallery/backgold-scrolly/) — twin: https://iamwilhelm.com/gallery/backgold-scrolly/twin/
 - [LLA Scrolly Homepage](https://iamwilhelm.com/gallery/lla-scrolly-homepage/) — twin: https://iamwilhelm.com/gallery/lla-scrolly-homepage/twin/
 - [Justin Murta for Governor · Washington 2028](https://iamwilhelm.com/gallery/governor-murta/) — twin: https://iamwilhelm.com/gallery/governor-murta/twin/
 - [The Myrtle and the Vine](https://iamwilhelm.com/gallery/the-myrtle-and-the-vine/) — twin: https://iamwilhelm.com/gallery/the-myrtle-and-the-vine/twin/
+- [The Sky in a Box](https://iamwilhelm.com/gallery/the-sky-in-a-box/) — twin: https://iamwilhelm.com/gallery/the-sky-in-a-box/twin/
 - [PHARMAKON](https://iamwilhelm.com/gallery/pharmakon/) — twin: https://iamwilhelm.com/gallery/pharmakon/twin/
 - [The Keeper and the Flame](https://iamwilhelm.com/gallery/the-keeper-and-the-flame/) — twin: https://iamwilhelm.com/gallery/the-keeper-and-the-flame/twin/
 - [Equal Volume](https://iamwilhelm.com/gallery/equal-volume/) — twin: https://iamwilhelm.com/gallery/equal-volume/twin/

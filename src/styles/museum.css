@@ -410,8 +410,9 @@ a {
 
 /*
  * ---- The Mysteries: the homepage under night ---------------------------
- * A mode of the homepage only (the Foyer's switch sets data-mode on <html>;
- * no other page ever carries it). The tokens turn over the way they do in
+ * A mode of the homepage and the doors page only (the Foyer's switch, or
+ * the one in the doors page's bar, sets data-mode on <html>; no other page
+ * ever carries it). The tokens turn over the way they do in
  * the Treasury, so every room follows; the rules after that are the few
  * places that paint a light wall by hand. The canvases read the mode
  * themselves (src/scripts/museum-art/).
