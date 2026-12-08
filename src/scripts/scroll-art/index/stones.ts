@@ -1,12 +1,12 @@
 /**
- * Chapter VIII: John 8. Seven robed men, eldest to youngest, each with a
- * stone, and behind them the one they brought, standing. As the reader
- * scrolls, each man in turn lets his stone fall, turns and walks off, the
- * eldest first. In the foreground a hand comes out of the wide sleeve of a
- * robe and writes in the dust. At the end the stones lie where they fell,
- * the prints lead off, and she is still standing there.
+ * Chapter VIII: the amnesty. Seven robed citizens of Athens, eldest to
+ * youngest, each with a voting pebble, under the name of the Furies. As the
+ * reader scrolls, each man in turn lets his pebble fall, turns and walks
+ * off, the eldest first. In the foreground stands the block the oath is cut
+ * into: I will not recall wrongs. At the end the pebbles lie where they
+ * fell, the prints lead off, and the oath is still standing there.
  */
-import { C, E, G, P, R, T, curve, n, person, rng, svg } from './ink';
+import { C, E, G, P, R, T, n, person, rng, svg } from './ink';
 import type { Garb, Pose, Pt } from './ink';
 
 const W = 760;
@@ -18,34 +18,6 @@ const stoneD = (seed: number, s: number) => {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, rad = s * (0.8 + r() * 0.36); pts.push([Math.cos(a) * rad * 1.2, Math.sin(a) * rad * 0.86]); }
   return 'M' + pts.map((p) => n(p[0]) + ' ' + n(p[1])).join('L') + 'Z';
 };
-
-/**
- * The writing hand, drawn pointing along +x with its back to the reader:
- * the forefinger out to its tip at (150, -14), three fingers curled under,
- * the thumb laid along the side, and behind the wrist the bell of a sleeve.
- */
-function writer() {
-  let s = '';
-  /* the sleeve: a wide bell in the cloth of the robes, its mouth dark, folds running back up the arm */
-  s += P('M-4 -46C-90 -66 -220 -84 -420 -90L-420 138C-270 124 -110 88 -4 46Z', 'g2');
-  s += P('M-60 -30C-160 -44 -280 -52 -416 -54M-50 26C-150 56 -270 84 -416 96M-70 -4C-170 -2 -290 6 -416 18', 'ln w1') + P('M-22 -49C-8 -30 -8 30 -22 49M-34 -52C-20 -30 -20 30 -34 53', 'ln w2');
-  s += E(-4, 0, 13, 46, 'i') + P('M-4 -46A13 46 0 0 1 -4 46', 'fold-p');
-  /* the wrist coming out of it */
-  s += P('M-6 -24C6 -27 16 -27 26 -27L26 27C16 28 6 27 -6 24Z', 'sk');
-  /* thumb, laid along the forefinger side */
-  s += P('M22 -26C30 -44 54 -52 80 -44C90 -40 88 -29 78 -29C64 -30 50 -28 40 -24Z', 'sk') + P('M72 -42q8 3 8 10', 'ln w1');
-  /* the three curled fingers, little finger first, each folded back at the knuckle */
-  s += P('M50 14C60 12 76 13 82 18C87 23 85 30 78 31L52 31Z', 'sk');
-  s += P('M56 0C68 -2 86 0 92 5C97 10 95 18 88 19L56 19Z', 'sk');
-  s += P('M60 -12C74 -14 92 -12 99 -6C104 0 101 7 94 8L60 8Z', 'sk');
-  /* the back of the hand, with the tendons and the row of knuckles */
-  s += P('M22 -27C36 -31 52 -32 66 -30C74 -24 76 -8 72 4C68 16 62 26 52 30C40 31 30 29 22 27Z', 'sk');
-  s += P('M34 -14C46 -15 56 -15 64 -13M34 0C46 0 56 0 66 2M34 13C44 14 52 15 60 17', 'ln w1') + P('M66 -24q4 4 1 9M69 -8q4 4 1 9M66 8q3 4 0 8', 'ln w1');
-  /* the forefinger: two knuckles, the pad, the nail */
-  s += P('M62 -31C76 -33 92 -31 102 -29C112 -29 122 -26 130 -24C140 -23 150 -20 151 -14C151 -8 144 -6 136 -7C126 -8 114 -8 102 -8C90 -8 76 -8 64 -9Z', 'sk');
-  s += P('M101 -28q3 5 0 9M128 -23q3 4 0 8', 'ln w1') + P('M139 -21C146 -20 150 -17 150 -13', 'ln w1');
-  return s;
-}
 
 export function stones(phone = false) {
   const H = phone ? 596 : 830, GY = phone ? 410 : 596;
@@ -84,30 +56,22 @@ export function stones(phone = false) {
   });
   order.forEach((i) => { men += built[i]; });
 
-  /* the one who stays: further back, small, her head bowed, her hands together */
-  const wx = 344, wy = GY - 40;
-  const she = person(wx, wy, 176, 1, { lean: 0.04, nod: 0.3, a1: [0.05, 0.9], a2: [0.12, 0.85], l1: [0.03, 0.02], l2: [-0.04, 0.02] }, { kind: 'robe', top: 'sh', mantle: 'g1', hair: 'cloth', hairCls: 'g2', bare: true, face: true, girth: 0.9 });
-  const woman = G(E(wx + 6, wy + 2, 40, 5, 'h3 nl') + she.g, 'she');
-
   /* the ground they stand on */
   let ground = P(`M20 ${GY + 16}H740`, 'ln', 'opacity=".5"') + R(20, GY + 16, 720, 26, 'h1 nl', 'opacity=".7"') + tracks;
-  ground += G(T(70, GY - 300, 'eldest', 'age', 'text-anchor="middle"') + P(`M70 ${GY - 292}v16`, 'ln w1') + T(58 + 6 * 84, GY - 346, 'youngest', 'age', 'text-anchor="middle"'), 'ages');
+  ground += G(T(70, GY - 300, 'Athens', 'age', 'text-anchor="middle"') + T(58 + 6 * 84, GY - 346, '403 BC', 'age', 'text-anchor="middle"'), 'ages');
 
-  /* what the hand writes: scratches in the dust, and the dust itself */
-  const fx = phone ? 330 : 436, fy = phone ? GY + 136 : 766;
-  const r = rng(12);
-  let dust = E(fx - 150, fy + 6, 250, 30, 'd1 nl');
-  let scr = '';
-  for (let i = 0; i < 15; i++) { const x = fx - 330 + i * 22, y = fy + 2 + (r() - 0.5) * 6; scr += `M${n(x)} ${n(y)}q${n(4 + r() * 6)} ${n(-8 - r() * 10)} ${n(9 + r() * 4)} ${n(-1 + r() * 3)}t${n(7 + r() * 4)} ${n(-2 + r() * 5)}`; }
-  dust += P(scr, 'ln w2') + P(`M${fx - 20} ${fy + 3}q10 -4 20 -2`, 'ln w2') + T(fx - 170, fy + (phone ? 40 : 52), 'written in the dirt', 'dirt-t', 'text-anchor="middle"');
-  for (let i = 0; i < 9; i++) dust += C(fx - 380 + r() * 420, fy + 14 + r() * 22, 1 + r() * 2, 'i');
-  /* the hand is set down so the tip of the forefinger is in the last scratch */
-  const hand = G(writer(), '', `transform="translate(${fx + 4} ${fy - 2}) rotate(152) scale(${phone ? 0.8 : 0.84} ${phone ? -0.8 : -0.84}) translate(-150 14)"`);
+  /* the oath, cut into a block that stands in front of them */
+  const oy = phone ? GY + 78 : 690;
+  const oath = G(
+    P(`M150 ${oy}L176 ${oy - 16}H636L610 ${oy}Z`, 'g1') + P(`M610 ${oy}L636 ${oy - 16}V${oy + 88}L610 ${oy + 104}Z`, 'g2') + R(150, oy, 460, 104, 'sh')
+    + E(380, oy + 110, 250, 7, 'h3 nl')
+    + T(380, oy + 48, '&#924;&#919; &#924;&#925;&#919;&#931;&#921;&#922;&#913;&#922;&#917;&#921;&#925;', 'oath-g', 'text-anchor="middle"')
+    + T(380, oy + 82, 'm&#275; mn&#275;sikakein &#183; I will not recall wrongs', 'oath-t', 'text-anchor="middle"'), 'oath');
 
   const ty = phone ? 70 : 138;
-  const acc = G(T(380, ty, 'THE ACCUSER', 'acc-t', `text-anchor="middle" transform="rotate(-4 380 ${ty - 18})"`) + T(380, ty + (phone ? 30 : 40), 'Revelation 12:10', 'acc-s', 'text-anchor="middle"'), 'acc');
+  const acc = G(T(380, ty, 'THE FURIES', 'acc-t', `text-anchor="middle" transform="rotate(-4 380 ${ty - 18})"`) + T(380, ty + (phone ? 30 : 40), 'Erinyes &#183; they forget nothing', 'acc-s', 'text-anchor="middle"'), 'acc');
   const known = G(T(380, phone ? 76 : 124, 'GET KNOWN BEFORE', '', 'text-anchor="middle"') + T(380, phone ? 128 : 198, 'YOU GET SEARCHED.', '', 'text-anchor="middle"'), 'known');
-  return svg(W, H, acc + known + ground + woman + men + shades + rocks + G(dust + hand, 'writer'), 'ix-stones' + (phone ? ' ph' : ''));
+  return svg(W, H, acc + known + ground + men + shades + rocks + oath, 'ix-stones' + (phone ? ' ph' : ''));
 }
 
 const c01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);

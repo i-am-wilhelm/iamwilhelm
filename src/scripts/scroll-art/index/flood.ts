@@ -49,7 +49,7 @@ export function mountFlood(coda: HTMLElement | null, scene: HTMLElement | null =
   const leaf = (l: Leaf, x: number, y: number, r: number, k: number, wash: number, dim: number) => {
     c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k);
     c.globalAlpha = dim;
-    c.fillStyle = 'rgba(8,40,52,.28)'; c.fillRect(-l.w / 2 + 3, -l.h / 2 + 4, l.w, l.h);
+    c.fillStyle = 'rgba(40,4,10,.28)'; c.fillRect(-l.w / 2 + 3, -l.h / 2 + 4, l.w, l.h);
     c.fillStyle = l.card ? '#f1f2ee' : '#f6f6f3'; c.fillRect(-l.w / 2, -l.h / 2, l.w, l.h);
     c.strokeStyle = 'rgba(21,23,26,.55)'; c.lineWidth = 1; c.strokeRect(-l.w / 2, -l.h / 2, l.w, l.h);
     const ink = 1 - wash;
@@ -91,7 +91,7 @@ export function mountFlood(coda: HTMLElement | null, scene: HTMLElement | null =
     const wave = (x: number) => sy + Math.sin(x * 0.012 + t * 1.1) * 5 + Math.sin(x * 0.031 - t * 0.8) * 2.6;
     const water = (alpha: number) => {
       const g = c.createLinearGradient(0, sy, 0, sy + H * 1.1);
-      g.addColorStop(0, `rgba(27,122,146,${alpha})`); g.addColorStop(0.3, `rgba(14,94,115,${alpha})`); g.addColorStop(1, `rgba(12,86,106,${alpha})`);
+      g.addColorStop(0, `rgba(235,44,64,${alpha})`); g.addColorStop(0.3, `rgba(186,14,36,${alpha})`); g.addColorStop(1, `rgba(207,16,41,${alpha})`);
       c.fillStyle = g;
       c.beginPath(); c.moveTo(0, H + 2); c.lineTo(0, wave(0));
       for (let x = 24; x <= W + 24; x += 24) c.lineTo(x, wave(x));
@@ -114,18 +114,18 @@ export function mountFlood(coda: HTMLElement | null, scene: HTMLElement | null =
     c.beginPath(); c.moveTo(0, H + 2); c.lineTo(0, wave(0) + 7);
     for (let x = 24; x <= W + 24; x += 24) c.lineTo(x, wave(x) + 7);
     c.lineTo(W, H + 2); c.closePath(); c.clip();
-    c.fillStyle = `rgba(12,86,106,${lerp(0.52, 0.945, Math.max(deep, under * 0.35))})`; c.fillRect(0, 0, W, H);
+    c.fillStyle = `rgba(207,16,41,${lerp(0.52, 0.945, Math.max(deep, under * 0.35))})`; c.fillRect(0, 0, W, H);
     /* light coming down through it */
     const la = lerp(0.075, 0.035, deep);
     for (let j = 0; j < 6; j++) {
       const bx = W * (0.08 + j * 0.17) + Math.sin(t * 0.17 + j * 1.7) * 30, bw = 40 + (j % 3) * 34, sl = H * 0.34;
       const g = c.createLinearGradient(0, sy, 0, sy + H * 1.05);
-      g.addColorStop(0, `rgba(214,236,236,${la * 1.6})`); g.addColorStop(1, 'rgba(214,236,236,0)');
+      g.addColorStop(0, `rgba(255,226,222,${la * 1.6})`); g.addColorStop(1, 'rgba(255,226,222,0)');
       c.fillStyle = g;
       c.beginPath(); c.moveTo(bx, sy - 8); c.lineTo(bx + bw, sy - 8); c.lineTo(bx + bw * 1.9 - sl, sy + H * 1.05); c.lineTo(bx - bw * 0.6 - sl, sy + H * 1.05); c.closePath(); c.fill();
     }
     /* the net of light just under the surface */
-    c.strokeStyle = `rgba(214,236,236,${0.1 * (1 - under)})`; c.lineWidth = 1.2;
+    c.strokeStyle = `rgba(255,226,222,${0.1 * (1 - under)})`; c.lineWidth = 1.2;
     for (let j = 0; j < 4 && under < 0.98; j++) {
       c.beginPath();
       for (let x = 0; x <= W + 30; x += 30) { const y = sy + 22 + j * 26 + Math.sin(x * 0.02 + t * (0.7 + j * 0.2) + j * 2) * (6 + j * 2); if (x) c.lineTo(x, y); else c.moveTo(x, y); }
@@ -134,13 +134,13 @@ export function mountFlood(coda: HTMLElement | null, scene: HTMLElement | null =
     c.restore();
     /* the surface itself: a bright line, a second under it, and glints */
     if (sy > -20) {
-      c.strokeStyle = 'rgba(232,244,242,.9)'; c.lineWidth = 2; c.beginPath();
+      c.strokeStyle = 'rgba(255,236,232,.9)'; c.lineWidth = 2; c.beginPath();
       for (let x = 0; x <= W + 12; x += 12) { if (x) c.lineTo(x, wave(x)); else c.moveTo(x, wave(x)); }
       c.stroke();
-      c.strokeStyle = 'rgba(232,244,242,.32)'; c.lineWidth = 1.2; c.beginPath();
+      c.strokeStyle = 'rgba(255,236,232,.32)'; c.lineWidth = 1.2; c.beginPath();
       for (let x = 0; x <= W + 12; x += 12) { const y = wave(x + 40) + 9; if (x) c.lineTo(x, y); else c.moveTo(x, y); }
       c.stroke();
-      c.fillStyle = 'rgba(240,248,246,.75)';
+      c.fillStyle = 'rgba(255,244,240,.75)';
       for (let j = 0; j < 14; j++) { const x = ((j * 137 + t * 9) % (W + 80)) - 40; c.fillRect(x, wave(x) + 14 + (j % 4) * 7, 14 + (j % 3) * 10, 1.4); }
     }
   };
