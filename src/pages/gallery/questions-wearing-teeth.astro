@@ -51,6 +51,7 @@ import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
 import CrumbExit from '../../components/scroll/CrumbExit.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 import { getPiece } from '../../lib/pieces';
 import { pieceTrail } from '../../lib/crumbs';
 const piece = await getPiece('questions-wearing-teeth');
@@ -70,7 +71,7 @@ const piece = await getPiece('questions-wearing-teeth');
 >
 <a class="skip" href="#text" data-twin-skip>Skip to the text</a>
 <CrumbExit trail={pieceTrail(piece)} className="poem-exit" />
-<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="world" aria-hidden="true" data-twin="A fixed canvas behind the essay draws the whole journey as one picture that follows the scroll: a mountain by day, a fall at dusk, a cave seen by the light of one lamp, and the same mountain at sunrise. Each part below says what it shows there."></canvas>
 <div class="grain" aria-hidden="true"></div>
 
 <div class="hud" id="hud" data-og-hide>
@@ -102,6 +103,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </header>
 
 <section class="sec" data-s="1" id="climb" aria-labelledby="h-climb">
+  <div hidden data-twin="A snow mountain with ridges, bedded rock, a snow line with gullies, a tree line and scree, and far ranges fading behind it. A trail switches back up it past cairns, and the five levels of the pyramid are marked on survey stakes. Cumulus drift past a sun with a corona, choughs circle on the wing, and a climber with a pack and a pole bends into the slope with his breath showing, then stands upright at the top."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The climb</p>
@@ -134,6 +136,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="2" id="plunge" aria-labelledby="h-plunge">
+  <div hidden data-twin="At the line Then the ground goes, a cornice cracks off the summit and the climber falls with his rope trailing while the mountain turns over. The birds fold into bats. An empty stretch of scroll follows in which he is still falling."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The plunge</p>
@@ -152,7 +155,10 @@ const piece = await getPiece('questions-wearing-teeth');
   </div>
 </section>
 
+<Bumper big name="the-fall" />
+
 <section class="sec" data-s="3" id="ceiling" aria-labelledby="h-ceiling">
+  <div hidden data-twin="A cave ceiling of rock in two depths: stalactites wet on the side toward the lamp, one of them dripping, bats hanging between them, and pairs of eyes in the dark, each with the hint of a head round it, a wolf, an owl, something horned, something hooded. The walker carries a clay lamp with a live flame. Beside the story of Psyche she leans over the sleeper, his wing folded behind him, the lamp tipped and a drop of oil about to fall. Ahead is a doorway of dressed stone, and VOCATVS ATQVE NON VOCATVS DEVS ADERIT is cut into its lintel one letter at a time, lit from below. In the empty stretch after it the doorway comes on until its dark fills the screen."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The threshold</p>
@@ -186,7 +192,10 @@ const piece = await getPiece('questions-wearing-teeth');
   </div>
 </section>
 
+<Bumper big name="the-lintel" height="90vh" />
+
 <section class="sec" data-s="4" id="room-1" aria-labelledby="h-room1">
+  <div hidden data-twin="Carved masks cover the wall, six kinds in the manner of Greek theatre masks: the tragic one, the comic one, the bearded father, the smooth one for work, the young one for the person you wanted, and the one fixed in a smile. Each is lit from the side the lamp is on and has an ember in each eye hole that follows the lamp. Asked the first question, more of them appear. Asked the second, they drop their eyes, turn gold and drift up like ash."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">Room I · <span lang="la">Nigredo</span>, the blackening</p>
@@ -219,6 +228,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="5" id="room-2" aria-labelledby="h-room2">
+  <div hidden data-twin="The inside of a whale: a spine overhead, pairs of ribs springing from it and getting smaller down the nave, sinew strung from rib to rib, baleen hanging in at the top. On the far wall is a huge dark shape with red eyes, breathing. It is the walker's own shadow, thrown by his lamp. Asked the first question it grows. Asked the second, its eyes close and its edge turns gold."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">Room II · <span lang="la">Albedo</span>, the whitening</p>
@@ -254,6 +264,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="6" id="room-3" aria-labelledby="h-room3">
+  <div hidden data-twin="A shaft broken through the rock: a split lip the lamp still reaches, then ledge under ledge of strata going down out of the light to black. A stone goes over the edge and keeps falling. Asked the first question the dark closes in. Asked the second, the bottom of the shaft is a night sky, and three groups of its stars join into constellations."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">Room III · <span lang="la">Citrinitas</span>, the yellowing</p>
@@ -286,6 +297,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="7" id="others" aria-labelledby="h-others">
+  <div hidden data-twin="Three scenes on the cave floor. A lame man bent over a crutch beside a lame donkey whose load of sticks has slipped. A dead man afloat in a dark river with one arm raised, and the ferry going away behind him. Two old women at an upright loom. The walker has two honey cakes and two coins in his free hand. Where a light is left, a lantern stands on the ground beside that scene and the people in it lift their heads. In the empty stretch after this part, three pairs of red eyes open in the dark one at a time."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">On the road</p>
@@ -326,7 +338,10 @@ const piece = await getPiece('questions-wearing-teeth');
   </div>
 </section>
 
+<Bumper big name="the-dog" />
+
 <section class="sec" data-s="8" id="dog" aria-labelledby="h-dog">
+  <div hidden data-twin="A mastiff the size of the room, chained to a ring in the rock, with three necks rising from one pair of shoulders, snakes for a mane and a serpent for a tail. The lowest head, Depression, hangs almost to the floor with its eye half shut. The middle head, Rumination, works its jaw on a bone. The highest, Cynicism, has its lip lifted clear of its teeth. He is lit along the edge that faces the lamp and his shadow lies long behind him. Scrolled toward, the tail wags. Scrolled back from, every lip comes up. Honey, a song and two guiding lights each quiet one head, and when all three are down he lies down and a crack of light shows behind him."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The guardian</p>
@@ -374,6 +389,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec" data-s="9" id="will" aria-labelledby="h-will">
+  <div hidden data-twin="A black disc half sunk in the floor, with a corona of uneven streamers, a bright thread round its edge and red light lying along the ground. Beside the neuroscience is a head in profile, cut away to the brain, with the cingulate drawn as a leather belt round the middle of it, buckled at the front and labelled CINGULUM. Holding the Dig button cinches the belt a hole tighter and turns the black sun red, then orange, then gold. In the empty stretch after this part the sun comes up out of the floor."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The deepest room · <span lang="la">Rubedo</span>, the reddening</p>
@@ -409,7 +425,10 @@ const piece = await getPiece('questions-wearing-teeth');
   </div>
 </section>
 
+<Bumper big name="the-lift" height="90vh" />
+
 <section class="sec" data-s="10" id="sunrise" aria-labelledby="h-sunrise">
+  <div hidden data-twin="The ceiling lifts away, the bats open into birds, and Capricornus stands in the last of the night and goes out star by star. Beside the Egyptian paragraph a hill is cut open on a painted frieze: a row of stars, a river, twelve gates numbered in Egyptian strokes, and the sun's boat passing through them one by one with a serpent coming on behind it. On top of the hill a scarab rolls a small sun up the slope. Beside the next paragraph a mountain stands under the sun, cut through from summit to foot, with every room of the cave inside it, and one line is drawn up its outside, down through the rooms and straight back up the middle."></div>
   <div class="col">
     <header class="sec-head">
       <p class="eyebrow">The return</p>
@@ -433,6 +452,7 @@ const piece = await getPiece('questions-wearing-teeth');
 </section>
 
 <section class="sec final" data-s="11" id="summit" aria-label="The summit">
+  <div hidden data-twin="The walker stands on the summit with his arms up. The sun is high with a ring of Latin round it, AVRVM NOSTRVM NON EST AVRVM VVLGI, gold leaf drifts down through the light, and everything in the picture is gold."></div>
   <div class="col">
     <p class="eyebrow">The summit · 2,918 m · sunrise</p>
     <p class="bigp">Stick to the plan.</p>
@@ -829,14 +849,12 @@ const ap = (t0, dur) => (t0 < 0 ? 0 : (reduce ? 1 : ss(t0, t0 + dur, T)));
 
 /* ---------- canvas ---------- */
 const cvs = $('#world'), ctx = cvs.getContext('2d');
-const fog = document.createElement('canvas'), fx = fog.getContext('2d');
+const fog = document.createElement('canvas'), fx = fog.getContext('2d'), FOGK = .25;
 let W = 1, H = 1, M = 1, DPR = 1, ZOOM = 1, wide = false, stageX = 0;
 let masks = [], stars = [], cons = [], eyes = [], dust = [], motes = [], notes = [], rocks = [];
 const flock = [];
 for (let i = 0; i < 14; i++) flock.push({ a: R(0, TAU), r: R(.04, .11), sp: R(.15, .32) * (Math.random() < .5 ? -1 : 1), ox: R(-.06, .06), oy: R(-.04, .04), x: R(.3, .9), y: R(.1, .3), ph: R(0, TAU), nx: R(0, 100) });
 for (let i = 0; i < 70; i++) dust.push({ x: Math.random(), y: Math.random(), v: R(.004, .018), ph: R(0, TAU), r: R(.5, 1.6) });
-sd = 1212; const CL = [];
-for (let i = 0; i < 6; i++) CL.push({ x: srand(), y: lerp(.07, .3, srand()), w: lerp(.12, .24, srand()), sp: lerp(.004, .012, srand()), puffs: Array.from({ length: 5 }, () => ({ dx: lerp(-.5, .5, srand()), dy: lerp(-.18, .12, srand()), r: lerp(.22, .42, srand()) })) });
 
 function genMasks() {
   sd = 303; masks = []; const n = wide ? 32 : 20, extra = wide ? 18 : 12; let tries = 0;
@@ -874,16 +892,18 @@ function layout() {
   genMasks(); genStars(); genEyes();
 }
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75);
+  DPR = Math.min(window.devicePixelRatio || 1, coarse ? 1.3 : 1);
   W = window.innerWidth; H = window.innerHeight; M = Math.min(W, H);
-  cvs.width = fog.width = Math.round(W * DPR); cvs.height = fog.height = Math.round(H * DPR);
+  cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+  /* the dark is soft everywhere, so it is kept on a canvas a quarter the size and laid over stretched */
+  fog.width = Math.ceil(W * FOGK); fog.height = Math.ceil(H * FOGK);
   if (S.hand.x === 0) { S.hand.x = W * .5; S.hand.y = H * .8; }
   layout(); measure();
 }
 
 /* ---------- the story clock ---------- */
 const secs = $$('[data-s]'); let geo = [];
-function measure() { const y = window.scrollY; geo = secs.map(el => { const r = el.getBoundingClientRect(); return { top: r.top + y, h: Math.max(1, r.height), n: +el.dataset.s }; }); }
+function measure() { const y = window.scrollY; geo = secs.map(el => { const r = el.getBoundingClientRect(); return { top: r.top + y, h: Math.max(1, r.height), n: +el.dataset.s }; }); /* a bumper belongs to the part before it: the story keeps moving through the empty stretch */ for (let k = 0; k < geo.length - 1; k++) geo[k].h = Math.max(geo[k].h, geo[k + 1].top - geo[k].top); }
 function storyAt(y) { let i = 0; for (let k = 0; k < geo.length; k++) if (y >= geo[k].top) i = k; const g = geo[i]; return g ? g.n + clamp((y - g.top) / g.h) : 0; }
 
 /* ---------- drawing helpers ---------- */
@@ -893,52 +913,11 @@ function glow(x, y, r, col, a) {
   g.addColorStop(0, rgba(col, a)); g.addColorStop(.32, rgba(col, a * .36)); g.addColorStop(1, rgba(col, 0));
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
-function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 const COMP = { day: { cam: .5, n: [1.03, .857], f1: [.98, .78], f2: [.93, .75] }, dawn: { cam: .56, n: [1.42, .8], f1: [1.08, .4], f2: [1.0, .3] } };
 function rY(fn, cam, b, sc, x) { const u = cam + (x - W / 2) / (W * ZOOM); return b * H - fn(u) * sc * H; }
-function ridgePath(fn, cam, b, sc, X0, X1, Y1, step) { ctx.beginPath(); ctx.moveTo(X0, Y1); for (let x = X0; x <= X1 + step; x += step) ctx.lineTo(x, rY(fn, cam, b, sc, x)); ctx.lineTo(X1 + step, Y1); ctx.closePath(); }
 function caveCam(s) { return .5 + Math.max(0, s - 3) * .3; }
 function floorAt(x, s, cF) { const u = caveCam(s) + (x - W / 2) / (W * ZOOM); return H - floorBase(u) * H + (1 - cF) * H * .5; }
 
-/* a person, drawn in a few strokes; returns hand and head positions */
-function figure(x, y, h, o) {
-  const k = h, sit = o.sit || 0, kn = o.kneel || 0, arms = o.arms || 0, lean = o.lean || 0;
-  const walkAmt = (1 - Math.max(sit, kn, arms)) * (o.walkAmt === undefined ? 1 : o.walkAmt);
-  const sw = Math.sin(o.walk || 0) * .5 * walkAmt;
-  const hipY = -k * (.48 - .2 * Math.max(sit, kn * .55));
-  const neckY = hipY - k * .31, hr = k * .088;
-  const headX = k * .03 + lean * k * .07, headY = neckY - hr * 1.2 + (o.headDown || 0) * k * .05;
-  const lw = Math.max(1.3, k * .07);
-  let out = { hx: 0, hy: 0 };
-  ctx.save(); ctx.translate(x, y);
-  if (o.rot) { ctx.translate(0, -k * .5); ctx.rotate(o.rot); ctx.translate(0, k * .5); }
-  const pass = (col, w) => {
-    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.lineWidth = w * 1.12; ctx.beginPath();
-    if (sit > .5) { ctx.moveTo(0, hipY); ctx.lineTo(k * .22, hipY + k * .02); ctx.lineTo(k * .25, 0); ctx.moveTo(0, hipY); ctx.lineTo(k * .18, hipY + k * .06); ctx.lineTo(k * .2, 0); }
-    else if (kn > .01) { ctx.moveTo(0, hipY); ctx.lineTo(k * .2 * kn, hipY + k * .18); ctx.lineTo(k * .22 * kn + k * .01, 0); ctx.moveTo(0, hipY); ctx.lineTo(-k * .06, -k * .03); ctx.lineTo(-k * .3 * kn, 0); }
-    else { const a1 = Math.sin(sw); ctx.moveTo(0, hipY); ctx.lineTo(a1 * k * .16, hipY * .5); ctx.lineTo(a1 * k * .3, 0); ctx.moveTo(0, hipY); ctx.lineTo(-a1 * k * .16, hipY * .5); ctx.lineTo(-a1 * k * .3, 0); }
-    ctx.stroke();
-    const tx = k * .03 + lean * k * .06;
-    ctx.lineWidth = w * .55; ctx.beginPath();
-    ctx.moveTo(-k * .048, hipY + k * .01); ctx.lineTo(k * .048, hipY + k * .01); ctx.lineTo(tx + k * .07, neckY + k * .03); ctx.quadraticCurveTo(tx, neckY - k * .02, tx - k * .07, neckY + k * .03); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    const sy = neckY + k * .05;
-    const hx = k * lerp(.2, .1, arms) + lean * k * .06, hy = lerp(sy + k * .17, sy - k * .34, arms);
-    const ox = k * lerp(-.07, -.13, arms), oy = lerp(sy + k * .2, sy - k * .34, arms);
-    ctx.lineWidth = w * .82; ctx.beginPath();
-    ctx.moveTo(tx + k * .02, sy); ctx.lineTo(hx, hy); ctx.moveTo(tx - k * .02, sy); ctx.lineTo(ox, oy);
-    if (o.staff) { ctx.moveTo(hx, hy - k * .08); ctx.lineTo(hx + k * .1, 0); }
-    ctx.stroke();
-    if (o.pack !== false) { ctx.beginPath(); rr(-k * .17 + lean * k * .04, neckY + k * .03, k * .14, k * .21, k * .035); ctx.fill(); }
-    ctx.beginPath(); ctx.arc(headX, headY, hr + (w - lw) * .5, 0, TAU); ctx.fill();
-    out = { hx, hy };
-  };
-  if (o.outline) pass(o.outline, lw * (o.outlineW || 2.4));
-  pass(o.col, lw);
-  ctx.restore();
-  return { hx: x + out.hx, hy: y + out.hy, headX: x + headX, headY: y + headY, hr };
-}
 
 /* ---------- the world ---------- */
 const SKY = {
@@ -955,77 +934,6 @@ function sky(s, dusk, dawn, morning, X0, Y0, X1, Y1) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, rgba(c[0])); g.addColorStop(.56, rgba(c[1])); g.addColorStop(1, rgba(c[2]));
   ctx.fillStyle = g; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
-}
-function daySun(s, dusk) {
-  const gone = 1 - ss(2.2, 2.6, s); if (gone <= 0) return;
-  const x = lerp(.76, .82, dusk) * W, y = lerp(.16, .7, dusk) * H, r = M * .045;
-  const col = mixc([255, 244, 210], [255, 150, 70], dusk);
-  ctx.globalCompositeOperation = 'lighter';
-  glow(x, y, M * .5, col, .38 * gone); glow(x, y, M * .15, col, .6 * gone);
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = rgba(mixc([255, 252, 236], [255, 180, 110], dusk), gone);
-  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-}
-function cloud(c, cx, cy, cw, col, a, shade) {
-  for (const p of c.puffs) {
-    const x = cx + p.dx * cw, y = cy + p.dy * cw * .5, r = p.r * cw;
-    const g = ctx.createRadialGradient(x - r * .15, y - r * .3, 0, x, y, r);
-    g.addColorStop(0, rgba(col, a)); g.addColorStop(.55, rgba(col, a * .96)); g.addColorStop(.82, rgba(mixc(col, shade, .5), a * .7)); g.addColorStop(1, rgba(shade, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  }
-}
-function clouds(s, dusk, morning, dawnComp) {
-  const aDay = 1 - ss(2.1, 2.6, s), aDawn = dawnComp ? ss(10.1, 10.8, s) : 0;
-  const span = Math.max(W, 700);
-  if (aDay > .01) { const col = mixc([255, 255, 255], [255, 170, 150], dusk), sh = mixc([196, 218, 240], [140, 90, 120], dusk); for (const c of CL) cloud(c, ((c.x + T * c.sp) % 1.3 - .15) * W, c.y * H, c.w * span, col, aDay * .9, sh); }
-  if (aDawn > .01) { const col = mixc([255, 198, 182], [255, 248, 240], morning), sh = mixc([190, 120, 150], [200, 215, 235], morning); CL.forEach((c, i) => cloud(c, ((c.x * 1.1 + T * c.sp * .5) % 1.3 - .15) * W, lerp(.87, .96, (i % 3) / 2) * H, c.w * 1.6 * span, col, aDawn * .5, sh)); }
-}
-function ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1) {
-  const C = dawnComp ? COMP.dawn : COMP.day, step = Math.max(3, W / 320);
-  let f2c, f1c, nTop, nLow, snow;
-  if (!dawnComp) { f2c = mixc([160, 192, 226], [112, 80, 122], dusk); f1c = mixc([94, 142, 186], [70, 46, 86], dusk); nTop = mixc([108, 116, 128], [60, 40, 64], dusk); nLow = mixc([38, 100, 72], [30, 22, 40], dusk); snow = mixc([250, 252, 255], [255, 192, 172], dusk); }
-  else { f2c = mixc([152, 98, 142], [158, 190, 224], morning); f1c = mixc([104, 62, 100], [94, 138, 182], morning); nTop = mixc([46, 27, 42], [86, 98, 112], morning); nLow = mixc([26, 14, 24], [40, 86, 66], morning); snow = mixc([255, 206, 196], [250, 252, 255], morning); }
-  const F1 = dawnComp ? farD1 : far1, F2 = dawnComp ? farD2 : far2;
-  ridgePath(F2, C.cam, C.f2[0], C.f2[1], X0, X1, Y1, step * 2); ctx.fillStyle = rgba(f2c); ctx.fill();
-  if (!dawnComp) { const hz = ctx.createLinearGradient(0, H * .5, 0, H); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, rgba(mixc([255, 255, 255], [255, 170, 140], dusk), .28)); ctx.fillStyle = hz; ctx.fillRect(X0, H * .5, X1 - X0, Y1 - H * .5); }
-  ridgePath(F1, C.cam, C.f1[0], C.f1[1], X0, X1, Y1, step * 1.5); ctx.fillStyle = rgba(f1c); ctx.fill();
-  if (dawnComp && dawn > .01) { const mg = ctx.createLinearGradient(0, H * .8, 0, H); mg.addColorStop(0, 'rgba(255,200,190,0)'); mg.addColorStop(1, rgba(mixc([255, 190, 180], [235, 240, 250], morning), .42)); ctx.fillStyle = mg; ctx.fillRect(X0, H * .8, X1 - X0, Y1 - H * .8); }
-  ridgePath(near, C.cam, C.n[0], C.n[1], X0, X1, Y1, step);
-  const sumX = (.5 - C.cam) * W * ZOOM + W / 2, sumY = C.n[0] * H - near(.5) * C.n[1] * H;
-  const g = ctx.createLinearGradient(0, sumY, 0, H); g.addColorStop(0, rgba(nTop)); g.addColorStop(.45, rgba(mixc(nTop, nLow, .6))); g.addColorStop(1, rgba(nLow));
-  ctx.fillStyle = g; ctx.fill();
-  if (dawnComp && dawn > .01) { ctx.strokeStyle = rgba([255, 196, 120], .7 * dawn * (1 - morning * .5)); ctx.lineWidth = 1.6; ctx.stroke(); }
-  ctx.save(); ctx.clip();
-  const sg = ctx.createLinearGradient(sumX - W * .04 * ZOOM, 0, sumX + W * .14 * ZOOM, 0); sg.addColorStop(0, 'rgba(8,10,26,0)'); sg.addColorStop(1, 'rgba(8,10,26,.3)');
-  ctx.fillStyle = sg; ctx.fillRect(sumX - W * .04 * ZOOM, sumY - 10, X1 - sumX + W * .04 * ZOOM, Y1 - sumY);
-  const snowY = sumY + (dawnComp ? .05 : .13) * H;
-  ctx.beginPath(); ctx.moveTo(X0, sumY - H); ctx.lineTo(X1, sumY - H);
-  for (let x = X1; x >= X0; x -= step * 2) ctx.lineTo(x, snowY + (fbm(N6, x * .012) - .5) * H * .07);
-  ctx.closePath(); ctx.fillStyle = rgba(snow, .96); ctx.fill();
-  const ca = dawnComp ? 0 : bell(s, 1.05, 1.3, 1.9, 2.1);
-  if (ca > .01) {
-    ctx.strokeStyle = rgba([255, 255, 255], .55 * ca); ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-    for (const f of LEV) { const y = lerp(.86 * H, sumY, f); ctx.beginPath(); ctx.moveTo(sumX - W * .24 * ZOOM, y); ctx.lineTo(sumX + W * .24 * ZOOM, y); ctx.stroke(); }
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
-  if (ca > .01) {
-    const fs = Math.round(Math.max(8, Math.min(11, M * .013)));
-    ctx.font = '600 ' + fs + 'px ' + MONO; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    LEVN.forEach((name, i) => {
-      const y = lerp(.86 * H, sumY, LEV[i]); let x = sumX; while (x < X1 && rY(near, C.cam, C.n[0], C.n[1], x) < y) x += 3;
-      ctx.strokeStyle = rgba([255, 255, 255], .8 * ca); ctx.lineWidth = 3; ctx.strokeText(name, x + 8, y);
-      ctx.fillStyle = rgba([16, 32, 43], .85 * ca); ctx.fillText(name, x + 8, y);
-    });
-    const ta = bell(s, 1.4, 1.65, 1.9, 2.1);
-    if (ta > .01) {
-      const y = sumY - H * .075, hw = W * .055 * ZOOM;
-      ctx.strokeStyle = rgba([255, 255, 255], .85 * ta); ctx.lineWidth = 1.2; ctx.setLineDash([2, 5]);
-      ctx.beginPath(); ctx.moveTo(sumX - hw, y); ctx.lineTo(sumX + hw, y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.strokeStyle = rgba([255, 255, 255], .8 * ta); ctx.lineWidth = 3; ctx.strokeText('SELF-TRANSCENDENCE', sumX + hw + 8, y);
-      ctx.fillStyle = rgba([16, 32, 43], .9 * ta); ctx.fillText('SELF-TRANSCENDENCE', sumX + hw + 8, y);
-    }
-  }
 }
 function caveWall(s) {
   let c = [27, 21, 25];
@@ -1049,27 +957,6 @@ function lightPools(s) {
   if (S.dig > 0) { const b = blackSun(); glow(b.x, b.y - b.r, M * (.2 + .4 * S.dig), [255, 150, 70], .3 * S.dig * caveA * ss(8.85, 9.15, s)); }
   ctx.globalCompositeOperation = 'source-over';
 }
-function caveShell(s, cC, cF, X0, X1, Y0, Y1) {
-  const cam = caveCam(s), step = Math.max(3, W / 300);
-  if (cC > .001) {
-    const lift = (1 - cC) * H * .75;
-    ctx.beginPath(); ctx.moveTo(X0, Y0);
-    for (let x = X0; x <= X1 + step; x += step) { const u = cam + (x - W / 2) / (W * ZOOM); ctx.lineTo(x, ceilF(u) * H * 1.05 - lift); }
-    ctx.lineTo(X1 + step, Y0); ctx.closePath();
-    const gc = ctx.createLinearGradient(0, -lift, 0, H * .36 - lift); gc.addColorStop(0, 'rgb(5,4,6)'); gc.addColorStop(1, 'rgb(40,29,30)');
-    ctx.fillStyle = gc; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,206,160,' + (.16 * cC).toFixed(3) + ')'; ctx.lineWidth = 1.3; ctx.stroke();
-  }
-  if (cF > .001) {
-    const drop = (1 - cF) * H * .5;
-    ctx.beginPath(); ctx.moveTo(X0, Y1);
-    for (let x = X0; x <= X1 + step; x += step) { const u = cam + (x - W / 2) / (W * ZOOM); ctx.lineTo(x, H - floorF(u) * H + drop); }
-    ctx.lineTo(X1 + step, Y1); ctx.closePath();
-    const gf = ctx.createLinearGradient(0, H * .7 + drop, 0, H + drop); gf.addColorStop(0, 'rgb(48,34,32)'); gf.addColorStop(1, 'rgb(8,6,8)');
-    ctx.fillStyle = gf; ctx.fill();
-    ctx.strokeStyle = 'rgba(255,206,160,' + (.16 * cF).toFixed(3) + ')'; ctx.lineWidth = 1.3; ctx.stroke();
-  }
-}
 
 /* ---------- birds that become bats that become birds ---------- */
 function updFlock(dt) {
@@ -1089,30 +976,6 @@ function updFlock(dt) {
     b.x += (tx - b.x) * kk; b.y += (ty - b.y) * kk;
   }
 }
-function flockDraw(s) {
-  const bat = ss(2.6, 3.2, s) * (1 - ss(9.95, 10.5, s));
-  const day = 1 - ss(2.0, 2.7, s), dawnB = ss(10.2, 10.9, s);
-  const vis = Math.max(day, bat, dawnB); if (vis < .02) return;
-  const sz = M * (wide ? .011 : .016);
-  for (const b of flock) {
-    const x = b.x * W, y = b.y * H, f = Math.sin(b.ph);
-    ctx.save(); ctx.translate(x, y);
-    if (bat > .5) {
-      const w = sz * 1.5; ctx.fillStyle = rgba([24, 18, 26], .95 * bat);
-      ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(-w * .5, -w * .55 * f - w * .1, -w * 1.25, -w * .15 * f);
-      ctx.quadraticCurveTo(-w * .95, w * .1, -w * .75, w * .28); ctx.quadraticCurveTo(-w * .5, w * .08, -w * .28, w * .3); ctx.quadraticCurveTo(-w * .12, w * .05, 0, w * .2);
-      ctx.quadraticCurveTo(w * .12, w * .05, w * .28, w * .3); ctx.quadraticCurveTo(w * .5, w * .08, w * .75, w * .28); ctx.quadraticCurveTo(w * .95, w * .1, w * 1.25, -w * .15 * f);
-      ctx.quadraticCurveTo(w * .5, -w * .55 * f - w * .1, 0, 0); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(0, w * .05, w * .16, w * .24, 0, 0, TAU); ctx.fill();
-    } else {
-      const col = dawnB > .5 ? [52, 26, 36] : [20, 32, 46];
-      ctx.strokeStyle = rgba(col, .85 * vis); ctx.lineWidth = Math.max(1.2, sz * .16); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-sz, -sz * .45 * f); ctx.quadraticCurveTo(-sz * .45, -sz * .5 - sz * .2 * f, 0, 0); ctx.quadraticCurveTo(sz * .45, -sz * .5 - sz * .2 * f, sz, -sz * .45 * f); ctx.stroke();
-    }
-    ctx.restore();
-  }
-}
 
 /* ---------- the lamp ---------- */
 function lampPos() {
@@ -1127,8 +990,8 @@ function lampR(s) {
 
 /* ---------- positions in the rooms ---------- */
 function blackSun() { const x = wide ? .74 * W : .64 * W, r = M * (wide ? .075 : .1); return { x, y: floorAt(x, S.s, 1) + r * .25, r }; }
-function dogPos() { const x = wide ? .84 * W : .72 * W, D = wide ? H * .44 : Math.min(H * .34, W * .74); return { x, y: floorAt(x, S.s, 1), D }; }
-function wandererPos(i) { const fx = wide ? [.47, .8, .9][i] : [.14, .86, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) }; }
+function dogPos() { const x = wide ? .84 * W : .8 * W, D = wide ? H * .44 : Math.min(H * .32, W * .68); return { x, y: floorAt(x, S.s, 1), D }; }
+function wandererPos(i) { const A = window.__teeth; if (A && A.otherAt) return A.otherAt(i); const fx = wide ? [.47, .775, .93][i] : [.24, .78, .7][i]; const x = fx * W; return { x, y: floorAt(x, S.s, 1) - (!wide && i === 2 ? Math.min(H * .16, M * .21) * 1.5 : 0) }; }
 function figureX(s) {
   let x = stageX;
   x = lerp(x, wide ? stageX - .1 * W : .2 * W, bell(s, 7.85, 8.15, 8.95, 9.2));
@@ -1137,144 +1000,39 @@ function figureX(s) {
 }
 
 /* ---------- the figure ---------- */
+const fig = (x, y, h, o) => window.__teeth.figure(x, y, h, o);
 function figureAll(s, cF) {
-  const dayH = M * .042 * (wide ? 1 : 1.15), caveH = Math.min(H * .16, M * .21), dawnH = M * .085;
+  const dayH = M * .05 * (wide ? 1 : 1.4), caveH = Math.min(H * .16, M * .21), dawnH = M * .085;
   const C = COMP.day, D = COMP.dawn;
   let x, y, h, o = { walk: S.walk, col: '#0c1a24', staff: 1 };
   if (s < 2.0) {
     const cl = ss(.5, 1.95, s), u = lerp(.31, .5, cl);
     x = (u - C.cam) * W * ZOOM + W / 2; y = rY(near, C.cam, C.n[0], C.n[1], x); h = dayH; o.lean = .5 * (1 - ss(1.85, 1.98, s));
+    const tp = window.__teeth && window.__teeth.trailAt ? window.__teeth.trailAt(cl) : null; if (tp) { x = tp.x; y = tp.y; o.face = tp.dir; o.slope = tp.slope; } o.mode = 'climb'; o.top = ss(1.85, 1.98, s);
     o.col = rgba(mixc([12, 26, 36], [34, 18, 34], ss(1.6, 2.0, s)));
   } else if (s < 2.88) {
     const t = ss(2.0, 2.85, s), sx = (.5 - C.cam) * W * ZOOM + W / 2, sy = rY(near, C.cam, C.n[0], C.n[1], sx);
     const ex = stageX, ey = floorAt(stageX, s, cF);
     x = lerp(sx, ex, t) + Math.sin(t * Math.PI) * W * .1; y = lerp(sy, ey, t * t); h = lerp(dayH, caveH, t);
-    o = { walk: 0, col: '#150d15', rot: reduce ? 0 : t * TAU * 2, staff: 0 };
+    o = { walk: 0, col: '#150d15', rot: reduce ? 0 : t * TAU * 2, staff: 0, mode: 'fall', fall: t, from: [sx, sy] };
   } else {
     x = figureX(s); y = floorAt(x, s, cF); h = caveH;
     const kn = ss(9.25, 9.5, s) * (1 - ss(9.95, 10.05, s));
-    o = { walk: S.walk, col: '#0f0a0f', staff: 0, kneel: kn };
+    o = { walk: S.walk, col: '#0f0a0f', staff: 0, kneel: kn, mode: 'cave' };
     const up = ss(9.98, 10.32, s);
     if (up > 0) {
       const smx = (.5 - D.cam) * W * ZOOM + W / 2, smy = rY(near, D.cam, D.n[0], D.n[1], smx);
       x = lerp(x, smx, up); y = lerp(y, smy, up); h = lerp(caveH, dawnH, up);
-      o.col = rgba(mixc([15, 10, 15], [26, 12, 22], up)); o.arms = ss(11.0, 11.45, s); o.walkAmt = 1 - ss(10.28, 10.34, s);
+      o.col = rgba(mixc([15, 10, 15], [26, 12, 22], up)); o.arms = ss(11.0, 11.45, s); o.walkAmt = 1 - ss(10.28, 10.34, s); o.mode = up > .5 ? 'summit' : 'cave'; o.up = up;
     }
   }
-  const g = figure(x, y, h, o);
+  o.s = s;
+  const g = fig(x, y, h, o);
   S.hand.x = g.hx; S.hand.y = g.hy;
   return g;
 }
 
 /* ---------- rooms ---------- */
-function ribs(s) {
-  const a = bell(s, 4.85, 5.1, 5.85, 6.1); if (a < .01) return;
-  const seekP = ap(S.rooms[1].ts, 2.0), cx = wide ? .7 * W : .5 * W, fY = floorAt(cx, s, 1);
-  for (let i = 6; i >= 0; i--) {
-    const k = 1 - i * .11, span = (wide ? .36 : .6) * W * k, apex = lerp(H * .12, H * .36, 1 - k), cy = 2 * apex - fY;
-    ctx.beginPath(); ctx.moveTo(cx - span, fY + 4); ctx.quadraticCurveTo(cx, cy, cx + span, fY + 4);
-    ctx.lineWidth = Math.max(3, M * .024 * k); ctx.lineCap = 'round';
-    ctx.strokeStyle = rgba(mixc([224, 214, 194], [242, 196, 106], seekP), a * (.5 * k + .12)); ctx.stroke();
-  }
-}
-function maskShape(x, y, sz, rot, a) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sz, sz);
-  ctx.beginPath(); ctx.moveTo(0, -.66); ctx.bezierCurveTo(.45, -.66, .56, -.2, .5, .1); ctx.bezierCurveTo(.44, .45, .2, .7, 0, .7); ctx.bezierCurveTo(-.2, .7, -.44, .45, -.5, .1); ctx.bezierCurveTo(-.56, -.2, -.45, -.66, 0, -.66); ctx.closePath();
-  ctx.fillStyle = 'rgba(212,198,176,' + (a * .62).toFixed(3) + ')'; ctx.fill();
-  ctx.lineWidth = .035; ctx.strokeStyle = 'rgba(246,236,214,' + (a * .55).toFixed(3) + ')'; ctx.stroke();
-  ctx.fillStyle = 'rgba(6,4,6,' + a.toFixed(3) + ')';
-  ctx.beginPath(); ctx.ellipse(-.19, -.13, .13, .075, -.25, 0, TAU); ctx.ellipse(.19, -.13, .13, .075, .25, 0, TAU); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(-.18, .33); ctx.quadraticCurveTo(0, .4, .18, .33); ctx.lineWidth = .05; ctx.strokeStyle = 'rgba(6,4,6,' + a.toFixed(3) + ')'; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(0, -.05); ctx.lineTo(-.04, .14); ctx.lineTo(.04, .16); ctx.lineWidth = .03; ctx.stroke();
-  ctx.restore();
-}
-function masksBack(s) {
-  const a = bell(s, 3.98, 4.2, 4.85, 5.1); if (a < .01) return;
-  const st = S.rooms[0], chewP = ap(st.tc, 1), rise = ap(st.ts, 2.4);
-  for (const m of masks) {
-    let al = a * (m.extra ? chewP : 1) * (1 - rise); if (al < .01) continue;
-    const bob = Math.sin(T * .6 + m.ph) * M * .004;
-    maskShape(m.x * W, m.y * H + bob - rise * H * .45 * (.6 + .4 * Math.sin(m.ph)), m.sz, m.rot + rise * Math.sin(m.ph) * .8, al);
-  }
-}
-function masksFront(s) {
-  const a = bell(s, 3.98, 4.2, 4.85, 5.1); if (a < .01) return;
-  const st = S.rooms[0], chewP = ap(st.tc, 1), rise = ap(st.ts, 2.4), gold = ap(st.ts, .5);
-  const L = lampPos(), lr = lampR(s);
-  ctx.globalCompositeOperation = 'lighter';
-  for (const m of masks) {
-    const al = a * (m.extra ? chewP : 1) * (1 - rise); if (al < .02) continue;
-    const x = m.x * W, y = m.y * H + Math.sin(T * .6 + m.ph) * M * .004 - rise * H * .45 * (.6 + .4 * Math.sin(m.ph));
-    const blink = ((T * .7 + m.ph * 3) % 5.5) < .12 ? .1 : 1;
-    const d = Math.hypot(x - L.x, y - L.y), lit = d < lr ? 1 - d / lr : 0;
-    const col = mixc(mixc([255, 66, 40], [255, 120, 60], lit), [255, 206, 110], gold);
-    const c = Math.cos(m.rot), sn = Math.sin(m.rot);
-    for (const ex of [-.19, .19]) {
-      const px = x + (ex * c - (-.13) * sn) * m.sz, py = y + (ex * sn + (-.13) * c) * m.sz;
-      glow(px, py, m.sz * .5, col, al * .55 * (1 + .6 * S.flare + .5 * chewP) * blink);
-      ctx.fillStyle = rgba(mixc([255, 210, 180], [255, 240, 200], gold), al * .9 * blink);
-      ctx.beginPath(); ctx.arc(px, py, Math.max(1, m.sz * .045), 0, TAU); ctx.fill();
-    }
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
-function shadowFront(s) {
-  const a = bell(s, 4.85, 5.1, 5.85, 6.1); if (a < .01) return;
-  const st = S.rooms[1], chewP = ap(st.tc, .8), seekP = ap(st.ts, 1.2);
-  const x = wide ? .78 * W : .5 * W, y = floorAt(x, s, 1), h = H * lerp(.6, .74, chewP * (1 - seekP)) * (wide ? 1 : .92);
-  ctx.globalCompositeOperation = 'lighter';
-  glow(x - h * .05, y - h * .52, h * .78, [255, 170, 110], .16 * a * (1 + .5 * seekP));
-  ctx.globalCompositeOperation = 'source-over';
-  const breathe = 1 + Math.sin(T * 1.4) * .012 * (1 - seekP);
-  const g = figure(x, y, h * breathe, { walk: S.walk, col: rgba([6, 4, 6], .86 * a), pack: true, outline: seekP > .01 ? rgba([242, 196, 106], .26 * seekP * a) : null, outlineW: 1.45 });
-  const eo = 1 - seekP;
-  if (eo > .02) {
-    ctx.globalCompositeOperation = 'lighter';
-    for (const dx of [-.42, .42]) {
-      const ex = g.headX + dx * g.hr, ey = g.headY - g.hr * .05;
-      glow(ex, ey, g.hr * 1.4, [255, 60, 30], .5 * a * eo * (1 + .7 * S.flare + .6 * chewP));
-      ctx.fillStyle = rgba([255, 214, 186], .95 * a * eo); ctx.beginPath(); ctx.ellipse(ex, ey, g.hr * .2, g.hr * .11 * eo, 0, 0, TAU); ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-}
-function gapFront(s) {
-  const a = bell(s, 5.85, 6.1, 6.85, 7.1); if (a < .01) return;
-  const st = S.rooms[2], chewP = ap(st.tc, 1) * (1 - ap(st.ts, 1)), seekP = ap(st.ts, 2.2), conP = ap(st.ts + .9, 1.8);
-  const gx = wide ? .7 * W : .5 * W, gy = H * .5, gR = (wide ? .3 * M : .42 * W) * (1 - .12 * chewP);
-  const beat = Math.pow(Math.max(0, Math.sin(T * TAU / 1.15)), 14) * (1 - seekP);
-  if (chewP > .01) { ctx.fillStyle = rgba([0, 0, 0], .32 * chewP * a); ctx.fillRect(0, 0, W, H); }
-  ctx.fillStyle = rgba([0, 0, 2], .45 * a * (1 - seekP * .6)); ctx.beginPath(); ctx.arc(gx, gy, gR * (1 + .015 * beat), 0, TAU); ctx.fill();
-  ctx.strokeStyle = rgba([150, 120, 255], a * (.22 + .4 * beat) * (1 - seekP * .55)); ctx.lineWidth = Math.max(1, M * .003); ctx.stroke();
-  if (seekP > .01) {
-    ctx.globalCompositeOperation = 'lighter';
-    for (const p of stars) {
-      const tw = .55 + .45 * Math.sin(T * p.sp + p.ph), al = a * seekP * (.35 + .65 * tw);
-      const x = gx + p.x * gR, y = gy + p.y * gR, r = p.sz * (wide ? 1 : .9);
-      if (p.sz > 1.6) glow(x, y, r * 6, [210, 200, 255], al * .35);
-      ctx.fillStyle = rgba([235, 230, 255], al); ctx.fillRect(x - r * .5, y - r * .5, r, r);
-    }
-    if (conP > .01) {
-      ctx.strokeStyle = rgba([242, 210, 140], .55 * a * conP); ctx.lineWidth = 1;
-      for (const c of cons) { ctx.beginPath(); c.forEach((i, k) => { const p = stars[i]; const x = gx + p.x * gR, y = gy + p.y * gR; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.stroke(); }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-}
-function lintel(s, front) {
-  const a = bell(s, 3.45, 3.65, 3.92, 4.05); if (a < .01) return;
-  const cx = stageX, fy = floorAt(cx, s, 1), w = wide ? W * .3 : W * .84, top = H * .3, pw = w * .1;
-  if (!front) {
-    ctx.fillStyle = rgba([62, 48, 44], a); ctx.strokeStyle = rgba([170, 136, 108], .55 * a); ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.rect(cx - w / 2, top, pw, fy - top); ctx.rect(cx + w / 2 - pw, top, pw, fy - top); ctx.rect(cx - w / 2 - pw * .3, top - H * .06, w + pw * .6, H * .06); ctx.fill(); ctx.stroke();
-  } else {
-    const fs = Math.max(7, Math.min(13, w / 34));
-    ctx.font = '600 ' + fs.toFixed(1) + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = rgba([0, 0, 0], .8 * a); ctx.fillText('VOCATVS ATQVE NON VOCATVS DEVS ADERIT', cx, top - H * .03 + 1);
-    ctx.fillStyle = rgba([236, 214, 170], .62 * a); ctx.fillText('VOCATVS ATQVE NON VOCATVS DEVS ADERIT', cx, top - H * .03);
-    ctx.textAlign = 'start';
-  }
-}
 function carvings(s) {
   const L = lampPos(), lr = lampR(s);
   const list = [['NIGREDO', 3.98, 4.2, 4.85, 5.1], ['ALBEDO', 4.85, 5.1, 5.85, 6.1], ['CITRINITAS', 5.85, 6.1, 6.85, 7.1], ['RVBEDO', 8.85, 9.1, 9.9, 10.1]];
@@ -1290,107 +1048,6 @@ function carvings(s) {
     ctx.textAlign = 'start';
   }
 }
-function wanderersBack(s) {
-  const a = bell(s, 6.85, 7.1, 7.85, 8.1); if (a < .01) return;
-  const h = Math.min(H * .16, M * .21) * .82;
-  for (let i = 0; i < 3; i++) {
-    const p = wandererPos(i), lit = ap(S.lights[i], 1.2), col = rgba([14, 10, 14], a);
-    if (i === 0) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(p.x - h * .2, p.y - h * .44, h * .2, h * .25, -.3, 0, TAU); ctx.fill(); }
-    figure(p.x, p.y, h, { sit: 1, col, pack: false, headDown: 1 - lit });
-    if (i === 1) { ctx.strokeStyle = rgba([110, 140, 160], .5 * a); ctx.lineWidth = Math.max(1, h * .02); for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let x = -h * .7; x <= h * .9; x += 4) { const yy = p.y - h * .02 + k * h * .06 + Math.sin(x * .08 + T * 1.5 + k) * h * .02; if (x === -h * .7) ctx.moveTo(p.x + x, yy); else ctx.lineTo(p.x + x, yy); } ctx.stroke(); } }
-    if (i === 2) { ctx.strokeStyle = rgba([92, 72, 60], .8 * a); ctx.lineWidth = Math.max(1.5, h * .035); const lx = p.x + h * .42; ctx.beginPath(); ctx.moveTo(lx, p.y); ctx.lineTo(lx, p.y - h * .8); ctx.moveTo(lx + h * .4, p.y); ctx.lineTo(lx + h * .4, p.y - h * .8); ctx.moveTo(lx - h * .04, p.y - h * .78); ctx.lineTo(lx + h * .44, p.y - h * .78); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = rgba([160, 130, 100], .45 * a); for (let k = 1; k < 8; k++) { ctx.beginPath(); ctx.moveTo(lx + k * h * .05, p.y - h * .76); ctx.lineTo(lx + k * h * .05, p.y - h * .1); ctx.stroke(); } }
-  }
-}
-function wanderersFront(s) {
-  const a = bell(s, 6.85, 7.1, 7.85, 8.1); if (a < .01) return;
-  const h = Math.min(H * .16, M * .21) * .82;
-  ctx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
-    const p = wandererPos(i), lit = ap(S.lights[i], 1.2);
-    glow(p.x + h * .16, p.y - h * .3, h * .5, [255, 170, 90], a * (.18 + .3 * lit));
-    if (lit > .01) {
-      const cx = p.x + (i === 2 ? -h * .25 : h * .34), cy = p.y - h * .05, fl = 1 + .12 * Math.sin(T * 13 + i) + .08 * Math.sin(T * 7.3 + i * 2);
-      glow(cx, cy - h * .12, h * .9 * fl, [255, 180, 90], .35 * a * lit);
-      ctx.fillStyle = rgba([255, 236, 190], a * lit); ctx.beginPath(); ctx.ellipse(cx, cy - h * .12, h * .025 * fl, h * .055 * fl, 0, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = rgba([220, 206, 180], a * lit); ctx.fillRect(cx - h * .018, cy - h * .07, h * .036, h * .07);
-      ctx.globalCompositeOperation = 'lighter';
-    }
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
-function dogHead(x, y, r, kind, sp) {
-  const tilt = sp * .5 + (kind === 0 ? .28 : 0);
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-tilt);
-  ctx.fillStyle = 'rgb(9,6,7)'; ctx.strokeStyle = 'rgba(255,92,60,.32)'; ctx.lineWidth = Math.max(1, r * .05);
-  ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * .86, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  const jaw = kind === 1 && sp < .5 ? Math.max(0, Math.sin(T * 7)) * r * .2 : 0;
-  ctx.beginPath(); ctx.ellipse(-r * 1.15, r * .14, r * .78, r * .4, 0, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(-r * 1.02, r * .5 + jaw, r * .64, r * .22, .08, 0, TAU); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  if (kind === 0) { ctx.moveTo(r * .25, -r * .55); ctx.lineTo(r * 1.05, r * .4); ctx.lineTo(r * .7, -r * .72); }
-  else { ctx.moveTo(-r * .1, -r * .7); ctx.lineTo(r * .28, -r * 1.7); ctx.lineTo(r * .6, -r * .52); }
-  ctx.closePath(); ctx.fill(); ctx.stroke();
-  if (kind === 2 && sp < .6) { ctx.fillStyle = 'rgba(240,230,214,' + (.9 * (1 - sp * 1.6)).toFixed(3) + ')'; for (let k = 0; k < 4; k++) { const tx = -r * 1.78 + k * r * .3; ctx.beginPath(); ctx.moveTo(tx, r * .36); ctx.lineTo(tx + r * .11, r * .6); ctx.lineTo(tx + r * .22, r * .36); ctx.fill(); } }
-  ctx.fillStyle = 'rgb(34,18,18)'; ctx.beginPath(); ctx.arc(-r * 1.88, r * .04, r * .13, 0, TAU); ctx.fill();
-  const ex = -r * .45, ey = -r * .2;
-  if (sp < .5) {
-    const o = 1 - sp * 2;
-    ctx.globalCompositeOperation = 'lighter'; glow(ex, ey, r * 1.3, [255, 58, 30], .6 * o * (1 + .6 * S.flare));
-    ctx.fillStyle = rgba([255, 204, 170], .95 * o); ctx.beginPath(); ctx.ellipse(ex, ey, r * .17, r * .1 * o + .5, 0, 0, TAU); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-  } else {
-    ctx.strokeStyle = 'rgba(255,130,100,.55)'; ctx.lineWidth = Math.max(1, r * .06); ctx.beginPath(); ctx.moveTo(ex - r * .18, ey); ctx.quadraticCurveTo(ex, ey + r * .1, ex + r * .18, ey); ctx.stroke();
-  }
-  ctx.restore();
-}
-function dogFront(s) {
-  const a = bell(s, 7.85, 8.1, 8.95, 9.2); if (a < .01) return;
-  const P = dogPos(), D = P.D, dx = P.x, fy = P.y, lie = ap(S.dogDown, 1.4);
-  const bodyY = fy - D * lerp(.34, .15, lie);
-  ctx.save(); ctx.globalAlpha = a;
-  const fill = 'rgb(9,6,7)', rim = 'rgba(255,92,60,.3)';
-  if (lie > .02) {
-    ctx.globalCompositeOperation = 'lighter'; glow(dx + D * .42, fy - D * .42, D * .62, [255, 176, 92], .32 * lie);
-    const dg = ctx.createLinearGradient(dx + D * .33, 0, dx + D * .51, 0); dg.addColorStop(0, 'rgba(255,214,150,0)'); dg.addColorStop(.5, rgba([255, 226, 170], .55 * lie)); dg.addColorStop(1, 'rgba(255,214,150,0)');
-    ctx.fillStyle = dg; ctx.fillRect(dx + D * .33, fy - D * .9, D * .18, D * .9);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  ctx.fillStyle = fill; ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.2, D * .006);
-  const legTop = bodyY + D * .08;
-  for (const lx of [-.2, -.06, .22, .34]) { ctx.beginPath(); rr(dx + D * lx - D * .035, legTop, D * .07, Math.max(2, (fy - legTop) * (1 - lie * .85)), D * .03); ctx.fill(); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(dx + D * .42, bodyY - D * .04); ctx.quadraticCurveTo(dx + D * .64, bodyY - D * .18 + Math.sin(T * 2.2) * D * .04 * (1 - lie), dx + D * .6, bodyY - D * .36 * (1 - lie * .6));
-  ctx.lineWidth = D * .04; ctx.strokeStyle = fill; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineWidth = Math.max(1.2, D * .006); ctx.strokeStyle = rim;
-  ctx.beginPath(); ctx.ellipse(dx + D * .1, bodyY, D * .36, D * lerp(.19, .14, lie), 0, 0, TAU); ctx.fill(); ctx.stroke();
-  const HD = [{ bx: -.44, by: -.02, rest: .07, k: 0 }, { bx: -.38, by: -.28, rest: -.13, k: 1 }, { bx: -.19, by: -.49, rest: -.3, k: 2 }];
-  const nb = { x: dx - D * .15, y: bodyY - D * .07 };
-  const heads = [];
-  for (const hh of HD) {
-    const sp = ap(S.dog[hh.k], .9);
-    let hx = dx + D * hh.bx, hy = bodyY + D * hh.by;
-    if (hh.k === 0) hy -= D * .14 * S.carry * (1 - sp);
-    hy = lerp(hy, bodyY + D * hh.rest, sp); hx = lerp(hx, hx - D * .04, sp);
-    ctx.beginPath(); ctx.moveTo(nb.x, nb.y); ctx.quadraticCurveTo(lerp(nb.x, hx, .5) + D * .02, lerp(nb.y, hy, .5) - D * .04, hx + D * .05, hy);
-    ctx.lineWidth = D * .1 + Math.max(2.4, D * .012); ctx.strokeStyle = rim; ctx.stroke();
-    ctx.lineWidth = D * .1; ctx.strokeStyle = fill; ctx.stroke(); ctx.lineWidth = Math.max(1.2, D * .006); ctx.strokeStyle = rim;
-    dogHead(hx, hy, D * .1, hh.k, sp);
-    heads.push({ x: hx, y: hy, sp });
-  }
-  const names = ['DEPRESSION', 'RUMINATION', 'CYNICISM'];
-  ctx.font = '600 ' + Math.max(8, Math.round(D * .028)) + 'px ' + MONO; ctx.textAlign = 'center';
-  heads.forEach((hp, i) => { ctx.fillStyle = rgba([255, 150, 120], .5 * (1 - hp.sp * .6)); ctx.fillText(names[i], hp.x - D * .1, hp.y + D * .15); });
-  ctx.textAlign = 'start';
-  ctx.globalCompositeOperation = 'lighter';
-  if (!reduce) for (let i = 0; i < 3; i++) { const hp = heads[i]; if (hp.sp > .5) continue; const ph = (T * .7 + i * .33) % 1; glow(hp.x - D * .3 - ph * D * .12, hp.y + D * .02 - ph * D * .08, D * .05 * (1 + ph), [200, 190, 190], .12 * (1 - ph)); }
-  const hp1 = heads[1], ht = ap(S.honeyT, .9);
-  if (S.honeyT > 0 && ht < 1) { const t = ht, x = lerp(S.hand.x, hp1.x - D * .2, t), y = lerp(S.hand.y, hp1.y, t) - Math.sin(t * Math.PI) * H * .18; glow(x, y, D * .06, [255, 200, 90], .8); }
-  const hp2 = heads[2];
-  for (let i = notes.length - 1; i >= 0; i--) { const n = notes[i]; const t = (T - n.t0) / 2.2; if (t > 1) { notes.splice(i, 1); continue; } if (t < 0) continue; const x = lerp(S.hand.x, hp2.x - D * .15, t) + Math.sin(t * 9 + n.ph) * D * .04, y = lerp(S.hand.y, hp2.y, t) - Math.sin(t * Math.PI) * H * .12; ctx.font = Math.round(D * .07) + 'px ' + SERIF; ctx.fillStyle = rgba([255, 214, 140], .9 * (1 - t * t)); ctx.fillText(n.c, x, y); }
-  const hp0 = heads[0], gA = Math.max(S.carry > 0 ? 1 : 0, S.dog[0] > 0 ? 1 - ap(S.dog[0] + 2.5, 2) : 0);
-  if (gA > .01) for (let k = 0; k < 2; k++) { const an = T * 2.2 + k * Math.PI, x = hp0.x + Math.cos(an) * D * .22, y = hp0.y - D * .06 + Math.sin(an) * D * .1; glow(x, y, D * .09, k ? [250, 214, 120] : [190, 220, 255], .75 * gA); }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.restore();
-}
 function dustFront(s) {
   const a = ss(3.0, 3.5, s) * (1 - ss(9.9, 10.3, s)); if (a < .01) return;
   const L = lampPos(), lr = lampR(s), boost = 1 + ap(S.rooms[2].ts, 2);
@@ -1402,30 +1059,13 @@ function dustFront(s) {
   }
   ctx.globalCompositeOperation = 'source-over';
 }
-function eyesFront(s) {
-  const vis = ss(3.1, 3.5, s) * (1 - ss(6.85, 7.1, s)) + .65 * bell(s, 7.85, 8.1, 8.9, 9.15); if (vis < .01) return;
-  const L = lampPos(), lr = lampR(s), goldT = Math.min(1, S.gold / 3), count = lerp(.34, 1, ss(3.95, 4.25, s));
-  ctx.globalCompositeOperation = 'lighter';
-  for (const e of eyes) {
-    if (e.k >= count) continue;
-    const x = e.x * W, y = e.y * H, d = Math.hypot(x - L.x, y - L.y);
-    e.shy = lerp(e.shy, d < lr * .85 ? 1 : 0, .06);
-    const bl = (T + e.ph) % 6.5, open = bl < .16 ? Math.abs(bl - .08) / .08 : 1;
-    const al = vis * (1 - e.shy) * (.5 + .5 * S.flare) * open; if (al < .02) continue;
-    const col = mixc(e.warm ? [255, 170, 70] : [255, 64, 36], [255, 208, 112], goldT), sz = e.sz * M * .006;
-    glow(x - sz * 2.3, y, sz * 5, col, al * .5); glow(x + sz * 2.3, y, sz * 5, col, al * .5);
-    ctx.fillStyle = rgba([255, 222, 196], al);
-    ctx.beginPath(); ctx.ellipse(x - sz * 2.3, y, sz, Math.max(.3, sz * .6 * open), 0, 0, TAU); ctx.ellipse(x + sz * 2.3, y, sz, Math.max(.3, sz * .6 * open), 0, 0, TAU); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-}
 
 /* ---------- fog: the dark, with holes where there is light ---------- */
 function fogPass(s, fogA) {
   fx.setTransform(1, 0, 0, 1, 0, 0); fx.globalCompositeOperation = 'source-over';
   fx.clearRect(0, 0, fog.width, fog.height);
   fx.fillStyle = 'rgba(3,2,5,' + fogA.toFixed(3) + ')'; fx.fillRect(0, 0, fog.width, fog.height);
-  fx.setTransform(DPR, 0, 0, DPR, 0, 0); fx.globalCompositeOperation = 'destination-out';
+  fx.setTransform(FOGK, 0, 0, FOGK, 0, 0); fx.globalCompositeOperation = 'destination-out';
   const L = lampPos(), lr = lampR(s), holes = [[L.x, L.y, lr, 1], [S.hand.x, S.hand.y, M * .15, .8]];
   const wa = bell(s, 6.85, 7.1, 7.85, 8.1);
   if (wa > .01) for (let i = 0; i < 3; i++) { const p = wandererPos(i), lit = ap(S.lights[i], 1.2); holes.push([p.x, p.y - M * .05, M * (.07 + .1 * lit), .55 * wa + .35 * lit * wa]); }
@@ -1437,65 +1077,18 @@ function fogPass(s, fogA) {
   if (dA * lie > .01) { const P = dogPos(); holes.push([P.x + P.D * .42, P.y - P.D * .42, P.D * .7, .7 * dA * lie]); }
   const bsV = ss(8.85, 9.15, s);
   if (bsV > .01) { const b = blackSun(); holes.push([b.x, b.y, M * (.12 + .35 * Math.max(S.dig, ss(9.9, 10.3, s))), .9 * bsV]); }
+  if (window.__teeth && window.__teeth.holes) window.__teeth.holes(s, holes);
   for (const h of holes) {
     if (h[2] <= 0) continue;
     const g = fx.createRadialGradient(h[0], h[1], 0, h[0], h[1], h[2]);
     g.addColorStop(0, 'rgba(0,0,0,' + clamp(h[3]).toFixed(3) + ')'); g.addColorStop(.5, 'rgba(0,0,0,' + clamp(h[3] * .55).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
     fx.fillStyle = g; fx.fillRect(h[0] - h[2], h[1] - h[2], h[2] * 2, h[2] * 2);
   }
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fog, 0, 0); ctx.restore();
+  ctx.drawImage(fog, 0, 0, fog.width / FOGK, fog.height / FOGK);
   ctx.globalCompositeOperation = 'lighter'; glow(L.x, L.y, lr * .9, [255, 186, 116], .09 * fogA); ctx.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- the black sun, the gold, the morning ---------- */
-function ringText(str, rad, a) {
-  const n = str.length, fs = Math.max(7, Math.min(rad * .12, TAU * rad / n * .78));
-  ctx.font = '600 ' + fs.toFixed(1) + 'px ' + SERIF; ctx.fillStyle = rgba([255, 242, 212], .82 * a); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < n; i++) { ctx.save(); ctx.rotate(i / n * TAU); ctx.translate(0, -rad); ctx.fillText(str[i], 0, 0); ctx.restore(); }
-  ctx.textAlign = 'start';
-}
-function mandala(x, y, r, a) {
-  ctx.save(); ctx.translate(x, y);
-  ctx.globalCompositeOperation = 'lighter';
-  const rot = T * .02, len = Math.hypot(W, H);
-  for (let i = 0; i < 16; i++) {
-    const an = rot + i * TAU / 16, g = ctx.createLinearGradient(0, 0, Math.cos(an) * len * .7, Math.sin(an) * len * .7);
-    g.addColorStop(0, rgba([255, 222, 150], .1 * a)); g.addColorStop(1, rgba([255, 222, 150], 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, len * .7, an - .022, an + .022); ctx.closePath(); ctx.fill();
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.strokeStyle = rgba([255, 240, 200], .55 * a); ctx.lineWidth = 1;
-  for (const k of [1.5, 2.25, 3.2]) { ctx.beginPath(); ctx.arc(0, 0, r * k, 0, TAU); ctx.stroke(); }
-  ctx.save(); ctx.rotate(-T * .03);
-  for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.ellipse(r * 2.72, 0, r * .46, r * .18, 0, 0, TAU); ctx.stroke(); }
-  ctx.restore();
-  ctx.rotate(T * .012); ringText('AVRVM · NOSTRVM · NON · EST · AVRVM · VVLGI · ', r * 1.87, a);
-  ctx.restore();
-}
-function goldSun(s, morning) {
-  const vis = ss(8.85, 9.15, s); if (vis < .01) return;
-  const bs = blackSun(), lit = Math.max(S.dig, ss(9.95, 10.4, s)), lift = ss(9.95, 10.95, s), le = 1 - Math.pow(1 - lift, 2.2);
-  const sx = wide ? .74 * W : .7 * W, sy = H * (wide ? .36 : .3);
-  const x = lerp(bs.x, sx, ss(9.95, 10.7, s)), y = lerp(bs.y - S.dig * bs.r * .7, sy, le), r = lerp(bs.r, M * .085, lift);
-  const core = lit < .33 ? mixc([7, 4, 5], [120, 20, 12], lit / .33) : lit < .66 ? mixc([120, 20, 12], [240, 110, 40], (lit - .33) / .33) : mixc([240, 110, 40], [255, 214, 120], (lit - .66) / .34);
-  const c2 = mixc(core, [255, 248, 226], morning * .75);
-  const floorY = floorAt(bs.x, s, 1);
-  ctx.save();
-  if (lift < .25) { const clipB = lerp(floorY, H * 2, lift * 4); ctx.beginPath(); ctx.rect(0, 0, W, clipB); ctx.clip(); }
-  ctx.globalCompositeOperation = 'lighter';
-  glow(x, y, r * lerp(2.2, 7, Math.max(lit * .7, lift)), mixc([255, 80, 36], [255, 204, 116], lit), (.2 + .5 * lit) * vis);
-  if (lift > .15) glow(x, y, M * 1.2, [255, 196, 116], .42 * ss(10.15, 10.9, s) * (1 - morning * .45));
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = rgba(c2, vis); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  if (lit < .5) { ctx.strokeStyle = rgba([255, 84, 44], (.55 - lit) * 1.3 * vis); ctx.lineWidth = Math.max(1.5, r * .07); ctx.stroke(); }
-  ctx.restore();
-  if (S.dig > .01 && lift < .08) {
-    ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.2;
-    for (let i = 0; i < 9; i++) { const an = Math.PI + (i / 8) * Math.PI, ln = r * (2 + 5 * S.dig) * (.6 + .4 * Math.sin(i * 7.3)); ctx.strokeStyle = rgba([255, 196, 96], .55 * S.dig * vis * (1 - lift * 12.5)); ctx.beginPath(); ctx.moveTo(x + Math.cos(an) * r, floorY); ctx.lineTo(x + Math.cos(an) * ln, floorY + Math.sin(an) * ln * .25); ctx.stroke(); }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  const mand = ss(10.45, 11.1, s); if (mand > .01) mandala(x, y, r, mand);
-}
 
 /* ---------- gold that flies home ---------- */
 function spawnMotes(x, y, n) {
@@ -1516,7 +1109,7 @@ function motesDraw() {
 
 /* ---------- one frame ---------- */
 function draw() {
-  const s = S.s;
+  const s = S.s, A = window.__teeth || {};
   const dusk = ss(1.65, 2.35, s), spinT = ss(2.0, 2.85, s);
   const closeF = ss(2.35, 3.0, s) * (1 - ss(10.3, 10.8, s)), closeC = ss(2.55, 3.35, s) * (1 - ss(9.98, 10.75, s));
   const wallA = ss(2.45, 3.2, s) * (1 - ss(10.0, 10.72, s)), fogA = .8 * ss(2.7, 3.45, s) * (1 - ss(9.9, 10.55, s));
@@ -1528,22 +1121,26 @@ function draw() {
   ctx.save(); ctx.translate(W / 2 + shx, H / 2 + shy); ctx.rotate(theta); ctx.scale(zs, zs); ctx.translate(-W / 2, -H / 2);
   const ext = spinT > 0 && spinT < 1;
   const X0 = ext ? -W * .9 : -20, X1 = ext ? W * 1.9 : W + 20, Y0 = ext ? -H * .9 : -20, Y1 = ext ? H * 1.9 : H + 20;
-  sky(s, dusk, dawn, morning, X0, Y0, X1, Y1);
-  if (s < 2.6) daySun(s, dusk);
-  if (wallA < .999) { clouds(s, dusk, morning, dawnComp); ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
-  if (wallA > .001) { ctx.fillStyle = rgba(caveWall(s), wallA); ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); }
-  caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
+  /* under the ground the rock covers the sky, so the sky is not painted */
+  if (wallA < .999) sky(s, dusk, dawn, morning, X0, Y0, X1, ext || wallA > .001 || !A.skyLine ? Y1 : Math.min(Y1, A.skyLine(dawnComp) + 2));
+  if (!A.ridges) { ctx.restore(); return; }
+  if (s < 2.6) A.daySun(s, dusk);
+  if (wallA < .999) { A.clouds(s, dusk, morning, dawnComp); A.ridges(s, dusk, dawn, morning, dawnComp, X0, X1, Y1); }
+  if (wallA > .001) { ctx.fillStyle = rgba(caveWall(s), wallA); ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); if (A.wall) A.wall(s, wallA, X0, Y0, X1, Y1); }
+  A.caveShell(s, closeC, closeF, X0, X1, Y0, Y1);
   ctx.restore();
   const caveOn = wallA > .02;
-  if (caveOn) { ribs(s); lintel(s, false); masksBack(s); lightPools(s); wanderersBack(s); }
+  if (caveOn) { A.ribs(s); A.lintel(s, false); A.masksBack(s); lightPools(s); A.wanderersBack(s); if (A.back) A.back(s); }
+  if (A.under) A.under(s, dawn, morning);
   figureAll(s, closeF);
-  flockDraw(s);
+  A.flockDraw(s);
   if (fogA > .001) fogPass(s, fogA);
   if (caveOn) {
-    carvings(s); lintel(s, true); dustFront(s); eyesFront(s); masksFront(s); shadowFront(s); gapFront(s); wanderersFront(s); dogFront(s);
-    if (fogA > .05) { ctx.globalCompositeOperation = 'lighter'; glow(S.hand.x, S.hand.y, M * .05, [255, 196, 120], .85 * fogA); ctx.fillStyle = 'rgba(255,240,206,' + (.9 * fogA).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(S.hand.x, S.hand.y, Math.max(1.5, M * .006), 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    carvings(s); A.lintel(s, true); dustFront(s); A.eyesFront(s); A.masksFront(s); A.shadowFront(s); A.gapFront(s); A.wanderersFront(s); A.dogFront(s); if (A.front) A.front(s, fogA);
+    A.lamp(s, fogA);
   }
-  goldSun(s, morning);
+  A.goldSun(s, morning);
+  if (A.over) A.over(s, dawn, morning);
   motesDraw();
 }
 
@@ -1750,6 +1347,7 @@ function step(dt) {
   const y = window.scrollY; S.walk += Math.abs(y - S.lastY) * .022; S.lastY = y;
   S.shake = Math.max(0, S.shake - dt * 1.6); S.flare = Math.max(0, S.flare - dt * .45);
   updFlock(dt); updHud(); updPlungeHead(); audioMix();
+  if (window.__teeth && window.__teeth.tick) window.__teeth.tick(S.s, dt);
 }
 let running = false, tPrev = 0, painting = false;
 function frame(now) { if (!running) return; const dt = Math.min(.05, (now - tPrev) / 1000); tPrev = now; T += dt; step(dt); draw(); requestAnimationFrame(frame); }
@@ -1762,7 +1360,19 @@ let rT = 0;
 window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { resize(); paintSoon(); }, 120); });
 window.addEventListener('load', () => { measure(); paintSoon(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); paintSoon(); });
+/* the drawing lives in src/scripts/scroll-art/teeth/; this is what it reads. It sets window.__teeth and asks for a repaint. */
+window.__qwt = {
+  S, ctx, COMP, LEV, LEVN, CSP, FSP, MONO, SERIF, reduce, coarse, flock, dust,
+  get T() { return T; }, get W() { return W; }, get H() { return H; }, get M() { return M; }, get DPR() { return DPR; }, get ZOOM() { return ZOOM; }, get wide() { return wide; }, get stageX() { return stageX; },
+  get masks() { return masks; }, get stars() { return stars; }, get cons() { return cons; }, get eyes() { return eyes; }, get notes() { return notes; },
+  near, far1, far2, farD1, farD2, ceilF, floorF, floorBase, rY, caveCam, floorAt, lampPos, lampR, blackSun, dogPos, wandererPos, figureX, ap, fbm, N6, caveWall,
+  repaint() { if (reduce) { painting = false; paintSoon(); } }
+};
 resize(); S.s = S.tgt = storyAt(window.scrollY + H * .5); updHud(); updTally();
 if (reduce) { step(.016); draw(); } else start();
 })();
+</script>
+
+<script>
+  import '../../scripts/scroll-art/teeth/index';
 </script>
