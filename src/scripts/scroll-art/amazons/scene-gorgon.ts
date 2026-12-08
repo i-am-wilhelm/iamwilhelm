@@ -10,9 +10,10 @@
  *
  * The page's own script decides the game: it marks `#patient` `stone` or
  * `risen`. This reads that mark every frame. Left vial: stone takes him
- * from the extremities inward, with a grain and a crack, and her left
- * light flares. Right vial: colour and breath come back, he sits up with
- * a shadow under him, and her right light flares. Either way the serpents
+ * from the feet and the head inward, two broken fronts with the grain and
+ * the cracks showing behind them, and her left light flares. Right vial:
+ * colour and breath come back, he sits up on one arm with a knee drawn up
+ * and a shadow under him, and her right light flares. Either way the serpents
  * fall still, and the vial that was given stands lower. "Another patient"
  * clears the mark and everything returns.
  */
@@ -212,79 +213,137 @@ function patientScene(c: CanvasRenderingContext2D, B: Box, kS: number, kR: numbe
   const gc = c.createLinearGradient(0, 91, 0, 120); gc.addColorStop(0, rgba('190,184,164', a)); gc.addColorStop(1, rgba('112,108,96', a)); c.fillStyle = gc; c.fill();
   c.beginPath(); for (let i = 0; i < 8; i++) { const x = 180 - i * 17.6; c.moveTo(x, 96); c.quadraticCurveTo(x - 3, 104, x - 1, 112 - (i % 2) * 3); } c.strokeStyle = rgba('40,38,32', 0.5 * a); c.lineWidth = 1; c.stroke();
 
-  /* the body. Its colour: ashen at rest, stone from the ends inward, warm when he is raised */
-  const flesh = mix('170,166,148', '238,210,172', kR), shade = mix('96,94,84', '150,110,82', kR);
+  /* the body. Its colour: pallid at rest, stone from the ends inward, warm when he is raised */
+  const flesh = mix('198,176,148', '244,208,164', kR), shade = mix('112,92,78', '170,110,80', kR);
   const breath = reduce ? 0.5 : 0.5 + 0.5 * Math.sin(t * (0.9 + 1.1 * kR)), lift = (0.5 + 1.9 * kR) * breath * (1 - kS);
-  const rise = smooth(kR) * 1.02;
+  /* raised, he sits up from the hip, leaning back on one arm, a knee drawn up, the head brought forward */
+  const rise = smooth(kR), ang = rise * 1.0, kb = 9 * rise;
+  const rot = (x: number, y: number): [number, number] => { const dx = x - 104, dy = y - 88, cs = Math.cos(ang), sn = Math.sin(ang); return [104 + dx * cs - dy * sn, 88 + dx * sn + dy * cs]; };
   const fill = (top: string, low: string, y0: number, y1: number) => { const gg = c.createLinearGradient(0, y0, 0, y1); gg.addColorStop(0, rgba(top, a)); gg.addColorStop(1, rgba(low, a)); return gg; };
-  const legs = () => { c.beginPath(); c.moveTo(100, 74); c.bezierCurveTo(118, 70, 132, 76, 146, 78); c.bezierCurveTo(158, 79, 168, 78, 176, 77); c.lineTo(179, 62); c.quadraticCurveTo(184, 59, 186, 64); c.lineTo(185, 90); c.lineTo(100, 91); c.closePath(); };
-  const trunk = () => {
-    c.beginPath(); c.moveTo(104, 91); c.lineTo(52, 91); c.bezierCurveTo(48, 86, 48, 80, 52, 76 - lift * 0.4);
-    c.bezierCurveTo(64, 68 - lift, 80, 67 - lift, 92, 72 - lift * 0.5); c.bezierCurveTo(98, 73, 102, 74, 106, 75); c.closePath();
+  const legs = () => {
+    c.beginPath(); c.moveTo(98, 74.5); c.bezierCurveTo(112, 70 - kb * 0.3, 128, 72 - kb, 142, 75.5 - kb); c.bezierCurveTo(154, 77 - kb * 0.6, 166, 79, 175, 78.5);
+    c.lineTo(177.5, 63); c.quadraticCurveTo(182, 59, 185.5, 63.5); c.lineTo(186, 88); c.quadraticCurveTo(186, 91, 182, 91); c.lineTo(170, 91);
+    c.bezierCurveTo(160, 91, 152, 90.5 - kb, 142, 90.5 - kb); c.bezierCurveTo(132, 90.5 - kb, 124, 91, 114, 91); c.lineTo(98, 91); c.closePath();
   };
-  const headShape = () => { c.beginPath(); c.moveTo(52, 80); c.lineTo(44, 80); c.bezierCurveTo(46, 86, 40, 90, 34, 90); c.bezierCurveTo(24, 90, 20, 82, 21, 76); c.bezierCurveTo(22, 67, 30, 63, 37, 65); c.bezierCurveTo(41, 66, 42, 70, 43, 72); c.lineTo(46, 73.5); c.lineTo(43.5, 75.5); c.lineTo(52, 76); c.closePath(); };
-  const arm = () => { c.beginPath(); c.moveTo(60, 79); c.bezierCurveTo(76, 80, 92, 82, 106, 83); c.lineTo(114, 81.5); c.lineTo(117, 85); c.lineTo(108, 89); c.bezierCurveTo(90, 89, 74, 88, 60, 87); c.closePath(); };
-  const upper = (paint: () => void) => { c.save(); c.translate(104, 90); c.rotate(rise); c.translate(-104, -90); paint(); c.restore(); };
+  const trunk = () => {
+    c.beginPath(); c.moveTo(54, 78); c.bezierCurveTo(60, 70 - lift * 0.5, 70, 66 - lift, 80, 68 - lift); c.bezierCurveTo(88, 70 - lift * 0.5, 96, 73, 108, 74);
+    c.lineTo(108, 91); c.lineTo(52, 91); c.bezierCurveTo(49, 88, 50, 82, 54, 78); c.closePath();
+  };
+  /* the head in profile, face up: brow, nose, lips, chin, the jaw back to the neck */
+  const headShape = () => {
+    c.beginPath(); c.moveTo(58, 77.5); c.lineTo(48.5, 76); c.quadraticCurveTo(52.5, 74.5, 52.5, 71.5); c.quadraticCurveTo(52.6, 68.6, 50.6, 68.4); c.quadraticCurveTo(48.6, 68.4, 48, 69.5);
+    c.quadraticCurveTo(47.6, 67.6, 46.6, 67.8); c.lineTo(45.5, 68.5); c.quadraticCurveTo(45.6, 66.8, 44.6, 67); c.lineTo(43, 67.5); c.quadraticCurveTo(43.2, 64.5, 42, 63.5); c.quadraticCurveTo(40.4, 66, 38, 67.8);
+    c.quadraticCurveTo(37, 66.2, 35.6, 66.4); c.bezierCurveTo(30, 65.6, 22.5, 69, 20.6, 76); c.bezierCurveTo(19, 83, 23, 88.5, 30, 89.5); c.bezierCurveTo(36, 90, 42, 88, 46, 89); c.lineTo(58, 90); c.closePath();
+  };
+  const hairShape = () => { c.beginPath(); c.moveTo(34.4, 66); c.bezierCurveTo(27, 65, 21.5, 69.5, 20, 76); c.bezierCurveTo(18.4, 83.5, 23, 89.4, 31, 90); c.bezierCurveTo(35, 90.2, 38.4, 88.6, 39.4, 86); c.bezierCurveTo(35, 84, 33.6, 79.6, 35.2, 76.4); c.bezierCurveTo(32.4, 73.4, 32.4, 69, 34.4, 66); c.closePath(); };
+  const upper = (paint: () => void) => { c.save(); c.translate(104, 88); c.rotate(ang); c.translate(-104, -88); paint(); c.restore(); };
+  const nod = (paint: () => void) => { c.save(); c.translate(55, 84); c.rotate(0.34 * rise); c.translate(-55, -84); paint(); c.restore(); };
+  /* the arm: along his side when he lies, a prop behind him when he sits */
+  const arm = (top: string, low: string, lineA: number) => {
+    const [sx, sy] = rot(62, 80), hx = 116 + (71 - 116) * rise, hy = 86.5 + (88.6 - 86.5) * rise;
+    const dx = hx - sx, dy = hy - sy, len = Math.hypot(dx, dy) || 1, bend = 2 + 4.5 * rise, ex = (sx + hx) / 2 - (dy / len) * bend, ey = (sy + hy) / 2 + (dx / len) * bend;
+    const seg2 = (x0: number, y0: number, x1: number, y1: number, w: number, style: string) => { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.strokeStyle = style; c.lineWidth = w; c.stroke(); };
+    const ink = rgba('20,18,14', Math.min(1, lineA + 0.25) * a), skin = rgba(mix(top, low, 0.32), a), lit = rgba(mix(top, '255,255,255', 0.12), 0.7 * a);
+    seg2(sx + (ex - sx) * 0.3, sy + (ey - sy) * 0.3, ex, ey, 9.2, ink); seg2(ex, ey, hx, hy, 7.8, ink);
+    c.beginPath(); c.ellipse(hx + 2.6, hy + 0.4, 5.2, 2.9, 0, 0, TAU); c.fillStyle = ink; c.fill();
+    seg2(sx, sy, ex, ey, 7.6, skin); seg2(ex, ey, hx, hy, 6.2, skin);
+    c.beginPath(); c.ellipse(hx + 2.6, hy + 0.4, 4.4, 2.1, 0, 0, TAU); c.fillStyle = skin; c.fill();
+    /* the light along the top of it */
+    const ox = (dy / len) * 2.2, oy = (-dx / len) * 2.2, up = oy < 0 ? 1 : -1;
+    seg2(sx + ox * up, sy + oy * up, ex + ox * up, ey + oy * up, 1.3, lit);
+  };
   /* his shadow: thin under him at rest, thrown long across the cloth when he sits up */
   c.beginPath(); c.ellipse(112 - 22 * kR, 92.5, 74 - 18 * kR, 2.6 + 1.4 * kR, 0, 0, TAU); c.fillStyle = rgba('0,0,0', (0.45 + 0.3 * kR) * a); c.fill();
   if (kR > 0.02) { c.save(); c.globalAlpha = 0.5 * kR; poly(c, [104, 92, 150, 92, 178 + 16 * kR, 97, 120, 97]); c.fillStyle = 'rgba(0,0,0,1)'; c.fill(); c.restore(); }
-  const drawBody = (top: string, low: string, lineA: number) => {
-    legs(); c.fillStyle = fill(top, low, 62, 92); c.fill();
-    c.beginPath(); c.moveTo(146, 80); c.lineTo(176, 79.5); c.moveTo(120, 82); c.quadraticCurveTo(134, 84, 146, 82); c.strokeStyle = rgba('20,18,14', lineA * a); c.lineWidth = 1; c.stroke();
+  const drawBody = (top: string, low: string, lineA: number, hair: string) => {
+    const ink = rgba('20,18,14', lineA * a);
+    legs(); c.fillStyle = fill(top, low, 62 - kb, 92); c.fill(); c.strokeStyle = rgba('20,18,14', lineA * 0.7 * a); c.lineWidth = 0.9; c.stroke();
+    /* the knee, the shin, the line between the two legs, the ankle */
+    c.beginPath(); c.moveTo(146, 80 - kb * 0.8); c.quadraticCurveTo(160, 82 - kb * 0.3, 176, 81); c.moveTo(118, 82 - kb * 0.5); c.quadraticCurveTo(132, 85 - kb, 146, 83 - kb * 0.8); c.moveTo(138, 77.5 - kb); c.quadraticCurveTo(142, 79.5 - kb, 146, 78 - kb); c.moveTo(176, 80); c.quadraticCurveTo(179, 84, 184, 84);
+    c.strokeStyle = ink; c.lineWidth = 1; c.stroke();
     upper(() => {
       /* the bolster stays on the table; he leaves it */
-      trunk(); c.fillStyle = fill(top, low, 66, 92); c.fill();
-      headShape(); c.fillStyle = fill(top, low, 63, 91); c.fill();
-      arm(); c.fillStyle = fill(mix(top, low, 0.25), low, 79, 90); c.fill(); c.strokeStyle = rgba('20,18,14', lineA * a); c.lineWidth = 1; c.stroke();
-      /* a few engraved lines for the ribs, the collarbone, the closed eye, the hair */
-      c.beginPath(); c.moveTo(62, 72 - lift); c.quadraticCurveTo(64, 78, 62, 84); c.moveTo(70, 70 - lift); c.quadraticCurveTo(73, 77, 71, 84); c.moveTo(79, 70 - lift); c.quadraticCurveTo(82, 77, 80, 84); c.moveTo(54, 77); c.quadraticCurveTo(58, 74, 62, 76);
-      c.moveTo(35, 73); c.lineTo(39.5, 73.4); c.moveTo(38, 79.5); c.lineTo(42, 79.5);
-      c.strokeStyle = rgba('20,18,14', lineA * a); c.lineWidth = 1; c.stroke();
-      c.beginPath(); c.moveTo(21, 76); c.bezierCurveTo(21, 66, 29, 61, 38, 64.5); c.bezierCurveTo(33, 67, 30, 70, 30, 76); c.bezierCurveTo(29, 82, 26, 86, 24, 85); c.closePath(); c.fillStyle = rgba('26,22,16', 0.9 * a); c.fill();
+      trunk(); c.fillStyle = fill(top, low, 64, 92); c.fill(); c.strokeStyle = rgba('20,18,14', lineA * 0.7 * a); c.lineWidth = 0.9; c.stroke();
+      /* a few engraved lines: the chest, the ribs, the belly, the collarbone */
+      c.beginPath(); c.moveTo(64, 71 - lift); c.quadraticCurveTo(72, 76 - lift, 81, 71.5 - lift); c.moveTo(76, 77); c.quadraticCurveTo(79, 82, 77, 87); c.moveTo(83, 76); c.quadraticCurveTo(86, 81, 84, 87); c.moveTo(90, 76); c.quadraticCurveTo(93, 81, 91, 87);
+      c.moveTo(57, 79); c.quadraticCurveTo(61, 76, 66, 77.5); c.moveTo(98, 76.5); c.lineTo(99.5, 77.5);
+      c.strokeStyle = ink; c.lineWidth = 1; c.stroke();
+      nod(() => {
+        headShape(); c.fillStyle = fill(top, low, 63, 91); c.fill(); c.strokeStyle = rgba('20,18,14', lineA * 0.8 * a); c.lineWidth = 0.9; c.stroke();
+        hairShape(); c.fillStyle = rgba(hair, a); c.fill();
+        /* the ear, the eye (shut until he is raised), the mouth, the jaw */
+        c.beginPath(); c.ellipse(37.6, 79, 1.7, 2.5, 0.3, 0, TAU); c.fillStyle = rgba(mix(top, low, 0.5), a); c.fill(); c.strokeStyle = ink; c.lineWidth = 0.8; c.stroke();
+        c.beginPath(); c.moveTo(38.2, 70.4); c.lineTo(40.6, 70.8); c.moveTo(45.5, 68.5); c.lineTo(44.6, 70.3);
+        c.strokeStyle = ink; c.lineWidth = 0.9; c.stroke();
+        if (kR > 0.5) { c.beginPath(); c.arc(39.4, 70.6, 0.95, 0, TAU); c.fillStyle = rgba('14,12,10', a * seg(kR, 0.5, 0.8)); c.fill(); }
+      });
     });
+    arm(top, low, lineA);
   };
   /* the bolster under his head */
-  c.beginPath(); c.ellipse(34, 89, 17, 5, 0, 0, TAU); c.fillStyle = rgba('120,60,84', a); c.fill(); c.strokeStyle = rgba('40,18,28', a); c.lineWidth = 1; c.stroke();
-  drawBody(flesh, shade, 0.55);
+  c.beginPath(); c.ellipse(34, 89.5, 17, 4.6, 0, 0, TAU); c.fillStyle = rgba('120,60,84', a); c.fill(); c.strokeStyle = rgba('40,18,28', a); c.lineWidth = 1; c.stroke();
+  const cloth = (col: string) => {
+    c.beginPath(); c.moveTo(95, 74.2); c.bezierCurveTo(106, 70.5, 116, 71.5, 124, 75 - kb * 0.5); c.lineTo(125, 91); c.lineTo(95, 91); c.closePath(); c.fillStyle = rgba(col, a); c.fill();
+    c.beginPath(); c.moveTo(101, 74.5); c.lineTo(102, 90); c.moveTo(109, 73.5); c.lineTo(110, 90); c.moveTo(117, 74.5); c.lineTo(117.5, 90); c.strokeStyle = rgba('50,46,38', 0.6 * a); c.lineWidth = 1; c.stroke();
+  };
+  drawBody(flesh, shade, 0.55, mix('44,32,20', '92,60,30', kR));
   /* the loin cloth is his own and goes with him */
-  c.beginPath(); c.moveTo(96, 73); c.bezierCurveTo(108, 70, 118, 72, 124, 76); c.lineTo(124, 91); c.lineTo(96, 91); c.closePath(); c.fillStyle = rgba('150,144,124', a); c.fill();
-  c.beginPath(); c.moveTo(102, 75); c.lineTo(103, 90); c.moveTo(110, 74); c.lineTo(111, 90); c.moveTo(118, 75); c.lineTo(118, 90); c.strokeStyle = rgba('50,46,38', 0.6 * a); c.lineWidth = 1; c.stroke();
-  /* stone: from the feet and from the head and hand, inward to the chest */
+  cloth('160,152,130');
+  /* stone: from the feet and from the head, inward to the chest. The fronts are broken edges, and cracks run ahead of nothing: they are in the stone, and show as it comes. */
   if (kS > 0.01) {
-    const sp = smooth(kS), xl = 18 + 86 * sp, xr = 190 - 82 * sp;
+    const sp = smooth(clamp01(kS * 1.08)), xl = 12 + 94 * sp, xr = 194 - 88 * sp;
+    const edge = (x: number, seed: number, i: number) => x + (hash(i * 3.7 + seed) - 0.5) * 9;
+    const zig = (x: number, seed: number, close: number) => { c.moveTo(close, 40); for (let i = 0; i <= 8; i++) c.lineTo(edge(x, seed, i), 40 + i * 7.5); c.lineTo(close, 100); c.closePath(); };
     c.save();
-    c.beginPath(); c.rect(0, 40, xl, 60); c.rect(xr, 40, 214 - xr, 60); c.clip();
-    drawBody('168,170,162', '74,76,72', 0.75);
-    c.beginPath(); c.moveTo(96, 73); c.bezierCurveTo(108, 70, 118, 72, 124, 76); c.lineTo(124, 91); c.lineTo(96, 91); c.closePath(); c.fillStyle = rgba('120,122,116', a); c.fill();
-    /* the grain of it, and the engraver's hatching across the form */
+    c.beginPath(); zig(xl, 1, 0); zig(xr, 9, 214); c.clip();
+    drawBody('150,156,156', '52,58,62', 0.85, '70,74,76');
+    cloth('112,116,116');
+    /* the grain of it */
     legs(); c.save(); c.clip(); grain(c, a); c.restore();
     trunk(); c.save(); c.clip(); grain(c, a); c.restore();
     headShape(); c.save(); c.clip(); grain(c, a); c.restore();
+    /* the cracks: one from the feet up the legs, one from the crown down the neck and chest, each with its branches */
+    const cracks = [
+      [182, 64, 179, 70, 182, 76, 173, 80, 161, 78, 150, 83, 138, 80, 126, 84, 114, 80, 105, 84],
+      [173, 80, 169, 89], [150, 83, 146, 90], [126, 84, 121, 90], [161, 78, 157, 73],
+      [21, 77, 28, 74, 33, 80, 40, 76, 47, 81, 56, 79, 64, 83, 74, 77, 84, 82, 93, 79, 104, 83],
+      [33, 80, 31, 88], [64, 83, 61, 90], [74, 77, 77, 70], [84, 82, 86, 90], [47, 81, 50, 88],
+    ];
+    const run = (dx: number, style: string, w: number) => {
+      c.beginPath();
+      cracks.forEach((p) => { for (let i = 0; i < p.length; i += 2) { if (i) c.lineTo(p[i] + dx, p[i + 1]); else c.moveTo(p[i] + dx, p[i + 1]); } });
+      c.strokeStyle = style; c.lineWidth = w; c.stroke();
+    };
+    run(0, rgba('4,4,6', a), 1.7); run(1, rgba('232,236,236', 0.5 * a), 0.8);
     c.restore();
-    /* the edge where the stone is still climbing */
-    if (sp < 0.98) [xl, xr].forEach((x) => { c.beginPath(); c.moveTo(x, 62); c.lineTo(x, 91); c.strokeStyle = rgba(TYR_HI, 0.7 * a * (1 - sp)); c.lineWidth = 1.4; c.stroke(); halo(c, x, 78, 12, TYR_HI, 0.3 * a * (1 - sp)); });
-    /* the crack: it opens once the two fronts have met */
+    /* the edge where the stone is still climbing: a broken line of the poison's light, and chips coming off it */
+    if (sp < 0.985) [[xl, 1, 1], [xr, 9, -1]].forEach(([x, seed, dir]) => {
+      const k = 1 - sp;
+      c.beginPath(); for (let i = 3; i <= 7; i++) { const ex = edge(x, seed, i), ey = 40 + i * 7.5; if (i === 3) c.moveTo(ex, ey); else c.lineTo(ex, ey); }
+      c.strokeStyle = rgba(TYR_HI, a * Math.min(1, 0.4 + k)); c.lineWidth = 2; c.stroke();
+      halo(c, x, 78, 16, TYR_HI, 0.4 * a * Math.min(1, k * 2));
+      for (let i = 0; i < 5; i++) { const q = reduce ? 0.5 : (t * 0.9 + hash(i * 5.1 + seed)) % 1; c.fillStyle = rgba('214,218,216', a * (1 - q) * Math.min(1, k * 3)); c.fillRect(x + dir * (2 + hash(i * 2.3 + seed) * 8), 66 + hash(i * 7.9 + seed) * 16 + q * q * 12, 1.6, 1.6); }
+    });
+    /* the last crack: it opens across the chest once the two fronts have met */
     const cr = seg(kS, 0.72, 1);
     if (cr > 0) {
-      const pts = [86, 66, 89, 71, 85, 75, 91, 79, 88, 84, 93, 88, 90, 91], n = Math.max(2, Math.round((pts.length / 2) * cr));
+      const pts = [104, 73, 107, 77, 102, 80, 108, 83, 104, 87, 108, 91], n = Math.max(2, Math.round((pts.length / 2) * cr));
       c.beginPath(); for (let i = 0; i < n; i++) { if (i) c.lineTo(pts[i * 2], pts[i * 2 + 1]); else c.moveTo(pts[0], pts[1]); }
-      c.strokeStyle = rgba('4,4,4', a); c.lineWidth = 1.7; c.stroke();
-      c.translate(0.9, 0); c.strokeStyle = rgba('230,230,220', 0.4 * a); c.lineWidth = 0.8; c.stroke(); c.translate(-0.9, 0);
-      if (cr > 0.6) { c.beginPath(); c.moveTo(85, 75); c.lineTo(79, 77); c.lineTo(76, 81); c.moveTo(91, 79); c.lineTo(97, 80); c.strokeStyle = rgba('4,4,4', a * 0.9); c.lineWidth = 1.1; c.stroke(); }
+      c.strokeStyle = rgba('4,4,4', a); c.lineWidth = 2.6; c.stroke();
+      c.translate(1.2, 0); c.strokeStyle = rgba('232,236,236', 0.55 * a); c.lineWidth = 0.9; c.stroke(); c.translate(-1.2, 0);
     }
   }
   /* raised: the breath shows, and the antidote's light is on him */
   if (kR > 0.02) {
-    c.save(); c.translate(104, 90); c.rotate(rise); c.translate(-104, -90);
-    halo(c, 60, 76, 46, VERD_HI, 0.2 * a * kR);
-    if (!reduce || kR > 0.9) for (let i = 0; i < 3; i++) { const u = reduce ? 0.4 + i * 0.2 : (t * 0.35 + i * 0.33) % 1; c.beginPath(); c.arc(47 - u * 16, 78 + Math.sin(u * 5 + i) * 2.4 - u * 3, 2 + u * 3.4, 0, TAU); c.fillStyle = rgba(BONE, 0.2 * a * kR * (1 - u)); c.fill(); }
-    c.restore();
+    const [mx, my] = rot(50, 62);
+    halo(c, mx - 6, my + 14, 46, VERD_HI, 0.2 * a * kR);
+    if (!reduce || kR > 0.9) for (let i = 0; i < 3; i++) { const u = reduce ? 0.4 + i * 0.2 : (t * 0.35 + i * 0.33) % 1; c.beginPath(); c.arc(mx + 4 + u * 15, my + 4 + Math.sin(u * 5 + i) * 2.4 - u * 5, 2 + u * 3.4, 0, TAU); c.fillStyle = rgba(BONE, 0.22 * a * kR * (1 - u)); c.fill(); }
   }
   c.restore();
 }
 function grain(c: CanvasRenderingContext2D, a: number) {
-  for (let i = 0; i < 150; i++) { c.fillStyle = rgba(hash(i * 3.1) > 0.5 ? '236,236,226' : '20,20,18', (0.14 + hash(i * 7.7) * 0.3) * a); c.fillRect(18 + hash(i * 1.37) * 172, 60 + hash(i * 2.11) * 32, 0.9 + hash(i) * 1.5, 0.8); }
-  c.beginPath(); for (let i = 0; i < 30; i++) { const x = 20 + i * 5.8; c.moveTo(x, 62); c.lineTo(x - 5, 92); } c.strokeStyle = rgba('20,20,18', 0.2 * a); c.lineWidth = 0.7; c.stroke();
+  for (let i = 0; i < 190; i++) { c.fillStyle = rgba(hash(i * 3.1) > 0.5 ? '236,240,238' : '14,16,18', (0.18 + hash(i * 7.7) * 0.34) * a); c.fillRect(18 + hash(i * 1.37) * 172, 60 + hash(i * 2.11) * 32, 0.9 + hash(i) * 1.7, 0.9); }
+  c.beginPath(); for (let i = 0; i < 30; i++) { const x = 20 + i * 5.8; c.moveTo(x, 62); c.lineTo(x - 5, 92); } c.strokeStyle = rgba('14,16,18', 0.22 * a); c.lineWidth = 0.7; c.stroke();
 }
 
 /* ------------------------------------------------------------------ */
@@ -325,9 +384,9 @@ if (cv && headEl) {
     c.globalCompositeOperation = 'source-over';
 
     /* the blood on the slab: a sheet from the cut down the front face to the lip */
-    const drip = [cx - 0.1 * u, cx + 0.16 * u, cx - 0.36 * u];
+    const drip = [cx - 0.08 * u, cx + 0.14 * u, cx - 0.25 * u];
     if (face > 0.02) {
-      c.beginPath(); c.ellipse(cx, cutY + 0.07 * u, 0.33 * u, 0.06 * u, 0, 0, TAU); c.fillStyle = rgba('62,10,30', 0.9 * face); c.fill();
+      c.beginPath(); c.ellipse(cx, cutY + 0.07 * u, 0.31 * u, 0.06 * u, 0, 0, TAU); c.fillStyle = rgba('62,10,30', 0.9 * face); c.fill();
       drip.forEach((x, i) => {
         const x0 = cx + (x - cx) * 0.7, w0 = (0.075 - i * 0.012) * u;
         c.beginPath(); c.moveTo(x0 - w0, cutY + 0.07 * u); c.bezierCurveTo(x0 - w0, cutY + 0.3 * u, x - w0 * 0.5, slabB - 0.2 * u, x - w0 * 0.42, slabB);
@@ -338,7 +397,7 @@ if (cv && headEl) {
     }
 
     /* the drops, and the snakes of Libya where they land */
-    const spots = [cx - 0.1 * u, cx + 0.16 * u, cx - 0.36 * u, cx - 0.1 * u, cx + 0.16 * u];
+    const spots = [drip[0], drip[1], drip[2], drip[0], drip[1]];
     const period = 2.3, fallH = groundY - slabB;
     if (reduce) S.grown = S.grown.map(() => 1);
     else if (face > 0.9) { const n = Math.floor(t / period); if (n !== S.lastDrop) { if (S.lastDrop >= 0) { const k = S.lastDrop % 5; S.grown[k] = Math.min(1, S.grown[k] + 0.5); } S.lastDrop = n; } }

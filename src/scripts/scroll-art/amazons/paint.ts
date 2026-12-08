@@ -152,6 +152,8 @@ export type SerpentOpts = {
   tail?: boolean;
   /** 0 to 1: scales, zigzag and speckle are left off small or far snakes. */
   detail?: number;
+  /** 0 to 1: the body swells toward its middle and narrows to the neck, so it has weight. */
+  swell?: number;
   seed?: number;
 };
 
@@ -171,6 +173,7 @@ export function serpent(c: CanvasRenderingContext2D, xs: number[], ys: number[],
     const dx = xs[i1] - xs[i0], dy = ys[i1] - ys[i0], l = Math.hypot(dx, dy) || 1, u = i / (n - 1);
     nx.push(-dy / l); ny.push(dx / l);
     let w = o.tail ? Math.pow(Math.min(1, u * 2.4 + 0.02), 0.6) : 0.82 + 0.18 * Math.min(1, u * 4);
+    if (o.swell) w *= 1 + o.swell * (Math.sin(Math.PI * Math.pow(u, 0.8)) - 0.45);
     if (head) w *= 1 - 0.36 * smooth(seg(u, 0.7, 0.94));
     else w *= 1 - 0.9 * smooth(seg(u, 0.55, 1));
     wv.push(r * w);
