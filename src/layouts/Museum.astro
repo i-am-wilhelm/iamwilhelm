@@ -48,8 +48,6 @@ interface Props {
    * kit: /doors/, the page a bio link opens, which is all doors already.
    */
   bare?: boolean;
-  /** The page carries the Mysteries switch, so it reads the saved mode before first paint (the homepage always does). */
-  mysteries?: boolean;
 }
 
 const {
@@ -64,7 +62,6 @@ const {
   canonical: canonicalProp,
   crumbs,
   bare = false,
-  mysteries = false,
 } = Astro.props;
 
 const pageUrl = new URL(Astro.url.pathname, SITE_URL).href;
@@ -152,16 +149,21 @@ const jsonLd = {
     <meta name="twitter:image:alt" content={imageAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    {
-      (home || mysteries) && (
-        <script is:inline>
-          // Night mode (the Foyer's switch, and the doors page's), set before first paint.
-          try {
-            if (localStorage.getItem('iw:mode') === 'mysteries') document.documentElement.dataset.mode = 'mysteries';
-          } catch (e) {}
-        </script>
-      )
-    }
+    <script is:inline>
+      // The Mysteries, before first paint (the full rule is src/scripts/mode.ts):
+      // the visitor's own choice once made, else their device's dark setting.
+      (function (d) {
+        var s = null;
+        try {
+          s = localStorage.getItem('iw:mode');
+        } catch (e) {}
+        var night = s === 'mysteries' || (s !== 'day' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (!night) return;
+        d.dataset.mode = 'mysteries';
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', '#0c1016');
+      })(document.documentElement);
+    </script>
     <script is:inline>
       // Reveal-on-scroll arms only with script and without reduced motion;
       // if museum.ts never boots, everything shows after a short grace.
@@ -186,6 +188,8 @@ const jsonLd = {
     {!bare && <ScrollKit page />}
     <script>
       import { initMuseum } from '../scripts/museum';
+      import { initMode } from '../scripts/mode';
+      initMode();
       initMuseum();
     </script>
   </body>

@@ -294,6 +294,14 @@ No WebGL, no dithering, no audio on these pages.
   for handing over in person (`src/config/doors-qr.ts`, regenerate it if
   the URL ever changes), and the Mysteries switch. It stands alone
   (Museum's `bare`). `npm run og:doors` renders its share image.
+- **The Mysteries** (night) covers every museum page: a brazier in the nav,
+  the Foyer's plate and the doors page's bar are all switches
+  (`src/scripts/mode.ts`). Until a visitor presses one, their device's
+  dark setting decides, live; after that their choice is kept
+  (`localStorage 'iw:mode'`: `mysteries` or `day`). The scroll pages keep
+  their own palettes. Raised surfaces mix toward `--lift` (paper-white by
+  day, slate at night), and an accent set inline carries its night reading
+  with it (`src/lib/accent.ts`); use both for anything new.
 
 Google Search Console verification: `/google8b497834161e9abd.html` is
 served by the Worker (`worker/index.ts`, plus its entry in

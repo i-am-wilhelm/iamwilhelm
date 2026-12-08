@@ -76,6 +76,9 @@
   --gilt-ink: #7a5a1f;
   --rule: rgba(29, 27, 24, 0.16);
   --focus: #7a5a1f;
+  /* What a raised surface (a placard, a card, a cell) is mixed toward:
+     paper-white by day, a slate just above the wall at night. */
+  --lift: #ffffff;
 
   /* One muted hue per room. All clear 4.5:1 on both walls. The slot names
      are the original hanging order: i BackGold, ii the Manifesto and iii
@@ -409,13 +412,15 @@ a {
 }
 
 /*
- * ---- The Mysteries: the homepage under night ---------------------------
- * A mode of the homepage and the doors page only (the Foyer's switch, or
- * the one in the doors page's bar, sets data-mode on <html>; no other page
- * ever carries it). The tokens turn over the way they do in
- * the Treasury, so every room follows; the rules after that are the few
- * places that paint a light wall by hand. The canvases read the mode
- * themselves (src/scripts/museum-art/).
+ * ---- The Mysteries: the museum under night -----------------------------
+ * A mode of every museum page (Museum.astro), set on <html> before first
+ * paint and kept in step by src/scripts/mode.ts: the visitor's own choice
+ * from any switch (the nav's, the Foyer's, the doors page's), else their
+ * device's dark setting. The scroll pages keep their own palettes and
+ * never carry it. The tokens turn over the way they do in the Treasury,
+ * so every room follows; the rules after that are the few places that
+ * paint a light wall by hand. The canvases read the mode themselves
+ * (src/scripts/museum-art/).
  */
 html[data-mode='mysteries'] {
   --wall: #0c1016;
@@ -427,6 +432,7 @@ html[data-mode='mysteries'] {
   --gilt-ink: #dcbb76;
   --rule: rgba(243, 234, 216, 0.18);
   --focus: #ecd292;
+  --lift: #2a3446;
   --room-i: #dba27e;
   --room-ii: #e39a9a;
   --room-iii: #a5bdd2;
@@ -446,9 +452,24 @@ html[data-mode='mysteries'] body::after {
 html[data-mode='mysteries'] .room--deep {
   background: linear-gradient(180deg, transparent, rgba(21, 27, 36, 0.7) 12%, rgba(21, 27, 36, 0.7) 88%, transparent);
 }
-html[data-mode='mysteries'] .entry__series,
-html[data-mode='mysteries'] .entry__series a {
-  color: color-mix(in oklab, var(--series-accent) 45%, #f3ead8);
+/* Accents set inline (a series colour, a page's own hue) arrive with their
+   night reading beside them (src/lib/accent.ts), and take it here. */
+html[data-mode='mysteries'] [style*='--accent-lit'] {
+  --room-accent: var(--accent-lit) !important;
+  --series-accent: var(--accent-lit) !important;
+}
+/* Placards and cards catch the light from above by day; at night they keep
+   a faint top edge instead of a bright one. */
+html[data-mode='mysteries'] .placard {
+  box-shadow:
+    0 1px 0 rgba(243, 234, 216, 0.08) inset,
+    0 14px 30px -18px rgba(0, 0, 0, 0.8);
+}
+/* The commission form is BackGold's own page, white by design: at night it
+   hangs in a cream mat so it reads as a sheet of paper on the wall. */
+html[data-mode='mysteries'] .intake__frame {
+  box-shadow: 0 0 0 6px #efe7d6;
+  outline-offset: 10px;
 }
 html[data-mode='mysteries'] .feat {
   --room-accent: #86c6d8;

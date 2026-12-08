@@ -7,6 +7,7 @@
  * that name the series, so the page never needs touching when a piece
  * joins.
  */
+import { accentStyle } from '../../lib/accent';
 import Museum from '../../layouts/Museum.astro';
 import Placard from './Placard.astro';
 import WritingsList from './WritingsList.astro';
@@ -48,7 +49,7 @@ const room = CRUMB_ROOMS[s.room];
   <Fragment slot="head">
     <link rel="alternate" type="application/rss+xml" title={`${s.title} · ${SITE_NAME}`} href={feed} />
   </Fragment>
-  <section class="page" aria-labelledby="series-title" style={`--room-accent: ${seriesAccent(id)}`}>
+  <section class="page" aria-labelledby="series-title" style={accentStyle('--room-accent', seriesAccent(id))}>
     <div class="page__inner wrap">
       <div class="page__head">
         <Placard

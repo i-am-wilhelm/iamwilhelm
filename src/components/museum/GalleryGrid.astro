@@ -21,6 +21,7 @@
  * Replaces PoemGallery's large framed wall on this page only; Room II's
  * Archive (the homepage) and /services keep theirs.
  */
+import { accentStyle } from '../../lib/accent';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { getCollection } from 'astro:content';
@@ -84,7 +85,7 @@ const onView = (w: Wall) => w.frames.filter((f) => pieces.has(f.id)).length;
     {
       walls.map((w) => (
         <li>
-          <a class="jump__link" href={`#wall-${w.id}`} style={`--series-accent: ${w.accent}`}>
+          <a class="jump__link" href={`#wall-${w.id}`} style={accentStyle('--series-accent', w.accent)}>
             {w.name}
             <span class="jump__n" aria-hidden="true">
               {onView(w)}
@@ -104,7 +105,7 @@ const onView = (w: Wall) => w.frames.filter((f) => pieces.has(f.id)).length;
 <div class="walls" data-gallery-grid>
   {
     walls.map((w) => (
-      <section class="wall" aria-labelledby={`wall-${w.id}`} style={`--series-accent: ${w.accent}`}>
+      <section class="wall" aria-labelledby={`wall-${w.id}`} style={accentStyle('--series-accent', w.accent)}>
         <header class="wall__head">
           <H class="wall__title display" id={`wall-${w.id}`}>
             {w.href ? <a href={w.href}>{w.name}</a> : w.name}

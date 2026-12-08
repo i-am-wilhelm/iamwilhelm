@@ -13,6 +13,7 @@
  * the billing line, the keeper's rules, the closing note) is the owner's
  * copy for scrollbrief.com; change it there and here together.
  */
+import { accentStyle } from '../lib/accent';
 import Museum from '../layouts/Museum.astro';
 import Placard from '../components/museum/Placard.astro';
 import PoemGallery from '../components/museum/PoemGallery.astro';
@@ -96,7 +97,7 @@ const pieces = ['how-to-throw-a-flame-twenty-miles', 'nobody-sees-the-same-sea',
   current="scrollbrief"
   crumbs={trail('Scrollbrief')}
 >
-  <article class="page" aria-labelledby="scrollbrief-page-title" style="--room-accent: #23456b">
+  <article class="page" aria-labelledby="scrollbrief-page-title" style={accentStyle('--room-accent', '#23456b')}>
     <div class="page__inner wrap">
       <header class="page__head">
         <div class="page__label">
@@ -342,7 +343,7 @@ const pieces = ['how-to-throw-a-flame-twenty-miles', 'nobody-sees-the-same-sea',
     padding: 1.4rem 1.25rem 1.6rem;
     border-right: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--wall) 70%, white);
+    background: color-mix(in srgb, var(--wall) 70%, var(--lift));
   }
   .cell__num {
     color: var(--gilt-ink);
