@@ -13,7 +13,7 @@
  * Runs at the start of every `astro dev` and `astro build`
  * (src/integrations/horoskopos-engine.ts), and by `npm test`.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,9 +32,38 @@ ${read('engine.js')}
 export const natal = g.__natal;
 export default natal;
 `;
+  /* Several processes build it at once (`node --test` runs the test files in
+     parallel, and each imports what it just built), so no reader may ever see
+     the file half written. A file that already says this is left alone; else
+     the text goes to a private copy that is renamed over it, which replaces
+     the file whole. */
+  if (readOr(ENGINE_MODULE) === out) return ENGINE_MODULE;
   mkdirSync(dirname(ENGINE_MODULE), { recursive: true });
-  writeFileSync(ENGINE_MODULE, out);
+  const tmp = `${ENGINE_MODULE}.${process.pid}.tmp`;
+  writeFileSync(tmp, out);
+  for (let tries = 1; ; tries++) {
+    try {
+      renameSync(tmp, ENGINE_MODULE);
+      return ENGINE_MODULE;
+    } catch (err) {
+      /* Windows refuses the rename while another process has the file open.
+         If that process wrote the same text, it is done; else wait and retry. */
+      if (readOr(ENGINE_MODULE) === out) break;
+      if (tries === 20) { rmSync(tmp, { force: true }); throw err; }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+    }
+  }
+  rmSync(tmp, { force: true });
   return ENGINE_MODULE;
+}
+
+/** The file's text, or null if there is none yet. */
+function readOr(file) {
+  try {
+    return readFileSync(file, 'utf8');
+  } catch {
+    return null;
+  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log('wrote', buildEngineModule());
