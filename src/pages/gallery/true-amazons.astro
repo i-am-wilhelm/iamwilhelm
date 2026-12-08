@@ -337,6 +337,7 @@ const plateStain = (n: number) => 390 - Math.round(((n - 1) / 8) * 390);
 </section>
 
 <section class="ledger" id="ledger">
+  <div class="ledgerhead" aria-hidden="true"><ScythianBlade class="ledgerblade" prefix="ledger-" state="rust" stain={0} /></div>
   <h2>Source ledger</h2>
   <p class="sub">What each step rests on, by tag. Primary texts first, then the modern scholarship, then the interpretive and contested layer. Filter by tier.</p>
   <div class="filter" role="group" aria-label="Filter ledger">
@@ -660,8 +661,10 @@ html:has(> body.amazons){overflow-x:clip}
 .amazons .eyebrow a{color:var(--verdigris)}
 
 /* ledger */
-.amazons .ledger{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:60px 16px 100px;border-top:1px solid var(--bronze)}
+.amazons .ledger{position:relative;z-index:1;max-width:1120px;margin:176px auto 0;padding:60px 16px 100px;border-top:1px solid var(--bronze)}
 .amazons .ta-sf{max-width:none;padding-inline:0;color:var(--bone)}
+.amazons .ledger .ledgerhead{position:absolute;left:0;right:0;top:-158px;height:150px;display:flex;justify-content:center;pointer-events:none}
+.amazons .ledger .ledgerblade{width:112px;height:146px}
 .amazons .ledger h2{font-size:clamp(34px,4vw,56px);margin-bottom:.3em}
 .amazons .ledger .sub{color:var(--bone-dim);max-width:70ch;margin-bottom:28px}
 .amazons .ltable{width:100%;border-collapse:collapse;font-size:.92rem}
