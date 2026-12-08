@@ -136,7 +136,8 @@ export async function getReadings(): Promise<Piece[]> {
 }
 
 /**
- * One series, newest first; pieces dated to the same moment (the twelve
+ * One series, newest first, as its feed and search list it (its index page
+ * re-sorts by number, WritingsList); pieces dated to the same moment (the twelve
  * Seen pages hung on 9 November, Depth Chart and Fall Line) read from the
  * highest number down, so the order never rests on file order. A piece
  * with a scroll page and a reading under the same id (PHARMAKON and its

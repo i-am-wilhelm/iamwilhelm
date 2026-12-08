@@ -16,7 +16,7 @@ import { getReadings, getSeriesPieces, type Piece } from '../../lib/pieces';
 interface Props {
   limit?: number;
   level?: 2 | 3;
-  /** Only this series, scroll pages and readings, newest first. */
+  /** Only this series, scroll pages and readings, in number order (No. 1 first, as its wall hangs). */
   series?: SeriesId;
   /** These pieces, as given (a tag's page). */
   pieces?: Piece[];
@@ -24,7 +24,10 @@ interface Props {
 const { limit, level = 3, series, pieces } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
 
-const all: (Piece & { companion?: Piece })[] = pieces ?? (series ? await getSeriesPieces(series) : await getReadings());
+/* A series index reads by number, No. 1 first, like the series' wall in the
+   Gallery and its bay in the Archive; the series feed stays newest first. */
+const byNumber = (a: Piece, b: Piece) => (a.seriesNo ?? 0) - (b.seriesNo ?? 0);
+const all: (Piece & { companion?: Piece })[] = pieces ?? (series ? (await getSeriesPieces(series)).sort(byNumber) : await getReadings());
 const posts = limit ? all.slice(0, limit) : all;
 
 const fmt = (d: Date) =>
