@@ -171,6 +171,8 @@ const PICKS = {
   'the-double-image': { at: [4.5] },
   /* The pool, a plate at a time: the title at the surface, the hundred heads, Thespiae, the sister's face in the water, the one gesture, the garland under Arcturus, and the marble boy. */
   'the-pretty-toy': { at: [0, 1.66, 3.05, 4.95, 5.72, 6.52, 9.3], only: true },
+  /* The painted plates: arrows over the camp behind the title, the steppe's grass under the storm, Echidna in her cave, the hearth's fire, and the Gorgon risen in her bumper with the serpents moving (her plate stands too close under that to be a second place). */
+  'true-amazons': { at: [0, 4.5, 11.55, 15.45, 17.6], only: true },
   /* Five of the nine waves, each with its stage pinned whole: the shock cone past Mach 2, the Sun's modes, the spiral in Saturn's rings, the chirp near merger, and the shells of the first sound. Left to itself the walk lands between movements, on the bumpers and on stages half off the screen. */
   'the-loud-sky': { at: [7.13, 15.92, 20, 30.28, 41.16], only: true },
 };

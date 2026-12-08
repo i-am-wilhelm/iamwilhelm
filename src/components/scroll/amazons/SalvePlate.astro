@@ -1,0 +1,23 @@
+---
+/**
+ * True Amazons, step IV: the small plate beside the interlinear line. When
+ * ἰούς or χρίεσθαι is opened, a hand draws a bronze arrowhead through a
+ * dish of salve; otherwise the arrow stands steeping in the dish. Painted
+ * by scroll-art/amazons/scene-salve.ts.
+ *
+ * Where the frame is wide enough for the first verse to stay on one line,
+ * the plate sits to the right of the second verse and of the gloss, whose
+ * three lines of room are held open so nothing moves as words are opened.
+ * Narrower than that, it sits under the two verses at the column's width.
+ */
+---
+<canvas class="salveplate" id="salve-art" aria-hidden="true"></canvas>
+<style is:global>
+  body.amazons .play:has(> .salveplate){container-type:inline-size;grid-template-columns:minmax(0,1fr) auto}
+  body.amazons .play:has(> .salveplate) > *{grid-column:1 / -1}
+  body.amazons .salveplate{display:block;width:min(100%,300px);aspect-ratio:3 / 2;justify-self:center;border:1px solid rgba(183,132,58,.3);background:#0b0c0a}
+  @container (min-width:480px){
+    body.amazons .play > .salveplate{grid-column:2;grid-row:2;width:198px;height:132px;margin-top:-58px;align-self:end;justify-self:end}
+    body.amazons .play:has(> .salveplate) > .glossline{grid-column:1;grid-row:2;min-height:4.9em;align-self:start}
+  }
+</style>

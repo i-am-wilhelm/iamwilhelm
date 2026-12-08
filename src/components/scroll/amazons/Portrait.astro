@@ -1,39 +1,50 @@
 ---
 /**
- * True Amazons, step VIII: the portrait. Her hair is drawn strand by
- * strand, and the dye goes into each one from the root down as the slider
- * moves: iodine-dark first, then the bruise purple, then the rust green of
- * bronze at the ends. Each strand is two strokes, the undyed one and the
- * dyed one over it; the art script sets how much of the dyed one shows.
- * `#hs1`, `#hs2` and `#serp` are what the page's own script writes to.
+ * True Amazons, step VIII: the portrait. A head and shoulders painted on
+ * the canvas by scroll-art/amazons/scene-portrait.ts (the hair itself is in
+ * hair.ts): solid where the texts speak, dashed where the page is reading,
+ * a ghost where the reading is disputed.
+ *
+ * `#hs1`, `#hs2` and `#serp` are what the page's own script writes to; the
+ * svg keeps them, and its first-pass drawing shows only where the canvas
+ * cannot be painted.
  */
-const strands: { d: string; k: number }[] = [];
-const N = 46;
+const strands: string[] = [];
+const N = 30;
 for (let i = 0; i < N; i++) {
   const u = i / (N - 1), side = u < 0.5 ? -1 : 1, v = Math.abs(u - 0.5) * 2;
-  /* roots along the crown; the strands part in the middle and fall down each side of the face */
   const rx = 70 + (u - 0.5) * 62, ry = 22 - Math.cos((u - 0.5) * Math.PI) * 9;
   const wave = Math.sin(i * 2.4) * 5;
   const ex = 70 + side * (32 + v * 28) + wave * 0.6, ey = 150 - (1 - v) * 10 + Math.cos(i * 1.7) * 6;
   const c1x = 70 + side * (24 + v * 38), c1y = 24 + (1 - v) * 6;
   const c2x = 70 + side * (42 + v * 24) + wave, c2y = 96;
-  strands.push({ d: `M${rx.toFixed(1)} ${ry.toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, k: Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1 });
+  strands.push(`M${rx.toFixed(1)} ${ry.toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
 }
 ---
-<svg class="portrait" id="portrait" viewBox="0 0 140 160" style="width:140px" aria-hidden="true">
-  <defs>
-    <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop id="hs1" offset="0" stop-color="#1c1f16"/><stop id="hs2" offset="1" stop-color="#2f7a66"/></linearGradient>
-    <linearGradient id="dyeG" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="154"><stop offset="0" stop-color="#3d2019"/><stop offset=".3" stop-color="#5b1e3f"/><stop offset=".62" stop-color="#9a3a78"/><stop offset=".86" stop-color="#5f7d6c"/><stop offset="1" stop-color="#4ea88a"/></linearGradient>
-  </defs>
-  <!-- the mass of it, behind -->
-  <path id="hairmass" d="M70 10 C 20 10, 10 60, 18 120 C 22 140, 30 150, 36 152 L 104 152 C 110 150, 118 140, 122 120 C 130 60, 120 10, 70 10 Z" fill="url(#hairG)" opacity=".4"/>
-  <!-- neck and shoulders, the face: an eye, an eye, the nose, the mouth -->
-  <path class="skin" d="M58 96 L58 118 C46 122 34 128 28 160 L112 160 C106 128 94 122 82 118 L82 96 Z"/>
-  <path class="skin" d="M70 26 C90 26 98 42 98 62 C98 86 86 102 70 102 C54 102 42 86 42 62 C42 42 50 26 70 26 Z"/>
-  <path class="line" d="M54 60 C58 56 62 56 66 60 M74 60 C78 56 82 56 86 60 M70 64 L67 78 L72 79 M62 88 C67 91 73 91 78 88"/>
-  <!-- the hair, strand by strand: undyed, and the dye over it -->
-  <g class="strands" stroke="#8f7f60" fill="none">{strands.map((s) => <path class="strand" d={s.d}/>)}</g>
-  <g class="strands strands--dye" id="dye" stroke="url(#dyeG)" fill="none">{strands.map((s) => <path class="strand" pathLength="1" data-k={s.k.toFixed(3)} d={s.d}/>)}</g>
-  <!-- the serpents the texts give her -->
-  <g id="serp" opacity="0" stroke="#4ea88a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M30 44 C14 52 24 66 14 78 C8 86 16 94 12 104"/><path d="M110 44 C126 52 116 66 126 78 C132 86 124 94 128 104"/></g>
-</svg>
+<div class="portraitbox">
+  <canvas id="portrait-art" aria-hidden="true"></canvas>
+  <svg class="portrait" id="portrait" viewBox="0 0 140 160" aria-hidden="true">
+    <defs>
+      <linearGradient id="hairG" x1="0" y1="0" x2="0" y2="1"><stop id="hs1" offset="0" stop-color="#1c1f16"/><stop id="hs2" offset="1" stop-color="#2f7a66"/></linearGradient>
+    </defs>
+    <path id="hairmass" d="M70 10 C 20 10, 10 60, 18 120 C 22 140, 30 150, 36 152 L 104 152 C 110 150, 118 140, 122 120 C 130 60, 120 10, 70 10 Z" fill="url(#hairG)" opacity=".4"/>
+    <path class="skin" d="M58 96 L58 118 C46 122 34 128 28 160 L112 160 C106 128 94 122 82 118 L82 96 Z"/>
+    <path class="skin" d="M70 26 C90 26 98 42 98 62 C98 86 86 102 70 102 C54 102 42 86 42 62 C42 42 50 26 70 26 Z"/>
+    <path class="line" d="M54 60 C58 58 62 58 66 60 M74 60 C78 58 82 58 86 60 M70 64 L67 78 L72 79 M62 89 L78 89"/>
+    <g class="strands" stroke="#8f7f60" fill="none">{strands.map((d) => <path class="strand" d={d}/>)}</g>
+    <g id="serp" opacity="0" stroke="#4ea88a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M30 44 C14 52 24 66 14 78 C8 86 16 94 12 104"/><path d="M110 44 C126 52 116 66 126 78 C132 86 124 94 128 104"/></g>
+  </svg>
+</div>
+
+<style is:global>
+  /* The portrait is a picture now, so it is given room: 210 wide beside the slider, 264 and centred over it on a phone. */
+  body.amazons .hairwrap{grid-template-columns:210px minmax(0,1fr);gap:20px}
+  body.amazons .portraitbox{position:relative;width:100%;aspect-ratio:4/5;background:var(--ink);border:1px solid rgba(183,132,58,.25);overflow:hidden}
+  body.amazons .portraitbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  body.amazons .portraitbox #portrait{position:absolute;left:50%;top:50%;width:140px;height:auto;transform:translate(-50%,-50%)}
+  body.amazons .portraitbox.painted #portrait > :not(defs){display:none}
+  @media (max-width:899px){
+    body.amazons .hairwrap{grid-template-columns:minmax(0,1fr)}
+    body.amazons .portraitbox{width:min(264px,84%);margin:0 auto}
+  }
+</style>

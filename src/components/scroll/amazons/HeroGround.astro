@@ -1,0 +1,12 @@
+---
+/**
+ * True Amazons, the hero: the ground behind the title, which answers the
+ * meaning of ἰός the reader presses. Painted by scroll-art/amazons/scene-hero.ts.
+ * The hero is a 1120 px column; the ground runs out past it to the edges
+ * of the screen (the page already clips sideways overflow).
+ */
+---
+<canvas class="heroground" id="hero-art" aria-hidden="true"></canvas>
+<style is:global>
+  body.amazons .heroground{position:absolute;top:0;bottom:0;left:50%;width:100vw;height:100%;transform:translateX(-50%);z-index:-1;pointer-events:none}
+</style>
