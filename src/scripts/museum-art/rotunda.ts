@@ -255,7 +255,7 @@ export function mountRotunda(cv: HTMLCanvasElement | null) {
       /* the eye must clear every line of words: the farthest corner of any of them from its centre */
       const cy0 = eb.y + eb.h / 2;
       let need = eb.h / 2;
-      inner.querySelectorAll<HTMLElement>('h1, .foyer__kicker, .foyer__name, .foyer__roles > span, .foyer__enter').forEach((el) => {
+      inner.querySelectorAll<HTMLElement>('h1, .foyer__kicker, .foyer__name, .foyer__roles > span, .foyer__titles > span, .foyer__enter').forEach((el) => {
         const r = box(el);
         if (r) need = Math.max(need, Math.hypot(Math.max(Math.abs(r.x - w / 2), Math.abs(r.x + r.w - w / 2)), Math.max(Math.abs(r.y - cy0), Math.abs(r.y + r.h - cy0))));
       });

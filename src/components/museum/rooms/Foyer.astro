@@ -48,6 +48,13 @@ import { MYSTERIES_LABEL } from '../../../config/site';
         <span class="foyer__sep" aria-hidden="true">·</span>
         <span>Mythographer</span>
       </p>
+      <p class="foyer__titles">
+        <span>CEO &amp; Co-Founder, BackGold</span>
+        <span class="foyer__sep" aria-hidden="true">·</span>
+        <span>Co-Founder, Advancing Liberty Media</span>
+        <span class="foyer__sep" aria-hidden="true">·</span>
+        <span>Founder, Scrollbrief</span>
+      </p>
     </div>
     <a class="foyer__enter" href="#welcome" aria-haspopup="dialog">
       <span class="smallcaps">Begin the tour</span>
@@ -150,6 +157,18 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     font-style: italic;
     font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   }
+  /* The professional titles, under the five: upright, a size down. */
+  .foyer__titles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.6rem;
+    row-gap: 0.1rem;
+    margin-top: 0.15rem;
+    color: var(--ink-soft);
+    font-size: clamp(0.92rem, 0.88rem + 0.2vw, 1rem);
+    letter-spacing: 0.01em;
+  }
   .foyer__sep {
     color: var(--gilt);
     font-style: normal;
@@ -245,6 +264,15 @@ import { MYSTERIES_LABEL } from '../../../config/site';
       flex-basis: 100%;
     }
     .foyer__sep--lead {
+      display: none;
+    }
+    /* The titles stand one over the other. */
+    .foyer__titles {
+      flex-direction: column;
+      align-items: center;
+      margin-top: 0.35rem;
+    }
+    .foyer__titles .foyer__sep {
       display: none;
     }
     .foyer__mode {
