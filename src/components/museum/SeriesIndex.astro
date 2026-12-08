@@ -1,7 +1,7 @@
 ---
 /**
  * A series' index (/writings/<id>/), in the reading room's style: the
- * series' one-line statement, its pieces newest first (scroll pages and
+ * series' one-line statement, its pieces in number order (scroll pages and
  * readings alike, from src/lib/pieces.ts), and its own feed. Everything
  * comes from the series registry (src/config/series.ts) and the entries
  * that name the series, so the page never needs touching when a piece
@@ -61,7 +61,7 @@ const room = CRUMB_ROOMS[s.room];
         />
         <div class="page__statement" data-reveal>
           {/* TODO(owner): the series description. The one-liner above is the `statement` in src/config/series.ts; a longer paragraph belongs here. */}
-          <p class="lede">The series so far, newest first.</p>
+          <p class="lede">The series so far, in order.</p>
           <p class="page__feed">
             <a class="text-link" href={feed}>Follow this series by RSS</a>
           </p>
