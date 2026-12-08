@@ -12,9 +12,11 @@
  * the rest. On a phone the eye ([data-eye]) holds only the mark and the
  * headline, and the name and roles stand on the wall under the dome.
  *
- * The switch at the foot turns the homepage to night (MYSTERIES_LABEL in
+ * The switch at the foot turns the museum to night (MYSTERIES_LABEL in
  * src/config/site.ts names it; the mode is html[data-mode='mysteries'],
- * styled at the foot of museum.css and kept in localStorage 'iw:mode').
+ * styled at the foot of museum.css, and src/scripts/mode.ts wires every
+ * switch on the page: this one, the nav's, the doors page's). Until a
+ * visitor chooses, their device's dark setting decides.
  *
  * The headline settles in with CSS alone (no script), so it paints at first
  * render and stays the page's LCP. The tour begins at the Threshold
@@ -60,31 +62,7 @@ import { MYSTERIES_LABEL } from '../../../config/site';
 <script>
   import { mountRotunda } from '../../../scripts/museum-art/rotunda';
   mountRotunda(document.querySelector<HTMLCanvasElement>('[data-rotunda]'));
-
-  /* The switch to night. The mode itself is put on <html> before first
-     paint by the inline script in Museum.astro; this keeps the button in
-     step and tells the canvases to paint again. */
-  const KEY = 'iw:mode';
-  const root = document.documentElement;
-  const btn = document.querySelector<HTMLButtonElement>('[data-mysteries]');
-  if (btn) {
-    btn.hidden = false;
-    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.mode === 'mysteries'));
-    sync();
-    btn.addEventListener('click', () => {
-      const on = root.dataset.mode !== 'mysteries';
-      if (on) root.dataset.mode = 'mysteries';
-      else delete root.dataset.mode;
-      try {
-        if (on) localStorage.setItem(KEY, 'mysteries');
-        else localStorage.removeItem(KEY);
-      } catch {
-        /* Nothing to remember with: the mode lasts for this page. */
-      }
-      sync();
-      dispatchEvent(new CustomEvent('iw:mode'));
-    });
-  }
+  /* The switch at the foot is wired by src/scripts/mode.ts (Museum.astro). */
 </script>
 
 <style>

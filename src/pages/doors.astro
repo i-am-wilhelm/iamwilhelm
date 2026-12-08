@@ -21,8 +21,8 @@
  * animation, and modified clicks (new tab, new window) are left alone.
  *
  * The page stands alone (Museum's `bare`: no nav, footer or scroll kit) and
- * carries the Mysteries switch, the same one as the Foyer's, under the same
- * key, so a visitor's night follows them between the two.
+ * carries its own Mysteries switch in the bar, wired with every other one
+ * on the site by src/scripts/mode.ts.
  */
 import { getCollection } from 'astro:content';
 import Museum from '../layouts/Museum.astro';
@@ -90,7 +90,7 @@ const schema = [
 const year = new Date().getFullYear();
 ---
 
-<Museum {title} {description} image="/og/doors.jpg" imageAlt="The Doors: a bronze medallion with the M standing on water and the W beneath it." schema={schema} bare mysteries>
+<Museum {title} {description} image="/og/doors.jpg" imageAlt="The Doors: a bronze medallion with the M standing on water and the W beneath it." schema={schema} bare>
   <div class="doors" data-doors>
     <header class="bar wrap">
       <a class="bar__home" href="/">
@@ -267,33 +267,12 @@ const year = new Date().getFullYear();
 <script>
   import { mountOculus } from '../scripts/museum-art/oculus';
 
-  const root = document.documentElement;
   const oculus = document.querySelector<HTMLElement>('[data-oculus]');
   if (mountOculus(document.querySelector<HTMLCanvasElement>('[data-oculus-art]'), document.querySelector<HTMLElement>('[data-oculus-eye]'))) {
     oculus?.classList.add('is-art');
   }
 
-  /* The switch to night: the Foyer's, under the same key (iw:mode). */
-  const KEY = 'iw:mode';
-  const mode = document.querySelector<HTMLButtonElement>('[data-mysteries]');
-  if (mode) {
-    mode.hidden = false;
-    const sync = () => mode.setAttribute('aria-pressed', String(root.dataset.mode === 'mysteries'));
-    sync();
-    mode.addEventListener('click', () => {
-      const on = root.dataset.mode !== 'mysteries';
-      if (on) root.dataset.mode = 'mysteries';
-      else delete root.dataset.mode;
-      try {
-        if (on) localStorage.setItem(KEY, 'mysteries');
-        else localStorage.removeItem(KEY);
-      } catch {
-        /* Nothing to remember with: the mode lasts for this page. */
-      }
-      sync();
-      dispatchEvent(new CustomEvent('iw:mode'));
-    });
-  }
+  /* The switch in the bar is wired by src/scripts/mode.ts (Museum.astro). */
 
   /* A door swings all the way open on the press while the browser goes.
      Modified clicks (a new tab, a new window) leave the door as it was. */

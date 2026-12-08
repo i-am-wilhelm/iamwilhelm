@@ -9,6 +9,7 @@
  * filed under the tag, from every series). The catalogue number is a sort
  * key and is not printed.
  */
+import { accentStyle } from '../../lib/accent';
 import { series as seriesSpec, seriesAccent, type SeriesId } from '../../config/series';
 import { getReadings, getSeriesPieces, type Piece } from '../../lib/pieces';
 
@@ -37,7 +38,7 @@ const fmt = (d: Date) =>
         <span class="entry__num mono">{p.seriesNo ? `No. ${p.seriesNo}` : '·'}</span>
         <div class="entry__body">
           {p.series && p.label && (
-            <p class="entry__series mono" style={`--series-accent: ${seriesAccent(p.series)}`}>
+            <p class="entry__series mono" style={accentStyle('--series-accent', seriesAccent(p.series))}>
               {series ? <span>{p.label}</span> : <a href={seriesSpec[p.series].href}>{p.label}</a>}
               {p.kind === 'scroll' && <span class="entry__kind">Scroll page</span>}
               {pieces && p.kind === 'reading' && <span class="entry__kind">Reading</span>}

@@ -7,6 +7,7 @@
  * and on /writings/futurist/ everywhere else. The frames come from the
  * gallery entries that name the series, so a new installment hangs itself.
  */
+import { accentStyle } from '../../../lib/accent';
 import Placard from '../Placard.astro';
 import Glyph from '../Glyph.astro';
 import PoemGallery from '../PoemGallery.astro';
@@ -20,7 +21,7 @@ const ids = (await getSeriesPieces('futurist'))
   .map((p) => p.id);
 ---
 
-<section id="futurist" class="fut" aria-labelledby="futurist-title" style={`--room-accent: ${seriesAccent('futurist')}`}>
+<section id="futurist" class="fut" aria-labelledby="futurist-title" style={accentStyle('--room-accent', seriesAccent('futurist'))}>
   <div class="fut__wayfinding wrap" aria-hidden="true">
     <span class="fut__label">A series</span>
     <span class="fut__rule"></span>

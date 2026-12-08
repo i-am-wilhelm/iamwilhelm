@@ -16,6 +16,7 @@
  * the page (or its aria-label, for a role="img" figure). Canonical points
  * at the scroll page.
  */
+import { accentStyle } from '../../../lib/accent';
 import Museum from '../../../layouts/Museum.astro';
 import Placard from '../../../components/museum/Placard.astro';
 import Meander from '../../../components/museum/Meander.astro';
@@ -74,7 +75,7 @@ const image = ogImage(piece.ogPath);
   <Fragment slot="head">
     <link rel="alternate" type="text/html" title={`${piece.title} · the scroll page`} href={piece.url} />
   </Fragment>
-  <article class="twin" aria-labelledby="twin-title" style={`--room-accent: ${s ? s.accent : 'var(--room-iv)'}`}>
+  <article class="twin" aria-labelledby="twin-title" style={accentStyle('--room-accent', s ? s.accent : 'var(--room-iv)')}>
     <div class="twin__head wrap">
       <Placard
         id="twin-title"
@@ -222,7 +223,7 @@ const image = ogImage(piece.ogPath);
   .twin__text :global(.twin-exhibit) {
     padding: 0.9rem 1.1rem;
     border: 1px solid var(--rule);
-    background: color-mix(in srgb, var(--wall) 70%, white);
+    background: color-mix(in srgb, var(--wall) 70%, var(--lift));
     color: var(--ink-soft);
     font-style: italic;
   }
