@@ -25,7 +25,7 @@
  * Everything is drawn in the head's own units: 0,0 is between the eyes,
  * the chin is at y = 1, the hairline near y = -0.6.
  */
-import { TAU, clamp01, halo, hash, lerp, smooth, seg } from '../kit';
+import { TAU, clamp01, halo, hash, smooth, seg } from '../kit';
 import { BONE, TYR, TYR_HI, VERD, VERD_HI, mix, rgba, serpent, writhe } from './paint';
 
 /* ------------------------------------------------------------------ */
@@ -98,7 +98,7 @@ function build(): Layers {
   const ctxs = small.map((cv) => cv.getContext('2d'));
   if (!ctxs[0] || !ctxs[1] || !ctxs[2]) return null;
   const img = ctxs.map((c) => c!.createImageData(GW, GH));
-  const K = 1.25;
+  const K = 1.22;
   /* a light from each side and a little above, raking across the face */
   const ln = Math.hypot(0.82, 0.42, 0.3), lx = 0.82 / ln, ly = -0.42 / ln, lz = 0.3 / ln, hm = Math.hypot(lx, ly);
   for (let j = 1; j < GH - 1; j++) for (let i = 1; i < GW - 1; i++) {
@@ -109,8 +109,8 @@ function build(): Layers {
     const nl = Math.hypot(dx, dy, 1), nx = -dx / nl, ny = -dy / nl, nz = 1 / nl;
     const side = (s: number) => {
       const d = Math.max(0, nx * s * lx + ny * ly + nz * lz);
-      /* each light keeps to its own half: the seam is where neither reaches */
-      const own = 0.04 + 0.96 * sstep(0.09, -0.11, x * s * -1);
+      /* each light keeps to its own half, and the two cross softly at the seam */
+      const own = 0.03 + 0.97 * sstep(0.17, -0.2, x * s * -1);
       /* what stands between this point and the light: the brow over the socket, the cheekbone over the hollow, the nose over the cheek */
       let occ = 0;
       for (let t = 1; t <= 20; t++) {
@@ -119,25 +119,27 @@ function build(): Layers {
         const over = H[jj * GW + ii] * K - (H[k] * K + ((t * 1.5) / SC) * (lz / hm));
         if (over > occ) occ = over;
       }
-      const lit = 1 - 0.5 * clamp01(occ * 22);
+      const lit = 1 - 0.55 * clamp01(occ * 15);
       const hx = s * lx, hy = ly, hz = lz + 1, hl = Math.hypot(hx, hy, hz);
-      const sp = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 30);
+      /* skin has no mirror in it: only a broad, faint sheen */
+      const sp = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 5);
       /* the light thrown back up from the slab, into the planes that face down: under the brow, the nose, the lip, the chin */
-      const back = Math.pow(Math.max(0, ny * 0.75 + nz * 0.3 + nx * s * 0.2), 2) * 0.13;
+      const back = Math.pow(Math.max(0, ny * 0.75 + nz * 0.3 + nx * s * 0.2), 2) * 0.1;
       /* the serpents shade the forehead and the jaw falls away: the light is fullest across the cheekbones, beside the eyes */
-      const fall = (0.3 + 0.7 * sstep(-0.74, -0.26, y)) * (1 - 0.4 * sstep(0.4, 1, y));
-      return clamp01((Math.pow(d, 3) * 1.15 + sp * 0.4) * own * lit * fall + back * own);
+      const fall = (0.4 + 0.6 * sstep(-0.78, -0.3, y)) * (1 - 0.32 * sstep(0.45, 1, y));
+      /* a soft, diffuse falloff, and a little of the colour left in the shadow */
+      return clamp01((Math.pow(d, 2.15) * 1.02 + sp * 0.06) * own * lit * fall + back * own + 0.035 * own);
     };
     const il = side(-1), ir = side(1);
     IL[k] = il; IR[k] = ir;
-    const key = Math.max(0, ny * -0.5 + nz * 0.866), o = k * 4, v = 6 + 44 * key * key * key;
-    img[0].data[o] = v * 0.96; img[0].data[o + 1] = v; img[0].data[o + 2] = v * 0.95; img[0].data[o + 3] = 255 * cover;
-    const put = (d: Uint8ClampedArray, it: number, lo: number[], mid: number[], hi: number[]) => {
-      const t = clamp01(it), a = t < 0.55 ? lo : mid, b = t < 0.55 ? mid : hi, q = t < 0.55 ? t / 0.55 : (t - 0.55) / 0.45;
-      d[o] = lerp(a[0], b[0], q); d[o + 1] = lerp(a[1], b[1], q); d[o + 2] = lerp(a[2], b[2], q); d[o + 3] = 255 * clamp01(it * 2.2) * cover;
-    };
-    put(img[1].data, il, [40, 9, 28], [138, 44, 96], [228, 160, 194]);
-    put(img[2].data, ir, [8, 36, 30], [42, 128, 102], [150, 226, 198]);
+    /* the skin itself: pale and a little cool, as skin is at night, under a faint light from the front */
+    const key = Math.max(0, ny * -0.4 + nz * 0.917), o = k * 4;
+    const amb = (0.06 + 0.24 * Math.pow(key, 2.2)) * (0.5 + 0.5 * sstep(-0.82, -0.3, y)) * (1 - 0.3 * sstep(0.5, 1, y)) * (0.72 + 0.28 * Math.min(1, il + ir + 0.6));
+    img[0].data[o] = 212 * amb; img[0].data[o + 1] = 196 * amb; img[0].data[o + 2] = 198 * amb; img[0].data[o + 3] = 255 * cover;
+    /* each light is its colour as that skin returns it; how much of it falls here is the layer's alpha */
+    const put = (d: Uint8ClampedArray, it: number, col: number[]) => { d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255 * clamp01(it) * cover; };
+    put(img[1].data, il, [178, 78, 126]);
+    put(img[2].data, ir, [76, 152, 128]);
   }
   ctxs.forEach((c, n) => c!.putImageData(img[n], 0, 0));
   const I = (arr: Float32Array, x: number, y: number) => {
@@ -153,8 +155,8 @@ function build(): Layers {
   /* The engraver's lines, cut into each light's own layer. Each is a level
      of the carved surface, a ring round the head seen a little from below,
      so it arches over the brow, wraps the cheek, climbs the nose, rides over
-     the lips and cups the chin. In the light the lines are few and bright; in shadow a second
-     set comes in between them, faint, so the spacing tightens there. */
+     the lips and cups the chin. They are cut only into the shadows, fine, and closer together the
+     deeper the shadow, so the lit skin stays skin. */
   const TILT = 0.5;
   [-1, 1].forEach((s) => {
     const c = big[s < 0 ? 1 : 2].getContext('2d'), arr = s < 0 ? IL : IR, hi = s < 0 ? '244,196,218' : '190,246,224';
@@ -176,8 +178,9 @@ function build(): Layers {
         const x = s * ax, ok = ax < halfW(y) - 0.006 && !inEye(x, y) && !inMouth(x, y) && Math.abs(y - (y0 - TILT * height(ax, y))) < 0.008;
         if (on && ok && Math.abs(y - py) < 0.03) {
           const it = I(arr, x, y);
-          if (between) { if (it < 0.3) cut(px, py, x, y, 0.12 * (1 - it / 0.3) + 0.04, 0.0036); }
-          else cut(px, py, x, y, 0.08 + 0.4 * it, 0.0038 + 0.0034 * it);
+          /* on skin the lines are a fine hatching, and only where the light does not reach */
+          const all = it + I(s < 0 ? IR : IL, x, y);
+          if (all < 0.3) cut(px, py, x, y, (between ? 0.07 : 0.13) * (1 - all / 0.3), 0.003);
         }
         px = x; py = y; on = ok;
       }
@@ -198,12 +201,18 @@ function outlinePath(c: CanvasRenderingContext2D) {
   c.closePath();
 }
 
+/* the liner: tyrian purple, laid on heavy, and what runs from it */
+const LINER = '54,10,62', LINER_HI = '156,54,166', LASH = '14,6,16';
+const bz = (p: number[], t: number): [number, number] => { const u = 1 - t; return [u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6], u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]]; };
+
 /** One eye: `s` is -1 for the eye on the reader's left. `a` brings it up; `lit` is that side's light. */
 function eye(c: CanvasRenderingContext2D, s: number, a: number, lit: number, px: number, stone: number) {
   if (a <= 0.003) return;
   c.save();
   c.translate(s * EYE_X, EYE_Y); c.scale(EYE_S, EYE_S);
+  c.lineCap = 'round'; c.lineJoin = 'round';
   /* the almond: long, the inner corner low, the outer a touch higher; the upper lid lies heavy across the top of the iris */
+  const LID = [-s * 0.138, 0.022, -s * 0.075, -0.043, s * 0.045, -0.054, s * 0.148, -0.018], LOW = [-s * 0.126, 0.03, -s * 0.05, 0.07, s * 0.08, 0.066, s * 0.142, -0.004];
   const almond = () => {
     c.beginPath();
     c.moveTo(-s * 0.13, 0.018);
@@ -211,96 +220,181 @@ function eye(c: CanvasRenderingContext2D, s: number, a: number, lit: number, px:
     c.bezierCurveTo(s * 0.075, 0.05, -s * 0.05, 0.054, -s * 0.13, 0.018);
     c.closePath();
   };
-  const light = s < 0 ? TYR_HI : VERD_HI;
-  /* the socket's own dark, so the eye is set in, and the cold light it gives off */
-  halo(c, 0, 0.004, 0.2, '0,0,0', 0.5 * a);
+  const light = s < 0 ? TYR_HI : VERD_HI, live = 1 - stone;
+  /* the socket's own dark, and the liner smoked out round the whole eye */
+  halo(c, 0, 0.004, 0.2, '0,0,0', 0.26 * a);
+  halo(c, s * 0.02, 0.002, 0.175, '74,16,84', 0.55 * a * live);
+  /* the upper lid: skin, thin enough to be warm */
+  c.beginPath(); c.moveTo(-s * 0.136, -0.016); c.bezierCurveTo(-s * 0.075, -0.084, s * 0.055, -0.096, s * 0.16, -0.054); c.lineTo(s * 0.148, -0.018); c.bezierCurveTo(s * 0.045, -0.054, -s * 0.075, -0.043, -s * 0.138, 0.022); c.closePath();
+  c.fillStyle = rgba(mix(mix('158,104,112', light, 0.3), '120,120,118', stone), a * 0.5 * lit); c.fill();
+  /* the white of the eye, shaded by the lid above and turning away at both corners */
   almond();
   const gw = c.createLinearGradient(0, -0.05, 0, 0.05);
-  gw.addColorStop(0, rgba('20,22,22', a)); gw.addColorStop(0.5, rgba(mix('96,104,100', '110,112,108', stone), a)); gw.addColorStop(1, rgba('70,76,72', a));
+  gw.addColorStop(0, rgba('44,42,50', a)); gw.addColorStop(0.45, rgba(mix('216,216,212', '128,130,126', stone), a)); gw.addColorStop(1, rgba(mix('152,152,154', '96,98,94', stone), a));
   c.fillStyle = gw; c.fill();
   c.save(); almond(); c.clip();
-  /* the iris: pale, almost white, ringed dark, fixed straight on the reader; the pupil small */
-  const ir = 0.064, iy = -0.002;
-  const gi = c.createRadialGradient(0, iy, 0.008, 0, iy, ir);
-  gi.addColorStop(0, rgba(mix('214,232,224', '150,152,146', stone), a)); gi.addColorStop(0.5, rgba(mix('244,252,246', '176,178,170', stone), a)); gi.addColorStop(0.84, rgba(mix(mix('196,226,214', light, 0.22), '124,126,120', stone), a)); gi.addColorStop(1, rgba('14,26,24', a));
+  const gc = c.createLinearGradient(-0.14, 0, 0.14, 0);
+  gc.addColorStop(0, rgba('22,14,24', 0.62 * a)); gc.addColorStop(0.27, rgba('22,14,24', 0)); gc.addColorStop(0.73, rgba('22,14,24', 0)); gc.addColorStop(1, rgba('22,14,24', 0.62 * a));
+  c.fillStyle = gc; c.fillRect(-0.16, -0.07, 0.32, 0.14);
+  /* the tear duct */
+  c.beginPath(); c.ellipse(-s * 0.112, 0.017, 0.021, 0.012, s * 0.4, 0, TAU); c.fillStyle = rgba(mix('202,104,114', '110,110,106', stone), a * 0.9); c.fill();
+  /* the iris: pale, with depth in it, ringed dark, fixed straight on the reader; the pupil small */
+  const ir = 0.064, iy = -0.003;
+  const gi = c.createRadialGradient(0, iy, 0.012, 0, iy, ir);
+  gi.addColorStop(0, rgba(mix('240,250,246', '176,178,170', stone), a)); gi.addColorStop(0.32, rgba(mix('214,240,230', '160,162,156', stone), a)); gi.addColorStop(0.62, rgba(mix(mix('158,208,194', light, 0.18), '136,138,132', stone), a)); gi.addColorStop(0.86, rgba(mix('78,128,120', '100,102,98', stone), a)); gi.addColorStop(1, rgba('12,26,26', a));
   c.beginPath(); c.arc(0, iy, ir, 0, TAU); c.fillStyle = gi; c.fill();
-  c.lineWidth = 0.012; c.strokeStyle = rgba('4,8,8', a); c.stroke();
-  for (let i = 0; i < 22; i++) { const th = (i / 22) * TAU + 0.2; c.beginPath(); c.moveTo(Math.cos(th) * 0.026, iy + Math.sin(th) * 0.026); c.lineTo(Math.cos(th) * 0.056, iy + Math.sin(th) * 0.056); c.strokeStyle = rgba('90,120,112', a * 0.3); c.lineWidth = 0.0036; c.stroke(); }
-  c.beginPath(); c.arc(0, iy, 0.0165, 0, TAU); c.fillStyle = rgba('0,0,0', a); c.fill();
+  c.lineWidth = 0.009; c.strokeStyle = rgba('6,12,12', a); c.stroke();
+  for (let i = 0; i < 30; i++) {
+    const th = (i / 30) * TAU + 0.2 + hash(i * 3.3) * 0.12, r0 = 0.022 + hash(i * 1.9) * 0.008, r1 = 0.046 + hash(i * 5.1) * 0.014;
+    c.beginPath(); c.moveTo(Math.cos(th) * r0, iy + Math.sin(th) * r0); c.lineTo(Math.cos(th) * r1, iy + Math.sin(th) * r1);
+    c.strokeStyle = i % 2 ? rgba('248,255,252', a * 0.42) : rgba('40,84,78', a * 0.36); c.lineWidth = 0.0034; c.stroke();
+  }
+  c.beginPath(); c.arc(0, iy, 0.0245, 0, TAU); c.strokeStyle = rgba('250,255,252', a * 0.5); c.lineWidth = 0.0045; c.stroke();
+  c.beginPath(); c.arc(0, iy, 0.017, 0, TAU); c.fillStyle = rgba('0,0,0', a); c.fill();
   /* the lid's shadow across the top of the eye */
-  const gs = c.createLinearGradient(0, -0.058, 0, 0.004);
-  gs.addColorStop(0, rgba('2,3,3', a * 0.95)); gs.addColorStop(0.45, rgba('2,3,3', a * 0.6)); gs.addColorStop(1, rgba('2,3,3', 0));
+  const gs = c.createLinearGradient(0, -0.058, 0, 0.0);
+  gs.addColorStop(0, rgba('4,2,6', a * 0.92)); gs.addColorStop(0.5, rgba('4,2,6', a * 0.5)); gs.addColorStop(1, rgba('4,2,6', 0));
   c.fillStyle = gs; c.fillRect(-0.16, -0.07, 0.32, 0.08);
-  /* the catchlight: one hard point, the same side in both eyes */
-  c.beginPath(); c.arc(-0.02, -0.012, 0.0085, 0, TAU); c.fillStyle = rgba('255,255,255', a); c.fill();
+  /* the catchlight: one hard point, the same side in both eyes, and the faintest answer to it below */
+  c.beginPath(); c.arc(-0.02, -0.013, 0.0088, 0, TAU); c.fillStyle = rgba('255,255,255', a); c.fill();
+  c.beginPath(); c.arc(0.02, 0.016, 0.0042, 0, TAU); c.fillStyle = rgba('255,255,255', a * 0.3); c.fill();
   c.restore();
   c.globalCompositeOperation = 'lighter';
-  halo(c, 0, iy, 0.14, mix('220,240,232', light, 0.25), 0.3 * a * (1 - 0.6 * stone));
+  halo(c, 0, iy, 0.13, mix('220,240,232', light, 0.25), 0.26 * a * (1 - 0.6 * stone));
   c.globalCompositeOperation = 'source-over';
-  /* the lids: the upper one a weight with its lashes drawn out at the corner, the fold above it; the lower one a fine edge */
-  c.lineCap = 'round'; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(-s * 0.138, 0.022); c.bezierCurveTo(-s * 0.075, -0.043, s * 0.045, -0.054, s * 0.148, -0.018);
-  c.strokeStyle = rgba('2,3,3', a); c.lineWidth = Math.max(0.02, px * 1.5); c.stroke();
-  c.beginPath(); c.moveTo(s * 0.14, -0.02); c.quadraticCurveTo(s * 0.165, -0.022, s * 0.182, -0.036); c.lineWidth = Math.max(0.011, px * 1.1); c.stroke();
-  c.beginPath(); c.moveTo(-s * 0.122, 0.024); c.bezierCurveTo(-s * 0.05, 0.057, s * 0.075, 0.052, s * 0.138, -0.012);
-  c.strokeStyle = rgba('4,6,6', a * 0.8); c.lineWidth = Math.max(0.007, px); c.stroke();
-  c.beginPath(); c.moveTo(-s * 0.115, 0.034); c.bezierCurveTo(-s * 0.05, 0.068, s * 0.075, 0.064, s * 0.128, 0.006);
-  c.strokeStyle = rgba(mix(BONE, light, 0.5), a * 0.2 * lit); c.lineWidth = Math.max(0.006, px); c.stroke();
-  /* the lid itself, a smooth plane that takes the light, and the fold over it */
-  c.beginPath(); c.moveTo(-s * 0.13, 0.004); c.bezierCurveTo(-s * 0.075, -0.058, s * 0.045, -0.07, s * 0.148, -0.034);
-  c.strokeStyle = rgba(mix(BONE, light, 0.55), a * 0.3 * lit); c.lineWidth = Math.max(0.013, px * 1.2); c.stroke();
+  /* the lower lid's rim, wet */
+  c.beginPath(); c.moveTo(-s * 0.118, 0.026); c.bezierCurveTo(-s * 0.05, 0.059, s * 0.075, 0.055, s * 0.136, -0.009);
+  c.strokeStyle = rgba(mix('208,128,140', '120,120,116', stone), a * 0.8); c.lineWidth = Math.max(0.0085, px * 0.9); c.stroke();
+  /* the liner: heavy along the upper lid and drawn out to a wing, lighter under the lower */
+  const liner = mix(LINER, '40,42,42', stone);
+  c.beginPath(); c.moveTo(LID[0], LID[1]); c.bezierCurveTo(LID[2], LID[3], LID[4], LID[5], LID[6], LID[7]);
+  c.strokeStyle = rgba(liner, a); c.lineWidth = Math.max(0.032, px * 2.2); c.stroke();
+  c.beginPath(); c.moveTo(s * 0.128, -0.036); c.quadraticCurveTo(s * 0.175, -0.036, s * 0.225, -0.078); c.quadraticCurveTo(s * 0.178, -0.008, s * 0.13, 0.004); c.closePath();
+  c.fillStyle = rgba(liner, a); c.fill();
+  c.beginPath(); c.moveTo(LOW[0], LOW[1]); c.bezierCurveTo(LOW[2], LOW[3], LOW[4], LOW[5], LOW[6], LOW[7]);
+  c.strokeStyle = rgba(liner, a * 0.95); c.lineWidth = Math.max(0.021, px * 1.7); c.stroke();
+  /* its colour, where the light catches the top of it */
+  c.beginPath(); c.moveTo(-s * 0.12, -0.004); c.bezierCurveTo(-s * 0.07, -0.058, s * 0.045, -0.07, s * 0.15, -0.036); c.quadraticCurveTo(s * 0.185, -0.045, s * 0.212, -0.07);
+  c.strokeStyle = rgba(LINER_HI, a * 0.6 * lit * live); c.lineWidth = Math.max(0.0075, px * 0.8); c.stroke();
+  /* the lashes: long at the outer corner above, a few short ones below */
+  c.strokeStyle = rgba(LASH, a); c.lineWidth = Math.max(0.0062, px * 0.75);
+  c.beginPath();
+  for (let i = 0; i < 11; i++) {
+    const t = 0.2 + (0.8 * i) / 10, [x, y] = bz(LID, t), dx = s * (0.008 + 0.034 * t), dy = -(0.034 - 0.012 * t) * (0.8 + 0.4 * hash(i * 2.7));
+    c.moveTo(x, y - 0.008); c.quadraticCurveTo(x + dx * 0.25, y + dy * 0.9, x + dx, y + dy - 0.006);
+  }
+  for (let i = 0; i < 6; i++) {
+    const t = 0.38 + (0.56 * i) / 5, [x, y] = bz(LOW, t);
+    c.moveTo(x, y + 0.006); c.lineTo(x + s * 0.01 * t, y + 0.02 + 0.006 * hash(i * 4.1));
+  }
+  c.stroke();
+  /* the fold above the lid */
   c.beginPath(); c.moveTo(-s * 0.136, -0.018); c.bezierCurveTo(-s * 0.075, -0.086, s * 0.055, -0.098, s * 0.162, -0.056);
-  c.strokeStyle = rgba('2,3,3', a * 0.8); c.lineWidth = Math.max(0.008, px); c.stroke();
+  c.strokeStyle = rgba('20,8,22', a * 0.6); c.lineWidth = Math.max(0.0075, px); c.stroke();
   c.restore();
+}
+
+/* what runs from the lower lids: [how far out from the middle of the eye, how long, how wide, its own wander] */
+const DRIPS: [number, number, number, number][][] = [
+  [[-0.115, 0.1, 0.013, 1.1], [-0.04, 0.36, 0.019, 2.7], [0.045, 0.17, 0.014, 4.3], [0.115, 0.62, 0.021, 5.9], [0.17, 0.07, 0.012, 0.4]],
+  [[-0.1, 0.24, 0.016, 3.1], [-0.02, 0.08, 0.012, 1.6], [0.055, 0.5, 0.021, 0.9], [0.13, 0.13, 0.013, 4.8], [0.175, 0.3, 0.016, 2.2]],
+];
+/** The liner in tears: thin runs of it down the cheeks, dark at the lid, fading as they go. `grow` lets them down. */
+function drips(c: CanvasRenderingContext2D, a: number, grow: number, px: number) {
+  if (a <= 0.003 || grow <= 0.01) return;
+  c.lineCap = 'round';
+  [-1, 1].forEach((s, e) => DRIPS[e].forEach(([dx, len, w, seed]) => {
+    const xl = dx / EYE_S, x0 = s * (EYE_X + dx), y0 = EYE_Y + EYE_S * (0.052 * (1 - (xl / 0.145) ** 2)) + 0.012, L = len * grow, n = 16;
+    let qx = x0, qy = y0;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, x = x0 + s * 0.05 * t * t * (0.35 + dx * 4) * (len / 0.4) + 0.011 * Math.sin(t * 5 + seed) * t * (len / 0.4), y = y0 + L * t;
+      c.beginPath(); c.moveTo(qx, qy); c.lineTo(x, y);
+      c.strokeStyle = rgba(mix(LINER, LINER_HI, 0.2 + 0.7 * t), a * (0.96 - 0.55 * t)); c.lineWidth = Math.max(w * (1 - 0.58 * t), px * (1.5 - 0.4 * t)); c.stroke();
+      qx = x; qy = y;
+    }
+    /* a drop hangs at the end of the long ones */
+    if (len > 0.34 && grow > 0.6) {
+      const r = Math.max(w * 0.85, px * 1.7);
+      c.beginPath(); c.moveTo(qx, qy - r * 2.2); c.bezierCurveTo(qx + r * 0.9, qy - r * 0.5, qx + r, qy + r, qx, qy + r); c.bezierCurveTo(qx - r, qy + r, qx - r * 0.9, qy - r * 0.5, qx, qy - r * 2.2); c.closePath();
+      c.fillStyle = rgba(mix(LINER, LINER_HI, 0.75), a * 0.92); c.fill();
+      c.beginPath(); c.arc(qx - r * 0.3, qy + r * 0.1, r * 0.26, 0, TAU); c.fillStyle = rgba('255,236,255', a * 0.7); c.fill();
+    }
+  }));
 }
 
 function features(c: CanvasRenderingContext2D, a: number, litL: number, litR: number, px: number) {
   if (a <= 0.003) return;
   c.lineCap = 'round'; c.lineJoin = 'round';
   [-1, 1].forEach((s) => {
-    const lit = s < 0 ? litL : litR, light = s < 0 ? TYR_HI : VERD_HI;
-    /* the brow: one fine tapering stroke, level, its inner end drawn a little down */
+    const lit = s < 0 ? litL : litR;
+    /* the brow: hair, each one laid outward, standing a little at the inner end and lying flat at the tail; level, the inner end drawn faintly down */
+    const B = [0.1, -0.214, 0.2, -0.28, 0.35, -0.304, 0.505, -0.252];
+    c.beginPath(); c.moveTo(s * 0.092, -0.226); c.bezierCurveTo(s * 0.2, -0.292, s * 0.35, -0.314, s * 0.5, -0.258); c.bezierCurveTo(s * 0.36, -0.288, s * 0.21, -0.262, s * 0.105, -0.2); c.closePath();
+    c.fillStyle = rgba('16,10,14', a * 0.42); c.fill();
+    c.strokeStyle = rgba('12,8,12', a * 0.85); c.lineWidth = Math.max(0.0066, px * 0.8);
     c.beginPath();
-    c.moveTo(s * 0.09, -0.236); c.bezierCurveTo(s * 0.2, -0.29, s * 0.35, -0.312, s * 0.5, -0.262);
-    c.bezierCurveTo(s * 0.36, -0.288, s * 0.21, -0.262, s * 0.105, -0.206);
-    c.closePath(); c.fillStyle = rgba('3,4,4', a * 0.92); c.fill();
-    c.beginPath(); c.moveTo(s * 0.12, -0.266); c.bezierCurveTo(s * 0.2, -0.31, s * 0.34, -0.33, s * 0.47, -0.286);
-    c.strokeStyle = rgba(mix(BONE, light, 0.5), a * 0.2 * lit); c.lineWidth = Math.max(0.006, px); c.stroke();
-    /* the wing of the nose and the nostril, small */
-    c.beginPath(); c.moveTo(s * 0.076, 0.262 + NOSE); c.bezierCurveTo(s * 0.102, 0.282 + NOSE, s * 0.098, 0.326 + NOSE, s * 0.066, 0.336 + NOSE);
-    c.strokeStyle = rgba('3,4,4', a * 0.7); c.lineWidth = Math.max(0.007, px); c.stroke();
-    c.beginPath(); c.ellipse(s * 0.04, 0.334 + NOSE, 0.021, 0.0085, s * -0.3, 0, TAU); c.fillStyle = rgba('2,2,2', a * 0.9); c.fill();
+    for (let i = 0; i < 58; i++) {
+      const t = Math.min(1, (i + hash(i * 9.1)) / 58), [bx, by] = bz(B, t), th = 0.036 * (1 - 0.8 * t) + 0.006;
+      const ang = 1.2 - 1.1 * Math.min(1, t * 1.5) + (hash(i * 7.1) - 0.5) * 0.3, len = 0.028 + 0.024 * hash(i * 1.7);
+      const x = s * bx, y = by + (hash(i * 3.3) - 0.5) * th, ux = s * Math.cos(ang), uy = -Math.sin(ang);
+      c.moveTo(x - ux * len * 0.4, y - uy * len * 0.4); c.lineTo(x + ux * len * 0.6, y + uy * len * 0.6);
+    }
+    c.stroke();
+    /* the wing of the nose, soft, and the nostril with a little blood showing through it */
+    halo(c, s * 0.052, 0.335 + NOSE, 0.06, '190,66,60', 0.2 * a * clamp01(lit));
+    c.beginPath(); c.moveTo(s * 0.08, 0.27 + NOSE); c.bezierCurveTo(s * 0.104, 0.288 + NOSE, s * 0.1, 0.326 + NOSE, s * 0.07, 0.338 + NOSE);
+    c.strokeStyle = rgba('26,10,14', a * 0.5); c.lineWidth = Math.max(0.007, px); c.stroke();
+    c.beginPath(); c.ellipse(s * 0.041, 0.335 + NOSE, 0.021, 0.0085, s * -0.3, 0, TAU); c.fillStyle = rgba('24,6,8', a * 0.85); c.fill();
+    /* the side of the nose, the hollow under the cheekbone, the temple; and a little blood in the cheek */
+    c.beginPath(); c.moveTo(s * 0.095, -0.19); c.bezierCurveTo(s * 0.06, -0.1, s * 0.06, 0.1, s * 0.105, 0.25 + NOSE);
+    c.strokeStyle = rgba('10,6,12', a * 0.15); c.lineWidth = 0.04; c.stroke(); c.lineWidth = 0.018; c.stroke();
+    halo(c, s * 0.37, 0.5, 0.2, '8,4,10', 0.3 * a); halo(c, s * 0.5, -0.3, 0.16, '8,4,10', 0.26 * a);
+    halo(c, s * 0.34, 0.24, 0.15, '196,84,96', 0.1 * a * clamp01(lit));
+    /* the small soft lights skin gives back: the brow bone, the cheekbone */
+    c.globalCompositeOperation = 'lighter';
+    halo(c, s * 0.33, -0.36, 0.13, s < 0 ? '255,214,232' : '214,255,240', 0.07 * a * lit);
+    halo(c, s * 0.43, 0.1, 0.12, s < 0 ? '255,214,232' : '214,255,240', 0.1 * a * lit);
+    c.globalCompositeOperation = 'source-over';
   });
+  /* the bridge and the tip of the nose */
+  c.globalCompositeOperation = 'lighter';
+  c.save(); c.scale(0.42, 1); halo(c, 0, 0.04, 0.2, '236,226,232', 0.1 * a); c.restore();
+  halo(c, 0, 0.268 + NOSE, 0.05, '240,230,236', 0.13 * a);
+  c.globalCompositeOperation = 'source-over';
   c.beginPath(); c.moveTo(-0.03, 0.352 + NOSE); c.quadraticCurveTo(0, 0.364 + NOSE, 0.03, 0.352 + NOSE);
-  c.strokeStyle = rgba('3,4,4', a * 0.6); c.lineWidth = Math.max(0.007, px); c.stroke();
+  c.strokeStyle = rgba('26,10,14', a * 0.5); c.lineWidth = Math.max(0.007, px); c.stroke();
   c.save(); c.translate(0, MOUTH);
-  /* the mouth: full, closed, level. The corners neither lift nor fall. */
+  /* the mouth: a clear bow above, a fuller lip below, closed, level. The corners neither lift nor fall. */
   const upper = () => {
-    c.beginPath(); c.moveTo(-0.168, 0.556);
-    c.bezierCurveTo(-0.11, 0.53, -0.07, 0.49, -0.04, 0.487); c.quadraticCurveTo(-0.014, 0.488, 0, 0.503); c.quadraticCurveTo(0.014, 0.488, 0.04, 0.487);
-    c.bezierCurveTo(0.07, 0.49, 0.11, 0.53, 0.168, 0.556);
-    c.bezierCurveTo(0.09, 0.553, 0.04, 0.562, 0, 0.558); c.bezierCurveTo(-0.04, 0.562, -0.09, 0.553, -0.168, 0.556); c.closePath();
+    c.beginPath(); c.moveTo(-0.172, 0.556);
+    c.bezierCurveTo(-0.112, 0.532, -0.074, 0.486, -0.043, 0.481); c.quadraticCurveTo(-0.016, 0.481, 0, 0.506); c.quadraticCurveTo(0.016, 0.481, 0.043, 0.481);
+    c.bezierCurveTo(0.074, 0.486, 0.112, 0.532, 0.172, 0.556);
+    c.bezierCurveTo(0.09, 0.553, 0.04, 0.563, 0, 0.559); c.bezierCurveTo(-0.04, 0.563, -0.09, 0.553, -0.172, 0.556); c.closePath();
   };
   const lower = () => {
-    c.beginPath(); c.moveTo(-0.168, 0.556); c.bezierCurveTo(-0.09, 0.553, -0.04, 0.562, 0, 0.558); c.bezierCurveTo(0.04, 0.562, 0.09, 0.553, 0.168, 0.556);
-    c.bezierCurveTo(0.12, 0.628, 0.06, 0.668, 0, 0.668); c.bezierCurveTo(-0.06, 0.668, -0.12, 0.628, -0.168, 0.556); c.closePath();
+    c.beginPath(); c.moveTo(-0.172, 0.556); c.bezierCurveTo(-0.09, 0.553, -0.04, 0.563, 0, 0.559); c.bezierCurveTo(0.04, 0.563, 0.09, 0.553, 0.172, 0.556);
+    c.bezierCurveTo(0.125, 0.636, 0.064, 0.68, 0, 0.68); c.bezierCurveTo(-0.064, 0.68, -0.125, 0.636, -0.172, 0.556); c.closePath();
   };
-  const wine = (y0: number, y1: number, k: number) => {
-    const gr = c.createLinearGradient(-0.17, y0, 0.17, y1);
-    gr.addColorStop(0, rgba(mix('104,22,60', TYR_HI, 0.3 * k * litL), a * 0.88)); gr.addColorStop(0.5, rgba('52,10,30', a * 0.88)); gr.addColorStop(1, rgba(mix('40,44,44', VERD, 0.4 * k * litR), a * 0.88));
+  /* lips are blood under thin skin: a dark rose, each half taking its own light */
+  const rose = (k: number) => {
+    const gr = c.createLinearGradient(-0.17, 0, 0.17, 0);
+    gr.addColorStop(0, rgba(mix('150,50,84', TYR_HI, 0.22 * k * litL), a * 0.94)); gr.addColorStop(0.5, rgba('112,34,56', a * 0.94)); gr.addColorStop(1, rgba(mix('110,62,74', VERD, 0.3 * k * litR), a * 0.94));
     return gr;
   };
-  upper(); c.fillStyle = wine(0.5, 0.5, 0.7); c.fill();
-  lower(); c.fillStyle = wine(0.6, 0.6, 1); c.fill();
-  /* the wet of the lower lip, a bar of light on each side of the seam */
-  [-1, 1].forEach((s) => {
-    c.beginPath(); c.moveTo(s * 0.022, 0.6); c.quadraticCurveTo(s * 0.06, 0.612, s * 0.1, 0.594);
-    c.strokeStyle = rgba(s < 0 ? TYR_HI : VERD_HI, a * 0.42 * (s < 0 ? litL : litR)); c.lineWidth = Math.max(0.012, px * 1.1); c.stroke();
-  });
-  c.beginPath(); c.moveTo(-0.172, 0.556); c.bezierCurveTo(-0.09, 0.553, -0.04, 0.562, 0, 0.558); c.bezierCurveTo(0.04, 0.562, 0.09, 0.553, 0.172, 0.556);
-  c.strokeStyle = rgba('2,2,2', a); c.lineWidth = Math.max(0.013, px * 1.3); c.stroke();
-  c.beginPath(); c.moveTo(-0.07, 0.682); c.quadraticCurveTo(0, 0.7, 0.07, 0.682);
-  c.strokeStyle = rgba('3,4,4', a * 0.45); c.lineWidth = Math.max(0.008, px); c.stroke();
+  upper(); c.fillStyle = rose(0.6); c.fill();
+  const gu = c.createLinearGradient(0, 0.48, 0, 0.56); gu.addColorStop(0, rgba('0,0,0', 0)); gu.addColorStop(1, rgba('20,2,10', 0.5 * a)); c.fillStyle = gu; c.fill();
+  lower(); c.fillStyle = rose(1); c.fill();
+  const gl = c.createLinearGradient(0, 0.6, 0, 0.68); gl.addColorStop(0, rgba('0,0,0', 0)); gl.addColorStop(1, rgba('20,2,10', 0.45 * a)); c.fillStyle = gl; c.fill();
+  /* the soft light on the lower lip, one to each side of the seam, and the edge of the bow */
+  c.globalCompositeOperation = 'lighter';
+  halo(c, -0.058, 0.606, 0.05, '255,196,220', 0.2 * a * litL); halo(c, 0.058, 0.606, 0.05, '200,255,232', 0.16 * a * litR);
+  c.globalCompositeOperation = 'source-over';
+  c.beginPath(); c.moveTo(-0.1, 0.512); c.bezierCurveTo(-0.07, 0.484, -0.05, 0.476, -0.043, 0.476); c.quadraticCurveTo(-0.016, 0.476, 0, 0.5); c.quadraticCurveTo(0.016, 0.476, 0.043, 0.476); c.bezierCurveTo(0.05, 0.476, 0.07, 0.484, 0.1, 0.512);
+  c.strokeStyle = rgba('236,214,222', a * 0.16); c.lineWidth = Math.max(0.006, px * 0.8); c.stroke();
+  c.beginPath(); c.moveTo(-0.176, 0.556); c.bezierCurveTo(-0.09, 0.553, -0.04, 0.563, 0, 0.559); c.bezierCurveTo(0.04, 0.563, 0.09, 0.553, 0.176, 0.556);
+  c.strokeStyle = rgba('26,4,12', a); c.lineWidth = Math.max(0.012, px * 1.2); c.stroke();
+  c.beginPath(); c.moveTo(-0.07, 0.696); c.quadraticCurveTo(0, 0.714, 0.07, 0.696);
+  c.strokeStyle = rgba('20,8,12', a * 0.35); c.lineWidth = Math.max(0.008, px); c.stroke();
   c.restore();
 }
 
@@ -325,7 +419,8 @@ function skull(c: CanvasRenderingContext2D, o: GorgonState) {
     const light = s < 0 ? TYR_HI : VERD_HI, lit = s < 0 ? o.lightL : o.lightR;
     c.beginPath(); c.moveTo(s * 0.52, -0.2); c.bezierCurveTo(s * 0.64, -0.27, s * 0.7, -0.12, s * 0.668, 0.02); c.bezierCurveTo(s * 0.65, 0.1, s * 0.62, 0.2, s * 0.575, 0.21); c.quadraticCurveTo(s * 0.54, 0.21, s * 0.52, 0.16); c.closePath();
     const eg = c.createLinearGradient(s * 0.52, 0, s * 0.7, 0);
-    eg.addColorStop(0, rgba('8,8,8', a)); eg.addColorStop(1, rgba(mix(s < 0 ? '120,36,84' : '34,110,88', light, 0.3 * clamp01(lit - 0.5)), a));
+    /* the light comes through the ear a little, warm */
+    eg.addColorStop(0, rgba('40,26,28', a)); eg.addColorStop(1, rgba(mix(s < 0 ? '176,82,112' : '120,138,118', '206,96,84', 0.3), a * clamp01(0.55 + 0.3 * lit)));
     c.fillStyle = eg; c.fill();
     c.strokeStyle = rgba(light, a * 0.6 * clamp01(lit)); c.lineWidth = Math.max(0.009, o.px); c.stroke();
     c.beginPath(); c.moveTo(s * 0.575, -0.15); c.bezierCurveTo(s * 0.65, -0.16, s * 0.655, 0.0, s * 0.6, 0.1);
@@ -343,7 +438,7 @@ function neck(c: CanvasRenderingContext2D, o: GorgonState) {
   };
   c.beginPath(); c.moveTo(-0.3, 0.66); side(-1); side(1, true); c.closePath();
   const gr = c.createLinearGradient(-0.27, 0, 0.27, 0);
-  gr.addColorStop(0, rgba(mix('120,36,84', TYR_HI, 0.5 * clamp01(o.lightL * 0.8)), a)); gr.addColorStop(0.16, rgba('84,24,58', a)); gr.addColorStop(0.4, rgba('16,8,13', a)); gr.addColorStop(0.6, rgba('7,13,11', a)); gr.addColorStop(0.84, rgba('24,76,62', a)); gr.addColorStop(1, rgba(mix('40,120,96', VERD_HI, 0.5 * clamp01(o.lightR * 0.8)), a));
+  gr.addColorStop(0, rgba(mix('150,74,110', '196,104,146', clamp01(o.lightL - 1)), a)); gr.addColorStop(0.2, rgba('112,58,84', a)); gr.addColorStop(0.44, rgba('50,42,45', a)); gr.addColorStop(0.56, rgba('44,46,46', a)); gr.addColorStop(0.8, rgba('58,104,90', a)); gr.addColorStop(1, rgba(mix('78,136,116', '104,176,150', clamp01(o.lightR - 1)), a));
   c.fillStyle = gr; c.fill();
   c.save(); c.clip();
   /* the jaw's shadow on it */
@@ -354,7 +449,7 @@ function neck(c: CanvasRenderingContext2D, o: GorgonState) {
     const y = 1.0 + i * 0.044;
     [-1, 1].forEach((s) => {
       c.beginPath(); c.moveTo(s * 0.28, y - 0.03); c.quadraticCurveTo(s * 0.15, y + 0.03, s * 0.03, y + 0.04);
-      c.strokeStyle = rgba(s < 0 ? '244,196,218' : '190,246,224', a * (0.1 + 0.022 * i) * clamp01(s < 0 ? o.lightL : o.lightR)); c.lineWidth = Math.max(0.0045, o.px * 0.8); c.stroke();
+      c.strokeStyle = rgba(s < 0 ? '244,196,218' : '190,246,224', a * (0.05 + 0.012 * i) * clamp01(s < 0 ? o.lightL : o.lightR)); c.lineWidth = Math.max(0.004, o.px * 0.7); c.stroke();
     });
   }
   [-1, 1].forEach((s) => {
@@ -501,6 +596,7 @@ export function gorgonHead(c: CanvasRenderingContext2D, cx: number, cy: number, 
   }
   eye(c, -1, o.eyes, 0.5 + 0.5 * o.lightL, o.px, o.stone ?? 0);
   eye(c, 1, o.eyes, 0.5 + 0.5 * o.lightR, o.px, o.stone ?? 0);
+  drips(c, f * o.eyes, smooth(seg(f, 0.35, 1)), o.px);
   crown(c, o);
   snakes(c, 2, o);
   c.restore();
