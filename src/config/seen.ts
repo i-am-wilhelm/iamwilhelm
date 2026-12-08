@@ -63,6 +63,7 @@ export const SEEN_SOURCES: Record<string, string> = {
      SEEN_CHAIN; src/lib/seen.ts FIXES lists its bumpers and what else
      changes on the way in. */
   'the-myrtle-and-the-vine': '_incoming/elsewhere/the-myrtle-and-the-vine.html',
+  'the-sky-in-a-box': '_incoming/elsewhere/the-sky-in-a-box.html',
   'backgold-scrolly': '_incoming/elsewhere/backgold-scrolly.html',
   'lla-scrolly-homepage': '_incoming/elsewhere/lla-scrolly-homepage.html',
   /* Seen No. 18, from its published artifact with the approval notes taken
@@ -78,6 +79,7 @@ export const SEEN_SOURCES: Record<string, string> = {
   /* The Pit, Machines No. 2: the sampler from governormurta.com, built as
      a page of its own. */
   'the-pit': '_incoming/machines/the-pit.html',
+  'the-antikythera-machine': '_incoming/machines/the-antikythera-machine.html',
 };
 
 /**
@@ -103,6 +105,7 @@ export const SEEN_CRUMB_EXIT: Record<string, { side?: 'right'; tone?: 'light' } 
   'lla-scrolly-homepage': 'none',
   'governor-murta': 'none',
   'the-pit': 'none',
+  'the-antikythera-machine': 'none',
   'per-my-last-memo': 'none',
   'the-snowflake-machine': 'none',
 };

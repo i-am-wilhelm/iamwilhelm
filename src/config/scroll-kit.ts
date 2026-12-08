@@ -22,6 +22,7 @@ export const PAGER: Record<string, PagerOptions | false> = {
   /* Machines: instruments, played in place. */
   horoskopos: false,
   'the-pit': false,
+  'the-antikythera-machine': false,
   'the-snowflake-machine': false,
 };
 

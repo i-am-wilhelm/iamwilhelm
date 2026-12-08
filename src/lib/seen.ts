@@ -93,6 +93,22 @@ const FACES: Record<string, string[]> = {
      them for the page's link (the Courier Prime 400 and 700 files were
      already here, byte for byte). The page's canvases set ctx.font by these
      family names, so the names stay exactly as Google declares them. */
+  /* The Sky in a Box and The Antikythera Machine: latin and greek, since
+     the dials' month names and zodiac are lettered in Greek capitals on
+     the canvas. Alegreya itself is the variable file Free Won't uses. */
+  'Alegreya+SC:wght@500;700;800': ['500', '700', '800'].flatMap((w) => [
+    face('Alegreya SC', 'normal', w, `alegreya-sc-latin-${w}-normal`),
+    face('Alegreya SC', 'normal', w, `alegreya-sc-greek-${w}-normal`, GREEK),
+  ]),
+  'Alegreya+Sans:wght@400;500;700': ['400', '500', '700'].flatMap((w) => [
+    face('Alegreya Sans', 'normal', w, `alegreya-sans-latin-${w}-normal`),
+    face('Alegreya Sans', 'normal', w, `alegreya-sans-greek-${w}-normal`, GREEK),
+  ]),
+  'Alegreya:ital,wght@0,500;0,700;1,500': [
+    face('Alegreya', 'normal', '400 900', 'alegreya-latin-wght-normal'),
+    face('Alegreya', 'italic', '400 900', 'alegreya-latin-wght-italic'),
+    face('Alegreya', 'normal', '400 900', 'alegreya-greek-wght-normal', GREEK),
+  ],
   Caprasimo: [face('Caprasimo', 'normal', '400', 'caprasimo-latin-400-normal')],
   Caveat: [face('Caveat', 'normal', '700', 'caveat-latin-700-normal')],
   'Courier+Prime': [
