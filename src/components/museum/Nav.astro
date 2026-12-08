@@ -1,12 +1,9 @@
 ---
 /**
- * Sticky minimal nav. On the homepage every item is an in-page anchor to its
- * room (museum.ts marks the room in view with aria-current); elsewhere,
- * Gallery and Writings go to their own routes and the rest return to the
- * homepage rooms. An item with `room: false` (Horoskopos, Scrollbrief, Futurist, Commissions, Earl) has no room: it goes to
- * its route from every page and stays out of the scroll-spy. At the right
- * end, the way to search (/search/; "/" or Ctrl/⌘ K from any museum page
- * goes there too) and one quiet gilt button that books a call (the BackGold
+ * Sticky minimal nav. Every item is a page of its own (NAV in
+ * src/config/site.ts); none is a jump down the homepage. At the right end,
+ * the way to search (/search/; "/" or Ctrl/⌘ K from any museum page goes
+ * there too) and one quiet gilt button that books a call (the BackGold
  * scheduler).
  */
 import { NAV, SCHEDULER_URL } from '../../config/site';
@@ -18,12 +15,7 @@ interface Props {
 }
 const { home = false, current } = Astro.props;
 
-const items = NAV.map((item) => {
-  const page = 'page' in item ? item.page : undefined;
-  const hasRoom = !('room' in item && item.room === false);
-  const href = !hasRoom && page ? page : home ? `#${item.id}` : page ?? `/#${item.id}`;
-  return { ...item, href, hasRoom, isCurrent: current === item.id };
-});
+const items = NAV.map((item) => ({ ...item, href: item.page, isCurrent: current === item.id }));
 ---
 
 <header class="site-nav" data-nav>
@@ -38,7 +30,6 @@ const items = NAV.map((item) => {
           <li>
             <a
               href={item.href}
-              data-nav-link={home && item.hasRoom ? item.id : undefined}
               aria-current={item.isCurrent ? 'page' : undefined}
             >
               {item.label}
@@ -228,8 +219,8 @@ const items = NAV.map((item) => {
 
   /* Narrow screens: the brand keeps its monogram; the links ride one row
      that scrolls inside the nav, never the page. */
-  /* Nine items: the name gives way first, then the list scrolls. */
-  @media (max-width: 1240px) {
+  /* Seven items: the name gives way first, then the list scrolls. */
+  @media (max-width: 1060px) {
     /* Visually hidden, still the link's accessible name. */
     .site-nav__name {
       position: absolute;
@@ -240,7 +231,7 @@ const items = NAV.map((item) => {
       white-space: nowrap;
     }
   }
-  @media (max-width: 1100px) {
+  @media (max-width: 940px) {
     .site-nav__inner {
       gap: 0.75rem;
     }

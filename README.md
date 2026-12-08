@@ -57,6 +57,28 @@ No WebGL, no dithering, no audio on these pages.
   of the component; a door's `id` is what the page remembers. To stop the
   popup greeting on its own, remove the `GREET_MS` timer at the foot of the
   component's script; the links still open it.
+- The homepage's drawings (`src/scripts/museum-art/`, December 2026;
+  ledger in `docs/home-art-ledger.md`). Four canvases on one small stage
+  (`stage.ts`), all decoration (`aria-hidden`), all still under reduced
+  motion: `rotunda.ts` (the Foyer: a coffered dome seen from the floor,
+  the headline in its eye, a bronze zodiac band that is the chart in
+  `src/scripts/natal/chart.michael.ts`), `threshold.ts` (the wall behind
+  the Threshold popup: the coin in a niche, a line of sight each way, the
+  forum and the hearth at its foot), `desk.ts` (the Reading Room: a papyrus
+  lexicon, pen and lamp; its four words are `ENTRIES` in that file) and
+  `portico.ts` (the colophon: entablature, columns, steps). The Threshold
+  is dark (it re-sets the colour tokens on itself, like the Treasury) and
+  its coin is struck in bronze there. Now on view carries a brass picture
+  light (CSS in `FeatureMimics.astro`).
+- The Foyer's mark is the M of the logo over water (`public/brand/m-mark.png`),
+  and smoke and embers go up to the eye (`museum-art/fumigation.ts`). The
+  switch at the Foyer's foot turns the homepage to night: the mode is
+  `html[data-mode='mysteries']` (homepage only, `localStorage` key
+  `iw:mode`), its name is `MYSTERIES_LABEL` in `src/config/site.ts`, its
+  tokens are at the foot of `museum.css`, and the canvases read it.
+- The nav (`NAV` in `src/config/site.ts`) lists pages only. The homepage's
+  rooms are not in it: they are walked to, or reached through the
+  Threshold's doors.
 - The coin (`Janus.astro`, geometry in `janus.ts`): a Roman as in hairline
   gilt, Janus on the obverse and a ship's prow on the reverse, with 365
   marks on the rim. It is a button: it turns over, and the reverse's
@@ -131,7 +153,10 @@ No WebGL, no dithering, no audio on these pages.
   glide"). The pager finds its own stops (`data-stop`, a `.step` card, a
   `section`, a bumper's rest point), stands above anything a page already
   pins in its corner, follows the light or dark ground under it, and waits
-  behind any dialog or overlay. **Key stages**: a piece gives Left, Right
+  behind any dialog or overlay. Under a graphic pinned over the top of the
+  screen (a sticky figure with its cards scrolling beneath it) a press
+  parks the card's top edge 34 pixels below the graphic's foot, on every
+  page. **Key stages**: a piece gives Left, Right
   and Enter to an animation of its own (a slider, a row of switches, a
   button) by marking the part of the page it lives in; while that part is
   on screen its keycaps join the row and its line is said once. Stages are

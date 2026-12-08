@@ -104,7 +104,9 @@ const sparks = [
     --room-accent: #1d5f74;
     --bodoni: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
     position: relative;
-    padding-block: clamp(3.5rem, 2.5rem + 5vw, 7.5rem);
+    padding-block: clamp(2.5rem, 2rem + 3vw, 5rem);
+    /* The picture light's glow is wider than a phone. */
+    overflow-x: clip;
   }
   .feat__wayfinding {
     display: flex;
@@ -159,12 +161,58 @@ const sparks = [
       0 1px 0 rgba(255, 255, 255, 0.4),
       0 34px 50px -26px rgba(40, 28, 12, 0.7);
   }
+  /* A brass picture light over the frame, and the light it throws: down
+     the wall, across the top of the moulding. */
+  .feat__frame {
+    position: relative;
+  }
+  .feat__frame::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 46%;
+    height: clamp(2.2rem, 1.6rem + 2vw, 3.4rem);
+    translate: -50% 0;
+    background:
+      /* the shade: a brass tube, lit along its top */
+      linear-gradient(180deg, #f6e3ae, #c9a45c 38%, #8a6a2c 80%, #5d4416) 50% 34% / 100% 0.62rem no-repeat,
+      /* its two arms down to the frame */
+      linear-gradient(90deg, #6b4f1c, #d9b970 45%, #8a6a2c) 22% 100% / 0.28rem 66% no-repeat,
+      linear-gradient(90deg, #6b4f1c, #d9b970 45%, #8a6a2c) 78% 100% / 0.28rem 66% no-repeat;
+    border-radius: 0.4rem 0.4rem 0 0;
+    filter: drop-shadow(0 6px 6px rgba(40, 28, 12, 0.35));
+    pointer-events: none;
+  }
+  .feat__frame::after {
+    content: '';
+    position: absolute;
+    inset: -3.2rem -14% -18%;
+    z-index: -1;
+    background:
+      radial-gradient(60% 46% at 50% 6%, rgba(255, 236, 190, 0.85), rgba(255, 236, 190, 0) 70%),
+      radial-gradient(70% 70% at 50% 30%, rgba(255, 244, 214, 0.6), rgba(255, 244, 214, 0) 72%);
+    pointer-events: none;
+  }
+  .feat__body {
+    isolation: isolate;
+  }
   .feat__mat {
+    position: relative;
     display: block;
     padding: clamp(1rem, 0.7rem + 1.2vw, 1.6rem);
     background: #fbf8f1;
     outline: 1px solid var(--gilt);
     outline-offset: -5px;
+  }
+  /* The lamp's pool on the picture itself. */
+  .feat__mat::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 55% at 50% 0%, rgba(255, 240, 200, 0.28), transparent 70%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
   }
 
   /* The plate: the essay's surface above the waterline, its water below. */
