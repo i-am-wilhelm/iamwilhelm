@@ -6,6 +6,12 @@
  * enemy on foot behind their shields. Flat silhouettes with a few incised
  * lines; no faces. The page's script still owns the game: it reads each
  * enemy's translate and adds `.down` when the arrow lands.
+ *
+ * The depth pass (scene-law.ts, LawGround.astro) paints the steppe under
+ * and the near grass over these figures, redraws `.tail` and `.mane` every
+ * frame, lets the string go slack for a moment on a shot (`.rider.loosed`),
+ * and gives the fall its weight: `.spear` leaves his hand and comes down
+ * after him. `.reach` is an unpainted box so a thumb finds the man.
  */
 const enemies = [
   { x: 220, label: 'Enemy one' },
@@ -20,9 +26,9 @@ const bone = '#e4ddc8', ink = '#0b0c0a';
     <!-- far legs, a shade back -->
     <path d="M18 20 L26 34 L37 40 L35 44 L22 39 L12 24 Z M-28 22 L-36 34 L-50 38 L-52 34 L-41 30 L-36 18 Z" opacity=".6"/>
     <path d="M-40 2 C-30 -6 -8 -5 6 -4 C13 -8 19 -16 24 -26 C26 -31 30 -35 35 -37 L36 -44 L40 -37 C46 -34 52 -26 56 -18 C57 -14 53 -11 49 -13 C45 -16 41 -18 38 -15 C35 -8 31 2 28 9 C28 14 30 18 34 22 L46 28 L52 34 L49 38 L40 33 L28 28 C22 28 16 27 10 26 C0 28 -12 28 -22 25 L-32 32 L-44 44 L-50 42 L-42 30 L-38 20 C-42 14 -43 8 -40 2 Z"/>
-    <path d="M-40 4 C-52 0 -62 6 -72 0 C-64 12 -54 14 -42 10 Z"/>
+    <path class="tail" d="M-40 4 C-52 0 -62 6 -72 0 C-64 12 -54 14 -42 10 Z"/>
     <!-- mane, cut short and upright, as the Scythians kept it -->
-    <path d="M10 -6 L12 -11 L15 -9 L18 -15 L20 -13 L23 -21 L25 -18 L28 -28" fill="none" stroke={bone} stroke-width="2" stroke-linejoin="round"/>
+    <path class="mane" d="M9 -5 L8 -12 L13 -10 L13 -17 L18 -15 L18 -23 L22 -21 L23 -29 L27 -27 L29 -35 L32 -33 L30 -30 L24 -24 L18 -14 Z" stroke={bone} stroke-width=".8" stroke-linejoin="round"/>
     <path d="M48 -24 l2 2 M26 -6 C22 2 20 10 22 18 M-30 2 C-34 10 -34 18 -30 24" fill="none" stroke={ink} stroke-width="1"/>
   </g>
   <g class="archer">
@@ -41,8 +47,9 @@ const bone = '#e4ddc8', ink = '#0b0c0a';
     <path d="M-8 -37 L-18 -30 L-4 -28 L0 -32 L-10 -33 Z" fill={bone}/>
     <!-- the Scythian bow: two curves and a set-back grip, the tips turned away -->
     <path d="M16 -60 C22 -62 24 -56 21 -52 C27 -46 27 -38 22 -32 C27 -26 27 -18 21 -12 C24 -8 22 -2 16 -4" fill="none" stroke="#b7843a" stroke-width="3" stroke-linecap="round"/>
-    <path d="M16 -60 L-2 -31 L16 -4" fill="none" stroke="#9a9480" stroke-width="1"/>
-    <path d="M-2 -31 L30 -32" stroke="#e2b76a" stroke-width="2"/>
+    <path class="string taut" d="M16 -60 L-2 -31 L16 -4" fill="none" stroke="#9a9480" stroke-width="1"/>
+    <path class="string slack" d="M16 -60 L16 -4" fill="none" stroke="#9a9480" stroke-width="1"/>
+    <path class="nock" d="M-2 -31 L30 -32" stroke="#e2b76a" stroke-width="2"/>
   </g>
 </g>
 <!-- arrow in flight -->
@@ -51,9 +58,12 @@ const bone = '#e4ddc8', ink = '#0b0c0a';
 {enemies.map((e, i) => (
   <g class="enemy" data-i={i} transform={`translate(${e.x},150)`} tabindex="0" role="button" aria-label={e.label}>
     <g class="fall">
+    <rect class="reach" x="-28" y="-94" width="46" height="116" fill="transparent"/>
     <!-- the spear, upright -->
+    <g class="spear">
     <path d="M14 20 L14 -82" stroke="#9a9480" stroke-width="2"/>
     <path class="body" d="M14 -92 L17 -82 L11 -82 Z" fill="#9a9480"/>
+    </g>
     <!-- greaved legs, the kilt, the corslet -->
     <path class="body" d="M-8 -10 L-1 -10 L-2 16 L-9 20 L-12 20 L-8 14 Z M2 -10 L9 -10 L9 16 L13 20 L4 20 L3 14 Z" fill="#9a9480"/>
     <path class="body" d="M-10 -22 L10 -22 L12 -8 L-12 -8 Z" fill="#9a9480"/>
