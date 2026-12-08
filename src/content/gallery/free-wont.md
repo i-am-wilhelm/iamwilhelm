@@ -13,15 +13,17 @@ plate: "#0a0c11"
 date: 2026-11-20
 verb: "five chapters · you hold still to open the last"
 series: futurist
-seriesNo: 7
+seriesNo: 5
 tags: [free-will, psychology, secrecy, ai, faith, the-sky, greek-myth]
 ---
 
 Mounted as delivered from the owner's approved source file
 (_incoming/futurist-essays/free-wont.html) by src/lib/futurist.ts; the
 title and the description are the file's own <title> and meta description.
-The seventh Futurist installment; it hangs after Quantum Banking and beside
-Everyone, Serialized and Face Forward, whose closing line it carries. One
+Futurist No. 5; it hangs after The Receipts and beside Everyone, Serialized
+and Face Forward, whose closing line it carries. It was numbered after
+Depth Chart and Quantum Banking until they moved to Money; the series label
+in its kicker is printed by the mount from this entry. One
 fixed sky behind the whole page: the reader's line, the hacks that bend it
 (1879 to now), the two gold rails that go up with the veto, and a body on a
 long orbit that closes with every chapter and turns out to be Nemesis. The

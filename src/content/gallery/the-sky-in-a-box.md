@@ -18,8 +18,8 @@ Mounted from its approved review prototype
 src/lib/seen.ts; the title is the file's own <title>. The file carries no
 meta description, so the page prints this entry's `description`. No word of
 the approved copy is changed; the eyebrow dropped "REVIEW PROTOTYPE".
-The page names no series, so it is in none and unnumbered: it hangs on the
-Gallery's "Elsewhere" wall, last (`order` 46). The plate is the page's
+In no series and unnumbered, by the owner's decision: it hangs on the
+Gallery's "Elsewhere" wall (`order` 46). The plate is the page's
 ground. `date` is the day it was hung.
 Changed in the hanging: the prototype's stand-in pager (its own buttons,
 key handler and glide) is out and the site's scroll kit is in. The fifteen
@@ -28,5 +28,4 @@ gears, the last turn), each with its rest on the finished tableau; a plain
 beat stops on its card and a chapter on its title. The closing link goes to
 /gallery/the-antikythera-machine/, whose model draws this page's gears and
 dials. The dials are redrawn once the Greek capitals' font files land.
-TODO(owner): give it a series if it belongs to one (two fields here).
 TODO(owner): the zodiac `sign` is the schema default; choose one.

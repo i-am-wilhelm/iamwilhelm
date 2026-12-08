@@ -61,6 +61,18 @@ export const series = {
     statement: 'The Futurist installments: essays on what comes next, each staged as its own scrolling page.',
     room: 'gallery',
   },
+  money: {
+    name: 'Money',
+    title: 'Money',
+    href: '/writings/money/',
+    /* Banknote green, apart from Readings' green-grey and Machines' steel
+       blue: 5.5:1 as text on the ivory wall (#f4eee2), 4.6:1 on its
+       deepest shade (#e3d9c6). */
+    accent: '#2f6b3a',
+    /* TODO(owner): the series' one-line statement, shown on /writings/money/ and in its feed. */
+    statement: 'Charts of where value sits, moves and hides while the money system is rebuilt.',
+    room: 'gallery',
+  },
   mythmaking: {
     name: 'Mythmaking',
     title: 'Mythmaking',

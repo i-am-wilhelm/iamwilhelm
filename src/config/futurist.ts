@@ -1,10 +1,12 @@
 /**
- * The Futurist pages mounted exactly as their approved source files (in
- * _incoming/futurist-essays/), by src/lib/futurist.ts: Face Forward, The
- * Receipts, Depth Chart, Quantum Banking, Free Won't and Nine Locks, the
- * third to eighth Futurist installments; and one page from another series mounted
- * the same way, The So-Called Count (Mythmaking No. 3), and after it
- * Cannot Be Uninstalled (Mythmaking No. 4).
+ * The pages mounted exactly as their approved source files by
+ * src/lib/futurist.ts. Filed in _incoming/futurist-essays/: Face Forward,
+ * The Receipts and Free Won't (Futurist No. 3, 4 and 5), and Depth Chart,
+ * Quantum Banking and Nine Locks (Money No. 1, 4 and 5; Money No. 2 and 3,
+ * Fall Line and Off Soundings, are mounted by src/lib/seen.ts). Filed in
+ * _incoming/mythmaking/: The So-Called Count (Mythmaking No. 3) and Cannot
+ * Be Uninstalled (Mythmaking No. 4). Each page's series label is printed
+ * from its gallery entry, so a move between series changes no file here.
  *
  * `sha256` is the approved file's hash: the build stops if the file on
  * record is not the file that was approved. `night` is the page's own

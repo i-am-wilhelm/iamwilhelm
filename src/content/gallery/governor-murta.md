@@ -27,7 +27,7 @@ go there too (src/lib/seen.ts FIXES). The share card is the site's own
 (public/og/governor-murta.jpg); its photographs sit at
 public/gallery/governor-murta/images/. In no series and unnumbered, so it
 hangs on the "Elsewhere" wall. Its sampler also stands on its own as The
-Pit, Machines No. 2 (/gallery/the-pit/). The plate is the page's black.
+Pit, Machines No. 3 (/gallery/the-pit/). The plate is the page's black.
 `date` is the day it was hung.
 TODO(owner): when the live site changes, copy its public/index.html over the
 _incoming file again; the build stops if a FIXES string no longer matches.

@@ -10,8 +10,6 @@ order: 41
 status: on-view
 plate: "#191a16"
 date: 2026-11-22
-series: seen
-seriesNo: 18
 tags: [schools, local-government, public-record]
 ---
 
@@ -19,12 +17,11 @@ Mounted from the page file of the owner's published artifact, with its
 approval notes taken out (_incoming/elsewhere/the-label-comes-last.html,
 named in SEEN_SOURCES) by src/lib/seen.ts; the title is the file's own
 <title>, and the card line, the feed summary and the meta description are
-the file's own meta description. Shelved in Seen at the owner's direction,
-after Off Soundings: the schema needs a number with the series, so it takes
-the next one, 18. The page itself prints no series number and gains no Seen
-chrome, and it stands outside SEEN_CHAIN (its foot names no previous
-piece). To hang it on the Elsewhere wall instead, remove `series` and
-`seriesNo`. The page is light only by design (a records-room desk, index
+the file's own meta description. In no series and unnumbered, at the
+owner's direction: it hangs on the Gallery's "Elsewhere" wall and the
+Archive's Elsewhere shelf. It was shelved in Seen until December 2026; the
+page itself prints no series number, and it stands outside SEEN_CHAIN (its
+foot names no previous piece). The page is light only by design (a records-room desk, index
 cards, black label tape, no red and no blue); the plate is its ink.
 `date` is the day it was hung; the piece itself reads "Status as of
 Nov. 20, 2026". A later revision of the copy should set `updated`.

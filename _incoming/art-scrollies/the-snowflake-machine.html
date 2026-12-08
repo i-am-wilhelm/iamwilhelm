@@ -96,7 +96,7 @@ h1{font-family:var(--display);font-weight:500;font-size:clamp(22px,4.2vmin,44px)
     <button type="button" id="show" aria-pressed="false" data-k="show">Show the mirrors</button>
   </div>
 </div>
-<div class="foot"><span data-k="foot">Seen · Play. Drawn in code, with AI assistance. Nothing you draw is saved or sent anywhere.</span> <button type="button" id="exhibitBtn" aria-pressed="false" data-k="ex">Exhibit mode</button></div>
+<div class="foot"><span data-k="foot">Machines · No. 1 · Play. Drawn in code, with AI assistance. Nothing you draw is saved or sent anywhere.</span> <button type="button" id="exhibitBtn" aria-pressed="false" data-k="ex">Exhibit mode</button></div>
 <div class="sr-only" id="status" aria-live="polite"></div>
 
 <script>
@@ -109,12 +109,12 @@ const ink = $('ink'), over = $('over'), stage = $('stage'), ictx = ink.getContex
 /* ---------- words ---------- */
 const TXT = {
   en: { title: 'The Snowflake Machine', hint: 'Draw here', undo: 'Undo', fresh: 'New', show: 'Show the mirrors', ex: 'Exhibit mode', howp: 'You drew the bright line. The machine made the faint ones.',
-        foot: 'Seen · Play. Drawn in code, with AI assistance. Nothing you draw is saved or sent anywhere.', mirrors: 'Mirrors', wall: 'Earlier drawings',
+        foot: 'Machines · No. 1 · Play. Drawn in code, with AI assistance. Nothing you draw is saved or sent anywhere.', mirrors: 'Mirrors', wall: 'Earlier drawings',
         area: 'Drawing area. Drag to draw. With the keyboard: arrow keys move the pen, Space puts it down and lifts it.',
         cap: { 1: '1 mirror: a butterfly', 3: '3 mirrors: a clover', 5: '5 mirrors: a starfish', 6: '6 mirrors: a snowflake', 8: '8 mirrors: an octopus’s arms' },
         say: (n, s) => `${n} ${n === 1 ? 'mirror' : 'mirrors'}. ${2 * n} copies of every line. ${s} ${s === 1 ? 'line' : 'lines'} drawn.`, down: 'Pen down.', up: 'Pen up.', back: 'Drawing ' },
   es: { title: 'La máquina de copos de nieve', hint: 'Dibuja aquí', undo: 'Deshacer', fresh: 'Nuevo', show: 'Ver los espejos', ex: 'Modo exhibición', howp: 'Tú dibujaste la línea brillante. La máquina hizo las tenues.',
-        foot: 'Seen · Juego. Dibujado con código, con ayuda de IA. Nada de lo que dibujas se guarda ni se envía.', mirrors: 'Espejos', wall: 'Dibujos anteriores',
+        foot: 'Machines · No. 1 · Juego. Dibujado con código, con ayuda de IA. Nada de lo que dibujas se guarda ni se envía.', mirrors: 'Espejos', wall: 'Dibujos anteriores',
         area: 'Área de dibujo. Arrastra para dibujar. Con el teclado: las flechas mueven el lápiz, Espacio lo apoya y lo levanta.',
         cap: { 1: '1 espejo: una mariposa', 3: '3 espejos: un trébol', 5: '5 espejos: una estrella de mar', 6: '6 espejos: un copo de nieve', 8: '8 espejos: los brazos de un pulpo' },
         say: (n, s) => `${n} ${n === 1 ? 'espejo' : 'espejos'}. ${2 * n} copias de cada línea. ${s} ${s === 1 ? 'línea dibujada' : 'líneas dibujadas'}.`, down: 'Lápiz abajo.', up: 'Lápiz arriba.', back: 'Dibujo ' },

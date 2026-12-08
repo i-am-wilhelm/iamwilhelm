@@ -4,9 +4,11 @@
  *
  * `SEEN_CHAIN` is the reading order of the pages that take their
  * "Previous" and "Next" links from it, by slug: No. 1 to No. 3, then No. 7
- * to No. 15. No. 4 to No. 6 name their own neighbours (SEEN_SOURCES below),
- * and No. 16 to No. 18 name none. The Snowflake Machine is unnumbered and
- * stands outside the chain.
+ * to No. 15. No. 4 to No. 6 name their own neighbours (SEEN_SOURCES below).
+ * Seen runs No. 1 to No. 15. The other pages src/lib/seen.ts mounts stand
+ * outside the chain: The Snowflake Machine (Machines No. 1), and the pages
+ * in SEEN_SOURCES that are shelved in another series or on the Elsewhere
+ * wall.
  */
 export const SEEN_CHAIN = [
   'the-double-image',
@@ -40,9 +42,9 @@ export const SEEN_AI_LINE = SEEN_AI_LINE_SOURCE;
  * delivered on their own, outside the batch: slug to source file.
  * src/lib/seen.ts mounts them the same way. Such a file may carry no meta
  * description; the gallery entry's `description` is printed in its place.
- * Fall Line and Off Soundings are filed beside the batch's sources and
- * shelved in Seen, but stand outside SEEN_CHAIN: their colophons name no
- * previous piece and carry no making-of line.
+ * Fall Line and Off Soundings are filed beside the batch's sources but
+ * shelved in Money (No. 2 and 3), and stand outside SEEN_CHAIN: their
+ * colophons name no previous piece and carry no making-of line.
  */
 export const SEEN_SOURCES: Record<string, string> = {
   'due-space': '_incoming/due-space/due-space.html',
@@ -57,33 +59,36 @@ export const SEEN_SOURCES: Record<string, string> = {
   'panofsky-for-internet-people': '_incoming/art-scrollies/panofsky-for-internet-people.html',
   'root-rectangles-in-desmos': '_incoming/art-scrollies/root-rectangles-in-desmos.html',
   'the-paranoiac-critical-method-applied': '_incoming/art-scrollies/the-paranoiac-critical-method-applied.html',
+  /* Those Who Heard the Sky, Mythmaking No. 5. Filed with the Elsewhere
+     sources, where it arrived; outside SEEN_CHAIN. */
   'those-who-heard-the-sky': '_incoming/elsewhere/those-who-heard-the-sky.html',
-  /* The Loud Sky: an approved review prototype, hung beside Those Who
-     Heard the Sky. Outside SEEN_CHAIN (it names no previous piece and
-     carries no making-of line). Its bumpers and their drawings go in
+  /* The Loud Sky: an approved review prototype, the companion to Those Who
+     Heard the Sky, on the Elsewhere wall with no series. Outside
+     SEEN_CHAIN (it names no previous piece and carries no making-of line). Its bumpers and their drawings go in
      through src/lib/seen.ts FIXES; the file ships as delivered. */
   'the-loud-sky': '_incoming/elsewhere/the-loud-sky.html',
-  /* The Myrtle and the Vine: the approved review prototype, as delivered
-     (sha256 ff625160…baf039e). Elsewhere wall, no series. Outside
+  /* The Myrtle and the Vine, Mythmaking No. 6: the approved review
+     prototype, as delivered (sha256 ff625160…baf039e). Outside
      SEEN_CHAIN; src/lib/seen.ts FIXES lists its bumpers and what else
      changes on the way in. */
   'the-myrtle-and-the-vine': '_incoming/elsewhere/the-myrtle-and-the-vine.html',
+  /* The Sky in a Box: the Elsewhere wall, no series. */
   'the-sky-in-a-box': '_incoming/elsewhere/the-sky-in-a-box.html',
   'backgold-scrolly': '_incoming/elsewhere/backgold-scrolly.html',
   'lla-scrolly-homepage': '_incoming/elsewhere/lla-scrolly-homepage.html',
-  /* Seen No. 18, from its published artifact with the approval notes taken
-     out. Like Fall Line and Off Soundings it is shelved in Seen and stands
-     outside SEEN_CHAIN: its foot names no previous piece and carries no
-     making-of line. */
+  /* The Label Comes Last, from its published artifact with the approval
+     notes taken out: the Elsewhere wall, no series. Outside SEEN_CHAIN: its
+     foot names no previous piece and carries no making-of line. */
   'the-label-comes-last': '_incoming/elsewhere/the-label-comes-last.html',
   /* Justin Murta for Governor: the campaign site's own page
      (governormurta.com), hung on the Elsewhere wall beside BackGold Scrolly
      and LLA Scrolly Homepage. Outside SEEN_CHAIN; src/lib/seen.ts FIXES
      lists what changes on the way in. */
   'governor-murta': '_incoming/elsewhere/governor-murta.html',
-  /* The Pit, Machines No. 2: the sampler from governormurta.com, built as
-     a page of its own. */
+  /* The Pit, Machines No. 3: the sampler from governormurta.com, built as
+     a page of its own. Its eyebrow and colophon print the number. */
   'the-pit': '_incoming/machines/the-pit.html',
+  /* The Antikythera Machine, Machines No. 4; its eyebrow prints the number. */
   'the-antikythera-machine': '_incoming/machines/the-antikythera-machine.html',
 };
 

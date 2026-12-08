@@ -4,7 +4,7 @@
  * series or tag), so every page and every kind of page says the same
  * thing about where it is.
  *
- *   Foyer / Gallery / Seen / Fall Line           a scroll page in a series
+ *   Foyer / Gallery / Money / Fall Line          a scroll page in a series
  *   Foyer / Gallery / Elsewhere / Due Space      a scroll page in no series
  *   Foyer / Writings / Readings / Underworld     a reading
  *   Foyer / Gallery / Seen                       a series index (its room: src/config/series.ts)
