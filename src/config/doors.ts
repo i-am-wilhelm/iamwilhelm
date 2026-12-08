@@ -88,7 +88,7 @@ export const WINGS: Wing[] = [
       {
         id: 'commission',
         title: 'Commission a scrolly',
-        line: 'A long piece told as a page where the design is part of the plot. From $2,500.',
+        line: 'A long piece told as a page where the design is part of the plot. From $1,400.',
         href: '/services/',
         where: 'Commissions',
       },
