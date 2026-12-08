@@ -6,7 +6,7 @@ epigraph: "Before this melody carried a flag, it carried a petition to a dead Gr
 description: "Before this melody carried a flag, it carried a petition to a dead Greek poet, a quarrel among the gods, and a toast in a London tavern."
 href: "/gallery/the-myrtle-and-the-vine/"
 medium: "Visualized essay in ten sections, with sound; interactive page"
-order: 44
+order: 47
 status: on-view
 plate: "#1c0a14"
 date: 2026-12-07T05:00:00Z
@@ -20,7 +20,9 @@ meta description, so the page prints this entry's `description` (the page's
 own dek), which is also the card line. No word of the copy is changed.
 The page names no series, so it is in none and unnumbered: it hangs on the
 Gallery's "Elsewhere" wall and the Archive's Elsewhere shelf, last on the
-wall (`order` 44, after Justin Murta for Governor at 42). Sound is off
+wall (`order` 47: Nine Locks took 44 the same day, and the open pull
+request #86 asks for 45 and 46; Justin Murta for
+Governor is at 42). Sound is off
 until the reader presses a play control (the tones are made in the browser;
 no audio files). The plate is the page's ground, its `--bg`. `date` is the
 day it was hung.

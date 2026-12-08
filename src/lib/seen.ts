@@ -557,7 +557,22 @@ const FIXES: Record<string, [string, string, string][]> = {
      reduced motion on scroll only.
      The stylesheet gains the standards' overflow-x: clip on html and body
      (the file sets hidden on the body) and, on a phone, room under the
-     site's foot so its last line ends above the pager's corner; the coats'
+     site's foot so its last line ends above the pager's corner.
+     The pager's rule for a card under a pinned graphic (standards, "Under
+     a pinned graphic, the card parks just below it"): the file's cards sit
+     in .step wrappers 60vh tall, taller than the room under its stages, so
+     the stylesheet makes the card the step (no min-height, no top padding;
+     the space between two cards is a margin, which the pager counts as
+     travel), with room over the first card so its stop is not lost to the
+     section's own, and a sliver of padding under each so the last lines of
+     a card taller than the room are paged to, never passed; and the
+     script's one trigger line is replaced: a card moves its stage while
+     its top edge rises from the foot of the screen to the parking line
+     (it was from 86% of the screen's height, over the wrapper's 60vh), and
+     a parked card holds its stage at .95 of its step: the step's own label
+     is up and every move that ends within the step is done. The last .05
+     goes by as the next card nears the foot of the screen. The stages' own states, their
+     order and every threshold inside them are untouched. The coats'
      tab row carries the
      three sets of words its script holds, for the plain-text twin
      (data-twin, which the page itself never shows). */
@@ -569,6 +584,10 @@ const FIXES: Record<string, [string, string, string][]> = {
         '/* site: nothing wider than the phone, and the bumpers (src/lib/seen.ts) */\n' +
         'html{overflow-x:clip}\nbody{overflow-x:clip}\n' +
         '@media (max-width:640px){body .crumb-foot{padding-bottom:calc(140px + env(safe-area-inset-bottom,0px))}}\n' +
+        '/* site: the card is the step (the pager parks its top edge 34px under the pinned stage) */\n' +
+        '.steps{padding-top:calc(34px + max(0px,45vh - 200px));padding-bottom:0}\n' +
+        '.step{min-height:0;padding-top:0;padding-bottom:calc(6.6vh - 4px);margin-bottom:calc(39.4vh + 4px)}\n' +
+        '.step:last-child{margin-bottom:0}\n' +
         '.bmcv{position:sticky;top:22vh;top:22svh;height:56vh;height:56svh;min-height:320px;max-width:820px;margin:0 auto}\n' +
         '.bmsm{height:100%;max-width:820px;margin:0 auto}\n' +
         '.bm-ledger{z-index:2;background:linear-gradient(to top,#f1e6d2 calc(var(--p,0)*100%),#f2c063 calc(var(--p,0)*100%),#f2c063 calc(var(--p,0)*100% + 2px),#150a16 calc(var(--p,0)*100% + 2px))}\n' +
@@ -589,6 +608,12 @@ const FIXES: Record<string, [string, string, string][]> = {
       '<div data-bumper data-bumper-name="to-the-ledger" data-bumper-thread="off" aria-hidden="true" class="bm-ledger"></div>\n<section id="ledger">',
     ],
     ["the bumpers' art, ahead of the page's scroll loop", '/* ================= scroll and loop ================= */', MYRTLE_BUMPERS + '/* ================= scroll and loop ================= */'],
+    [
+      "the line a card crosses to move its stage",
+      '  var trig=vh*.86;\n  PINS.forEach(function(pn){ var p=0; pn[1].forEach(function(st,i){ var r=st.getBoundingClientRect(); if(r.top<trig)p=i+clamp((trig-r.top)/r.height); }); pn[0].p=p; });',
+      '  /* site: a card moves its stage while its top edge rises from the foot of the screen to the line the pager parks it on, 34px under the stage; parked, it holds at .95 of its step, and the last .05 goes by as the next card nears the foot of the screen */\n' +
+        '  PINS.forEach(function(pn){ var p=0, park=pn[0].cv.parentNode.offsetHeight+34, run=Math.max(1,vh-park), lead=vh*.08; pn[1].forEach(function(st,i){ var t=st.getBoundingClientRect().top, nx=pn[1][i+1]; if(t<vh)p=i+.95*clamp((vh-t)/run)+.05*clamp(nx?(vh+lead-nx.getBoundingClientRect().top)/lead:(park-t)/run); }); pn[0].p=p; });',
+    ],
     [
       'the tab row of the four coats',
       '<div class="tabs" role="tablist" aria-label="Lyrics">',
