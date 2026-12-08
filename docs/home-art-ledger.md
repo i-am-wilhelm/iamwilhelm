@@ -52,3 +52,13 @@ canvas lives in `src/scripts/museum-art/`. Screens, desktop and phone:
 - [x] Reduced motion: every canvas is drawn whole and holds still; the Threshold repaints when a door is pointed at.
 - [x] Canvases run only while on screen; the dome, the wall and the portico are cached.
 - [ ] The homepage share image (`npm run og`) still shows the old foyer.
+
+## Second pass: the mark, the fumigation, the Mysteries
+
+- [x] The mark in the eye: the M of the logo (`public/brand/m-mark.png`, cut from the logo file itself) standing on a waterline, its reflection moving in the water under it. `[data-mark]` in `Foyer.astro` keeps its place.
+- [x] The headline is one line under the mark (two on a phone). On a phone the eye holds the mark and the headline, and the name and roles stand on the wall under the dome.
+- [x] The eye grows to clear every line of words (`rotunda.ts`, the `need` radius), so nothing touches the bronze on a short window.
+- [x] Fumigation (`fumigation.ts`): four plumes winding in toward the eye as one vortex, embers on the same draught. Gold and grey by day.
+- [x] The Mysteries: a switch at the foot of the Foyer (`MYSTERIES_LABEL` in `src/config/site.ts`, a working title). Homepage only; kept in `localStorage` (`iw:mode`) and set before first paint. Tokens turn over at the foot of `museum.css`. The dome goes under night, the eye shows stars, the letter is lit as in the logo, and five plumes burn saffron, myrrh red, purple, green and frankincense white. The portico goes under night with it.
+- [ ] Night is a first pass below the Foyer: the rooms follow the tokens, and the cabinet, the papyrus and the featured frame stay lit objects. No room has night art of its own yet.
+- [ ] The Threshold and the Treasury are the same in both modes.

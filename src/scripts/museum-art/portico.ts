@@ -97,9 +97,14 @@ function paint(c: CanvasRenderingContext2D, w: number, h: number) {
 export function mountPortico(cv: HTMLCanvasElement | null) {
   if (!cv) return;
   const still: { cv?: HTMLCanvasElement; key?: string } = {};
-  mountStage(cv, (c, w, h, t) => {
+  const stage = mountStage(cv, (c, w, h, t) => {
     const dpr = c.getTransform().a || 1;
-    c.drawImage(layer(still, w + 'x' + h, w, h, dpr, (c2) => paint(c2, w, h)), 0, 0, w, h);
+    const night = document.documentElement.dataset.mode === 'mysteries';
+    c.drawImage(layer(still, w + 'x' + h + (night ? 'n' : 'd'), w, h, dpr, (c2) => {
+      paint(c2, w, h);
+      /* under night the stone keeps its carving and loses its day */
+      if (night) { c2.globalCompositeOperation = 'source-atop'; c2.fillStyle = 'rgba(16,22,40,0.74)'; c2.fillRect(0, 0, w, h); c2.globalCompositeOperation = 'source-over'; }
+    }), 0, 0, w, h);
     if (reduce) return;
     const b = 0.5 + 0.5 * Math.sin(t * 0.35);
     const g = c.createRadialGradient(w / 2, h, 0, w / 2, h, w * 0.4);
@@ -111,5 +116,6 @@ export function mountPortico(cv: HTMLCanvasElement | null) {
       c.fillStyle = rgba(GILT, 0.18 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.8 + i))); c.fill();
     }
   }, { fps: 24 });
+  addEventListener('iw:mode', () => stage?.redraw());
   cv.closest('.colophon')?.classList.add('is-art');
 }

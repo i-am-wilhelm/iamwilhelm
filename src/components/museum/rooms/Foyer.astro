@@ -1,22 +1,38 @@
 ---
 /**
- * The foyer: the headline, the name and one line of roles, standing in the
- * eye of a coffered dome seen from the floor (the canvas; drawn by
- * src/scripts/museum-art/rotunda.ts). The hairline zodiac ring is what
- * shows until the dome is up, and all that shows without script. The headline settles in with CSS alone (no
- * script), so it paints at first render and stays the page's LCP. The tour
- * begins at the Threshold (#welcome): "Begin the tour" opens the
- * doorkeeper's popup, where the visitor is asked what brought them.
+ * The foyer: a coffered dome seen from the floor (the canvas; drawn by
+ * src/scripts/museum-art/rotunda.ts). In its eye stands the mark, the M of
+ * the logo over water with its reflection beneath (which reads as the W),
+ * then the headline, the name and one line of roles. Smoke and embers go
+ * up to the eye. The hairline zodiac ring is what shows until the dome is
+ * up, and all that shows without script.
+ *
+ * [data-mark] is an empty box that keeps the letter's place: the canvas
+ * stands the M on a line 60% of the way down it and lays the reflection in
+ * the rest. On a phone the eye ([data-eye]) holds only the mark and the
+ * headline, and the name and roles stand on the wall under the dome.
+ *
+ * The switch at the foot turns the homepage to night (MYSTERIES_LABEL in
+ * src/config/site.ts names it; the mode is html[data-mode='mysteries'],
+ * styled at the foot of museum.css and kept in localStorage 'iw:mode').
+ *
+ * The headline settles in with CSS alone (no script), so it paints at first
+ * render and stays the page's LCP. The tour begins at the Threshold
+ * (#welcome): "Begin the tour" opens the doorkeeper's popup.
  */
 import ZodiacRing from '../ZodiacRing.astro';
+import { MYSTERIES_LABEL } from '../../../config/site';
 ---
 
 <section class="foyer" aria-labelledby="foyer-title">
   <ZodiacRing />
   <canvas class="foyer__art" aria-hidden="true" data-rotunda></canvas>
-  <div class="foyer__inner wrap">
-    <p class="foyer__kicker smallcaps">The Foyer</p>
-    <h1 class="foyer__title display" id="foyer-title">Please touch the exhibits.</h1>
+  <div class="foyer__inner wrap" data-eye-all>
+    <div class="foyer__eye" data-eye>
+      <p class="foyer__kicker smallcaps">The Foyer</p>
+      <div class="foyer__mark" aria-hidden="true" data-mark></div>
+      <h1 class="foyer__title display" id="foyer-title">Please touch the exhibits.</h1>
+    </div>
     <div class="foyer__byline">
       <p class="foyer__name">Michael Wilhelm</p>
       <p class="foyer__roles">
@@ -32,14 +48,57 @@ import ZodiacRing from '../ZodiacRing.astro';
       <span class="foyer__arrow" aria-hidden="true"></span>
     </a>
   </div>
+  <button class="foyer__mode" type="button" aria-pressed="false" data-mysteries hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path d="M12 3c1 3-2.6 4.6-2.6 7.6A2.7 2.7 0 0 0 12 13.4a2.7 2.7 0 0 0 2.6-2.8C14.6 8.4 12.6 7 12 3Z" fill="currentColor"></path>
+      <path d="M6 15h12l-1.6 3H7.600Z M10 18v3 M14 18v3 M8 21h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <span class="smallcaps">{MYSTERIES_LABEL}</span>
+  </button>
 </section>
 
 <script>
   import { mountRotunda } from '../../../scripts/museum-art/rotunda';
   mountRotunda(document.querySelector<HTMLCanvasElement>('[data-rotunda]'));
+
+  /* The switch to night. The mode itself is put on <html> before first
+     paint by the inline script in Museum.astro; this keeps the button in
+     step and tells the canvases to paint again. */
+  const KEY = 'iw:mode';
+  const root = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-mysteries]');
+  if (btn) {
+    btn.hidden = false;
+    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.mode === 'mysteries'));
+    sync();
+    btn.addEventListener('click', () => {
+      const on = root.dataset.mode !== 'mysteries';
+      if (on) root.dataset.mode = 'mysteries';
+      else delete root.dataset.mode;
+      try {
+        if (on) localStorage.setItem(KEY, 'mysteries');
+        else localStorage.removeItem(KEY);
+      } catch {
+        /* Nothing to remember with: the mode lasts for this page. */
+      }
+      sync();
+      dispatchEvent(new CustomEvent('iw:mode'));
+    });
+  }
 </script>
 
 <style>
+  .foyer {
+    /* The letter's height: it gives way on short windows so the eye holds everything. */
+    --cap: min(11rem, 19svh);
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--nav-h));
+    padding-block: clamp(1.75rem, 1.25rem + 2vw, 3rem);
+    overflow: clip;
+    text-align: center;
+  }
   .foyer__art {
     position: absolute;
     inset: 0;
@@ -59,42 +118,43 @@ import ZodiacRing from '../ZodiacRing.astro';
   .foyer.is-art :global(.ring) {
     display: none;
   }
-  .foyer {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-height: calc(100svh - var(--nav-h));
-    padding-block: clamp(4rem, 3rem + 6vw, 8rem);
-    overflow: clip;
-    text-align: center;
-  }
   .foyer__inner {
     position: relative;
     display: grid;
     justify-items: center;
-    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+    gap: clamp(0.7rem, 0.5rem + 0.8vw, 1.25rem);
+  }
+  .foyer__eye {
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.5rem, 0.4rem + 0.5vw, 0.9rem);
   }
   .foyer__kicker {
     color: var(--gilt-ink);
     font-size: 1rem;
     animation: settle calc(var(--beat) * 2.4) var(--ease-settle) both;
   }
+  /* The M stands on a line 60% down this box; its reflection has the rest. */
+  .foyer__mark {
+    width: calc(var(--cap) * 1.3);
+    height: calc(var(--cap) / 0.6);
+  }
   .foyer__title {
-    max-width: 16ch;
-    font-size: clamp(2.6rem, 1.4rem + 6.4vw, 6.4rem);
+    font-size: clamp(2rem, 1.1rem + 2.6vw, 3.5rem);
     font-weight: 500;
     color: var(--ink);
+    white-space: nowrap;
     animation: settle calc(var(--beat) * 3) var(--ease-settle) calc(var(--beat) * 0.5) both;
   }
   .foyer__byline {
     display: grid;
-    gap: 0.5rem;
+    gap: 0.35rem;
     animation: settle calc(var(--beat) * 2.4) var(--ease-settle) calc(var(--beat) * 1.25) both;
   }
   .foyer__name {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.8rem);
+    font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.65rem);
     letter-spacing: 0.18em;
     font-variant-caps: all-small-caps;
   }
@@ -115,9 +175,8 @@ import ZodiacRing from '../ZodiacRing.astro';
   .foyer__enter {
     display: inline-grid;
     justify-items: center;
-    gap: 0.5rem;
-    margin-top: clamp(1rem, 0.5rem + 2vw, 2.5rem);
-    padding: 0.5rem 1rem;
+    gap: 0.35rem;
+    padding: 0.4rem 1rem 0;
     color: var(--ink-soft);
     text-decoration: none;
     animation: settle calc(var(--beat) * 2.4) var(--ease-settle) calc(var(--beat) * 2) both;
@@ -127,9 +186,38 @@ import ZodiacRing from '../ZodiacRing.astro';
   }
   .foyer__arrow {
     width: 1px;
-    height: 2.5rem;
+    height: 1.5rem;
     background: linear-gradient(var(--gilt), transparent);
   }
+
+  /* The switch to night: a small plate on the wall, bottom left. */
+  .foyer__mode {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0 0.95rem 0 0.75rem;
+    border: 1px solid var(--gilt);
+    background: color-mix(in srgb, var(--wall) 88%, transparent);
+    color: var(--gilt-ink);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition:
+      background-color 400ms var(--ease-settle),
+      color 400ms var(--ease-settle);
+  }
+  .foyer__mode:hover,
+  .foyer__mode:focus-visible,
+  .foyer__mode[aria-pressed='true'] {
+    background: var(--gilt-ink);
+    border-color: var(--gilt-ink);
+    color: var(--wall);
+  }
+
   /* Opacity starts above zero so the headline is a paint candidate at once. */
   @keyframes settle {
     from {
@@ -141,13 +229,46 @@ import ZodiacRing from '../ZodiacRing.astro';
       transform: none;
     }
   }
-  @media (max-width: 520px) {
+
+  /* Phone: the dome over the top of the room, the eye a fixed round box
+     (its radius is 54vw, which the canvas reads), the name and roles on
+     the wall beneath. */
+  @media (max-width: 640px) {
+    .foyer {
+      --cap: 25vw;
+      display: block;
+      padding-block: 0 1.5rem;
+    }
+    .foyer__art {
+      inset: 0 0 auto;
+      height: 190vw;
+      -webkit-mask-image: linear-gradient(#000 78%, transparent 97%);
+      mask-image: linear-gradient(#000 78%, transparent 97%);
+    }
+    .foyer__eye {
+      align-content: center;
+      height: 108vw;
+      margin: 26vw 0 44vw;
+    }
+    .foyer__title {
+      max-width: 12ch;
+      font-size: clamp(1.9rem, 8.6vw, 2.9rem);
+      white-space: normal;
+    }
     .foyer__sep {
       display: none;
     }
     .foyer__roles {
       flex-direction: column;
       align-items: center;
+    }
+    .foyer__mode {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      margin: 1rem auto 0;
+      display: flex;
+      width: fit-content;
     }
   }
 </style>

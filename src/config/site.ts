@@ -65,6 +65,12 @@ export const NAV = [
   { label: 'Earl', id: 'earl', page: '/earl/' },
 ] as const;
 
+/**
+ * The homepage's night mode: the name on its switch in the Foyer. A working
+ * title; change it here and nowhere else.
+ */
+export const MYSTERIES_LABEL = 'The Mysteries';
+
 /** The site feeds, linked from every page head and listed in the footer. */
 export const FEEDS = [
   { href: '/rss.xml', type: 'application/rss+xml', title: `${SITE_NAME} · RSS` },

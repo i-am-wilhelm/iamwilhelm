@@ -70,6 +70,12 @@ No WebGL, no dithering, no audio on these pages.
   is dark (it re-sets the colour tokens on itself, like the Treasury) and
   its coin is struck in bronze there. Now on view carries a brass picture
   light (CSS in `FeatureMimics.astro`).
+- The Foyer's mark is the M of the logo over water (`public/brand/m-mark.png`),
+  and smoke and embers go up to the eye (`museum-art/fumigation.ts`). The
+  switch at the Foyer's foot turns the homepage to night: the mode is
+  `html[data-mode='mysteries']` (homepage only, `localStorage` key
+  `iw:mode`), its name is `MYSTERIES_LABEL` in `src/config/site.ts`, its
+  tokens are at the foot of `museum.css`, and the canvases read it.
 - The nav (`NAV` in `src/config/site.ts`) lists pages only. The homepage's
   rooms are not in it: they are walked to, or reached through the
   Threshold's doors.
