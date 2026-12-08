@@ -1,6 +1,7 @@
 ---
 /**
- * Colophon and contact: the sign-off, a booking CTA to the BackGold
+ * Colophon and contact, set under the museum's porch (the canvas: an
+ * entablature, columns in the margins, steps down to the footer): the sign-off, a booking CTA to the BackGold
  * scheduler, a mail line, and the BackGold newsletter form.
  */
 import Glyph from './Glyph.astro';
@@ -9,6 +10,7 @@ import { CONTACT_EMAIL, SCHEDULER_URL, SCHEDULER_IS_PLACEHOLDER } from '../../co
 ---
 
 <section id="contact" class="colophon" aria-labelledby="contact-title">
+  <canvas class="colophon__art" aria-hidden="true" data-portico></canvas>
   <div class="colophon__inner wrap">
     <div class="colophon__mark" aria-hidden="true">
       <span class="colophon__rule"></span>
@@ -48,11 +50,36 @@ import { CONTACT_EMAIL, SCHEDULER_URL, SCHEDULER_IS_PLACEHOLDER } from '../../co
   </div>
 </section>
 
+<script>
+  import { mountPortico } from '../../scripts/museum-art/portico';
+  mountPortico(document.querySelector<HTMLCanvasElement>('[data-portico]'));
+</script>
+
 <style>
   .colophon {
     --room-accent: var(--gilt-ink);
-    padding-block: clamp(4.5rem, 3rem + 7vw, 9rem);
+    position: relative;
+    /* Under the porch: room for the entablature above and the steps below. */
+    padding-block: clamp(6.5rem, 5rem + 6vw, 10rem) clamp(5.5rem, 4.5rem + 4vw, 8rem);
     text-align: center;
+    overflow: clip;
+  }
+  /* The portico (src/scripts/museum-art/portico.ts): columns in the margins. */
+  .colophon__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity calc(var(--beat) * 2) ease;
+  }
+  .colophon.is-art .colophon__art {
+    opacity: 1;
+  }
+  .colophon__inner {
+    position: relative;
   }
   .colophon__inner {
     display: grid;

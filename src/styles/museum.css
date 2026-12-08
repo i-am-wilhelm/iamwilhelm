@@ -407,3 +407,48 @@ a {
     transition: none;
   }
 }
+
+/*
+ * ---- The Mysteries: the homepage under night ---------------------------
+ * A mode of the homepage only (the Foyer's switch sets data-mode on <html>;
+ * no other page ever carries it). The tokens turn over the way they do in
+ * the Treasury, so every room follows; the rules after that are the few
+ * places that paint a light wall by hand. The canvases read the mode
+ * themselves (src/scripts/museum-art/).
+ */
+html[data-mode='mysteries'] {
+  --wall: #0c1016;
+  --wall-deep: #090c11;
+  --wall-shade: #151b24;
+  --ink: #f3ead8;
+  --ink-soft: #d6cbb5;
+  --ink-faint: #a99f8b;
+  --gilt-ink: #dcbb76;
+  --rule: rgba(243, 234, 216, 0.18);
+  --focus: #ecd292;
+  --room-i: #dba27e;
+  --room-ii: #e39a9a;
+  --room-iii: #a5bdd2;
+  --room-iv: #c9a8d6;
+  --room-v: #a0c9b2;
+  color-scheme: dark;
+}
+html[data-mode='mysteries'] body {
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, rgba(40, 58, 78, 0.55), transparent 70%),
+    radial-gradient(140% 100% at 50% 100%, rgba(156, 92, 232, 0.07), transparent 60%);
+  transition: background-color 600ms ease;
+}
+html[data-mode='mysteries'] body::after {
+  opacity: 0.16;
+}
+html[data-mode='mysteries'] .room--deep {
+  background: linear-gradient(180deg, transparent, rgba(21, 27, 36, 0.7) 12%, rgba(21, 27, 36, 0.7) 88%, transparent);
+}
+html[data-mode='mysteries'] .entry__series,
+html[data-mode='mysteries'] .entry__series a {
+  color: color-mix(in oklab, var(--series-accent) 45%, #f3ead8);
+}
+html[data-mode='mysteries'] .feat {
+  --room-accent: #86c6d8;
+}
