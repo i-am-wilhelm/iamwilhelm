@@ -43,6 +43,13 @@ interface Props {
   schema?: Record<string, unknown>[];
   /** Canonical URL when it is not this page (a plain-text twin points at its scroll page). */
   canonical?: string;
+  /**
+   * A page that stands alone, without the nav, the footer or the scroll
+   * kit: /doors/, the page a bio link opens, which is all doors already.
+   */
+  bare?: boolean;
+  /** The page carries the Mysteries switch, so it reads the saved mode before first paint (the homepage always does). */
+  mysteries?: boolean;
 }
 
 const {
@@ -56,6 +63,8 @@ const {
   schema = [],
   canonical: canonicalProp,
   crumbs,
+  bare = false,
+  mysteries = false,
 } = Astro.props;
 
 const pageUrl = new URL(Astro.url.pathname, SITE_URL).href;
@@ -144,9 +153,9 @@ const jsonLd = {
 
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     {
-      home && (
+      (home || mysteries) && (
         <script is:inline>
-          // The homepage's night mode (the Foyer's switch), set before first paint.
+          // Night mode (the Foyer's switch, and the doors page's), set before first paint.
           try {
             if (localStorage.getItem('iw:mode') === 'mysteries') document.documentElement.dataset.mode = 'mysteries';
           } catch (e) {}
@@ -167,14 +176,14 @@ const jsonLd = {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Nav home={home} current={current} />
+    {!bare && <Nav home={home} current={current} />}
     <main id="main" tabindex="-1">
       {crumbs?.length ? <Breadcrumbs trail={crumbs} /> : null}
       <slot />
     </main>
-    <SiteFooter />
+    {!bare && <SiteFooter />}
     {/* The keys and buttons that walk any page of the site (src/scroll-kit/). */}
-    <ScrollKit page />
+    {!bare && <ScrollKit page />}
     <script>
       import { initMuseum } from '../scripts/museum';
       initMuseum();

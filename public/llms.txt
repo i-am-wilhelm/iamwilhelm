@@ -10,6 +10,7 @@
 - [Futurist](https://iamwilhelm.com/writings/futurist/): the Futurist installments, a series of essays on what comes next
 - [Method](https://iamwilhelm.com/method): epistemic tagging, what is read in the original, what is machine-assisted
 - [Tags](https://iamwilhelm.com/tags/): the subject index, every piece filed by subject (Greek words, the underworld, money, light, the sea and more)
+- [The Doors](https://iamwilhelm.com/doors/): every way into Michael Wilhelm's work on one page: BackGold, Websites by Wilhelm, Scrollbrief, commissions, the Gallery, and his profiles elsewhere
 
 ## Pieces (plain-text twins)
 - [The Only Sighted One](https://iamwilhelm.com/gallery/the-only-sighted-one/) — twin: https://iamwilhelm.com/gallery/the-only-sighted-one/twin/

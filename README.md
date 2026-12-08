@@ -285,6 +285,15 @@ No WebGL, no dithering, no audio on these pages.
   content-hash `?v=` so platforms refetch a changed card. Run it whenever a
   new scrolly is hung or restyled and commit the JPEGs;
   `npm run links` checks every outbound link in the build.
+- `/doors/` is the page a bio link opens (aliases `/links`, `/link`, `/bio`,
+  `/linktree` redirect to it in `public/_redirects`): the Foyer's eye hung
+  on the wall as a bronze medallion (`src/scripts/museum-art/oculus.ts`;
+  a press sends rings across the water), the newest piece on the walls
+  read from the gallery collection, four wings of doors and a row of
+  profile seals from `src/config/doors.ts`, a calling card with a QR code
+  for handing over in person (`src/config/doors-qr.ts`, regenerate it if
+  the URL ever changes), and the Mysteries switch. It stands alone
+  (Museum's `bare`). `npm run og:doors` renders its share image.
 
 Google Search Console verification: `/google8b497834161e9abd.html` is
 served by the Worker (`worker/index.ts`, plus its entry in
