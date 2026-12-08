@@ -2,15 +2,23 @@
 /**
  * True Amazons, step V: the bow and the belt. A Scythian bow is two curves
  * with the grip set back between them and the tips turned away; drawn, the
- * curves close and the tips come round. The art script redraws the bow
- * from how far the page's own meter has filled. The page's script still
- * writes to `#bowstring` and `#bowarrow`, which are kept here, unseen, so
- * it has what it expects. Beside the bow, the belt with the cup at its
- * clasp, as Herodotus has it.
+ * curves close and the tips come round. Beside the bow, the belt with the
+ * cup at its clasp, as Herodotus has it.
+ *
+ * The plate is painted on the canvas by scroll-art/amazons/scene-bow.ts
+ * (the bow in horn, wood and sinew, the arrow, the belt in worked gold on
+ * its pegs, the wall and the ground), from the same geometry in bow.ts.
+ * The svg below is the first pass's line drawing: it is what shows until
+ * the scene has started (or if it never does), and it keeps `#bowstring`
+ * and `#bowarrow`, unseen, for the page's script to write to. Once the
+ * scene is painting, the plate has `.painted` and the svg steps aside.
+ * On a phone the canvas is taller: the belt hangs above the bow.
  */
 import { bowShape } from '../../../scripts/scroll-art/amazons/bow';
 const b = bowShape(0);
 ---
+<div class="bowplate" id="bowplate">
+<canvas id="bow-art" aria-hidden="true"></canvas>
 <svg class="bowsvg" id="bowsvg" viewBox="0 0 600 190" aria-hidden="true">
   <g style="display:none"><path id="bowstring" d="M60 60 L300 60 L540 60"/><g id="bowarrow"></g></g>
   <!-- the bow -->
@@ -28,3 +36,14 @@ const b = bowShape(0);
     <path class="ink" pathLength="1" d="M382 127 L406 127"/>
   </g>
 </svg>
+</div>
+<style is:global>
+  body.amazons .bowplate{position:relative}
+  /* the plate has no edge: wall and ground go off into the frame's own dark */
+  body.amazons .bowplate canvas{display:none;width:100%;aspect-ratio:600/190;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 100%);mask-composite:intersect}
+  body.amazons .bowplate.painted canvas{display:block}
+  body.amazons .bowplate.painted .bowsvg{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;filter:none}
+  @media (max-width:640px){
+    body.amazons .bowplate canvas{aspect-ratio:100/116}
+  }
+</style>
