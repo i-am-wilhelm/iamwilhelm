@@ -1,16 +1,26 @@
 ---
 /**
- * True Amazons, step II: the map. The Black Sea drawn as one coastline,
- * the Thermodon coming down to its south shore, the three ships adrift
- * north across the open water, through the strait, and into the marsh of
- * the Maeotis. No lettering: the lede above it names all three.
- * Decoration only; the strokes draw themselves in when the map is reached.
+ * True Amazons, step II: the map. The Black Sea as one coastline, the
+ * Thermodon coming down to its south shore, the three ships adrift north
+ * across the open water, through the strait, and into the marsh of the
+ * Maeotis.
+ *
+ * The depth pass paints the chart itself (scroll-art/amazons/scene-map.ts).
+ * On the canvas under the line drawing: land in relief with hatched hills,
+ * the sea in soundings with a swell, the river with its banks, the marsh,
+ * the wakes, and the names of the places the lede gives, lettered by hand.
+ * On the canvas over it: the ships under sail and the nearest reeds. The svg keeps what is line: the
+ * coast, the line of the drift, and the two marks (the battle, the
+ * landfall). The parts the paint replaces stay in the markup, unseen.
+ * Decoration only; the coast draws itself in when the map is reached.
  */
 const reeds = [[452, 52], [466, 44], [480, 38], [494, 33], [508, 30], [440, 62], [474, 56], [500, 46], [518, 40], [488, 62]];
 /* where the ships are on the drift line, and how they have turned */
 const ships = [[392, 176, -62], [410, 138, -74], [424, 100, -82]];
 ---
-<svg class="plateart map" viewBox="0 0 600 270" aria-hidden="true">
+<div class="plateart map mapwrap" aria-hidden="true">
+<canvas class="mapsea" id="map-art" aria-hidden="true"></canvas>
+<svg viewBox="0 -30 600 330" aria-hidden="true">
   <!-- the sea, as the land's edge: Thrace and the straits at the left, Colchis at the right, the Crimea hanging from the north shore, the Maeotis above it -->
   <path class="sea mass" d="M70 214 C60 190 62 160 78 138 C96 112 128 86 168 70 C200 58 232 62 262 78 C276 84 290 82 300 76 C312 84 318 100 326 116 C338 130 356 132 370 122 C384 112 398 106 414 104 C416 94 410 84 402 78 C420 62 448 44 478 34 C498 28 514 30 522 38 C514 54 492 66 468 76 C452 84 438 92 432 104 C460 112 494 130 520 152 C540 168 548 184 540 196 C520 210 488 212 456 208 C430 204 404 206 384 208 C356 198 328 190 300 190 C262 192 226 206 190 216 C150 226 104 228 70 214 Z"/>
   <path class="ink coast" pathLength="1" d="M70 214 C60 190 62 160 78 138 C96 112 128 86 168 70 C200 58 232 62 262 78 C276 84 290 82 300 76 C312 84 318 100 326 116 C338 130 356 132 370 122 C384 112 398 106 414 104 C416 94 410 84 402 78 C420 62 448 44 478 34 C498 28 514 30 522 38 C514 54 492 66 468 76 C452 84 438 92 432 104 C460 112 494 130 520 152 C540 168 548 184 540 196 C520 210 488 212 456 208 C430 204 404 206 384 208 C356 198 328 190 300 190 C262 192 226 206 190 216 C150 226 104 228 70 214 Z"/>
@@ -37,3 +47,23 @@ const ships = [[392, 176, -62], [410, 138, -74], [424, 100, -82]];
   <path class="ink shallows" pathLength="1" d="M436 70 q8 -3 16 0 M462 66 q8 -3 16 0 M482 54 q8 -3 16 0 M452 48 q7 -3 14 0"/>
   <circle class="mark mark--end mass" cx="458" cy="58" r="4"/>
 </svg>
+<canvas class="mapsea mapover" id="map-over" aria-hidden="true"></canvas>
+</div>
+<style is:global>
+  /* the plate is a box now: the painted chart under, the line drawing over */
+  body.amazons .mapwrap{position:relative;filter:none;aspect-ratio:600/330}
+  body.amazons .mapwrap .mapsea{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  body.amazons .mapwrap svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
+  /* what the paint replaces */
+  body.amazons .mapwrap.painted .sea,
+  body.amazons .mapwrap.painted .coast2,
+  body.amazons .mapwrap.painted .river,
+  body.amazons .mapwrap.painted .hills,
+  body.amazons .mapwrap.painted .ship,
+  body.amazons .mapwrap.painted .reed,
+  body.amazons .mapwrap.painted .shallows{display:none}
+  /* what stays line */
+  body.amazons .mapwrap.painted .coast{stroke-width:1.5;filter:drop-shadow(0 0 2px rgba(226,183,106,.45))}
+  body.amazons .mapwrap.painted .drift{stroke-width:1.1;opacity:.5}
+  body.amazons .mapwrap.painted .mark{stroke:#0b0c0a;stroke-width:1.2}
+</style>
