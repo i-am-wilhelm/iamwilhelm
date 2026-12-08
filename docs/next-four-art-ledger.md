@@ -124,21 +124,21 @@ Drawing in `src/scripts/scroll-art/index/`. Plain and dry: ink on the
 page's paper, black with the one red, hatching and halftone. The teal
 belongs to the flood.
 
-- [ ] The hero: the index itself, a wall of card-catalogue drawers in perspective behind the title, one drawer pulled, the reader's card standing up in it.
-- [ ] Chapter I, the rows of the search: each row is the thing it names (a message bubble, an envelope, a photograph with its pin, a television, a waveform, a map), and the redaction lifts off it as the search runs.
-- [ ] Chapter II, the polyneural: the eight-spoke star becomes the graph it describes, the reader in the middle of hundreds of people, the edges weighted by how often, the clusters named by the copy, a clock face for "at what hour".
-- [ ] Chapter III, "a blackout curtain. It was sheer the whole time": a curtain drawn as cloth that goes sheer as the reader scrolls, the machinery standing behind it.
-- [ ] Chapter III, the glasses: a street of passers-by seen through a pair of camera glasses, a box on each face, a name and an address on each box.
-- [ ] Chapter IV, the searcher: the stack of labels becomes a stair in section going down into the house, one motive a tread, a figure going down it by the light of a phone, the wish at the bottom.
-- [ ] Chapter V, the genie: a lamp and what comes out of it, small questions going in and the same shapes coming out the size of the page. The literacy dots become a crowd of heads.
-- [ ] Chapter VI, reveal day: the file as an object (a folder with its tie, typed sheets, a clip, a photograph, the stamp), and behind it the shelves of the archive running out of sight.
-- [ ] Chapter VII, who comes through: a figure in each quarter of the chart, each with the mirror the copy gives them; off the chart, the one behind a wall.
-- [ ] Chapter VIII, John 8: robed men with stones, the eldest first, each letting his stone fall and walking off as the reader scrolls; a hand writing in the dust; the stones left lying.
-- [ ] The moves, at Bentham: the Panopticon in plan, the ring of cells and the tower and its sightlines, then the same plan with the sightlines running both ways.
-- [ ] Chapter IX: the vessel as a vessel (a hydria with its meander and its three handles) on the bearer's shoulder, and Aquarius from real positions; at "Meet your neighbors now" a street with its windows lit.
-- [ ] The coda, the flood: a water surface rising with light in it, index cards and typed sheets afloat, the ink and the redaction bars washing out of them.
-- [ ] Bumpers: the curtain, the stair, the stones, the flood.
-- [ ] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after.
+- [x] The hero: the index itself, a wall of card-catalogue drawers in perspective behind the title, one drawer pulled, the reader's card standing up in it. (456f651)
+- [x] Chapter I, the rows of the search: each row is the thing it names (a message bubble, an envelope, a photograph with its pin, a television, a waveform, a map), and the redaction lifts off it as the search runs. (eab9bca)
+- [x] Chapter II, the polyneural: the eight-spoke star becomes the graph it describes, the reader in the middle of hundreds of people, the edges weighted by how often, the clusters named by the copy, a clock face for "at what hour". (cd399a6)
+- [x] Chapter III, "a blackout curtain. It was sheer the whole time": a curtain drawn as cloth that goes sheer as the reader scrolls, the machinery standing behind it. (3c9599f)
+- [x] Chapter III, the glasses: a street of passers-by seen through a pair of camera glasses, a box on each face, a name and an address on each box. (3c9599f)
+- [x] Chapter IV, the searcher: the stack of labels becomes a stair in section going down into the house, one motive a tread, a figure going down it by the light of a phone, the wish at the bottom. (8f70eff)
+- [x] Chapter V, the genie: a lamp and what comes out of it, small questions going in and the same shapes coming out the size of the page. The literacy dots become a crowd of heads. (1e31a4d)
+- [x] Chapter VI, reveal day: the file as an object (a folder with its tie, typed sheets, a clip, a photograph, the stamp), and behind it the shelves of the archive running out of sight. (e238d58)
+- [x] Chapter VII, who comes through: a figure in each quarter of the chart, each with the mirror the copy gives them; off the chart, the one behind a wall. (b54c7c1)
+- [x] Chapter VIII, John 8: robed men with stones, the eldest first, each letting his stone fall and walking off as the reader scrolls; a hand writing in the dust; the stones left lying. (94c1521)
+- [x] The moves, at Bentham: the Panopticon in plan, the ring of cells and the tower and its sightlines, then the same plan with the sightlines running both ways. (42105ba)
+- [x] Chapter IX: the vessel as a vessel (a hydria with its meander and its three handles) on the bearer's shoulder, and Aquarius from real positions; at "Meet your neighbors now" a street with its windows lit. (a822985)
+- [x] The coda, the flood: a water surface rising with light in it, index cards and typed sheets afloat, the ink and the redaction bars washing out of them. (acacd12)
+- [x] Bumpers: the curtain, the stair, the stones, the flood. (7c61558)
+- [x] Twin sentences, reduced motion, phone frame rate, share card, reel, before and after. (734ce7d)
 
 ## 12. Everyone, Serialized (`art/12-everyone-serialized`)
 

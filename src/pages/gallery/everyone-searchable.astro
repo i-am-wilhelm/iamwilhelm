@@ -26,6 +26,7 @@ import SeriesMark from '../../components/scroll/SeriesMark.astro';
 import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
+import Bumper from '../../components/scroll/Bumper.astro';
 import { series } from '../../config/series';
 import { SITE_URL } from '../../config/site';
 import { getPiece } from '../../lib/pieces';
@@ -81,6 +82,7 @@ const s = series[piece.series];
   <p class="kicker"><span><SeriesMark id="everyone-searchable" /></span><span><Byline before="By" /></span><span>November 2026</span></p>
   <h1 class="title"><span>Everyone,</span><span class="second">Searchable</span></h1>
   <p class="dek">Every human life is about to become searchable through a god-level AI. It will break the searcher before it breaks the searched, and the one move that holds is to get known before you get searched.</p>
+  <figure class="ix-fig ix-hero-fig" id="ix-hero" role="img" aria-label="Behind the title, a wall of card-catalogue drawers runs off in perspective. One drawer is pulled out, labelled YOU, and one card stands up in it with your name typed on it and two lines blacked out."></figure>
   <blockquote class="epigraph"><p>That which ye have spoken in the ear in closets shall be proclaimed upon the housetops.</p><cite>Luke 12:3</cite></blockquote>
   <p class="cue">Scroll to open the file</p>
 </header>
@@ -93,7 +95,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="search" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-search" role="img" aria-label="A search for your name returns your texts, emails, photos, DMs, deleted posts, TV viewing log, voice clips and location pings. Then an AI assistant answers a question about where someone is and what he is hiding.">
+        <figure class="exhibit ex-search" role="img" aria-label="A search for your name returns eight rows, each with the thing itself drawn beside it as an exhibit: speech bubbles for your texts, an envelope for your emails, a photograph with a pin, a locked message for your DMs, a post beside a bin for the deleted ones, a television for the viewing log, a microphone and waveform for the voice clips, and a map with a pin for the location pings. At first every row is under black tape. Then the tape lifts, and an AI assistant answers a question about where someone is and what he is hiding.">
           <div class="searchbox"><span class="sb-label">Search anyone</span><span class="sb-query"><span class="typed">your name</span><span class="caret"></span></span></div>
           <div class="stage">
             <ol class="results">
@@ -138,7 +140,7 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="net" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-net" role="img" aria-label="The Polyneural: you at the center, the people you talk to around you, one connection cut off, and a three-hop path in red from you to a stranger's scandal.">
+        <figure class="exhibit ex-net" role="img" aria-label="The Polyneural: you at the centre of the nine people you talk to, each a small portrait on a line as heavy as how often, beside a dial of the hours you write at. One portrait greys out, stopped talking. Then the view pulls back until the nine are a few hundred people, and three red paths run three hops out from you to a scandal, a fraudster and a predator.">
           <svg id="net" viewBox="0 0 640 640" aria-hidden="true"></svg>
         </figure>
       </div>
@@ -157,7 +159,7 @@ const s = series[piece.series];
   <div class="scene" data-scene="time" data-step="0">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-time" role="img" aria-label="A timeline under a sheer curtain: Ashley Madison's breach in 2015, Microsoft's patent for a chatbot of a specific person in 2020, the I-XRAY glasses in 2024, Texas suing TV makers in 2025, Meta's Name Tag plan in 2026, and next, the index.">
+        <figure class="exhibit ex-time" role="img" aria-label="A black curtain on a rod, stamped Private. As you scroll it turns out to be sheer, and the machinery stands behind it: a server rack with its door open and records on the floor, a patent pinned over a console with a face on its screen, a pair of camera glasses on a shop-window head, a television with an eye in it, a camera on a bracket with a name tag hanging from it, and a small cabinet of index drawers in red. Under them the timeline: Ashley Madison's breach in 2015, Microsoft's patent for a chatbot of a specific person in 2020, the I-XRAY glasses in 2024, Texas suing TV makers in 2025, Meta's Name Tag plan in 2026, and next, the index. At 2024 the stage becomes a street seen through the glasses: six passers-by, a red box on each face, and on each box a tag with a name and an address.">
           <ol class="tl">
             <li data-i="1"><span class="yr">2015</span><span class="ev">Ashley Madison breach exposes 32 million accounts</span></li>
             <li data-i="2"><span class="yr">2020</span><span class="ev">Microsoft is granted a patent for a chatbot of a specific person</span></li>
@@ -171,6 +173,7 @@ const s = series[piece.series];
       </div>
       <div class="steps">
         <div class="step" data-step="1"><div class="card"><p>We thought digital privacy was a blackout curtain. It was sheer the whole time. The data is already archived, and the machinery is already here.</p></div></div>
+        <Bumper big name="curtain" height="95vh" />
         <div class="step" data-step="2"><div class="card"><span class="yr">2015</span><p>Ashley Madison is breached and 32 million accounts spill. Five years later the extortion emails are still landing.</p></div></div>
         <div class="step" data-step="3"><div class="card"><span class="yr">2020</span><p>Microsoft is granted a patent for building a chatbot of a specific person out of their posts, messages, voice and photos. Living or dead.</p></div></div>
         <div class="step" data-step="4"><div class="card"><span class="yr">2024</span><p>Two Harvard students wire Meta's camera glasses to a face-search engine and an AI, then pull strangers' names and addresses off the street in real time.</p></div></div>
@@ -187,22 +190,14 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="stairs" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stairs" role="img" aria-label="A staircase down: safety, curiosity, suspicion, jealousy, leverage, fantasy, and at the bottom the mire. Your searches end up filed under your own name.">
-          <svg viewBox="0 0 640 560" aria-hidden="true">
-            <g class="st st1"><rect x="20" y="30" width="180" height="56" rx="4"/><text class="nm" x="34" y="54">1 &#183; SAFETY</text><text class="sb" x="34" y="75">the babysitter, the date</text></g>
-            <g class="st st2"><rect x="104" y="100" width="180" height="56" rx="4"/><text class="nm" x="118" y="124">2 &#183; CURIOSITY</text><text class="sb" x="118" y="145">an ex, an old friend</text></g>
-            <g class="st st3"><rect x="188" y="170" width="180" height="56" rx="4"/><text class="nm" x="202" y="194">3 &#183; SUSPICION</text><text class="sb" x="202" y="215">your partner's coworker</text></g>
-            <g class="st st4"><rect x="272" y="240" width="180" height="56" rx="4"/><text class="nm" x="286" y="264">4 &#183; JEALOUSY</text><text class="sb" x="286" y="285">who they text now</text></g>
-            <g class="st st5"><rect x="356" y="310" width="180" height="56" rx="4"/><text class="nm" x="370" y="334">5 &#183; LEVERAGE</text><text class="sb" x="370" y="355">if it ever came to that</text></g>
-            <g class="st st6"><rect x="440" y="380" width="180" height="56" rx="4"/><text class="nm" x="454" y="404">6 &#183; FANTASY</text><text class="sb" x="454" y="425">the puppet version</text></g>
-            <g class="mire"><path d="M380 472C420 454 460 490 500 472S580 454 630 474L630 540L380 540Z"/><text x="505" y="516" text-anchor="middle">THE MIRE</text></g>
-            <g class="myfile"><rect x="20" y="462" width="300" height="76" rx="4"/><text class="mf1" x="38" y="492">YOUR SEARCHES</text><text class="mf2" x="38" y="519">filed under your own name</text><text class="mf3" x="304" y="497" text-anchor="end" transform="rotate(-8 304 497)">ON FILE</text></g>
-          </svg>
+        <figure class="exhibit ex-stairs" role="img" aria-label="A house cut in section. From the hall, with its door, lamp and armchair, a stair goes down through the floor, and each tread has a motive set into the cut beneath it: safety, curiosity, suspicion, jealousy, leverage, fantasy. A figure in a coat goes down it a tread at a time, lit only by the phone held up to the face, and the stairwell darkens with every step. At the bottom is the mire, and over it hangs a puppet in red on its strings. Under the stair a file drawer comes into view, and a dotted red line drops into it from every tread: your searches, filed under your own name, on file.">
+          <div class="ix-mount" id="ix-stair"></div>
         </figure>
       </div>
       <div class="steps">
         <div class="step is-active" data-step="1"><div class="card"><p>Start with what it does to the person searching. The first search always has a good reason.</p></div></div>
         <div class="step" data-step="2"><div class="card"><p>Then curiosity. Then suspicion. Then jealousy. Then leverage.</p></div></div>
+        <Bumper name="stair" height="70vh" />
         <div class="step" data-step="3"><div class="card"><p>Then fantasy, because this thing retrieves and it also performs. Ask it to play your ex, your crush, your rival. People will rehearse arguments with puppets, then resent the real person for never saying the puppet's lines.</p></div></div>
         <div class="step" data-step="4"><div class="card"><p>Every query you run lands in your own file. The voyeur's record is the most damning one in the archive.</p></div></div>
       </div>
@@ -216,14 +211,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="dots" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-dots" role="img" aria-label="Out of 100 U.S. adults, 19 scored at the lowest literacy levels in 2017 and 28 in 2023, an increase of 9 points.">
-          <svg viewBox="0 0 520 620" aria-hidden="true">
-            <text class="dt" x="40" y="44">U.S. adults at the lowest literacy levels</text>
-            <text class="ds" x="40" y="68">Each dot is one adult in a hundred &#183; PIAAC</text>
-            <g id="dots"></g>
-            <g class="y17"><text class="big" x="40" y="574">19</text><text class="sm" x="40" y="600">in 100 &#183; 2017</text></g>
-            <g class="y23"><text class="arr" x="200" y="560">&#8594;</text><text class="big b" x="280" y="574">28</text><text class="sm" x="280" y="600">in 100 &#183; 2023 &#183; up 9 points</text></g>
-          </svg>
+        <figure class="exhibit ex-dots" role="img" aria-label="A crowd of one hundred heads, ten rows of ten, beside an oil lamp with a wisp at its spout. Out of 100 U.S. adults, 19 scored at the lowest literacy levels in 2017, inked in solid at the front of the crowd, and 28 in 2023, nine more filling in red, an increase of 9 points. At the last card three small spiked question marks go into the lamp, and the same three shapes come out of its spout in red, the size of the page, over the whole crowd.">
+          <div class="ix-mount" id="ix-genie"></div>
         </figure>
       </div>
       <div class="steps">
@@ -241,7 +230,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="file" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-file" role="img" aria-label="An illustrated Stasi file on Vera Wollenberger. The informant code-named Donald turns out to be her husband. Then one file becomes a wall of files, one of them yours, stamped public.">
+        <figure class="exhibit ex-file" role="img" aria-label="An illustrated Stasi file on Vera Wollenberger, drawn as the object: a board folder with a string tie wound between two buttons, stamped Sealed, then opened on a typed sheet with a photograph clipped to it, a black bar across the man's eyes. The informant code-named Donald turns out to be her husband, and the bar comes off. Behind the folder two racks of files run down an aisle to a far wall. Then the folder goes back onto its shelf, the whole archive stands in full ink, one spine is tagged You, and the stamp across all of it says Public.">
+          <div class="ix-mount ix-arch" id="ix-archive" aria-hidden="true"></div>
           <div class="folder">
             <span class="tab">MfS &#183; Akte</span>
             <div class="sheet">
@@ -254,7 +244,6 @@ const s = series[piece.series];
             <div class="cover" aria-hidden="true"><span>Sealed</span></div>
             <p class="file-note">Illustration based on reporting about her file</p>
           </div>
-          <div class="wall" aria-hidden="true"></div>
           <div class="wall-stamp" aria-hidden="true"><span>Public</span></div>
         </figure>
       </div>
@@ -275,19 +264,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="quad" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-quad" role="img" aria-label="A two-by-two chart of self-acceptance against accountability. The Integrated, high on both, come through bruised and whole. The Penitent, the Divided and the Shameless fill the other corners. The Hunted sit off the chart.">
-          <svg viewBox="0 0 640 680" aria-hidden="true">
-            <defs><marker id="qa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ink-soft)"/></marker></defs>
-            <line x1="40" y1="562" x2="40" y2="36" marker-end="url(#qa)"/>
-            <line x1="40" y1="562" x2="622" y2="562" marker-end="url(#qa)"/>
-            <text class="ax" x="22" y="300" text-anchor="middle" transform="rotate(-90 22 300)">Accountability to those you affected &#8594;</text>
-            <text class="ax" x="342" y="594" text-anchor="middle">Self-acceptance &#8594;</text>
-            <g class="q q-pen"><rect x="64" y="44" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="84" y="92">THE PENITENT</text><text class="ql" x="84" y="132">Made amends to everyone</text><text class="ql" x="84" y="156">but themselves.</text><text class="qv" x="84" y="258">FORGIVE YOURSELF FIRST</text></g></g>
-            <g class="q q-int"><rect x="348" y="44" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="368" y="92">THE INTEGRATED</text><text class="ql" x="368" y="132">Told their people first.</text><text class="ql" x="368" y="156">The file confirms what</text><text class="ql" x="368" y="180">love already absorbed.</text><text class="qv" x="368" y="258">BRUISED AND WHOLE</text></g></g>
-            <g class="q q-div"><rect x="64" y="300" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="84" y="348">THE DIVIDED</text><text class="ql" x="84" y="388">Avoided the mirror</text><text class="ql" x="84" y="412">and the apology.</text><text class="qv" x="84" y="514">FIRST HIT, HARDEST HIT</text></g></g>
-            <g class="q q-sha"><rect x="348" y="300" width="268" height="240" rx="6"/><g class="qt"><text class="qn" x="368" y="348">THE SHAMELESS</text><text class="ql" x="368" y="388">At peace with themselves,</text><text class="ql" x="368" y="412">careless of the harm.</text><text class="qv" x="368" y="514">BARELY DENTED</text></g></g>
-            <g class="q-hunt"><rect x="64" y="616" width="558" height="48" rx="6"/><circle cx="90" cy="640" r="7"/><text x="108" y="645">Off the chart: the Hunted, hiding to survive</text></g>
-          </svg>
+        <figure class="exhibit ex-quad" role="img" aria-label="A two-by-two chart of self-acceptance against accountability, with a person drawn in each quarter. The Integrated, high on both, stands upright before a standing mirror with a plaster on the brow and the whole of them in the glass: bruised and whole. The Penitent kneels with clasped hands, the mirror behind them. The Divided throws an arm across the eyes in front of a mirror cracked in two. The Shameless tilts the chin to a hand mirror with a paper underfoot. The Hunted sit off the chart: a figure with knees drawn up, back against a brick wall.">
+          <div class="ix-mount" id="ix-quad"></div>
         </figure>
       </div>
       <div class="steps">
@@ -306,42 +284,22 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="stones" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-stones" role="img" aria-label="A row of figures, eldest to youngest, each holding a stone under the words The Accuser. The stones drop one by one, eldest first, and the line Get known before you get searched remains.">
-          <svg viewBox="0 0 640 560" aria-hidden="true">
-            <g class="acc"><text class="acc-t" x="320" y="118" text-anchor="middle" transform="rotate(-4 320 104)">THE ACCUSER</text><text class="acc-s" x="320" y="152" text-anchor="middle">Revelation 12:10</text></g>
-            <g class="known"><text x="320" y="138" text-anchor="middle">GET KNOWN BEFORE</text><text x="320" y="206" text-anchor="middle">YOU GET SEARCHED.</text></g>
-            <line class="ground" x1="40" y1="392" x2="600" y2="392"/>
-            <g class="fig" style="--i:0"><circle cx="80" cy="250" r="17"/><rect x="60" y="272" width="40" height="118" rx="16"/><line class="arm" x1="94" y1="290" x2="108" y2="238"/></g>
-            <g class="fig" style="--i:1"><circle cx="160" cy="250" r="17"/><rect x="140" y="272" width="40" height="118" rx="16"/><line class="arm" x1="174" y1="290" x2="188" y2="238"/></g>
-            <g class="fig" style="--i:2"><circle cx="240" cy="250" r="17"/><rect x="220" y="272" width="40" height="118" rx="16"/><line class="arm" x1="254" y1="290" x2="268" y2="238"/></g>
-            <g class="fig" style="--i:3"><circle cx="320" cy="250" r="17"/><rect x="300" y="272" width="40" height="118" rx="16"/><line class="arm" x1="334" y1="290" x2="348" y2="238"/></g>
-            <g class="fig" style="--i:4"><circle cx="400" cy="250" r="17"/><rect x="380" y="272" width="40" height="118" rx="16"/><line class="arm" x1="414" y1="290" x2="428" y2="238"/></g>
-            <g class="fig" style="--i:5"><circle cx="480" cy="250" r="17"/><rect x="460" y="272" width="40" height="118" rx="16"/><line class="arm" x1="494" y1="290" x2="508" y2="238"/></g>
-            <g class="fig" style="--i:6"><circle cx="560" cy="250" r="17"/><rect x="540" y="272" width="40" height="118" rx="16"/><line class="arm" x1="574" y1="290" x2="588" y2="238"/></g>
-            <circle class="stone" style="--i:0" cx="110" cy="228" r="10"/>
-            <circle class="stone" style="--i:1" cx="190" cy="228" r="10"/>
-            <circle class="stone" style="--i:2" cx="270" cy="228" r="10"/>
-            <circle class="stone" style="--i:3" cx="350" cy="228" r="10"/>
-            <circle class="stone" style="--i:4" cx="430" cy="228" r="10"/>
-            <circle class="stone" style="--i:5" cx="510" cy="228" r="10"/>
-            <circle class="stone" style="--i:6" cx="590" cy="228" r="10"/>
-            <text class="age" x="80" y="420" text-anchor="middle">eldest</text>
-            <text class="age" x="560" y="420" text-anchor="middle">youngest</text>
-            <path class="dirt" d="M190 454q10 -8 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0"/>
-            <text class="dirt-t" x="320" y="492" text-anchor="middle">written in the dirt</text>
-          </svg>
+        <figure class="exhibit ex-stones" role="img" aria-label="Seven robed men stand in a line under the words The Accuser, eldest to youngest: the eldest bent over a staff with a long white beard and his stone held low, the youngest upright and beardless with his arm raised to throw. Each has a face: a brow, an eye, a beard that shortens and darkens down the line. Behind them, small, a woman in a pale robe stands with her head bowed. In front, a hand comes out of the wide sleeve of a robe and writes in the dust with its forefinger, the other fingers curled. As you scroll, each man in turn lets his stone fall, turns and walks off, beginning at the eldest. Seven stones are left lying on the ground with their shadows, the footprints lead off, the woman is still standing there, the writing stays in the dirt, and the line Get known before you get searched remains.">
+          <div class="ix-mount" id="ix-stones"></div>
         </figure>
       </div>
       <div class="steps">
         <div class="step is-active" data-step="1"><div class="card"><p>Look at the god being built. An intelligence that knows every sin and forgives none. Scripture has a name for that figure. The accuser.</p></div></div>
         <div class="step" data-step="2"><div class="card"><p>The God of the come-to-Jesus moment does the opposite. &#8220;I will remember their sin no more.&#8221; Mercy as chosen forgetting.</p></div></div>
         <div class="step" data-step="3"><div class="card"><p>In John 8, the accusers walk away one by one, &#8220;beginning at the eldest.&#8221; They had the longest files.</p></div></div>
+        <Bumper big name="stones" height="150vh" rest="92%" />
         <div class="step" data-step="4"><div class="card"><p>So when you're handed &#8220;damned if you use it, damned if you don't,&#8221; walk the third way.</p><p>Get known before you get searched.</p></div></div>
       </div>
     </div>
   </div>
   <section class="moves" aria-labelledby="moves-h">
     <h3 id="moves-h">Seven moves<small>Before Reveal Day</small></h3>
+    <figure id="ix-pan" class="ix-fig ix-pan" role="img" aria-label="Bentham's Panopticon drawn in plan: a round building with twenty-four cells in a ring, a window in each outer wall, a person standing in every cell, and the inspection lodge in the middle. At first the lodge is shuttered and black and a red line of sight runs out from it to every cell, one way. At the sixth move the shutters come off, the inspector stands visible in the lodge, and every line carries an arrow back."></figure>
     <ol>
       <li><span class="mn">01</span><p><b>Search yourself first,</b> while your reckoning can still be private.</p></li>
       <li><span class="mn">02</span><p><b>Tell your people first.</b> Every secret has two possible narrators, you or a machine talking to a stranger. Be the first one.</p></li>
@@ -360,23 +318,8 @@ const s = series[piece.series];
   <div class="scene at-1" data-scene="vessel" data-step="1">
     <div class="scene-in">
       <div class="graphic">
-        <figure class="exhibit ex-vessel" role="img" aria-label="A Greek water jar, the vessel of Aquarius, tips over and pours until the page floods.">
-          <svg viewBox="0 0 520 620" aria-hidden="true">
-            <defs><clipPath id="vclip"><path d="M226 92H294C294 100 290 104 286 106C283 124 282 140 286 156C334 172 374 208 376 262C378 334 344 412 302 466L314 494H206L218 466C176 412 142 334 144 262C146 208 186 172 234 156C238 140 237 124 234 106C230 104 226 100 226 92Z"/></clipPath></defs>
-            <rect class="flood-rect" x="0" y="0" width="520" height="620"/>
-            <g class="vessel">
-              <path class="handle" d="M370 226C412 220 414 292 374 302"/>
-              <path class="handle" d="M150 226C108 220 106 292 146 302"/>
-              <path class="vbody" d="M226 92H294C294 100 290 104 286 106C283 124 282 140 286 156C334 172 374 208 376 262C378 334 344 412 302 466L314 494H206L218 466C176 412 142 334 144 262C146 208 186 172 234 156C238 140 237 124 234 106C230 104 226 100 226 92Z"/>
-              <g clip-path="url(#vclip)">
-                <rect class="vwater" x="120" y="300" width="280" height="220"/>
-                <path class="band" d="M140 236H396M140 268H396M140 252q8 -9 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0"/>
-              </g>
-              <path class="voutline" d="M226 92H294C294 100 290 104 286 106C283 124 282 140 286 156C334 172 374 208 376 262C378 334 344 412 302 466L314 494H206L218 466C176 412 142 334 144 262C146 208 186 172 234 156C238 140 237 124 234 106C230 104 226 100 226 92Z"/>
-            </g>
-            <path class="stream" d="M436 190C470 216 486 400 478 620" pathLength="1"/>
-            <text class="vcap" x="260" y="604" text-anchor="middle">AQUARIUS &#183; THE WATER-BEARER</text>
-          </svg>
+        <figure class="exhibit ex-vessel" role="img" aria-label="The water-bearer stands in the sky as the figure of his constellation, far larger than the street of houses along the bottom, and fades out above their roofs. He carries a Greek water jar on the shoulder, a black hydria with three handles and a meander round it, and holds his other hand out. At the second card Aquarius comes out over him in ink, drawn from its real stars: the Water Jar of the sky lies on the jar, Sadalmelik is at his head, his hand reaches toward Albali, and Skat and the stars of the stream run down behind him. At the third card the street lights its windows, people stand in them and at their doors, and two neighbours meet in the road. At the fourth he tips the jar back off his shoulder, one hand on its handle and one under its foot, and teal water with small cards in it runs down the sky along the stars of the stream and comes to ground beyond the houses. Then the same scene is drawn under water, in pale lines and teal with light coming down from above, and the flood begins behind the whole page: teal water comes up from the bottom of the screen with a bright line along its surface, and index cards and typed sheets ride on it. Further down the reader goes under. The surface leaves by the top of the screen, the cards and sheets sink, and the ink washes off them in threads. Under the closing line the water is deep and still, with light coming down through it.">
+          <div class="ix-mount" id="ix-vessel"></div>
         </figure>
       </div>
       <div class="steps">
@@ -384,6 +327,7 @@ const s = series[piece.series];
         <div class="step" data-step="2"><div class="card"><p>Total knowledge, paired with total worth. The index will number every hair on your head with all the love of a spreadsheet. The love part was always our job.</p></div></div>
         <div class="step" data-step="3"><div class="card"><p>Meet your neighbors now, before things get cataclysmic.</p></div></div>
         <div class="step" data-step="4"><div class="card"><p>This is the age of Aquarius. The vessel tips, and everything it ever held comes pouring out.</p></div></div>
+        <Bumper big name="flood" height="140vh" thread={false} />
       </div>
     </div>
   </div>
@@ -430,58 +374,11 @@ const s = series[piece.series];
     return el;
   }
 
-  function buildNet() {
-    var svg = document.getElementById('net');
-    if (!svg) return;
-    var cx = 320, cy = 320;
-    function at(r, a) { return [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)]; }
-    var r1 = [], r2 = [], r3 = [], i;
-    for (i = 0; i < 7; i++) { var a = -90 + i * 360 / 7; r1.push({ a: a, p: at(118, a) }); }
-    r1.forEach(function (n) { [-13, 13].forEach(function (o) { r2.push({ a: n.a + o, p: at(212, n.a + o), up: n.p }); }); });
-    r2.forEach(function (n) { [-6.5, 6.5].forEach(function (o) { r3.push({ a: n.a + o, p: at(288, n.a + o), up: n.p }); }); });
-    function L(g, p, q, cls, w) { return mk('line', { x1: p[0].toFixed(1), y1: p[1].toFixed(1), x2: q[0].toFixed(1), y2: q[1].toFixed(1), 'class': cls, 'stroke-width': w || 1 }, g); }
-    function D(g, p, r, cls) { return mk('circle', { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: r, 'class': cls }, g); }
-    var C = [cx, cy];
-    var outer = mk('g', { 'class': 'net-outer' }, svg);
-    r3.forEach(function (n) { L(outer, n.up, n.p, 'e'); });
-    r2.forEach(function (n) { L(outer, n.up, n.p, 'e'); });
-    r3.forEach(function (n) { D(outer, n.p, 3.5, 'nd'); });
-    r2.forEach(function (n) { D(outer, n.p, 5.5, 'nd'); });
-    var inner = mk('g', { 'class': 'net-inner' }, svg);
-    var w = [3.4, 1.4, 2.6, 1.8, 2.2, 1.2, 3];
-    r1.forEach(function (n, k) { L(inner, C, n.p, k === 3 ? 'e e1 cut' : 'e e1', w[k]); });
-    r1.forEach(function (n, k) { D(inner, n.p, 9, k === 3 ? 'nd cutn' : 'nd'); });
-    var path = mk('g', { 'class': 'net-path' }, svg);
-    var h1 = r1[1].p, h2 = r2[3].p, h3 = r3[6].p;
-    L(path, C, h1, 'pe', 3); L(path, h1, h2, 'pe', 3); L(path, h2, h3, 'pe', 3);
-    D(path, h1, 8, 'pn'); D(path, h2, 7, 'pn'); D(path, h3, 10, 'pn');
-    var core = mk('g', { 'class': 'net-core' }, svg);
-    D(core, C, 27, 'core');
-    mk('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'class': 'core-t' }, core).textContent = 'YOU';
-    var p3 = r1[3].p;
-    mk('text', { x: (p3[0] + 16).toFixed(1), y: (p3[1] + 30).toFixed(1), 'class': 'lab lab-cut' }, svg).textContent = 'stopped talking';
-    mk('text', { x: h3[0].toFixed(1), y: (h3[1] - 20).toFixed(1), 'text-anchor': 'middle', 'class': 'lab lab-sc' }, svg).textContent = 'a scandal';
-  }
+  /* the Polyneural is drawn by src/scripts/scroll-art/index/net.ts */
 
-  function buildDots() {
-    var g = document.getElementById('dots');
-    if (!g) return;
-    for (var i = 0; i < 100; i++) {
-      var c = mk('circle', { cx: 74 + 42 * (i % 10), cy: 114 + 42 * Math.floor(i / 10), r: 14, 'class': i < 19 ? 'd a' : (i < 28 ? 'd b' : 'd o') }, g);
-      c.style.setProperty('--i', i);
-    }
-  }
+  /* the crowd of a hundred is drawn by src/scripts/scroll-art/index/genie.ts */
 
-  function buildWall() {
-    var wall = document.querySelector('.wall');
-    if (!wall) return;
-    for (var i = 0; i < 48; i++) {
-      var f = document.createElement('span');
-      f.className = i === 27 ? 'wf you' : 'wf';
-      f.innerHTML = i === 27 ? '<i></i><b>You</b>' : '<i></i>';
-      wall.appendChild(f);
-    }
-  }
+  /* the archive is drawn by src/scripts/scroll-art/index/file.ts */
 
   function typeQuery(scene) {
     var el = scene.querySelector('.typed');
@@ -496,7 +393,6 @@ const s = series[piece.series];
     }, 90);
   }
 
-  buildNet(); buildDots(); buildWall();
 
   function activate(step) {
     var scene = step.closest('.scene');
@@ -552,6 +448,9 @@ const s = series[piece.series];
   document.addEventListener('click', function (e) { if (toc.open && !toc.contains(e.target)) toc.removeAttribute('open'); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && toc.open) { toc.removeAttribute('open'); toc.querySelector('summary').focus(); } });
 })();
+</script>
+<script>
+  import '../../scripts/scroll-art/index/mount';
 </script>
 </Poem>
 
@@ -701,77 +600,119 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .es .ex-search .answer dl div:nth-child(2){transition-delay:.15s}.es .ex-search .answer dl div:nth-child(3){transition-delay:.3s}.es .ex-search .answer dl div:nth-child(4){transition-delay:.45s}
 
 /* II. polyneural */
-.es .ex-net{--ar:1;--ex-w:640px}
-.es .ex-net .e{stroke:var(--ink);stroke-opacity:.26}
-.es .ex-net .e1{stroke-opacity:.72}
-.es .ex-net .nd{fill:var(--ink)}
-.es .ex-net .net-outer .nd{fill-opacity:.5}
-.es .ex-net .cut{stroke-dasharray:3 7;stroke-opacity:.32;transition:stroke-opacity .6s ease}
-.es .ex-net .cutn{fill-opacity:.32;transition:fill-opacity .6s ease}
-.es .ex-net .pe{stroke:var(--stamp);stroke-linecap:round}
-.es .ex-net .pn{fill:var(--stamp)}
-.es .ex-net .core{fill:var(--ink)}
+.es .ex-net{--ar:.95;--ex-w:760px}
+.es .ex-net .e{stroke:var(--ink);fill:none;stroke-linecap:round}
+.es .ex-net .e2{stroke-opacity:.5}.es .ex-net .e3{stroke-opacity:.36}
+.es .ex-net .b3{fill-opacity:.62}
+.es .ex-net .cut{transition:stroke-opacity .6s ease}
+.es .ex-net .cutn .veil{fill:url(#ix-h3);transition:opacity .6s ease}
+.es .ex-net .pe{stroke:var(--stamp);stroke-linecap:round;fill:none}
+.es .ex-net .pb{fill:var(--paper)}
 .es .ex-net .core-t{fill:var(--paper);font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.08em}
-.es .ex-net .lab{font-family:var(--typed);font-size:15px;fill:var(--ink)}
-.es .ex-net .lab-sc{fill:var(--stamp);font-weight:700}
-.es .ex-net .net-outer,.es .ex-net .net-path,.es .ex-net .lab{transition:opacity .8s ease}
-.es .ex-net .net-path,.es .ex-net .lab-sc{transition-delay:.7s}
-.js .es .scene:not(.at-2) .ex-net .cut{stroke-dasharray:none;stroke-opacity:.72}
-.js .es .scene:not(.at-2) .ex-net .cutn{fill-opacity:1}
+.es .ex-net .t{font-size:14px;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}.es .ex-net .t.sm{font-size:10px;fill:var(--ink-soft)}
+.es .ex-net .lab-sc{fill:var(--stamp);font-weight:700;font-size:16px;paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.es .ex-net .lab-cut{font-size:8px;transition:opacity .6s ease}
+.es .ex-net .net-zoom{transition:transform 1.5s cubic-bezier(.6,0,.2,1)}
+.es .ex-net .net-outer{transition:opacity 1s ease .5s}
+.es .ex-net .hop{transition:opacity .7s ease;transition-delay:calc(var(--k) * .45s + 1.5s)}
+.js .es .scene.at-2 .ex-net .cut{stroke-dasharray:1.5 5;stroke-opacity:.45}
+.js .es .scene:not(.at-2) .ex-net .cutn .veil{opacity:0}
 .js .es .scene:not(.at-2) .ex-net .lab-cut{opacity:0}
-.js .es .scene:not(.at-3) .ex-net :is(.net-outer,.net-path,.lab-sc){opacity:0}
+.js .es .scene.at-3 .ex-net .lab-cut{font-size:13px}
+.js .es .scene:not(.at-3) .ex-net .net-zoom{transform:scale(2.3)}
+.js .es .scene:not(.at-3) .ex-net .net-outer{opacity:0;transition-delay:0s}
+.js .es .scene:not(.at-3) .ex-net .hop{opacity:0;transition-delay:0s}
+@media (max-width:899px){.es .ex-net .t{font-size:22px}.es .ex-net .t.lab-sc{font-size:27px}.es .ex-net .t.sm{font-size:13px}.js .es .scene.at-3 .ex-net .lab-cut{font-size:22px}.es .ex-net .lab-cut{font-size:11px}}
 
-/* III. timeline */
-.es .ex-time{--ar:.88;--ex-w:600px}
-.es .tl{list-style:none;margin:0;padding:3cqw 4cqw;position:absolute;inset:0;display:grid;grid-template-rows:repeat(6,1fr)}
-.es .tl li{display:grid;grid-template-columns:20cqw minmax(0,1fr);align-items:center;gap:4cqw;border-top:1px solid var(--rule);position:relative;transition:opacity .5s ease}
-.es .tl li::after{content:"";position:absolute;left:21.6cqw;top:50%;width:2.2cqw;height:2.2cqw;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
-.es .tl .yr{font-family:var(--display);font-weight:800;font-size:9cqw;line-height:1}
-.es .tl .ev{font-size:3.9cqw;line-height:1.25}
+/* III. the curtain, the machinery behind it, the street through the glasses, the timeline under them */
+.es .ex-time{--ar:.9;--ex-w:760px;--k:0}
+.es .ix-stage{position:absolute;left:0;right:0;top:1%;height:52%}
+.es .tl{list-style:none;margin:0;padding:0 2cqw;position:absolute;inset:55.5% 0 0;display:grid;grid-template-rows:repeat(6,1fr)}
+.es .tl li{display:grid;grid-template-columns:15cqw minmax(0,1fr);align-items:center;gap:5cqw;border-top:1px solid var(--rule);position:relative;transition:opacity .5s ease}
+.es .tl li::after{content:"";position:absolute;left:17.5cqw;top:50%;width:1.8cqw;height:1.8cqw;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
+.es .tl .yr{font-family:var(--display);font-weight:800;font-size:6.4cqw;line-height:1}
+.es .tl .ev{font-size:3.2cqw;line-height:1.22}
 .es .tl-next .yr,.es .tl-next .ev{color:var(--stamp)}
 .es .tl-next::after{background:var(--stamp)!important}
-.es .curtain{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;opacity:.22;background:repeating-linear-gradient(90deg,var(--redact) 0 5cqw,color-mix(in srgb,var(--redact) 84%,var(--paper)) 5cqw 10cqw);transition:opacity 1.8s ease}
-.es .curtain span{font-family:var(--display);font-weight:800;font-size:13cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-8deg)}
-.js .es .scene:not(.at-1) .ex-time .curtain{opacity:.95}
-.js .es .ex-time li{opacity:.28}
+.js .es .ex-time li{opacity:.3}
 .js .es .scene.at-2 .ex-time li[data-i="1"],.js .es .scene.at-3 .ex-time li[data-i="2"],.js .es .scene.at-4 .ex-time li[data-i="3"],.js .es .scene.at-5 .ex-time li[data-i="4"],.js .es .scene.at-5 .ex-time li[data-i="5"],.js .es .scene.at-6 .ex-time li[data-i="6"]{opacity:1}
+.es .ex-time .lamp{fill:var(--ink);transition:fill .5s ease}
+.es .ex-time .t.yr{font-size:12px;letter-spacing:.14em;fill:var(--ink-soft)}
+.es .ex-time .t.yr.tr{fill:var(--stamp);font-weight:700}
+.es .ex-time .ixc{fill:var(--paper);stroke:var(--stamp);stroke-width:2}
+.es .ex-time .ixd{fill:var(--sheet);stroke:var(--stamp);stroke-width:1.3}
+.es .ex-time .ixl{fill:none;stroke:var(--stamp);stroke-width:1}
+.es .ex-time .gveil{fill:var(--paper);opacity:.86}
+.es .ex-time .gframe{fill:none;stroke:var(--ink);stroke-width:13;stroke-linejoin:round;stroke-linecap:round}
+.es .ex-time .t.tg{font-size:8px;letter-spacing:.06em;fill:var(--stamp);font-weight:700}
+.es .ex-time .mach,.es .ex-time .machinery,.es .ex-time .glasses{transition:opacity .8s ease}
+.es .ex-time .hud{transition:opacity .6s ease .8s}
+.es .ex-time .glasses{opacity:0}
+.js .es .scene.at-4:not(.at-5) .ex-time .glasses{opacity:1}
+.js .es .scene.at-4:not(.at-5) .ex-time .machinery{opacity:0}
+.js .es .scene:not(.at-4) .ex-time .hud{opacity:0;transition-delay:0s}
+.js .es .scene.at-2 .ex-time .mach{opacity:.26}
+.js .es .scene.at-2 .ex-time .mach.m-1,.js .es .scene.at-3 .ex-time .mach.m-2,.js .es .scene.at-4 .ex-time .mach.m-3,.js .es .scene.at-5 .ex-time .mach:is(.m-4,.m-5),.js .es .scene.at-6 .ex-time .mach.m-6{opacity:1}
+.js .es .scene.at-2 .ex-time .m-1 .lamp,.js .es .scene.at-3 .ex-time .m-2 .lamp,.js .es .scene.at-4 .ex-time .m-3 .lamp,.js .es .scene.at-5 .ex-time :is(.m-4,.m-5) .lamp{fill:var(--stamp)}
+.es .curtain{position:absolute;inset:-2.5% -2.5% -2%;pointer-events:none;display:grid;place-items:center}
+.es .curtain .ix-curtain{position:absolute;inset:0;width:100%;height:100%}
+.es .curtain .cb{fill:var(--redact);opacity:calc(1 - var(--k) * .95)}
+.es .curtain .cl{fill:none;stroke:var(--paper);stroke-width:1.3;opacity:.6}
+.es .curtain .lite{opacity:calc(1 - var(--k))}
+.es .curtain .dark{opacity:calc(var(--k) * .34)}
+.es .curtain span{position:relative;font-family:var(--display);font-weight:800;font-size:13cqw;letter-spacing:.06em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-8deg);opacity:calc(1 - var(--k) * .86)}
+html:not(.ix-on) .es .curtain{opacity:.22;background:repeating-linear-gradient(90deg,var(--redact) 0 5cqw,color-mix(in srgb,var(--redact) 84%,var(--paper)) 5cqw 10cqw)}
 
-/* IV. stairs */
-.es .ex-stairs{--ar:1.143;--ex-w:660px}
-.es .ex-stairs .st rect{fill:var(--ink);stroke:var(--ink);stroke-width:1.5;transition:fill .5s ease,stroke .5s ease}
-.es .ex-stairs .st6 rect{fill:var(--stamp);stroke:var(--stamp)}
-.es .ex-stairs .nm{font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.04em;fill:var(--paper);transition:fill .5s ease}
-.es .ex-stairs .sb{font-family:var(--body);font-style:italic;font-size:14px;fill:color-mix(in srgb,var(--paper) 80%,transparent);transition:fill .5s ease}
-.es .ex-stairs .st3 *{transition-delay:.15s}.es .ex-stairs .st4 *{transition-delay:.3s}.es .ex-stairs .st5 *{transition-delay:.45s}
-.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5) rect,.js .es .scene:not(.at-3) .ex-stairs .st6 rect{fill:transparent;stroke:color-mix(in srgb,var(--ink) 30%,transparent)}
-.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5) .nm,.js .es .scene:not(.at-3) .ex-stairs .st6 .nm{fill:color-mix(in srgb,var(--ink) 38%,transparent)}
-.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5) .sb,.js .es .scene:not(.at-3) .ex-stairs .st6 .sb{fill:color-mix(in srgb,var(--ink) 32%,transparent)}
-.es .ex-stairs .mire path{fill:var(--redact)}
-.es .ex-stairs .mire text{font-family:var(--typed);font-size:15px;letter-spacing:.12em;fill:var(--paper)}
-.es .ex-stairs .myfile rect{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
-.es .ex-stairs .mf1{font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.1em;fill:var(--ink)}
-.es .ex-stairs .mf2{font-family:var(--body);font-style:italic;font-size:15px;fill:var(--ink-soft)}
-.es .ex-stairs .mf3{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.04em;fill:var(--stamp)}
-.es .ex-stairs .mire,.es .ex-stairs .myfile{transition:opacity .6s ease,transform .6s ease}
-.js .es .scene:not(.at-3) .ex-stairs .mire{opacity:0}
-.js .es .scene:not(.at-4) .ex-stairs .myfile{opacity:0;transform:translateY(12px)}
+/* IV. the stair in section */
+.es .ex-stairs{--ar:.915;--ex-w:760px;--f:1}
+.es .ex-stairs .poche{fill:url(#ix-g3)}
+.es .ex-stairs .plate{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5;transition:fill .5s ease}
+.es .ex-stairs .nm{font-family:var(--typed);font-weight:700;font-size:15px;letter-spacing:.04em;fill:var(--ink)}
+.es .ex-stairs .sb{font-family:var(--body);font-style:italic;font-size:14.5px;fill:var(--ink-soft)}
+.es .ex-stairs .st{transition:opacity .5s ease;transition-delay:calc(var(--i) * .12s)}
+.es .ex-stairs .st6 .plate{fill:var(--stamp);stroke:var(--stamp)}
+.es .ex-stairs .st6 :is(.nm,.sb){fill:var(--paper)}
+.es .ex-stairs .drop{fill:none;stroke:var(--stamp);stroke-width:1.4;stroke-dasharray:3 5;transition:opacity .6s ease}
+.es .ex-stairs .glow{fill:var(--paper)}
+.es .ex-stairs .cl{fill:none;stroke:var(--paper);stroke-width:1.3;stroke-linecap:round}
+.es .ex-stairs .mire-t{font-family:var(--typed);font-size:14px;letter-spacing:.12em;fill:var(--paper)}
+.es .ex-stairs .mf1{font-family:var(--typed);font-weight:700;font-size:17px;letter-spacing:.1em;fill:var(--ink)}
+.es .ex-stairs .mf2{font-family:var(--body);font-style:italic;font-size:17px;fill:var(--ink-soft)}
+.es .ex-stairs .mf3{font-family:var(--display);font-weight:800;font-size:30px;letter-spacing:.04em;fill:var(--stamp)}
+.es .ex-stairs .walker{transition:transform .32s cubic-bezier(.4,0,.3,1)}
+.es .ex-stairs .walker .s1{display:none}
+.es .ex-stairs .walker.odd .s0{display:none}
+.es .ex-stairs .walker.odd .s1{display:inline}
+.es .ex-stairs .puppet,.es .ex-stairs .myfile{transition:opacity .7s ease,transform .7s ease}
+.js .es .scene:not(.at-2) .ex-stairs :is(.st2,.st3,.st4,.st5),.js .es .scene:not(.at-3) .ex-stairs .st6{opacity:.34}
+.js .es .scene:not(.at-3) .ex-stairs .puppet{opacity:.16}
+.js .es .scene:not(.at-4) .ex-stairs .myfile{opacity:0;transform:translateY(14px)}
+.js .es .scene:not(.at-4) .ex-stairs .drop{opacity:0}
 
-/* V. dots */
-.es .ex-dots{--ar:.839;--ex-w:540px}
-.es .ex-dots .d{fill:transparent;stroke:var(--ink);stroke-opacity:.28;stroke-width:1.5;transition:fill .4s ease,stroke .4s ease,stroke-opacity .4s ease,opacity .5s ease}
-.es .ex-dots .d.a{fill:var(--ink);stroke-opacity:1;transition-delay:calc(var(--i) * 18ms)}
-.es .ex-dots .d.b{fill:var(--stamp);stroke:var(--stamp);stroke-opacity:1;transition-delay:calc((var(--i) - 19) * 70ms)}
-.es .ex-dots .d.o{opacity:.35}
-.js .es .scene:not(.at-2) .ex-dots .d.b{fill:transparent;stroke:var(--ink);stroke-opacity:.28}
-.js .es .scene:not(.at-3) .ex-dots .d.o{opacity:1}
-.es .ex-dots .dt{font-family:var(--typed);font-size:15px;fill:var(--ink)}
-.es .ex-dots .ds{font-family:var(--typed);font-size:12.5px;fill:var(--ink-soft)}
-.es .ex-dots .big{font-family:var(--display);font-weight:800;font-size:66px;fill:var(--ink)}
-.es .ex-dots .big.b{fill:var(--stamp)}
+/* V. the genie: the crowd of a hundred, the lamp, and the small questions come out the size of the page */
+.es .ex-dots{--ar:.915;--ex-w:760px}
+.es .ex-dots .dt{font-family:var(--typed);font-size:17px;fill:var(--ink)}
+.es .ex-dots .ds{font-family:var(--typed);font-size:13.5px;fill:var(--ink-soft)}
+.es .ex-dots .big-n{font-family:var(--display);font-weight:800;font-size:76px;fill:var(--ink)}
+.es .ex-dots .big-n.b{fill:var(--stamp)}
 .es .ex-dots .sm{font-family:var(--typed);font-size:13px;fill:var(--ink-soft)}
 .es .ex-dots .arr{font-family:var(--typed);font-size:30px;fill:var(--ink-soft)}
+.es .ex-dots .rb{fill:var(--stamp);stroke:var(--paper);stroke-width:1.1;transition:opacity .4s ease;transition-delay:calc((var(--i) - 19) * 80ms)}
+.es .ex-dots .hd.o{transition:opacity .6s ease}
 .es .ex-dots .y23{transition:opacity .5s ease}
+.es .ex-dots .ask{fill:var(--sheet);stroke:var(--stamp);stroke-width:1.4;stroke-linejoin:round}
+.es .ex-dots .big{fill:url(#ix-hr);stroke:var(--stamp);stroke-width:2.4;stroke-linejoin:round}
+.es .ex-dots .qm{font-family:var(--display);font-weight:800;fill:var(--stamp)}
+.es .ex-dots .genie-out .qm{opacity:.9}
+.es .ex-dots .genie-out{transition:transform 1.5s cubic-bezier(.2,.7,.2,1) .5s,opacity .5s ease .5s}
+.es .ex-dots .genie-in{transition:opacity .5s ease}
+.es .ex-dots .wisp{transition:opacity .5s ease}
+.js .es .scene:not(.at-2) .ex-dots .rb{opacity:0;transition-delay:0s}
 .js .es .scene:not(.at-2) .ex-dots .y23{opacity:0}
+.js .es .scene.at-3 .ex-dots .hd.o{opacity:.3}
+.js .es .scene:not(.at-3) .ex-dots .genie-out{transform:scale(.02);opacity:0;transition-delay:0s}
+.js .es .scene:not(.at-3) .ex-dots .genie-in{opacity:0}
+.js .es .scene.at-3 .ex-dots .wisp{opacity:0}
 
 /* VI. file */
 .es .ex-file{--ar:.86;--ex-w:580px;font-family:var(--typed)}
@@ -787,58 +728,76 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .es .cover span{font-family:var(--display);font-weight:800;font-size:12cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:.8cqw solid var(--stamp);padding:0 3cqw;transform:rotate(-7deg)}
 .js .es .scene:not(.at-2) .ex-file .cover{transform:none;opacity:1}
 .es .file-note{position:absolute;left:0;right:0;bottom:-6.5cqw;text-align:center;font-size:2.5cqw;letter-spacing:.06em;color:var(--ink-soft)}
-.es .wall,.es .wall-stamp{display:none}
-.js .es .wall{position:absolute;inset:3% 1% 5%;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:3.4cqw 2.2cqw;padding-top:1.4cqw;transition:opacity .8s ease,transform .8s ease}
-.es .wf{position:relative;background:var(--folder);border-radius:.6cqw;display:grid;place-content:center;justify-items:center;gap:1cqw;transition:background-color .6s ease}
-.es .wf::before{content:"";position:absolute;top:-1.3cqw;left:12%;width:42%;height:1.6cqw;background:inherit;border-radius:.6cqw .6cqw 0 0}
-.es .wf i{display:block;width:6cqw;height:1.2cqw;background:var(--redact);opacity:.75}
-.es .wf b{font-size:2.3cqw;letter-spacing:.1em;text-transform:uppercase;color:var(--paper)}
-.es .wf.you{background:var(--ink)}
+.es .wall-stamp{display:none}
 .js .es .wall-stamp{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .6s ease,transform .6s ease}
-.es .wall-stamp span{font-family:var(--display);font-weight:800;font-size:17cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:1cqw solid var(--stamp);padding:0 4cqw;transform:rotate(-9deg);background:color-mix(in srgb,var(--paper) 55%,transparent)}
-.js .es .scene:not(.at-4) .ex-file .wall{opacity:0;transform:scale(1.08)}
-.js .es .scene.at-4 .ex-file .folder{opacity:0;transform:scale(.5)}
+.es .wall-stamp span{font-family:var(--display);font-weight:800;font-size:17cqw;letter-spacing:.05em;text-transform:uppercase;color:var(--stamp);border:1cqw solid var(--stamp);padding:0 4cqw;transform:rotate(-9deg);background:color-mix(in srgb,var(--paper) 62%,transparent)}
 .js .es .scene:not(.at-5) .ex-file .wall-stamp{opacity:0;transform:scale(1.25)}
-.js .es .scene:not(.at-5) .ex-file .wf.you{background:var(--folder)}
-.js .es .scene:not(.at-5) .ex-file .wf.you b{color:var(--ink)}
+.js .es .scene.at-4 .ex-file .folder{opacity:0;transform:scale(.06)}
+/* the file as an object, and the archive behind it */
+.ix-on .es .ex-file{--ar:.9;--ex-w:740px}
+.ix-on .es .folder{inset:8% 9% 10%;transform-origin:92% 62%}
+.ix-on .es .file-note{bottom:-10.5cqw;z-index:2}
+.es .ix-arch{inset:-2% -4%;opacity:.42;transition:opacity .9s ease}
+.js .es .scene.at-4 .ex-file .ix-arch{opacity:1}
+.es .ex-file .spine-you{fill:var(--folder);stroke:var(--ink);stroke-width:1.1;transition:fill .6s ease}
+.js .es .scene.at-5 .ex-file .spine-you{fill:var(--stamp)}
+.es .ex-file .you-tag{transition:opacity .6s ease}
+.js .es .scene:not(.at-4) .ex-file .you-tag{opacity:0}
+.es .ix-file-under{position:absolute;inset:-4.4% -4.7% -5%;width:auto;height:auto}
+.es .folder>.ix-file-under{width:109.4%;height:109.4%}
+.es .ix-file-over,.es .ix-file-cover{position:absolute;inset:0;pointer-events:none}
+.ix-on .es .sheet{box-shadow:none;z-index:1}
+.es .ix-file-over{z-index:2}
+.ix-on .es .stamp-sm{z-index:3}
+.ix-on .es .cover{inset:-1.4% -1.7%;z-index:4;box-shadow:1cqw 1.2cqw 0 color-mix(in srgb,var(--ink) 22%,transparent)}
+.ix-on .es .cover span{position:relative}
+.ix-on .es .folder .tab{z-index:0;top:-8.6cqw;border:1px solid var(--ink);border-bottom:0}
+.es .ex-file .eyes{transition:opacity .9s ease}
+.js .es .scene.at-3 .ex-file .eyes{opacity:0}
 
-/* VII. quadrants */
-.es .ex-quad{--ar:.941;--ex-w:640px}
-.es .ex-quad line{stroke:var(--ink-soft);stroke-width:1.4}
+/* VII. who comes through: a person in each quarter, each with their mirror */
+.es .ex-quad{--ar:.936;--ex-w:760px}
+.es .ex-quad .ax-l{stroke:var(--ink-soft);stroke-width:1.4}
 .es .ex-quad .ax{font-family:var(--typed);font-size:13.5px;letter-spacing:.04em;fill:var(--ink-soft)}
-.es .ex-quad .q rect{fill:none;stroke:var(--ink);stroke-width:1.4;transition:fill .6s ease,stroke .6s ease}
-.es .ex-quad .q-int rect{fill:color-mix(in srgb,var(--water) 13%,transparent);stroke:var(--water);stroke-width:2.4}
+.es .ex-quad .qr{fill:none;stroke:var(--ink);stroke-width:1.4;transition:fill .6s ease,stroke-width .6s ease}
+.es .ex-quad .q-int .qr{fill:var(--sheet);stroke-width:3.4}
 .es .ex-quad .qn{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.02em;fill:var(--ink)}
-.es .ex-quad .q-int .qn,.es .ex-quad .q-int .qv{fill:var(--water)}
-.es .ex-quad .ql{font-family:var(--body);font-size:17px;fill:var(--ink)}
+.es .ex-quad .ql{font-family:var(--body);font-size:16.5px;fill:var(--ink)}
 .es .ex-quad .qv{font-family:var(--typed);font-weight:700;font-size:13px;letter-spacing:.1em;fill:var(--stamp)}
 .es .ex-quad .qt,.es .ex-quad .q-hunt{transition:opacity .6s ease}
-.es .ex-quad .q-hunt rect{fill:none;stroke:var(--stamp);stroke-width:1.4;stroke-dasharray:6 6}
-.es .ex-quad .q-hunt circle{fill:var(--stamp)}
-.es .ex-quad .q-hunt text{font-family:var(--typed);font-size:14px;fill:var(--ink)}
-.js .es .scene:not(.at-2) .ex-quad .q-int .qt,.js .es .scene:not(.at-3) .ex-quad :is(.q-pen,.q-div,.q-sha) .qt{opacity:.14}
-.js .es .scene:not(.at-2) .ex-quad .q-int rect{fill:transparent;stroke:var(--ink);stroke-width:1.4}
+.es .ex-quad .hr-box{fill:none;stroke:var(--stamp);stroke-width:1.4;stroke-dasharray:6 6}
+.es .ex-quad .ht{font-family:var(--typed);font-size:14px;fill:var(--ink)}
+.js .es .scene:not(.at-2) .ex-quad .q-int .qt,.js .es .scene:not(.at-3) .ex-quad :is(.q-pen,.q-div,.q-sha) .qt{opacity:.16}
+.js .es .scene:not(.at-2) .ex-quad .q-int .qr{fill:transparent;stroke-width:1.4}
 .js .es .scene:not(.at-4) .ex-quad .q-hunt{opacity:0}
+@media (max-width:899px){
+  /* on a phone the strip of the Hunted is brought up above the card while its line is read */
+  .es .ex-quad{overflow:clip}
+  .es .ex-quad>.ix-mount>svg{transition:transform .9s ease}
+  .js .es .scene.at-4 .ex-quad>.ix-mount>svg{transform:translateY(-79%)}
+}
 
-/* VIII. stones */
-.es .ex-stones{--ar:1.143;--ex-w:660px}
-.es .ex-stones .acc-t{font-family:var(--display);font-weight:800;font-size:84px;letter-spacing:.03em;fill:var(--stamp)}
-.es .ex-stones .acc-s{font-family:var(--typed);font-size:14px;letter-spacing:.08em;fill:var(--stamp)}
-.es .ex-stones .acc{opacity:.07;transition:opacity 1.2s ease}
-.es .ex-stones .known text{font-family:var(--display);font-weight:800;font-size:60px;letter-spacing:.02em;fill:var(--ink)}
-.es .ex-stones .known{transition:opacity .8s ease .4s}
-.es .ex-stones .fig circle,.es .ex-stones .fig rect{fill:var(--ink)}
-.es .ex-stones .arm{stroke:var(--ink);stroke-width:7;stroke-linecap:round;opacity:0;transition:opacity .3s ease calc(var(--i) * .4s)}
-.es .ex-stones .fig{opacity:.1;transition:opacity .7s ease calc(var(--i) * .4s + .5s)}
-.es .ex-stones .stone{fill:var(--ink-soft);transform:translateY(154px);transition:transform .75s cubic-bezier(.5,0,.85,.35) calc(var(--i) * .4s)}
-.es .ex-stones .ground{stroke:var(--ink);stroke-opacity:.4;stroke-width:1.5}
-.es .ex-stones .age,.es .ex-stones .dirt-t{font-family:var(--typed);font-size:13px;letter-spacing:.06em;fill:var(--ink-soft)}
-.es .ex-stones .dirt{fill:none;stroke:var(--ink-soft);stroke-width:1.6;stroke-linecap:round}
-.js .es .scene:not(.at-2) .ex-stones .acc{opacity:.92}
-.js .es .scene:not(.at-3) .ex-stones .stone{transform:none}
-.js .es .scene:not(.at-3) .ex-stones .arm{opacity:1}
-.js .es .scene:not(.at-3) .ex-stones .fig{opacity:1}
-.js .es .scene.at-3:not(.at-4) .ex-stones .fig{opacity:.22}
+/* VIII. John 8: the men with stones, the hand in the dust */
+.es .ex-stones{--ar:.915;--ex-w:760px}
+.es .ex-stones .acc-t{font-family:var(--display);font-weight:800;font-size:96px;letter-spacing:.03em;fill:var(--stamp)}
+.es .ex-stones .acc-s{font-family:var(--typed);font-size:15px;letter-spacing:.08em;fill:var(--stamp)}
+.es .ex-stones .acc{opacity:.06;transition:opacity 1.2s ease}
+.es .ex-stones .known text{font-family:var(--display);font-weight:800;font-size:72px;letter-spacing:.02em;fill:var(--ink)}
+.es .ex-stones .known{transition:opacity .8s ease .3s}
+.es .ex-stones .age,.es .ex-stones .dirt-t{font-family:var(--typed);font-size:13.5px;letter-spacing:.06em;fill:var(--ink-soft)}
+.es .ex-stones .away{opacity:0}
+.es .ex-stones .ln.staff{stroke-width:5}
+.es .ex-stones .shade{opacity:0}
+@media (max-width:899px){
+  .es .ex-stones{--ar:1.275}
+  .es .ex-stones .acc-t{font-size:54px}
+  .es .ex-stones .known text{font-size:50px}
+  .es .ex-stones .age,.es .ex-stones .dirt-t{font-size:17px}
+  .es .ex-stones .acc-s{font-size:17px}
+}
+.es .ex-stones .stone{transform-box:fill-box;transform-origin:50% 50%}
+.es .ix .fold-p{fill:none;stroke:var(--paper);stroke-width:1.1;stroke-linecap:round;opacity:.75}
+.js .es .scene:not(.at-2) .ex-stones .acc{opacity:.94}
 .js .es .scene:not(.at-4) .ex-stones .known{opacity:0}
 
 /* seven moves */
@@ -849,24 +808,75 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 .es .moves li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:20px 0;border-bottom:1px solid var(--rule);max-width:62ch}
 .es .moves .mn{font-family:var(--display);font-weight:800;font-size:42px;line-height:.9;color:var(--stamp)}
 .es .moves li b{font-weight:600}
+.es .moves{grid-template-rows:auto 1fr}
+.es .moves h3{grid-column:1;grid-row:1}
+.es .moves ol{grid-column:2;grid-row:1 / span 2}
+.es .ix-pan{grid-column:1;grid-row:2;margin:0;align-self:start;position:sticky;top:calc(var(--bar) + 4vh);max-width:410px;width:100%}
+.es .ix-pan svg{display:block;width:100%;height:auto}
+.es .ix-pan .pan-t{font-family:var(--typed);font-size:11.5px;letter-spacing:.14em;fill:var(--ink-soft)}
+.es .ix-pan .grille{stroke-width:1.2;stroke-dasharray:1.5 2.5}
+.es .ix-pan .sight{stroke-width:1.1}
+.es .ix-pan .back,.es .ix-pan .open{opacity:0;transition:opacity .9s ease}
+.es .ix-pan .shut{transition:opacity .9s ease}
+.es .ix-pan.both .back,.es .ix-pan.both .open{opacity:1}
+.es .ix-pan.both .shut{opacity:0}
 
-/* IX. vessel */
-.es .ex-vessel{--ar:.839;--ex-w:520px}
-.es .ex-vessel .vbody{fill:var(--sheet)}
-.es .ex-vessel .voutline,.es .ex-vessel .handle{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:stroke 1s ease 1.4s}
-.es .ex-vessel .vwater{fill:var(--water);transform:translateY(240px);transition:transform 1.1s ease .7s}
-.es .ex-vessel .band{fill:none;stroke:var(--ink);stroke-width:2;transition:stroke 1s ease 1.4s}
-.es .ex-vessel .vessel{transform-box:view-box;transform-origin:260px 300px;transform:rotate(58deg);transition:transform 1.4s cubic-bezier(.65,0,.35,1)}
-.es .ex-vessel .stream{fill:none;stroke:color-mix(in srgb,var(--water) 62%,#ffffff);stroke-width:14;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1s ease-in 1s}
-.es .ex-vessel .flood-rect{fill:var(--water);transform-box:view-box;transform-origin:50% 100%;transition:transform 1.6s ease 1.5s}
+/* IX. the water-bearer */
+.es .ex-vessel{--ar:.816;--ex-w:640px}
 .es .ex-vessel .vcap{font-family:var(--typed);font-size:14px;letter-spacing:.12em;fill:var(--foam);transition:fill 1s ease 1.4s}
-.js .es .scene:not(.at-4) .ex-vessel .vessel{transform:none}
-.js .es .scene:not(.at-4) .ex-vessel .vwater{transform:none}
-.js .es .scene:not(.at-4) .ex-vessel .stream{stroke-dashoffset:1}
-.js .es .scene:not(.at-4) .ex-vessel .flood-rect{transform:scaleY(0)}
+.es .ex-vessel .star-t{font-family:var(--typed);font-size:11px;letter-spacing:.05em;fill:var(--ink-soft)}
+.es .ex-vessel .hdl{stroke-width:7}
+.es .ex-vessel .win{fill:var(--ink);stroke:var(--ink);stroke-width:1;transition:fill .7s ease}
+.es .ex-vessel .win.lit{fill:var(--sheet)}
+.es .ex-vessel .nb,.es .ex-vessel .aq,.es .ex-vessel .street{transition:opacity .9s ease}
+.es .ex-vessel .carry{opacity:0;transition:opacity .5s ease}
+.es .ex-vessel .pour{transition:opacity .5s ease .1s}
+.es .ex-vessel .stream{fill:none;stroke:var(--water);stroke-width:17;stroke-linecap:butt;stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .5s}
+.es .ex-vessel .stream-l{fill:none;stroke:color-mix(in srgb,var(--water) 45%,#ffffff);stroke-width:3;stroke-linecap:butt;stroke-dasharray:1 2;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-in .6s}
+.es .ex-vessel .spill{transition:opacity .6s ease 1s}
+.es .ex-vessel .uw{opacity:0;transition:opacity 1.2s ease 1.8s}
+.es .ex-vessel .uw-l{fill:none;stroke:var(--foam);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.es .ex-vessel .uw-s{fill:var(--foam);opacity:.07}
+/* under the water the same scene is drawn again in the water's own colours: pale lines, teal masses, light from above */
+.es .ex-vessel svg *{transition:fill .9s ease 1.7s,stroke .9s ease 1.7s}
+.es.flood .ex-vessel{--uw-d:color-mix(in srgb,var(--water) 58%,#02161d);--uw-m:color-mix(in srgb,var(--water) 86%,var(--foam));--uw-p:color-mix(in srgb,var(--water) 68%,var(--foam))}
+.es.flood .ex-vessel .uw{opacity:1}
+.es.flood .ex-vessel :is(.i,.win){fill:var(--uw-d);stroke:var(--foam);stroke-width:.9}
+.es.flood .ex-vessel .s-i{stroke:var(--uw-d)}
+.es.flood .ex-vessel :is(.ln,.fold-p,.e-i,.e-p){stroke:var(--foam)}
+.es.flood .ex-vessel :is(.sk,.sh,.g1){fill:var(--uw-p);stroke:var(--foam)}
+.es.flood .ex-vessel :is(.s-sk,.s-sh,.s-g1){stroke:var(--uw-p)}
+.es.flood .ex-vessel :is(.g2,.g3){fill:var(--uw-m);stroke:var(--foam)}
+.es.flood .ex-vessel :is(.s-g2,.s-g3){stroke:var(--uw-m)}
+.es.flood .ex-vessel :is(.h1,.h3,.halo){fill:transparent}
+.es.flood .ex-vessel .win.lit{fill:color-mix(in srgb,var(--foam) 82%,var(--water))}
+.es.flood .ex-vessel .star{fill:var(--foam)}
+.es.flood .ex-vessel .star-t{fill:var(--foam)}
+.es.flood .ex-vessel .stream{stroke:color-mix(in srgb,var(--water) 70%,var(--foam))}
+.js .es .scene:not(.at-2) .ex-vessel .aq{opacity:0}
+.js .es .scene:not(.at-3) .ex-vessel .win.lit{fill:var(--ink)}
+.js .es .scene:not(.at-3) .ex-vessel .nb{opacity:0}
+.js .es .scene:not(.at-4) .ex-vessel .carry{opacity:1}
+.js .es .scene:not(.at-4) .ex-vessel .pour{opacity:0}
+.js .es .scene:not(.at-4) .ex-vessel :is(.stream,.stream-l){stroke-dashoffset:1}
+.js .es .scene:not(.at-4) .ex-vessel .spill{opacity:0}
 .js .es .scene:not(.at-4) .ex-vessel .vcap{fill:var(--ink-soft)}
-.js .es .scene.at-4 .ex-vessel :is(.voutline,.handle,.band){stroke:var(--foam)}
+@media (max-width:899px){
+  /* on a phone the street is brought up above the card while its line is read */
+  .es .ex-vessel{overflow:clip}
+  .es .ex-vessel>.ix-mount>svg{transition:transform .9s ease}
+  .js .es .scene.at-3:not(.at-4) .ex-vessel>.ix-mount>svg{transform:translateY(-50%)}
+}
 
+/* the flood: one canvas behind the page; it paints the water, so the page and the coda stand clear over it */
+.es .ix-flood{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.ix-on body.es,html.ix-on body.es.flood{background:transparent}
+html.ix-on .es .coda{background:transparent}
+/* the words stay over the water: once the flood is in, the bearer's cards carry the water's own colour behind them, so no sheet or wave crosses a line */
+@media (min-width:900px){
+  html.ix-on .es [data-scene="vessel"] .card{transition:opacity .4s ease,background-color .8s ease 1.4s,box-shadow .8s ease 1.4s}
+  html.ix-on .es.flood [data-scene="vessel"] .card{background:var(--water);box-shadow:0 0 0 20px var(--water)}
+}
 /* coda */
 .es .coda{background:var(--water);color:var(--foam);padding:clamp(80px,16vh,180px) max(24px,4vw) 64px}
 .es .coda-in{max-width:1240px;margin:0 auto}
@@ -883,11 +893,71 @@ body.es.flood{background:var(--water);color:var(--foam);transition-delay:1.4s}
 @media (max-width:700px){.es .sources{grid-template-columns:minmax(0,1fr)}.es .sources .scripture{grid-column:1}}
 
 @media (max-width:899px){
-  .es .moves{grid-template-columns:minmax(0,1fr)}
+  .es .moves{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .es .moves h3,.es .moves ol,.es .ix-pan{grid-column:1;grid-row:auto}
+  .es .ix-pan{position:static;max-width:340px;justify-self:center;order:3}
   .es .moves li{grid-template-columns:52px minmax(0,1fr)}
   .es .moves .mn{font-size:34px}
   .es .bar-title{display:none}
 }
+/* ---- December 2026: the redrawn page (src/scripts/scroll-art/index/) ----
+   Printed evidence: ink on this paper, black with the one red, tone made with
+   hatching and halftone. The drawings are SVG built by the modules; these are
+   their inks and the steps they take with the copy. */
+.es .ix{display:block;width:100%;height:100%;overflow:visible}
+.es .ix-fig{margin:0}
+.es .ix-mount{position:absolute;inset:0}
+.es .ix .i{fill:var(--ink)}
+.es .ix .ln{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.es .ix .w1{stroke-width:.8}.es .ix .w2{stroke-width:2.4}.es .ix .w3{stroke-width:3.6}
+.es .ix .o{stroke:var(--ink);stroke-width:1.3;stroke-linejoin:round}
+.es .ix .sh{fill:var(--sheet);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.es .ix .pp{fill:var(--paper);stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.es .ix .fd{fill:var(--folder);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round}
+.es .ix .sk{fill:var(--sheet);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round}
+.es .ix .h1{fill:url(#ix-h1)}.es .ix .h2{fill:url(#ix-h2)}.es .ix .h3{fill:url(#ix-h3)}.es .ix .h4{fill:url(#ix-h4)}
+.es .ix .hr{fill:url(#ix-hr)}.es .ix .hp{fill:url(#ix-hp)}.es .ix .hv{fill:url(#ix-hv)}.es .ix .hh{fill:url(#ix-hh)}
+.es .ix .d1{fill:url(#ix-d1)}.es .ix .d2{fill:url(#ix-d2)}.es .ix .d3{fill:url(#ix-d3)}.es .ix .dp{fill:url(#ix-dp)}
+.es .ix :is(.g1,.g2,.g3,.gf,.gi,.gr){stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}
+.es .ix .g1{fill:url(#ix-g1)}.es .ix .g2{fill:url(#ix-g2)}.es .ix .g3{fill:url(#ix-g3)}.es .ix .gf{fill:url(#ix-gf)}.es .ix .gi{fill:url(#ix-gi)}.es .ix .gr{fill:url(#ix-gr);stroke:var(--stamp)}
+.es .ix .r{fill:var(--stamp)}
+.es .ix .rl{fill:none;stroke:var(--stamp);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.es .ix .i.cut{stroke:var(--paper);stroke-width:1.1}
+.es .ix .nl{stroke:none}
+.es .ix .lm{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.es .ix .e-i{stroke:var(--ink)}.es .ix .e-p{stroke:var(--paper)}
+.es .ix .s-i{stroke:var(--ink)}.es .ix .s-sk,.es .ix .s-sh{stroke:var(--sheet)}.es .ix .s-pp{stroke:var(--paper)}.es .ix .s-fd{stroke:var(--folder)}.es .ix .s-r{stroke:var(--stamp)}
+.es .ix .s-g1{stroke:url(#ix-g1)}.es .ix .s-g2{stroke:url(#ix-g2)}.es .ix .s-g3{stroke:url(#ix-g3)}.es .ix .s-gf{stroke:url(#ix-gf)}.es .ix .s-gi{stroke:url(#ix-gi)}.es .ix .s-gr{stroke:url(#ix-gr)}
+.es .ix .ty{stroke-width:1;opacity:.5}
+.es .ix .t{font-family:var(--typed);font-size:13px;fill:var(--ink)}
+.es .ix .tr{fill:var(--stamp)}
+
+/* the hero: the wall of drawers behind the title */
+.es .hero{position:relative}
+.es .hero>:not(.ix-hero-fig){position:relative;z-index:1}
+.es .ix-hero-fig{position:absolute;z-index:0;top:var(--bar);right:calc((100% - 100vw) / 2);width:min(1000px,70vw);height:min(100% - var(--bar),100vh - var(--bar));pointer-events:none;overflow:hidden}
+.es .hero-wall{mask:url(#ix-hero-m)}
+.es .hero-card{transform:translateY(34px);opacity:0;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .5s,opacity .5s ease .5s}
+.ix-on .es .hero-card{transform:none;opacity:1}
+@media (max-width:899px){
+  .es .hero-wall{mask:none}
+  .es .ix-hero-fig{position:relative;top:auto;right:auto;width:auto;height:min(78vw,340px);margin:28px -24px 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+}
+
+/* I. the rows of the search: each one the thing it names, under tape until the search runs */
+.ix-on .es .ex-search{--ar:.9;--ex-w:720px}
+.ix-on .es .ex-search .results li{grid-template-columns:13.5cqw minmax(0,1fr);grid-template-rows:auto auto;column-gap:3cqw;row-gap:.4cqw;padding:.72cqw 1cqw}
+.es .ix-thing{grid-row:1 / 3;width:13cqw;height:auto;aspect-ratio:96/66}
+.ix-on .es .ex-search .results .k{align-self:end}
+.ix-on .es .ex-search .results .v{align-self:start}
+.es .ix-thing .tape{transform-box:fill-box;transform-origin:100% 0;transform:translate(26px,-30px) rotate(24deg);opacity:0;transition:transform .7s cubic-bezier(.3,.6,.2,1),opacity .5s ease .2s;transition-delay:calc(var(--i) * 90ms + .25s)}
+.js .es .scene:not(.at-2) .ix-thing .tape{transform:none;opacity:1;transition-delay:0s}
+.ix-on.js .es .scene:not(.at-2) .ex-search .results{opacity:1;transform:none}
+.ix-on.js .es .scene:not(.at-2) .ex-search .results li{opacity:1}
+.ix-on .es .ex-search .results .sheer{transition:color .6s ease;transition-delay:calc(var(--n,0) * 90ms + .3s)}
+.ix-on.js .es .scene:not(.at-2) .ex-search .results .sheer{color:transparent;transition-delay:0s}
+.ix-on .es .ex-search .a-a{box-shadow:1.2cqw 1.2cqw 0 var(--ink)}
+
 @media (prefers-reduced-motion:reduce){
   html:has(> body.es){scroll-behavior:auto}
   :is(.es,.es *),:is(.es,.es *)::before,:is(.es,.es *)::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
