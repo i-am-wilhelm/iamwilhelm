@@ -64,7 +64,7 @@ const faq = [
   },
   {
     q: 'What does a scrolly cost?',
-    a: 'A scrolly starts at $2,500. The base price covers a piece of six to nine chapters with custom exhibits, a plain-text twin, a share image rendered from the page, and a source ledger where the piece makes claims. Longer pieces, original illustration, data cleaning, and voice or sound are quoted on the call. Half to start, half at launch.',
+    a: 'A scrolly starts at $1,400. The base price covers a piece of six to nine chapters with custom exhibits, a plain-text twin, a share image rendered from the page, and a source ledger where the piece makes claims. Longer pieces, original illustration, data cleaning, and voice or sound are quoted on the call. Half to start, half at launch.',
   },
   {
     q: 'How long does a scrolly take?',
@@ -122,14 +122,14 @@ const schema = [
     offers: {
       '@type': 'Offer',
       url,
-      price: '2500',
+      price: '1400',
       priceCurrency: 'USD',
       priceSpecification: {
         '@type': 'PriceSpecification',
-        price: '2500',
+        price: '1400',
         priceCurrency: 'USD',
-        minPrice: '2500',
-        description: 'From $2,500. Larger pieces quoted.',
+        minPrice: '1400',
+        description: 'From $1,400. Larger pieces quoted.',
       },
       availability: 'https://schema.org/InStock',
       offeredBy: { '@id': `${SITE_URL}/#person` },
@@ -150,7 +150,7 @@ const schema = [
 
 <Museum
   title="Commission a Scrolly | Michael Wilhelm"
-  description="A story told as an interactive page: visualized essays, poems, impact reports, launch pages and origin stories, written with you and built by Michael Wilhelm. From $2,500."
+  description="A story told as an interactive page: visualized essays, poems, impact reports, launch pages and origin stories, written with you and built by Michael Wilhelm. From $1,400."
   current="services"
   crumbs={trail('Commissions')}
   schema={schema}
@@ -230,7 +230,7 @@ const schema = [
       <section class="sect" aria-labelledby="cost-title" data-reveal>
         <div class="sect__head">
           <p class="sect__num mono">IV.04</p>
-          <h2 class="sect__title display" id="cost-title">From $2,500. Larger pieces quoted.</h2>
+          <h2 class="sect__title display" id="cost-title">From $1,400. Larger pieces quoted.</h2>
         </div>
         <div class="sect__body prose-museum">
           <p>
