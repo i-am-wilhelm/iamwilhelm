@@ -523,6 +523,134 @@ function cordouanLens(ctx, cx, cy, r, n, rot, lit) {
   for (const [gx, gy, g] of glint) { glow(ctx, gx, gy, r * .6, FLASHC, .65 * g); glow(ctx, gx, gy, r * .1, [255, 255, 255], .85 * g); }
 }
 
+/* ================= the towers ================= */
+/* x: the tower's axis; yb: its foot; yl: its lamp. on: how lit the lantern
+   is; col: its light. Each is drawn from its own photographs and plans. */
+function lantern(ctx, x, yg, yl, hw, Ht, on, col, roof = BLACKL) {
+  const lw = Math.max(.6, Ht * .008);
+  ctx.fillStyle = rgb(BLACKL, .95); ctx.fillRect(x - hw * 1.9, yg - Math.max(1, Ht * .012), hw * 3.8, Math.max(1.2, Ht * .016)); // the gallery
+  ctx.strokeStyle = rgb(LINE, .5); ctx.lineWidth = lw * .8; ctx.beginPath(); ctx.moveTo(x - hw * 1.85, yg - Ht * .055); ctx.lineTo(x + hw * 1.85, yg - Ht * .055);
+  if (Ht > 40) for (let i = -4; i <= 4; i++) { ctx.moveTo(x + i * hw * .46, yg - Ht * .055); ctx.lineTo(x + i * hw * .46, yg - Ht * .01); }
+  ctx.stroke();
+  ctx.fillStyle = rgb(roof, .95); ctx.fillRect(x - hw * 1.1, yl + Ht * .085, hw * 2.2, yg - yl - Ht * .085); // the watch room's parapet
+  const gy0 = yl - Ht * .095, gy1 = yl + Ht * .085;
+  const gg = ctx.createLinearGradient(0, gy0, 0, gy1); gg.addColorStop(0, rgb(col, .25 + .7 * on)); gg.addColorStop(.5, rgb([255, 252, 236], .3 + .7 * on)); gg.addColorStop(1, rgb(col, .25 + .6 * on));
+  ctx.fillStyle = on > .02 ? gg : 'rgba(40,58,82,.9)'; ctx.fillRect(x - hw, gy0, hw * 2, gy1 - gy0); // the glazing
+  ctx.strokeStyle = rgb(BLACKL, .9); ctx.lineWidth = Math.max(.6, hw * .14); ctx.beginPath(); ctx.moveTo(x - hw * .33, gy0); ctx.lineTo(x - hw * .33, gy1); ctx.moveTo(x + hw * .33, gy0); ctx.lineTo(x + hw * .33, gy1); if (Ht > 30) { ctx.moveTo(x - hw, (gy0 + gy1) / 2); ctx.lineTo(x + hw, (gy0 + gy1) / 2); } ctx.stroke();
+  ctx.fillStyle = rgb(roof, .97); ctx.beginPath(); ctx.moveTo(x - hw * 1.2, gy0); ctx.quadraticCurveTo(x - hw * .9, yl - Ht * .2, x, yl - Ht * .2); ctx.quadraticCurveTo(x + hw * .9, yl - Ht * .2, x + hw * 1.2, gy0); ctx.closePath(); ctx.fill(); // the roof
+  ctx.beginPath(); ctx.arc(x, yl - Ht * .225, Math.max(.8, Ht * .028), 0, TAU); ctx.fill(); // the ventilator ball
+  ctx.strokeStyle = rgb(roof, .97); ctx.lineWidth = Math.max(.5, Ht * .006); ctx.beginPath(); ctx.moveTo(x, yl - Ht * .25); ctx.lineTo(x, yl - Ht * .3); ctx.stroke();
+  if (on > .02) glow(ctx, x, yl, Ht * (.5 + .9 * on), col, .55 * on);
+}
+function cone(ctx, x, yb, yt, hb, ht, c, a = .97) { // a tapering round tower, lit from the left
+  ctx.fillStyle = roundH(ctx, x - hb, x + hb, c, a, .52); ctx.beginPath(); ctx.moveTo(x - hb, yb); ctx.lineTo(x - ht, yt); ctx.lineTo(x + ht, yt); ctx.lineTo(x + hb, yb); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = rgb(LINE, .4); ctx.lineWidth = Math.max(.5, (yb - yt) * .007); ctx.stroke();
+}
+function slice(ctx, x, yb, yt, hb, ht, f0, f1, c) { // a band round a cone, between two fractions of its height
+  const y0 = yb - (yb - yt) * f0, y1 = yb - (yb - yt) * f1, w0 = hb + (ht - hb) * f0, w1 = hb + (ht - hb) * f1;
+  ctx.fillStyle = roundH(ctx, x - w0, x + w0, c, .97, .7); ctx.beginPath(); ctx.moveTo(x - w0, y0); ctx.lineTo(x - w1, y1); ctx.lineTo(x + w1, y1); ctx.lineTo(x + w0, y0); ctx.closePath(); ctx.fill();
+}
+function windows(ctx, x, yb, yt, hb, ht, fr, s) { // small windows up the tower's face
+  ctx.fillStyle = 'rgba(18,26,38,.85)';
+  for (const f of fr) { const y = yb - (yb - yt) * f, ww = Math.max(1, s * .1); ctx.fillRect(x - ww * .5, y - ww * 1.4, ww, ww * 2.2); }
+}
+/* Cape Disappointment, 1856: a conical brick tower 16 m high, white, the
+   black band of 1930 that tells it from North Head by day, a black lantern. */
+function towerCD(ctx, x, yb, yl, on, col = FLASHC) {
+  const Ht = yb - yl; if (Ht < 4) return;
+  const yg = yl + .17 * Ht, hb = .14 * Ht, ht = .105 * Ht;
+  cone(ctx, x, yb, yg, hb, ht, WHITEW);
+  slice(ctx, x, yb, yg, hb, ht, .44, .62, BLACKL);
+  if (Ht > 24) { windows(ctx, x, yb, yg, hb, ht, [.26, .78], Ht * .5); ctx.fillStyle = 'rgba(18,26,38,.9)'; ctx.fillRect(x - Ht * .03, yb - Ht * .085, Ht * .06, Ht * .085); }
+  lantern(ctx, x, yg, yl, .085 * Ht, Ht, on, col);
+}
+/* North Head, 1898: a white conical tower 20 m high on a sandstone base,
+   on the head three kilometres north. */
+function towerNH(ctx, x, yb, yl, on, col = FLASHC) {
+  const Ht = yb - yl; if (Ht < 4) return;
+  const yg = yl + .15 * Ht, hb = .13 * Ht, ht = .09 * Ht;
+  cone(ctx, x, yb, yg, hb, ht, WHITEW);
+  slice(ctx, x, yb, yg, hb, ht, 0, .07, [176, 150, 112]);
+  if (Ht > 24) { windows(ctx, x, yb, yg, hb, ht, [.3, .6, .86], Ht * .45); ctx.fillStyle = 'rgba(18,26,38,.9)'; ctx.fillRect(x - Ht * .028, yb - Ht * .1, Ht * .056, Ht * .09); }
+  lantern(ctx, x, yg, yl, .078 * Ht, Ht, on, col);
+}
+/* ================= the land, the trees, the surf ================= */
+/* A Sitka spruce: a straight trunk and its tiers of drooping branches. */
+function spruce(ctx, x, yb, h, a = 1) {
+  ctx.beginPath(); ctx.moveTo(x, yb - h);
+  for (let i = 0; i < 6; i++) { const y0 = yb - h * (1 - (i + 1) / 6.4), w = h * (.06 + .055 * i); ctx.lineTo(x + w, y0); ctx.lineTo(x + w * .42, y0 - h * .035); }
+  ctx.lineTo(x + h * .05, yb); ctx.lineTo(x - h * .05, yb);
+  for (let i = 5; i >= 0; i--) { const y0 = yb - h * (1 - (i + 1) / 6.4), w = h * (.06 + .055 * i); ctx.lineTo(x - w * .42, y0 - h * .035); ctx.lineTo(x - w, y0); }
+  ctx.closePath(); ctx.fillStyle = rgb(PINE, .96 * a); ctx.fill(); ctx.strokeStyle = rgb([120, 160, 150], .22 * a); ctx.lineWidth = .8; ctx.stroke();
+}
+/* breakers: rows of short white crests with their spray along a stretch of
+   the sea line, the nearer rows lower and larger */
+function surf(ctx, x0, x1, seaY, s, t, a = 1, rows = 2) {
+  if (x1 <= x0 || !(a > 0)) return;
+  const ph = reduce ? 0 : t * .00035;
+  for (let r = rows - 1; r >= 0; r--) {
+    const sz = s * (1 - r * .3), step = sz * 2.6, off = r * sz * .9, sh = frac(ph * (1 + r * .3)) * step;
+    ctx.strokeStyle = rgb([236, 244, 250], (.75 - r * .2) * a); ctx.lineWidth = Math.max(.9, sz * .16); ctx.beginPath();
+    for (let x = x0 + sh + (r % 2) * step * .5; x < x1; x += step) {
+      const y = seaY(x) + off * .45 + (r ? 0 : 1), k = .65 + .35 * Math.sin(x * .29 + r * 2.1), len = sz * 1.1 * k;
+      ctx.moveTo(x - len, y); ctx.quadraticCurveTo(x - len * .15, y - sz * .7 * k, x + len * .35, y - sz * .45 * k); ctx.quadraticCurveTo(x + len * .55, y - sz * .2 * k, x + len * .9, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = rgb([236, 244, 250], (.5 - r * .15) * a);
+    for (let x = x0 + sh + step * .3; x < x1; x += step * .55) { const y = seaY(x) + off * .45; for (let j = 0; j < 2; j++) ctx.fillRect(x + (frac(x * .37 + j * .5) - .5) * sz, y - sz * (.5 + .6 * frac(x * .71 + j * .3 + ph * 2)), Math.max(1, sz * .12), Math.max(1, sz * .12)); }
+  }
+}
+/* A headland in elevation, its sea on the right: a long slope rising from
+   the sea at xw to a domed top from xl to xe, a steep seaward face of
+   basalt with its ledges and columns, its foot in the sea. The top and the
+   slope are under Sitka spruce, a clearing left where a tower stands.
+   far: farther off, so paler and without the face's detail. */
+function headland(ctx, o) {
+  const { xw, xl, xe, top, seaY, far, tree = 0, clear = null } = o, foot = seaY(xe), hgt = Math.max(1, foot - top), xs = xe + hgt * .3;
+  const topY = (x) => x >= xl ? top - hgt * .04 * (1 - ((2 * x - xl - xe) / Math.max(1, xe - xl)) ** 2) : lerp(seaY(xw), top, sstep(clamp((x - xw) / Math.max(1, xl - xw), 0, 1)));
+  ctx.beginPath(); ctx.moveTo(xw, seaY(xw) + 1);
+  for (let x = xw; x <= xe; x += 3) ctx.lineTo(x, topY(x));
+  ctx.lineTo(xe, top); ctx.lineTo(xe + hgt * .06, top + hgt * .2); ctx.lineTo(xe + hgt * .11, top + hgt * .26); ctx.lineTo(xe + hgt * .15, top + hgt * .52); ctx.lineTo(xe + hgt * .23, top + hgt * .62); ctx.lineTo(xs, seaY(xs) + 1);
+  for (let x = xs; x > xw; x -= 4) ctx.lineTo(x, seaY(x) + 1);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(0, top, 0, foot); g.addColorStop(0, rgb(far ? [50, 66, 90] : ROCK_HI, .98)); g.addColorStop(1, rgb(far ? [34, 47, 66] : ROCK, .98));
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = rgb(LINE, far ? .26 : .45); ctx.lineWidth = 1; ctx.stroke();
+  if (!far && hgt > 12) { // the basalt's columns on the face
+    ctx.save(); ctx.clip();
+    if (hgt > 140) { // near enough to see them as columns: strips of light and shade, with the joints across them
+      const cw2 = Math.max(7, hgt * .032), r = rng(31);
+      for (let x = xe - hgt * .02, i = 0; x < xs; x += cw2, i++) { ctx.fillStyle = i % 2 ? 'rgba(0,0,0,.1)' : 'rgba(190,210,235,.035)'; ctx.fillRect(x, top, cw2, foot - top + 4); }
+      ctx.strokeStyle = rgb(LINE, .12); ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = xe - hgt * .02; x < xs; x += cw2) for (let y = top + r() * hgt * .08; y < foot; y += hgt * (.05 + .06 * r())) { ctx.moveTo(x, y); ctx.lineTo(x + cw2, y + (r() - .5) * cw2 * .5); }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = rgb(LINE, .2); ctx.lineWidth = .8; ctx.beginPath();
+    for (let x = xe - 1; x < xs; x += Math.max(2.2, hgt * .03)) { ctx.moveTo(x, top + hgt * .04); ctx.lineTo(x + hgt * .02, foot + 2); }
+    ctx.stroke(); ctx.strokeStyle = rgb(LINE, .1); ctx.beginPath();
+    for (let x = xw + 8; x < xe - 4; x += Math.max(5, hgt * .09)) { const y = topY(x); ctx.moveTo(x, y + hgt * .12); ctx.lineTo(x + hgt * .06, y + hgt * .32); }
+    ctx.stroke(); ctx.restore();
+  }
+  // the spruce: a dark canopy of spires along the top and down the slope
+  if (tree > 2) {
+    const r = rng(Math.round(xw * 7 + top * 3));
+    for (let x = xw + tree * .6; x < xe - tree * .2; x += tree * (.3 + .22 * r())) {
+      if (clear && x > clear[0] && x < clear[1]) continue;
+      const y = topY(x);
+      if (y > seaY(x) - 2) continue;
+      spruce(ctx, x, y + tree * .12, tree * (.7 + .55 * r()), far ? .62 : 1);
+    }
+  }
+}
+
+/* the same, kept in a layer: sk names the sea line it stands on */
+function headlandL(ctx, name, sk, o) {
+  const { xw, xe, top, seaY, tree = 0 } = o, hgt = Math.max(1, seaY(xe) - top), xs = xe + hgt * .3, cw = ctx.canvas.clientWidth || 4000;
+  const x0 = Math.max(-4, xw - tree * .5 - 4), x1 = Math.min(cw + 4, xs + 4), y0 = top - hgt * .05 - tree * 1.45 - 4, y1 = Math.max(seaY(xw), seaY(xe), seaY(xs)) + 4;
+  if (x1 <= x0) return;
+  const key = [sk, o.xw, o.xl, o.xe, o.top, tree, o.clear ? o.clear.join(',') : '', o.far ? 1 : 0].map((v) => (typeof v === 'number' ? v.toFixed(1) : v)).join('|');
+  layer(ctx, name, key, x0, y0, x1 - x0, y1 - y0, (c) => headland(c, o));
+}
+
 /* ================= the scenes ================= */
 /* The hero: the lens itself, lit and turning, its lamp where the page's
    own beam has always started (the middle of the screen), so that beam,
@@ -666,5 +794,104 @@ function s3(ctx, o) {
   ctx.restore();
 }
 
-return { hero, lamp, ship: shipLit, s1, s2, s3 };
+/* IV. The mouth of the Columbia under the horizon diagram. Cape
+   Disappointment's headland and tower, raised by the lamp-height slider
+   with the diagram's lamp (the cliff is the slider's height less the
+   tower's 16 m); North Head beyond it to the north, lamp 59 m up; the bar
+   breaking between and offshore. North Head's light is out until the
+   headland's line. */
+function s4(ctx, o) {
+  const { Z, fs, ex, by, ey, Rs, hs, cl, tw, k, t } = o, on = reach('s4', 'Height cannot see around a headland');
+  const seaY = (x) => { const s = clamp((x - ex) / Rs, -1, 1); return ey - Rs * Math.cos(Math.asin(s)); };
+  const m = k; // pixels to the metre, at the diagram's own scale
+  // the sea's texture: long swells under the diagram's water line
+  const sk = `${ex.toFixed(1)},${ey.toFixed(1)},${Rs.toFixed(1)}`, sy0 = Math.min(seaY(0), seaY(Z.x1), ey - Rs);
+  layer(ctx, 's4-swell', `${sk},${Z.x1.toFixed(0)}`, 0, sy0, Z.x1 + 20, Math.max(seaY(0), seaY(Z.x1)) - sy0 + 64, (c) => {
+    c.strokeStyle = rgb(GL, .12); c.lineWidth = 1; c.beginPath();
+    for (let j = 1; j <= 5; j++) { const d = j * j * 2.2 + 3; c.moveTo(0, seaY(0) + d); for (let x = 0; x < Z.x1; x += 18) { c.lineTo(x, seaY(x) + d); c.lineTo(x + 9, seaY(x + 9) + d - 1.6); } }
+    c.stroke();
+  });
+  // Cape Disappointment's headland, raised with the lamp: the slider's height less the tower's 16 m
+  const edge = ex + Math.max(tw * .3, cl * .1), xl = ex - tw * .5 - cl * .3, xw = xl - Math.max(cl * 1.05, tw * .8) - 6;
+  // North Head, three kilometres north and farther off, so smaller and paler, standing up behind the cape's landward slope
+  const f = .72, ne = Math.max(xw + 16 * m, 14), nTop = seaY(ne) - 42 * m * f;
+  headlandL(ctx, 's4-north', sk, { xw: ne - 120 * m * f - 40, xl: ne - 34 * m * f, xe: ne, top: nTop, seaY, far: true, tree: 24 * m * f, clear: [ne - 20 * m * f, ne] });
+  towerNH(ctx, ne - 11 * m * f, nTop + .5, nTop - 17 * m * f, on, FLASHC);
+  if (cl > 1) headlandL(ctx, 's4-cape', sk, { xw, xl, xe: edge, top: by - cl, seaY, tree: Math.min(28 * m, cl * .6), clear: [ex - tw * .45, ex + tw * .4] });
+  else { ctx.fillStyle = rgb(ROCK_HI, .95); ctx.beginPath(); ctx.ellipse(ex, by + 1, tw * .34, tw * .1, 0, Math.PI, TAU); ctx.fill(); }
+  towerCD(ctx, ex, by - cl + .5, by - hs, 1, FLASHC);
+  // the bar breaking: under the cape and out over the bar
+  const foot = edge + Math.max(1, cl) * .3;
+  surf(ctx, foot - 2, foot + Z.zw * .28, seaY, clamp(fs * .55, 3.5, 7), t, .95);
+}
+/* the lamp's glow at the head of the sight line: the lantern is lit */
+function beacon(ctx, x, y, fs) { glow(ctx, x, y, fs * 2.4, LAMPC, .6); glow(ctx, x, y, fs * .5, [255, 250, 230], .9); }
+
+/* IV, at "Height cannot see around a headland": a chart of the river mouth,
+   north up. From Cape Disappointment the light reaches the sea to the west
+   and south; north of North Head it is cut off by the head, and a ship
+   coming down the coast from the north sails in that shadow without it.
+   Then North Head's light comes on and finds her. */
+function s4chart(ctx, o) {
+  const { Z, D, fs, L, E, p, t } = o, on = reach('s4', 'Height cannot see around a headland');
+  if (on <= .005) return;
+  const slope = (E[1] - L[1]) / Math.max(1, E[0] - L[0]), lineAt = (x) => L[1] + (x - L[0]) * slope;
+  let cw = Math.min(Z.zw * (F4(Z) ? .48 : .62), 380), x = Z.x1 - cw - 2, y = Z.y0 + 2, ch = cw * .82;
+  while (cw > 120 && y + ch > lineAt(x) - 14) { cw *= .92; ch = cw * .82; x = Z.x1 - cw - 2; }
+  // still unless the scroll or the slider moves it: kept as one picture
+  const key = [x, y, cw, ch, L[0], L[1], E[0], E[1], fs].map((v) => v.toFixed(1)).join(',') + `|${on.toFixed(3)}|${document.fonts ? document.fonts.status : ''}`;
+  ctx.save(); ctx.globalAlpha *= ease(on, 0, .35);
+  layer(ctx, 's4-chart', key, x - 1, y - 1, cw + 2, ch + 2, (ctx) => { ctx.save();
+  ctx.fillStyle = 'rgba(9,16,29,.94)'; ctx.fillRect(x, y, cw, ch); ctx.strokeStyle = rgb(LINE, .38); ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, cw - 1, ch - 1); ctx.strokeStyle = rgb(LINE, .16); ctx.strokeRect(x + 4.5, y + 4.5, cw - 9, ch - 9);
+  ctx.beginPath(); ctx.rect(x + 5, y + 5, cw - 10, ch - 10); ctx.clip();
+  const U = (u, v) => [x + 5 + u * (cw - 10), y + 5 + v * (ch - 10)];
+  const NH = [.415, .34], CD = [.5, .6];
+  const north = [[.64, -.05], [.62, .15], [.57, .27], [.47, .3], NH, [.47, .385], [.56, .44], [.58, .5], [.55, .56], CD, [.54, .64], [.64, .66], [.8, .63], [1.05, .6], [1.05, -.05]];
+  const south = [[1.05, .75], [.82, .78], [.63, .76], [.6, .79], [.66, .84], [.64, 1.05], [1.05, 1.05]];
+  const cd = U(...CD), nh = U(...NH), far = Math.hypot(cw, ch) * 1.4, ang = Math.atan2(nh[1] - cd[1], nh[0] - cd[0]);
+  const fan = (o2, a0, a1, c, al) => { const g = ctx.createRadialGradient(o2[0], o2[1], 0, o2[0], o2[1], far * .8); g.addColorStop(0, rgb(c, al)); g.addColorStop(1, rgb(c, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(o2[0], o2[1]); ctx.arc(o2[0], o2[1], far, a0, a1); ctx.closePath(); ctx.fill(); };
+  // the sea Cape Disappointment's light reaches: south, west, and north as far as North Head lets it
+  fan(cd, Math.PI * .5, ang + TAU, LAMPC, .3);
+  // north of the line past North Head the head stands in the way: shadow, hatched
+  const sx = nh[0] + Math.cos(ang) * far, sy = nh[1] + Math.sin(ang) * far;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(nh[0], nh[1]); ctx.lineTo(sx, sy); ctx.lineTo(...U(-.5, -1)); ctx.lineTo(...U(1.2, -1)); ctx.lineTo(...U(1.2, NH[1])); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = 'rgba(4,8,16,.45)'; ctx.fillRect(x, y, cw, ch);
+  ctx.strokeStyle = rgb(LINE, .14); ctx.lineWidth = .8; ctx.beginPath(); for (let i = -20; i < 60; i++) { ctx.moveTo(x + i * 6, y); ctx.lineTo(x + i * 6 - ch, y + ch); } ctx.stroke(); ctx.restore();
+  // the ship, coming down the coast from the north, in the shadow
+  const q = ease(on, .3, .8), sp = [lerp(.47, .42, q), lerp(-.04, .24, q)], sv = U(sp[0], sp[1]), hd = Math.atan2(.28 * (ch - 10), -.05 * (cw - 10));
+  const nOn = ease(on, .84, 1); // her light comes on as the card arrives
+  if (nOn > 0) fan(nh, Math.PI * .8, Math.PI * 1.62, LAMPC, .4 * nOn);
+  // the land over the light, with its hachures; the jetties and the bar
+  const shore = (land) => { ctx.beginPath(); land.forEach((q2, i) => { const P2 = U(q2[0], q2[1]); i ? ctx.lineTo(P2[0], P2[1]) : ctx.moveTo(P2[0], P2[1]); }); ctx.closePath(); };
+  for (const land of [north, south]) {
+    shore(land); ctx.fillStyle = rgb([42, 54, 74], 1); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.strokeStyle = rgb(LINE, .1); ctx.lineWidth = .8; ctx.beginPath(); for (let i = 0; i < 40; i++) { const a = U(.4 + i * .018, -.05), b = U(.38 + i * .018, 1.05); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke(); ctx.restore();
+    shore(land); ctx.strokeStyle = rgb(LINE, .62); ctx.lineWidth = 1.1; ctx.stroke();
+  }
+  ctx.fillStyle = rgb(LINE, .22); for (let i = 0; i < 40; i++) { const q2 = U(frac(i * .618) * .36 + .02, frac(i * .382 + .1) * .9 + .05); ctx.fillRect(q2[0], q2[1], 1, 1); } // soundings
+  ctx.strokeStyle = rgb(LINE, .55); ctx.beginPath(); let a = U(.52, .63), b = U(.42, .69); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); a = U(.62, .765); b = U(.47, .76); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  ctx.strokeStyle = rgb([236, 244, 250], .6); ctx.beginPath(); for (let i = 0; i < 7; i++) { const q2 = U(.34 + i * .02, .7 + (i % 2) * .028); ctx.moveTo(q2[0] - 3, q2[1]); ctx.quadraticCurveTo(q2[0], q2[1] - 3, q2[0] + 3, q2[1]); } ctx.stroke(); // the bar
+  // her line of sight to Cape Disappointment: across the low ground, then into North Head's flank
+  const tHit = (CD[1] - .36) / (CD[1] - sp[1]), hit = lerp(cd[0], sv[0], tHit), hitY = lerp(cd[1], sv[1], tHit);
+  ctx.strokeStyle = rgb(LAMPC, .75); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(cd[0], cd[1]); ctx.lineTo(hit, hitY); ctx.stroke();
+  ctx.strokeStyle = rgb(LAMPC, .9); ctx.beginPath(); ctx.moveTo(hit - 3, hitY - 3); ctx.lineTo(hit + 3, hitY + 3); ctx.moveTo(hit + 3, hitY - 3); ctx.lineTo(hit - 3, hitY + 3); ctx.stroke(); // stopped
+  ctx.setLineDash([2, 3]); ctx.strokeStyle = rgb(LINE, .4); ctx.beginPath(); ctx.moveTo(hit, hitY); ctx.lineTo(sv[0], sv[1]); ctx.stroke(); ctx.setLineDash([]);
+  if (nOn > 0) { ctx.strokeStyle = rgb(LAMPC, .85 * nOn); ctx.beginPath(); ctx.moveTo(nh[0], nh[1]); ctx.lineTo(sv[0], sv[1]); ctx.stroke(); glow(ctx, sv[0], sv[1], 14, LAMPC, .6 * nOn); }
+  ctx.save(); ctx.translate(sv[0], sv[1]); ctx.rotate(hd); const s = Math.max(5, cw * .03);
+  ctx.strokeStyle = rgb(LINE, .35); ctx.beginPath(); ctx.moveTo(-s * 1.2, 0); ctx.lineTo(-s * 4, 0); ctx.stroke(); // her wake
+  ctx.fillStyle = rgb(LINE, .9); ctx.beginPath(); ctx.moveTo(s * 1.1, 0); ctx.quadraticCurveTo(s * .4, -s * .42, -s, -s * .3); ctx.lineTo(-s, s * .3); ctx.quadraticCurveTo(s * .4, s * .42, s * 1.1, 0); ctx.fill(); ctx.restore();
+  // the two lights, and their names
+  for (const [P2, lit] of [[cd, 1], [nh, nOn]]) { if (lit > 0) glow(ctx, P2[0], P2[1], 10, LAMPC, .8 * lit); ctx.fillStyle = lit > .05 ? '#fff4d6' : rgb(LINE, .45); star(ctx, P2[0], P2[1], 4.2); }
+  const fz = Math.max(8.5, Math.min(fs - 1, cw / 26));
+  mono(ctx, 'North Head', nh[0] + 8, nh[1] - 2, rgb(LINE, .85), 'left', fz);
+  mono(ctx, cw > 230 ? 'Cape Disappointment' : 'Cape D', cd[0] + 8, cd[1] + 1, rgb(LINE, .85), 'left', fz);
+  mono(ctx, 'Columbia River', U(.8, .695)[0], U(.8, .695)[1], rgb(GL, .7), 'center', fz - .5);
+  const nn = U(.92, .12); ctx.strokeStyle = rgb(LINE, .6); ctx.beginPath(); ctx.moveTo(nn[0], nn[1] + 9); ctx.lineTo(nn[0], nn[1] - 7); ctx.moveTo(nn[0] - 3, nn[1] - 3); ctx.lineTo(nn[0], nn[1] - 7); ctx.lineTo(nn[0] + 3, nn[1] - 3); ctx.stroke(); mono(ctx, 'N', nn[0], nn[1] - 13, rgb(LINE, .8), 'center', fz);
+  ctx.restore(); });
+  ctx.restore();
+}
+const F4 = (Z) => Z.zw > 520;
+function star(ctx, x, y, r) { ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, rr = i % 2 ? r * .38 : r; ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } ctx.closePath(); ctx.fill(); }
+
+return { hero, lamp, ship: shipLit, s1, s2, s3, s4, beacon, s4chart };
 })();

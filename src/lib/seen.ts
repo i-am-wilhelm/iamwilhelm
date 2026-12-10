@@ -723,7 +723,11 @@ const FIXES: Record<string, [string, string, string][]> = {
        II           the solid lens as an object, cut on the diagram's plane;
                     a keeper beside it at "a boulder of glass"
        III          Fresnel's 1823 lens for Cordouan, at its line, with the
-                    rings the slider sets */
+                    rings the slider sets
+       IV           the Columbia's mouth under the horizon: Cape
+                    Disappointment's headland and tower (raised by the
+                    slider), North Head, the bar; at the headland's line, a
+                    chart where a ship from the north loses the light */
   'how-to-throw-a-flame-twenty-miles': [
     [
       'the hero\'s picture',
@@ -753,6 +757,13 @@ const FIXES: Record<string, [string, string, string][]> = {
     ['Part III\'s lamps', 'lampAt(ctx, lx, cy, 4);', 'ART.lamp(ctx, lx, cy, clamp(fs * .55, 5, 8), t);'],
     ['Part III\'s Cordouan lens', '  });\n  ctx.restore();\n}\n\n/* ---------- IV', '  });\n  ctx.restore();\n  ART.s3(ctx, { Z, D, fs, n, t });\n}\n\n/* ---------- IV'],
     [
+      'Part IV\'s cliff and tower',
+      "  if (cl > 0) { ctx.fillStyle = '#2a3648'; ctx.strokeStyle = 'rgba(150,180,220,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ex - bw * 5, by + 6); ctx.lineTo(ex - bw * 3.6, by - cl * .86); ctx.lineTo(ex - bw * 1.6, by - cl); ctx.lineTo(ex + bw * 1.9, by - cl); ctx.lineTo(ex + bw * 2.7, by - cl * .62); ctx.lineTo(ex + bw * 3.4, by - cl * .5); ctx.lineTo(ex + bw * 4.4, by + 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }\n  ctx.fillStyle = BONE; ctx.beginPath(); ctx.moveTo(ex - bw, by - cl); ctx.lineTo(ex - bw * .6, by - hs + bw * .5); ctx.lineTo(ex + bw * .6, by - hs + bw * .5); ctx.lineTo(ex + bw, by - cl); ctx.closePath(); ctx.fill();\n",
+      '  ART.s4(ctx, { Z, fs, ex, by, ey, Rs, hs, cl, tw, k, t });\n',
+    ],
+    ['Part IV\'s lamp', 'lampAt(ctx, L[0], L[1], 4);', 'ART.beacon(ctx, L[0], L[1], fs);'],
+    ['Part IV\'s chart', 'fs + (F.wide ? 1 : 0));\n}\n\n/* ---------- V', 'fs + (F.wide ? 1 : 0));\n  ART.s4chart(ctx, { Z, D, fs, L, E, p, t });\n}\n\n/* ---------- V'],
+    [
       'the drawing pass itself',
       "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
       `'center', fs - 1);\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
@@ -779,6 +790,14 @@ const FIXES: Record<string, [string, string, string][]> = {
       flameTwin(
         'Two lenses in cross-section. One is a thick solid dome. The other keeps the same curved face cut into rings on a thin plate. Both send out the same parallel beam.',
         'At the line about Cordouan, the solid lens steps back and Fresnel\'s 1823 lens takes its place: eight square panels of rings around the lamp, small lenses and mirrors above them, rings of mirrors below, in an iron frame, turning. Each panel carries as many rings as the slider sets.',
+      ),
+    ],
+    [
+      'Part IV\'s picture, for the twin',
+      'aria-label="A lighthouse on a cliff beside a curved sea. A straight line of light from the lamp grazes the water at the horizon and reaches a boat beyond it."',
+      flameTwin(
+        'A lighthouse on a cliff beside a curved sea. A straight line of light from the lamp grazes the water at the horizon and reaches a boat beyond it.',
+        'The diagram stands on the mouth of the Columbia: Cape Disappointment\'s white tower with its black band on a wooded basalt cliff, rising with the slider, North Head beyond it to the north, and the bar breaking between them. At the line about the headland, a small chart of the river mouth shows a ship coming down from the north in the shadow of North Head, where the Cape Disappointment light cannot reach her, and then North Head\'s light comes on.',
       ),
     ],
   ],
