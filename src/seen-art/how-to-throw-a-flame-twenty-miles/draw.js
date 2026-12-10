@@ -574,6 +574,44 @@ function towerNH(ctx, x, yb, yl, on, col = FLASHC) {
   if (Ht > 24) { windows(ctx, x, yb, yg, hb, ht, [.3, .6, .86], Ht * .45); ctx.fillStyle = 'rgba(18,26,38,.9)'; ctx.fillRect(x - Ht * .028, yb - Ht * .1, Ht * .056, Ht * .09); }
   lantern(ctx, x, yg, yl, .078 * Ht, Ht, on, col);
 }
+/* Cordouan: the stone tower on its reef in the Gironde estuary, the round
+   platform, the king's apartment and the chapel in tiers with their
+   cornices, and Teulère's tall cone of 1788 above them. */
+function towerCord(ctx, x, yb, yl, on, col = FLASHC) {
+  const Ht = (yb - yl) / .93; if (Ht < 8) return;
+  const y = (f) => yb - Ht * f, lw = Math.max(.6, Ht * .005);
+  ctx.fillStyle = roundH(ctx, x - Ht * .5, x + Ht * .5, STONE, .95, .5); ctx.strokeStyle = rgb(LINE, .35); ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x - Ht * .46, yb); ctx.lineTo(x - Ht * .44, y(.05)); ctx.lineTo(x + Ht * .44, y(.05)); ctx.lineTo(x + Ht * .46, yb); ctx.closePath(); ctx.fill(); ctx.stroke(); // the platform's wall
+  ctx.fillStyle = rgb(STONE, .9); ctx.beginPath(); ctx.ellipse(x, y(.05), Ht * .44, Ht * .44 * KT * .5, 0, Math.PI, TAU); ctx.fill();
+  const tier = (f0, f1, w, ww) => { ctx.fillStyle = roundH(ctx, x - w, x + w, STONE, .97, .5); ctx.beginPath(); ctx.moveTo(x - w, y(f0)); ctx.lineTo(x - ww, y(f1)); ctx.lineTo(x + ww, y(f1)); ctx.lineTo(x + w, y(f0)); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  const cornice = (f, w) => { ctx.fillStyle = rgb(STONE.map((v) => v * .8), .97); ctx.fillRect(x - w, y(f) - Ht * .012, w * 2, Ht * .018); if (Ht > 60) { ctx.strokeStyle = rgb(LINE, .3); ctx.beginPath(); for (let k = -6; k <= 6; k++) { ctx.moveTo(x + k * w / 6.5, y(f) - Ht * .012); ctx.lineTo(x + k * w / 6.5, y(f) - Ht * .03); } ctx.stroke(); } };
+  tier(.05, .31, Ht * .19, Ht * .18); cornice(.31, Ht * .21);
+  tier(.31, .47, Ht * .15, Ht * .14); cornice(.47, Ht * .165);
+  ctx.fillStyle = roundH(ctx, x - Ht * .14, x + Ht * .14, STONE, .97, .5); ctx.beginPath(); ctx.moveTo(x - Ht * .14, y(.47)); ctx.quadraticCurveTo(x - Ht * .13, y(.52), x - Ht * .095, y(.53)); ctx.lineTo(x + Ht * .095, y(.53)); ctx.quadraticCurveTo(x + Ht * .13, y(.52), x + Ht * .14, y(.47)); ctx.fill(); // the chapel's dome
+  tier(.53, .86, Ht * .09, Ht * .058); // Teulère's cone
+  if (Ht > 40) {
+    ctx.strokeStyle = rgb(LINE, .28); ctx.beginPath(); for (const k of [-1, -.33, .33, 1]) { ctx.moveTo(x + k * Ht * .15, y(.07)); ctx.lineTo(x + k * Ht * .145, y(.29)); } ctx.stroke(); // pilasters
+    ctx.fillStyle = 'rgba(18,26,38,.85)';
+    for (const [f, k] of [[.18, -.08], [.18, .08], [.39, 0], [.6, 0], [.7, 0], [.79, 0]]) { const ww = Ht * .022; ctx.beginPath(); ctx.moveTo(x + k * Ht - ww, y(f)); ctx.lineTo(x + k * Ht - ww, y(f) - ww * 2); ctx.arc(x + k * Ht, y(f) - ww * 2, ww, Math.PI, 0); ctx.lineTo(x + k * Ht + ww, y(f)); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(x - Ht * .035, y(.05)); ctx.lineTo(x - Ht * .035, y(.12)); ctx.arc(x, y(.12), Ht * .035, Math.PI, 0); ctx.lineTo(x + Ht * .035, y(.05)); ctx.fill();
+  }
+  lantern(ctx, x, y(.86), yl, Ht * .05, Ht * .55, on, col, [40, 46, 56]);
+}
+/* Cape Mendocino, 1868: a sixteen-sided pyramidal tower of cast-iron
+   plates, 13 m high, on a bluff that puts its lamp 129 m above the sea. */
+function towerMend(ctx, x, yb, yl, on, col = FLASHC) {
+  const Ht = yb - yl; if (Ht < 4) return;
+  const yg = yl + .19 * Ht, hb = .21 * Ht, ht = .13 * Ht;
+  cone(ctx, x, yb, yg, hb, ht, IRONW);
+  if (Ht > 20) {
+    ctx.strokeStyle = rgb([90, 104, 124], .7); ctx.lineWidth = Math.max(.5, Ht * .006); ctx.beginPath();
+    for (let k = -3; k <= 3; k++) { const s = Math.sin(k * TAU / 16); ctx.moveTo(x + hb * s, yb); ctx.lineTo(x + ht * s, yg); }
+    for (const f of [.33, .66]) { const yy = yb - (yb - yg) * f, ww = hb + (ht - hb) * f; ctx.moveTo(x - ww, yy); ctx.lineTo(x + ww, yy); }
+    ctx.stroke(); ctx.fillStyle = 'rgba(18,26,38,.9)'; ctx.fillRect(x - Ht * .035, yb - Ht * .12, Ht * .07, Ht * .12);
+  }
+  lantern(ctx, x, yg, yl, .1 * Ht, Ht, on, col);
+}
+
 /* ================= the land, the trees, the surf ================= */
 /* A Sitka spruce: a straight trunk and its tiers of drooping branches. */
 function spruce(ctx, x, yb, h, a = 1) {
@@ -893,5 +931,22 @@ function s4chart(ctx, o) {
 const F4 = (Z) => Z.zw > 520;
 function star(ctx, x, y, r) { ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU - Math.PI / 2, rr = i % 2 ? r * .38 : r; ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } ctx.closePath(); ctx.fill(); }
 
-return { hero, lamp, ship: shipLit, s1, s2, s3, s4, beacon, s4chart };
+/* V. At night, each light flashes from its own tower, standing at the
+   centre of the beam diagram with its lantern where the beams start. The
+   flash is the page's own: the lantern blazes as a beam crosses the boat. */
+const TOWER = { capeD: [towerCD, .42], north: [towerNH, .46], cord: [towerCord, .74], mend: [towerMend, .36] };
+function s5(ctx, o) {
+  const { ox, oy, R, lit, litCol, light: which } = o, [fn, k] = TOWER[which] || TOWER.capeD, Ht = R * k, C = colOf(litCol);
+  const yb = oy + Ht;
+  ctx.save();
+  // the ground it stands on: a cliff top, a head, a reef, a bluff
+  ctx.fillStyle = rgb(which === 'cord' ? [34, 46, 62] : ROCK_HI, .96); ctx.strokeStyle = rgb(LINE, .3); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(ox, yb + 1, Ht * (which === 'cord' ? .62 : .5), Ht * .1, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  if (which === 'cord') surf(ctx, ox - Ht * .66, ox + Ht * .66, () => yb + Ht * .02, Math.max(2.5, Ht * .035), o.t, .7);
+  fn(ctx, ox, yb, oy, .22 + .78 * clamp(lit, 0, 1), C);
+  if (lit > .4) glow(ctx, ox, oy, R * .55 * lit, C, .45 * lit);
+  ctx.restore();
+}
+
+return { hero, lamp, ship: shipLit, s1, s2, s3, s4, beacon, s4chart, s5 };
 })();

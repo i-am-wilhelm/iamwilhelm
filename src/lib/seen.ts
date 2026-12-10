@@ -727,7 +727,8 @@ const FIXES: Record<string, [string, string, string][]> = {
        IV           the Columbia's mouth under the horizon: Cape
                     Disappointment's headland and tower (raised by the
                     slider), North Head, the bar; at the headland's line, a
-                    chart where a ship from the north loses the light */
+                    chart where a ship from the north loses the light
+       V            each light's own tower at the centre of its beams */
   'how-to-throw-a-flame-twenty-miles': [
     [
       'the hero\'s picture',
@@ -764,6 +765,11 @@ const FIXES: Record<string, [string, string, string][]> = {
     ['Part IV\'s lamp', 'lampAt(ctx, L[0], L[1], 4);', 'ART.beacon(ctx, L[0], L[1], fs);'],
     ['Part IV\'s chart', 'fs + (F.wide ? 1 : 0));\n}\n\n/* ---------- V', 'fs + (F.wide ? 1 : 0));\n  ART.s4chart(ctx, { Z, D, fs, L, E, p, t });\n}\n\n/* ---------- V'],
     [
+      'Part V\'s lens mark',
+      "  ctx.strokeStyle = GLASS; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, R * .09, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.arc(ox, oy, R * .035, 0, TAU); ctx.fill();\n",
+      '  ART.s5(ctx, { ox, oy, R, lit, litCol, light, t });\n',
+    ],
+    [
       'the drawing pass itself',
       "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
       `'center', fs - 1);\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
@@ -798,6 +804,14 @@ const FIXES: Record<string, [string, string, string][]> = {
       flameTwin(
         'A lighthouse on a cliff beside a curved sea. A straight line of light from the lamp grazes the water at the horizon and reaches a boat beyond it.',
         'The diagram stands on the mouth of the Columbia: Cape Disappointment\'s white tower with its black band on a wooded basalt cliff, rising with the slider, North Head beyond it to the north, and the bar breaking between them. At the line about the headland, a small chart of the river mouth shows a ship coming down from the north in the shadow of North Head, where the Cape Disappointment light cannot reach her, and then North Head\'s light comes on.',
+      ),
+    ],
+    [
+      'Part V\'s picture, for the twin',
+      'aria-label="Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count."',
+      flameTwin(
+        'Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count.',
+        'Each light flashes from a drawing of its own tower at the centre: Cape Disappointment\'s white tower with its black band, North Head\'s white tower, Cordouan\'s tiered stone tower on its reef, and Cape Mendocino\'s sixteen-sided iron tower.',
       ),
     ],
   ],
