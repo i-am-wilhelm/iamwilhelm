@@ -1,0 +1,875 @@
+---
+/**
+ * The Painted Stoa: the five newest scroll pages, hung on a colonnade
+ * between Room I (the Treasury) and Room II. A feature between rooms, like
+ * FeatureMimics: its own wayfinding row, no Room numeral, on the ivory wall
+ * (the Treasury stays the one dark room). Approved by Mike on 9 December
+ * 2026 (_incoming/handoff-2026-12-09-stoa-chest/).
+ *
+ * The five come from the collection (getNewlyHung, src/lib/newly-hung.ts):
+ * newest first, Machines and `newlyHung: false` left out. Each frame cycles
+ * through the piece's reel (public/reel/<id>/1–5.jpg), which the build
+ * checks for, so a missing still stops the build rather than hanging empty.
+ *
+ * Without script the five frames sit in a horizontal scroll-snap row and
+ * every link works. src/scripts/stoa.ts adds the colonnade, the procession
+ * and its clock, and documents them.
+ */
+import { getNewlyHung, type Piece } from '../../../lib/pieces';
+import { series as registry } from '../../../config/series';
+import { accentStyle } from '../../../lib/accent';
+import { ELSEWHERE_ACCENT } from '../../../lib/shelves';
+import { REEL_FRAMES, reelSrc, assertReelFrames } from '../../../lib/reel';
+import { roman } from '../zodiac';
+
+const pieces = await getNewlyHung();
+assertReelFrames('The Painted Stoa', pieces.map((p) => p.id));
+
+const longDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+/** The description, when it says more than the line: only what follows the line when it opens with it. */
+function bodyOf(p: Piece): string {
+  const desc = p.description.trim();
+  const line = p.line.trim();
+  if (!desc || desc === line) return '';
+  return desc.startsWith(line) ? desc.slice(line.length).trim() : desc;
+}
+
+/** The verb line, else the medium without its "; interactive page". */
+const verbOf = (p: Piece) => p.verb ?? (p.gallery?.data.medium ?? '').replace(/;\s*(?:interactive|hands-on) page$/i, '').trim();
+
+const hung = pieces.map((p, i) => {
+  const accent = p.series ? registry[p.series].accent : ELSEWHERE_ACCENT;
+  return {
+    id: p.id,
+    title: p.title,
+    href: p.path,
+    numeral: roman(i + 1),
+    label: p.label ?? 'Elsewhere',
+    accentStyle: accentStyle('--room-accent', accent),
+    hung: longDate.format(p.date),
+    short: shortDate.format(p.date),
+    line: p.line,
+    body: bodyOf(p),
+    verb: verbOf(p),
+    plate: p.gallery?.data.plate ?? '#2b2230',
+  };
+});
+const n = hung.length;
+const first = hung[0];
+const stills = Array.from({ length: REEL_FRAMES }, (_, k) => k + 1);
+/* One column between every two paintings and one beyond each end. */
+const columns = Array.from({ length: n + 1 }, (_, j) => j - 1 + 0.5);
+---
+
+{
+  first && (
+    <section id="newly-hung" class="stoa" aria-roledescription="carousel" aria-label="Newly hung: the five latest pieces" data-stoa>
+      <script is:inline>
+        document.documentElement.classList.add('stoa-js');
+      </script>
+
+      <div class="stoa-way wrap" aria-hidden="true">
+        <span class="stoa-way__label">Newly hung</span>
+        <span class="stoa-way__rule" />
+        <svg class="stoa-way__glyph" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <path d="M5 5h14M6.5 7.5h11M8 7.5v11M12 7.5v11M16 7.5v11M5.5 18.5h13M4 21h16" />
+        </svg>
+      </div>
+
+      <div class="stoa-head wrap">
+        <div>
+          <p class="stoa-head__kicker">Between Room I and Room II</p>
+          <h2 class="stoa-head__title" id="stoa-title">The Painted Stoa</h2>
+        </div>
+        <div class="stoa-head__text">
+          <p class="stoa-head__statement">
+            In Athens the Painted Stoa stood at the edge of the agora, a colonnade hung with panel paintings that anyone
+            crossing the square could stop and study. The newest pieces hang here first, five at a time, then move to
+            their drawers in the chest below.
+          </p>
+          <p class="stoa-head__how mono">Last hung {first.hung} · drag, swipe or use the arrow keys</p>
+        </div>
+      </div>
+
+      <div
+        class="stoa-stage"
+        role="group"
+        tabindex="0"
+        aria-label="The five latest pieces. Use the left and right arrow keys to move along the colonnade."
+        data-stoa-stage
+      >
+        <div class="stoa-ent" aria-hidden="true"><b>ΣΤΟΑ · ΠΟΙΚΙΛΗ</b></div>
+        <div class="stoa-track">
+          {
+            hung.map((h, i) => (
+              <div
+                class:list={['stoa-slide', i === 0 && 'is-on']}
+                style={`--d:${i}`}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${n}`}
+                data-stoa-slide
+                data-title={h.title}
+                data-label={h.label}
+                data-accent-style={h.accentStyle}
+                data-hung={h.hung}
+                data-line={h.line}
+                data-body={h.body}
+                data-verb={h.verb}
+              >
+                <span class="stoa-lamp" aria-hidden="true" />
+                <a class="stoa-frame" href={h.href} draggable="false" aria-label={`Enter ${h.title}`} data-stoa-frame>
+                  <span class="stoa-mat">
+                    <span class="stoa-reel" style={`background:${h.plate}`}>
+                      {stills.map((k) =>
+                        k === 1 ? (
+                          <img class="is-on" src={reelSrc(h.id, k)} alt="" width="800" height="420" loading="lazy" decoding="async" draggable="false" data-stoa-still />
+                        ) : (
+                          <img alt="" width="800" height="420" decoding="async" draggable="false" data-src={reelSrc(h.id, k)} data-stoa-still />
+                        ),
+                      )}
+                    </span>
+                  </span>
+                </a>
+                <span class="stoa-plaque" aria-hidden="true">
+                  {h.numeral} · {h.title}
+                </span>
+              </div>
+            ))
+          }
+        </div>
+        {
+          columns.map((k) => (
+            <div class="stoa-col" style={`--k:${k}`} aria-hidden="true" data-stoa-col>
+              <span class="stoa-col__ab" />
+              <span class="stoa-col__ec" />
+              <span class="stoa-col__sh" />
+              <span class="stoa-col__to" />
+              <span class="stoa-col__pl" />
+            </div>
+          ))
+        }
+        <div class="stoa-sty" aria-hidden="true" />
+      </div>
+
+      <div class="wrap">
+        <div class="stoa-info">
+          <article class="stoa-card" style={first.accentStyle} aria-live="off" data-stoa-card>
+            <p class="stoa-card__meta mono">
+              <span class="stoa-card__label" data-stoa-text="label">{first.label}</span>
+              <span class="stoa-card__hung">Hung <span data-stoa-text="hung">{first.hung}</span></span>
+            </p>
+            <h3 class="stoa-card__title" data-stoa-text="title">{first.title}</h3>
+            <p class="stoa-card__deck" data-stoa-text="line">{first.line}</p>
+            <p class="stoa-card__body" data-stoa-text="body" hidden={!first.body}>{first.body}</p>
+            <p class="stoa-card__verb" data-stoa-text="verb" hidden={!first.verb}>{first.verb}</p>
+            <p class="stoa-card__actions">
+              <a class="cta cta--gilt" href={first.href} data-stoa-enter>Enter the work</a>
+              {n > 1 && (
+                <button type="button" class="stoa-textbtn stoa-card__next" data-stoa-next>
+                  Next: <span data-stoa-next-title>{hung[1].title}</span>
+                </button>
+              )}
+            </p>
+          </article>
+
+          <div class="stoa-proc" data-stoa-proc>
+            <p class="stoa-proc__head">
+              <span class="stoa-proc__name">The procession</span>
+              <span class="stoa-proc__aside mono">Turns every three bars of 7/8</span>
+            </p>
+            <ol class="stoa-proc__list" role="list">
+              {hung.map((h, i) => (
+                <li>
+                  <button type="button" class:list={['stoa-row', i === 0 && 'is-on']} aria-current={i === 0 ? 'true' : undefined} data-stoa-row>
+                    <span class="stoa-row__n">{h.numeral}</span>
+                    <span class="stoa-row__t">{h.title}</span>
+                    <span class="stoa-row__l">
+                      {h.label} · {h.short}
+                    </span>
+                    <span class="stoa-row__bar" aria-hidden="true">
+                      <i data-stoa-bar />
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <div class="stoa-proc__controls">
+              <button type="button" class="stoa-knob" aria-label="Previous piece" data-stoa-prev>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 6l-6 6 6 6" />
+                </svg>
+              </button>
+              <button type="button" class="stoa-knob" aria-label="Next piece" data-stoa-next>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9.5 6l6 6-6 6" />
+                </svg>
+              </button>
+              <button type="button" class="stoa-textbtn" aria-pressed="false" data-stoa-hold>Hold the procession</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import '../../../scripts/stoa.ts';
+</script>
+
+<style>
+  .stoa {
+    /* The colonnade's marble, the pool of light on the wall and the picture
+       light's glow; the Mysteries turn them over below. */
+    --ma: #fbf7ee;
+    --mb: #e7ddca;
+    --mc: #c9bca3;
+    --flute: rgba(110, 90, 60, 0.2);
+    --pool: rgba(255, 246, 222, 0.95);
+    --glow: rgba(255, 236, 190, 0.8);
+    --moulding: linear-gradient(135deg, #2a2622, #1a1815 60%, #2a2622);
+    position: relative;
+    padding-block: clamp(3rem, 2rem + 3.5vw, 4.375rem) clamp(3.5rem, 2.25rem + 4vw, 5.25rem);
+  }
+  :global(html[data-mode='mysteries']) .stoa {
+    --ma: #3b4658;
+    --mb: #283141;
+    --mc: #151b26;
+    --flute: rgba(0, 0, 0, 0.38);
+    --pool: rgba(214, 160, 80, 0.26);
+    --glow: rgba(255, 206, 130, 0.5);
+  }
+
+  /* ---- Wayfinding and head ---- */
+  .stoa-way {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    color: var(--gilt-ink);
+  }
+  .stoa-way__label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    letter-spacing: 0.22em;
+    font-variant-caps: all-small-caps;
+    white-space: nowrap;
+  }
+  .stoa-way__rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gilt), transparent);
+    opacity: 0.7;
+  }
+  .stoa-way__glyph {
+    flex: none;
+  }
+  .stoa-head {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.75rem, 4vw, 4.5rem);
+    align-items: end;
+  }
+  .stoa-head__kicker {
+    margin-bottom: 0.375rem;
+    color: var(--gilt-ink);
+    font-size: 1.0625rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.16em;
+  }
+  .stoa-head__title {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.75rem, 5.2vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .stoa-head__text {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .stoa-head__statement {
+    max-width: var(--measure);
+    color: var(--ink-soft);
+    font-size: 1.25rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .stoa-head__how {
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+  }
+
+  /* ---- The stage: entablature, paintings, columns, stylobate ---- */
+  .stoa-stage {
+    --ent: 62px;
+    --sty: 56px;
+    --cw: 46px;
+    --top: 122px;
+    /* Paintings stand 112% of a painting's width apart; the columns travel
+       a little faster than the paintings (the parallax). */
+    --sp: 112%;
+    --parallax: 1.08;
+    --drag: 0%;
+    position: relative;
+    height: 620px;
+    margin-top: 2.75rem;
+    overflow: hidden;
+    outline: none;
+    background:
+      radial-gradient(36% 56% at 50% 46%, var(--pool), transparent 72%),
+      linear-gradient(180deg, var(--wall-deep), var(--wall) 45%, var(--wall-deep));
+  }
+  .stoa-stage:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--gilt-ink);
+  }
+  /* The far left and right fade into the wall. */
+  .stoa-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--wall) 0, transparent 14%, transparent 86%, var(--wall));
+  }
+  .stoa-ent {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: var(--ent);
+    display: grid;
+    place-items: center;
+    background: linear-gradient(
+      var(--mb) 0 9px,
+      var(--mc) 9px 10px,
+      var(--ma) 10px calc(100% - 22px),
+      var(--mc) calc(100% - 22px) calc(100% - 21px),
+      var(--mb) calc(100% - 21px) calc(100% - 11px),
+      var(--mc) calc(100% - 11px) calc(100% - 10px),
+      var(--ma) calc(100% - 10px)
+    );
+  }
+  .stoa-ent b {
+    margin-top: -10px;
+    padding-left: 0.6em;
+    color: var(--gilt-ink);
+    font: 600 13px/1 var(--font-display);
+    letter-spacing: 0.6em;
+  }
+  .stoa-sty {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 5;
+    height: var(--sty);
+    background: linear-gradient(
+      var(--ma) 0 7px,
+      var(--mc) 7px 8px,
+      var(--mb) 8px 15px,
+      var(--mc) 15px 16px,
+      var(--mb) 16px 23px,
+      var(--mc) 23px 24px,
+      transparent 24px
+    );
+  }
+
+  /* Without script: the five frames in a scroll-snap row, each the size
+     of the lit painting, the first in the middle of the stage. */
+  .stoa-track {
+    --slide-w: min(46%, 620px);
+    --gap: 4%;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: var(--gap);
+    padding-top: var(--top);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .stoa-track::before,
+  .stoa-track::after {
+    content: '';
+    flex: 0 0 calc((100% - var(--slide-w)) / 2 - var(--gap));
+  }
+  .stoa-slide {
+    position: relative;
+    z-index: 2;
+    flex: 0 0 var(--slide-w);
+    scroll-snap-align: center;
+  }
+  .stoa-col {
+    display: none;
+  }
+
+  /* With script: the colonnade. */
+  :global(.stoa-js) .stoa-stage {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :global(.stoa-js) .stoa-stage.is-drag {
+    cursor: grabbing;
+  }
+  :global(.stoa-js) .stoa-track {
+    display: block;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+  :global(.stoa-js) .stoa-track::before,
+  :global(.stoa-js) .stoa-track::after {
+    display: none;
+  }
+  :global(.stoa-js) .stoa-slide,
+  :global(.stoa-js) .stoa-col {
+    position: absolute;
+    left: 50%;
+    width: 46%;
+    max-width: 620px;
+    transition: transform 1.15s var(--ease-settle);
+  }
+  :global(.stoa-js) .stoa-slide {
+    --s: 0.8;
+    top: var(--top);
+    transform: translateX(calc(-50% + var(--d) * var(--sp) + var(--drag))) scale(var(--s));
+    transform-origin: 50% 40%;
+  }
+  :global(.stoa-js) .stoa-slide.is-on {
+    --s: 1;
+  }
+  :global(.stoa-js) .stoa-col {
+    top: var(--ent);
+    bottom: var(--sty);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    transform: translateX(calc(-50% + (var(--k) * var(--sp) + var(--drag)) * var(--parallax)));
+  }
+  .stoa-stage.is-drag .stoa-slide,
+  .stoa-stage.is-drag .stoa-col {
+    transition: none;
+  }
+
+  /* A fluted column: abacus, echinus, tapered shaft, torus, plinth. */
+  .stoa-col__ab {
+    width: calc(var(--cw) + 30px);
+    height: 11px;
+    background: linear-gradient(var(--ma), var(--mb));
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+  }
+  .stoa-col__ec {
+    width: calc(var(--cw) + 18px);
+    height: 13px;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    background: linear-gradient(var(--mb), var(--mc));
+  }
+  .stoa-col__sh {
+    flex: 1;
+    width: var(--cw);
+    clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 5px, var(--flute) 5px 6px),
+      linear-gradient(90deg, var(--mc), var(--ma) 32%, var(--mb) 68%, var(--mc));
+  }
+  .stoa-col__to {
+    width: calc(var(--cw) + 14px);
+    height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(var(--ma), var(--mc));
+  }
+  .stoa-col__pl {
+    width: calc(var(--cw) + 26px);
+    height: 8px;
+    background: var(--mb);
+  }
+
+  /* The frame: the Gallery's moulding, an ivory mat with the gilt fillet. */
+  .stoa-frame {
+    display: block;
+    padding: 12px;
+    background: var(--moulding);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35),
+      0 30px 44px -28px rgba(40, 28, 12, 0.75);
+    text-decoration: none;
+    transition: filter 1.15s var(--ease-settle);
+    -webkit-user-drag: none;
+  }
+  :global(.stoa-js) .stoa-slide:not(.is-on) .stoa-frame {
+    filter: saturate(0.5) brightness(0.8);
+  }
+  :global(html.stoa-js[data-mode='mysteries']) .stoa-slide:not(.is-on) .stoa-frame {
+    filter: saturate(0.45) brightness(0.5);
+  }
+  .stoa-mat {
+    display: block;
+    padding: 14px;
+    background: #fbf8f1;
+    outline: 1px solid var(--gilt);
+    outline-offset: -5px;
+  }
+  .stoa-reel {
+    position: relative;
+    display: block;
+    aspect-ratio: 800 / 420;
+    overflow: hidden;
+  }
+  .stoa-reel img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .stoa-reel img:not([src]) {
+    visibility: hidden;
+  }
+  .stoa-reel img.is-on {
+    opacity: 1;
+  }
+  /* The centre frame drifts slowly on each still; the still going out holds
+     where it was while it fades. */
+  :global(.stoa-js) .stoa-slide.is-on .stoa-reel img:is(.is-on, .was-on) {
+    animation: stoa-drift 2.7s linear both;
+  }
+  :global(.stoa-js) .stoa-slide.is-on .stoa-reel img.was-on {
+    animation-play-state: paused;
+  }
+  @keyframes stoa-drift {
+    from {
+      transform: scale(1.002);
+    }
+    to {
+      transform: scale(1.06) translate3d(-0.7%, -0.5%, 0);
+    }
+  }
+
+  /* A brass picture light over every frame; its glow shows on the centre one. */
+  .stoa-lamp {
+    position: absolute;
+    left: 50%;
+    top: -32px;
+    width: 40%;
+    height: 32px;
+    transform: translateX(-50%);
+    background:
+      linear-gradient(180deg, #f6e3ae, #c9a45c 38%, #8a6a2c 80%, #5d4416) 50% 30% / 100% 10px no-repeat,
+      linear-gradient(90deg, #6b4f1c, #d9b970 45%, #8a6a2c) 22% 100% / 4px 60% no-repeat,
+      linear-gradient(90deg, #6b4f1c, #d9b970 45%, #8a6a2c) 78% 100% / 4px 60% no-repeat;
+  }
+  .stoa-lamp::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 14px;
+    z-index: -1;
+    width: 290%;
+    height: 470px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(50% 44% at 50% 0%, var(--glow), transparent 74%);
+    opacity: 0;
+    transition: opacity 1.3s ease;
+  }
+  :global(.stoa-js) .stoa-slide.is-on .stoa-lamp::after {
+    opacity: 1;
+  }
+  .stoa-plaque {
+    display: table;
+    max-width: 92%;
+    margin: 16px auto 0;
+    padding: 6px 13px 5px;
+    overflow: hidden;
+    background: linear-gradient(#e6c98a, #a8843f);
+    border: 1px solid #6d5320;
+    color: #1d1810;
+    font: 500 11px/1.2 var(--font-mono);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* ---- Below the stage: the placard and the procession ---- */
+  .stoa-info {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 3.5rem;
+    margin-top: 2.75rem;
+    align-items: start;
+  }
+  .stoa-card {
+    position: relative;
+    padding: 1.75rem 1.875rem 1.625rem;
+    background: color-mix(in srgb, var(--wall) 80%, var(--lift));
+    border: 1px solid var(--rule);
+  }
+  .stoa-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px -1px auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gilt), var(--gilt-bright), var(--gilt));
+  }
+  .stoa-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .stoa-card__label {
+    color: var(--room-accent);
+    font-weight: 500;
+  }
+  .stoa-card__hung {
+    color: var(--ink-faint);
+  }
+  .stoa-card__title {
+    margin-top: 0.625rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 2.875rem;
+    line-height: 1.04;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .stoa-card__deck {
+    margin-top: 0.875rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+  .stoa-card__body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    max-width: var(--measure);
+    margin-top: 0.875rem;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  .stoa-card__body[hidden],
+  .stoa-card__verb[hidden] {
+    display: none;
+  }
+  .stoa-card__verb {
+    margin-top: 0.75rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-size: 1.0625rem;
+  }
+  .stoa-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.375rem;
+    margin-top: 1.375rem;
+  }
+  .stoa-textbtn {
+    min-height: 44px;
+    padding: 0 0.375rem;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font: 500 1rem var(--font-text);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.16em;
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  .stoa-textbtn:hover {
+    color: var(--ink);
+  }
+
+  .stoa-proc__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.875rem;
+    margin-bottom: 0.375rem;
+  }
+  .stoa-proc__name {
+    color: var(--gilt-ink);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1875rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.2em;
+  }
+  .stoa-proc__aside {
+    color: var(--ink-faint);
+    font-size: 0.6875rem;
+  }
+  .stoa-proc__list {
+    list-style: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  .stoa-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 3px 12px;
+    width: 100%;
+    min-height: 58px;
+    padding: 13px 4px 14px;
+    border: 0;
+    border-top: 1px solid var(--rule);
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .stoa-row__n {
+    grid-row: span 2;
+    padding-top: 2px;
+    color: var(--gilt-ink);
+    font: 600 1.3125rem/1 var(--font-display);
+  }
+  .stoa-row__t {
+    color: var(--ink);
+    font: 600 1.25rem/1.15 var(--font-display);
+  }
+  .stoa-row__l {
+    color: var(--ink-faint);
+    font: 500 0.6875rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stoa-row:hover .stoa-row__t {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .stoa-row__bar {
+    position: absolute;
+    left: 62px;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+  }
+  .stoa-row__bar i {
+    display: none;
+    height: 100%;
+    background: var(--gilt);
+    transform-origin: 0 50%;
+  }
+  .stoa-row.is-on .stoa-row__bar i {
+    display: block;
+  }
+  .stoa-proc__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem;
+    margin-top: 1.25rem;
+  }
+  .stoa-knob {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid #6d5320;
+    background: radial-gradient(circle at 35% 30%, #f6e3ae, #c9a45c 45%, #8a6a2c);
+    color: #1d1810;
+    cursor: pointer;
+    box-shadow:
+      0 5px 10px -5px rgba(40, 28, 12, 0.7),
+      inset 0 1px rgba(255, 255, 255, 0.6);
+  }
+  .stoa-knob:hover {
+    filter: brightness(1.08);
+  }
+
+  /* Without script the procession has nothing to turn. */
+  :global(html:not(.stoa-js)) .stoa-proc,
+  :global(html:not(.stoa-js)) .stoa-card__next {
+    display: none;
+  }
+
+  @media (max-width: 1000px) {
+    .stoa-info {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+  }
+  @media (max-width: 720px) {
+    .stoa-head {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.125rem;
+      align-items: start;
+    }
+    .stoa-stage {
+      --ent: 44px;
+      --sty: 40px;
+      --cw: 20px;
+      --top: 84px;
+      --sp: 100%;
+      height: 410px;
+      margin-top: 1.75rem;
+    }
+    .stoa-ent b {
+      font-size: 10px;
+      letter-spacing: 0.32em;
+    }
+    .stoa-track {
+      --slide-w: 76%;
+    }
+    :global(.stoa-js) .stoa-slide,
+    :global(.stoa-js) .stoa-col {
+      width: 76%;
+    }
+    .stoa-lamp {
+      top: -24px;
+      height: 24px;
+    }
+    .stoa-frame {
+      padding: 8px;
+    }
+    .stoa-mat {
+      padding: 9px;
+    }
+    .stoa-card {
+      padding: 1.375rem 1.125rem 1.25rem;
+    }
+    .stoa-card__title {
+      font-size: 2.125rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stoa-slide,
+    .stoa-col,
+    .stoa-frame {
+      transition: none;
+    }
+    .stoa-reel img {
+      animation: none !important;
+    }
+  }
+</style>

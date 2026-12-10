@@ -15,6 +15,7 @@ import { series as registry, seriesLabel, type SeriesId } from '../config/series
 import { tags as tagRegistry, type TagId } from '../config/tags';
 import { SITE_URL } from '../config/site';
 import { numberClashes } from './series-numbers';
+import { pickNewlyHung, STOA_SIZE } from './newly-hung';
 
 export type PieceKind = 'scroll' | 'reading';
 
@@ -128,6 +129,21 @@ export async function getScrollPieces(): Promise<Piece[]> {
   return (await getPieces())
     .filter((p) => p.kind === 'scroll')
     .sort((a, b) => a.gallery!.data.order - b.gallery!.data.order);
+}
+
+/**
+ * The Painted Stoa's pieces, newest first: the newest scroll pages outside
+ * Machines and not marked `newlyHung: false` (src/lib/newly-hung.ts).
+ */
+export async function getNewlyHung(limit = STOA_SIZE): Promise<Piece[]> {
+  const candidates = (await getScrollPieces()).map((p) => ({
+    piece: p,
+    date: p.date,
+    order: p.gallery!.data.order,
+    series: p.series,
+    newlyHung: p.gallery!.data.newlyHung,
+  }));
+  return pickNewlyHung(candidates, limit).map((c) => c.piece);
 }
 
 /** Readings only, newest first: the shelf at /writings/. */

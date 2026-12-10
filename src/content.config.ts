@@ -110,6 +110,12 @@ const gallery = defineCollection({
       medium: z.string().default('Visualized poem; interactive page'),
       order: z.number().default(100),
       status: z.enum(['on-view', 'forthcoming']).default('on-view'),
+      /**
+       * false keeps a piece out of the Painted Stoa: client-site designs hung
+       * as work. The Stoa (the homepage's five newest, src/lib/newly-hung.ts)
+       * takes every other piece outside Machines.
+       */
+      newlyHung: z.boolean().default(true),
       /** Zodiac sign for the frame's wayfinding mark (components/museum/zodiac.ts). */
       sign: z
         .enum([

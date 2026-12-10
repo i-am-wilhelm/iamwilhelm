@@ -8,6 +8,7 @@ href: "/gallery/lla-scrolly-homepage/"
 medium: "Homepage design for the Libertarian Leadership Academy; interactive page"
 order: 39
 status: on-view
+newlyHung: false
 plate: "#0c1626"
 date: 2026-11-15T07:00:00Z
 tags: [liberty, campaigns, local-government, schools, fundraising, for-organizations, fire]

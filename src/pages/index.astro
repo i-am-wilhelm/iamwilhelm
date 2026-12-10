@@ -2,9 +2,12 @@
 /**
  * The homepage: a walk through a small museum. A foyer, the featured work
  * now on view (FeatureMimics: Mimics & Mythmakers), three numbered rooms
- * divided by Greek meander keylines (the Treasury, the Gallery kept as the
- * Archive, the Reading Room), and a colophon. The previous homepage lives
- * on, unlinked and noindexed, at /atelier.
+ * divided by Greek meander keylines (the Treasury, the Gallery kept in the
+ * Plan Chest, the Reading Room), and a colophon. Between Room I and Room II
+ * stands the Painted Stoa (rooms/Stoa.astro), unnumbered like the featured
+ * work: the five newest pieces on a colonnade, before they move to their
+ * drawers. The previous homepage lives on, unlinked and noindexed, at
+ * /atelier.
  *
  * The Threshold ("What brought you here?", Janus and six doors, #welcome)
  * is a popup, so it takes no room in the walk: it greets a new arrival
@@ -12,13 +15,15 @@
  * /#welcome. It is mounted after the Foyer because that is where it falls
  * back into the page when there is no script.
  *
- * The Futurist installments are shelved in the Archive's first bay; their
+ * The Futurist installments are kept in the Plan Chest's first drawer; their
  * own homepage section (rooms/FeatureFuturist.astro) is unmounted and kept.
  *
  * Unmounted, kept in the repo: RoomManifesto (the libertariantoolsuite
  * manifesto exhibit) and RoomAlm (Advancing Liberty Media / Websites by
  * Wilhelm, with the console, cartridges, and src/data/portfolio.ts). They
- * left the public site; re-import them here to hang them again.
+ * left the public site; re-import them here to hang them again. The
+ * Archive (components/museum/Archive.astro), the shelves the Plan Chest
+ * replaced, is kept the same way and mounts in rooms/RoomGallery.astro.
  */
 import Museum from '../layouts/Museum.astro';
 import Meander from '../components/museum/Meander.astro';
@@ -26,6 +31,7 @@ import Foyer from '../components/museum/rooms/Foyer.astro';
 import Threshold from '../components/museum/rooms/Threshold.astro';
 import FeatureMimics from '../components/museum/rooms/FeatureMimics.astro';
 import RoomBackGold from '../components/museum/rooms/RoomBackGold.astro';
+import Stoa from '../components/museum/rooms/Stoa.astro';
 import RoomGallery from '../components/museum/rooms/RoomGallery.astro';
 import RoomWritings from '../components/museum/rooms/RoomWritings.astro';
 import Colophon from '../components/museum/Colophon.astro';
@@ -37,6 +43,7 @@ import Colophon from '../components/museum/Colophon.astro';
   <FeatureMimics />
   <Meander mark="I" />
   <RoomBackGold />
+  <Stoa />
   <Meander mark="II" />
   <RoomGallery />
   <Meander mark="III" />

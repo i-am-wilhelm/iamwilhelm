@@ -1,13 +1,18 @@
 ---
 /**
- * Room II: The Gallery. On the homepage the collection is kept as the
- * Archive (Archive.astro): every scroll page on view, the Futurist
- * installments included, is a box shelved by series, and the chosen box
- * opens on the reading table. The framed wall is /gallery.
+ * Room II: The Gallery. On the homepage the collection is kept in the Plan
+ * Chest (PlanChest.astro): one drawer to a series, every scroll page on
+ * view, the Futurist installments included, laid flat inside as a matted
+ * print. The framed wall is /gallery.
+ *
+ * Unmounted, kept in the repo: the Archive (Archive.astro and
+ * src/scripts/archive.ts), the boxes shelved by series with a reading
+ * table that the Plan Chest replaced in December 2026. Import it here in
+ * place of PlanChest to shelve the collection again.
  */
 import Room from '../Room.astro';
 import Placard from '../Placard.astro';
-import Archive from '../Archive.astro';
+import PlanChest from '../PlanChest.astro';
 ---
 
 <Room id="gallery" number={2} sign="pisces" accent="var(--room-iv)" labelledby="gallery-title" deep>
@@ -25,10 +30,13 @@ import Archive from '../Archive.astro';
           Each piece here is staged as a page you walk through. Movements arrive one at a time and the text settles
           into place as you read.
         </p>
-        <p>The collection is kept in boxes, shelved by series. Take one down and it opens on the table.</p>
+        <p>
+          The collection is kept the way a print room keeps its works on paper: in a plan chest, one drawer to a series.
+          Pull a drawer and the pieces lie flat inside, ready to lift.
+        </p>
       </div>
     </div>
-    <Archive />
+    <PlanChest />
     <p class="gal__more" data-reveal>
       <a class="text-link" href="/gallery/">See every piece framed on the wall</a>
     </p>

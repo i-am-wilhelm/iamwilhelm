@@ -9,6 +9,7 @@ medium: "Campaign site for Justin Murta, Libertarian for Governor of Washington;
 verb: "a campaign site · house lights, a 39-county tour, the Pit"
 order: 42
 status: on-view
+newlyHung: false
 sign: virgo
 plate: "#070709"
 date: 2026-11-28T14:00:00-06:00
