@@ -10,6 +10,7 @@ order: 16
 status: on-view
 plate: "#06101c"
 date: 2026-11-09
+verb: "five scenes · you change the floor under a cuttlefish"
 series: seen
 seriesNo: 8
 tags: [the-sea, animals, color, light, perception, water]

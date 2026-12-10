@@ -10,6 +10,7 @@ order: 35
 status: on-view
 plate: "#2a2740"
 date: 2026-11-15T03:00:00Z
+verb: "four scenes · you swing the diagonal down"
 series: seen
 seriesNo: 5
 tags: [geometry, painting]

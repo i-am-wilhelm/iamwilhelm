@@ -10,6 +10,7 @@ order: 23
 status: on-view
 plate: "#131110"
 date: 2026-11-09
+verb: "five scenes · you turn the king into a pear"
 series: seen
 seriesNo: 15
 tags: [symbolism, secrecy, francisco-goya, printmaking, perception]

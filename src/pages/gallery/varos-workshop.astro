@@ -168,6 +168,8 @@ body.varo{
 .varo .card .n{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--ochre);display:block;margin-bottom:9px;text-transform:uppercase}
 .varo .card .big{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.1;font-weight:400}
 .varo .card .big i{color:var(--ochre)}
+/* on a phone the cards keep clear of the pager's corner, as on every page src/lib/seen.ts mounts (CARD_CSS there) */
+@media (max-width:599px){ .varo .step .card{margin-right:48px} }
 
 /* end */
 .varo .end{padding:16vh 22px 20vh;text-align:center;max-width:720px;margin:0 auto}

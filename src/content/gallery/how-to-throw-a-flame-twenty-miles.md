@@ -10,6 +10,7 @@ order: 21
 status: on-view
 plate: "#0a1220"
 date: 2026-11-09
+verb: "five scenes · you pick a light and count"
 series: seen
 seriesNo: 13
 tags: [lighthouses, light, fire, the-sea, geometry, pacific-northwest]

@@ -19,6 +19,8 @@
  *   - each scene's control bar is lifted out of the stage into a layer above
  *     the text cards (liftControls), so a card scrolling past on a phone
  *     passes under the bar instead of covering it;
+ *   - on a phone, the text cards (.step .card) keep clear of the pager's
+ *     bottom-right corner (CARD_CSS);
  *   - FIXES holds the few per-page repairs made since the files were
  *     approved, and the in-page links to other pieces moved onto the
  *     site's own routes, each one a named, exact replacement;
@@ -293,6 +295,30 @@ function liftControls(html: string, slug: string): string {
   return swap(out.join('') + rest, '</style>\n</head>', `${CTL_CSS}</style>\n</head>`, 'the end of the stylesheet', slug);
 }
 
+/**
+ * The pager's corner (docs/scrolly-standards.md, section 2). Under 600px
+ * the text cards ran the width of the screen, less the steps' 18px gutter,
+ * and the pager's up and down buttons (46px wide, 14px in from the right
+ * edge: the corner's 60px) sat on their last lines. A card keeps 48px clear
+ * on its right, so with the gutter it ends 66px from the edge: the corner
+ * and 6px of air. The card is a flex item in its step: with no room to
+ * spare it narrows rather than overflows, and with room a centred card
+ * shifts left by half the margin. Every page the mount serves takes the
+ * rule; only the .step .card markup answers it. The Seen pages built in
+ * Astro (No. 1 to 3, and No. 7, Blake Wrote It Backwards) carry the same
+ * rule in their own styles.
+ * One exception, on the pages with control bars: there a card fades as it
+ * climbs under the bars (CTL_CSS), so it must rest with its top below
+ * 262px, and the narrower cards are taller. On a screen under 620px tall
+ * the tallest would not (The Mask Is the Method's, 307px at 320 x 568,
+ * against 261px of room) and would sit at its stop already faded, so
+ * there those cards keep their full width, as before.
+ */
+const CARD_CSS =
+  '/* site: the cards keep clear of the pager\'s corner (src/lib/seen.ts) */\n' +
+  '@media (max-width:599px){.step .card{margin-right:48px}}\n' +
+  '@media (max-width:599px) and (max-height:619px){.ctl~.step .card{margin-right:0}}\n';
+
 /* A page's bumper drawings, kept as plain files beside the mount
    (src/seen-art/<slug>/) and set into the page by its FIXES. */
 const art = (file: string): string => readFileSync(resolve(process.cwd(), 'src/seen-art', file), 'utf8').replace(/\r\n/g, '\n').trim();
@@ -326,12 +352,28 @@ const FIXES: Record<string, [string, string, string][]> = {
      cut (the kicker's "A monthly column, No. 1", "a month", "This month",
      "No. 1 of a series", "Next month's object is yours to nominate", "That
      is where the month goes. Nominate an object and it gets the treatment",
-     and the promise of a No. 2), each with the fewest words changed. */
+     and the promise of a No. 2), each with the fewest words changed.
+     None of the three files styles a link, so the colophon's new links
+     printed in the browser's blue (on No. 4 and No. 6, dark blue on
+     near-black, about 2:1). Each page's stylesheet gains one rule: the
+     colophon's links in the page's accent, underlined, as the other Seen
+     colophons read. Panofsky's brass is 7.9:1 on its ground (#0e1014), and
+     the Paranoiac-Critical Method's gold 8.8:1 on its (#0f0c0a). Root
+     Rectangles' gold (#8a6a1f) is 4.4:1 on its paper (#f3efe4), just short,
+     so its links take that gold at 95%, #83651d, 4.75:1. The rule closes
+     the page's own stylesheet and leaves its "</style>\n</head>" in place,
+     so whatever the mount adds there after FIXES (liftControls, on a page
+     with control bars) still finds it and follows. */
   'panofsky-for-internet-people': [
     [
       'the colophon\'s next and previous pieces',
       'Next: <i>Root Rectangles in Desmos</i> &middot; Previous: <i>Monet Invented the Dither</i>',
       'Next: <a href="/gallery/root-rectangles-in-desmos/"><i>Root Rectangles in Desmos</i></a> &middot; Previous: <a href="/gallery/monet-invented-the-dither/"><i>Monet Invented the Dither</i></a> &middot; <a href="/gallery/">The Gallery</a>',
+    ],
+    [
+      'the end of the stylesheet',
+      '</style>\n</head>',
+      '/* site: the colophon\'s links in the page\'s brass (src/lib/seen.ts) */\n.end .colophon a{color:var(--brass);text-decoration:underline}\n</style>\n</head>',
     ],
   ],
   'root-rectangles-in-desmos': [
@@ -339,6 +381,11 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the colophon\'s previous and next pieces',
       'Previous: <i>Panofsky for Internet People</i> &middot; Next: <i>The Paranoiac-Critical Method, Applied</i>',
       'Previous: <a href="/gallery/panofsky-for-internet-people/"><i>Panofsky for Internet People</i></a> &middot; Next: <a href="/gallery/the-paranoiac-critical-method-applied/"><i>The Paranoiac-Critical Method, Applied</i></a> &middot; <a href="/gallery/">The Gallery</a>',
+    ],
+    [
+      'the end of the stylesheet',
+      '</style>\n</head>',
+      '/* site: the colophon\'s links in the page\'s gold, at 95% to clear 4.5:1 on the paper (src/lib/seen.ts) */\n.end .colophon a{color:#83651d;text-decoration:underline}\n</style>\n</head>',
     ],
   ],
   'the-paranoiac-critical-method-applied': [
@@ -381,6 +428,11 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the colophon\'s previous piece and series',
       'Previous: <i>Root Rectangles in Desmos</i> &middot; Series: <i>The Double Image</i>',
       'Previous: <a href="/gallery/root-rectangles-in-desmos/"><i>Root Rectangles in Desmos</i></a> &middot; Next: <a href="/gallery/blake-wrote-it-backwards/"><i>Blake Wrote It Backwards</i></a> &middot; Series: <a href="/gallery/the-double-image/"><i>The Double Image</i></a> &middot; <a href="/gallery/">The Gallery</a>',
+    ],
+    [
+      'the end of the stylesheet',
+      '</style>\n</head>',
+      '/* site: the colophon\'s links in the page\'s gold (src/lib/seen.ts) */\n.end .colophon a{color:var(--gold);text-decoration:underline}\n</style>\n</head>',
     ],
   ],
   'nobody-sees-the-same-sea': [
@@ -851,6 +903,7 @@ export async function seenDocument(slug: string): Promise<string> {
   }
 
   html = liftControls(html, slug);
+  html = swap(html, /<\/head>/, (m) => `<style>${CARD_CSS}</style>\n${m}`, 'the </head> tag', slug);
   html = await mountCrumbs(html, slug, piece);
   html = mountScrollKit(html, slug);
 

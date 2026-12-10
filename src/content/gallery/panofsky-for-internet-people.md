@@ -10,6 +10,7 @@ order: 34
 status: on-view
 plate: "#0e1014"
 date: 2026-11-15T02:00:00Z
+verb: "four scenes · you tap to take the codes away"
 series: seen
 seriesNo: 4
 tags: [erwin-panofsky, symbolism, perception, painting]

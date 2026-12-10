@@ -10,6 +10,7 @@ order: 22
 status: on-view
 plate: "#12100c"
 date: 2026-11-09
+verb: "five scenes · you slide the table from 1640 to today"
 series: seen
 seriesNo: 14
 tags: [painting, symbolism, death, time, light, geometry]

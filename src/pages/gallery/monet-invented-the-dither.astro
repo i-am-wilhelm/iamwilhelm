@@ -167,6 +167,8 @@ body.monet{
 .monet .card .n{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--gold);display:block;margin-bottom:9px;text-transform:uppercase}
 .monet .card .big{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.1;font-weight:400}
 .monet .card .big i{color:var(--gold)}
+/* on a phone the cards keep clear of the pager's corner, as on every page src/lib/seen.ts mounts (CARD_CSS there) */
+@media (max-width:599px){ .monet .step .card{margin-right:48px} }
 /* the corner label: set at the right, since Poem.astro pins the Gallery exit to the left corner */
 .monet .tag{position:absolute;right:12px;top:12px;max-width:calc(100% - 160px);text-align:right;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(236,230,216,.8);background:rgba(11,10,16,.55);padding:5px 8px;border:1px solid rgba(236,230,216,.15);pointer-events:none}
 
