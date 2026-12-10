@@ -10,6 +10,7 @@ order: 36
 status: on-view
 plate: "#0f0c0a"
 date: 2026-11-15T04:00:00Z
+verb: "four scenes · you follow the stapler to a temple"
 series: seen
 seriesNo: 6
 tags: [salvador-dali, surrealism, perception]

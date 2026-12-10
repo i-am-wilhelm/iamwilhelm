@@ -10,6 +10,7 @@ order: 17
 status: on-view
 plate: "#f3eee3"
 date: 2026-11-09
+verb: "five scenes · you turn the pen, then squint"
 series: seen
 seriesNo: 9
 tags: [letters, printmaking, perception, johannes-gutenberg]

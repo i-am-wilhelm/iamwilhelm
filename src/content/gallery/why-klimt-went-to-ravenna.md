@@ -10,6 +10,7 @@ order: 19
 status: on-view
 plate: "#0b0a08"
 date: 2026-11-09
+verb: "five scenes · you move the candle across the gold"
 series: seen
 seriesNo: 11
 tags: [gustav-klimt, painting, gold, light, color, symbolism]

@@ -10,6 +10,7 @@ order: 20
 status: on-view
 plate: "#0e0d0c"
 date: 2026-11-09
+verb: "five scenes · you turn the black to color"
 series: seen
 seriesNo: 12
 tags: [odilon-redon, painting, color, printmaking, light]

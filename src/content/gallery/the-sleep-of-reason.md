@@ -10,6 +10,7 @@ order: 18
 status: on-view
 plate: "#12100c"
 date: 2026-11-09
+verb: "five scenes · you choose sleep or dream"
 series: seen
 seriesNo: 10
 tags: [francisco-goya, printmaking, word-histories, time]
