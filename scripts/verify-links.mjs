@@ -11,9 +11,17 @@
  */
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+/* fileURLToPath, not .pathname: a Windows checkout (C:\…, or a folder name with a space) needs the real path. */
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SKIP = [/^atelier\//, /^lab\//];
+/* Hosts that put a bot check in front of every page: a script is shown the
+   check (a 403 or the like) where a reader gets the page, so a status of 400
+   or more from them is not a dead link. Their links are still fetched and
+   listed, and still fail if the host cannot be reached at all. Scaife,
+   Perseus's reader, is one (the Greek sources of The God Inside link it). */
+const BOT_CHECKED = new Set(['scaife.perseus.org']);
 const strict = process.argv.includes('--strict');
 
 function htmlFiles(dir) {
@@ -49,7 +57,8 @@ async function check(url) {
   try {
     let res = await fetch(url, { ...opts, method: 'HEAD' });
     if (res.status >= 400) res = await fetch(url, { ...opts, method: 'GET' });
-    return { url, status: res.status, final: res.url, ok: res.status < 400 };
+    const checked = res.status >= 400 && BOT_CHECKED.has(new URL(url).hostname);
+    return { url, status: res.status, final: res.url, ok: res.status < 400 || checked, note: checked ? 'bot check' : '' };
   } catch (err) {
     return { url, status: 0, final: '', ok: false, error: err.cause?.code ?? err.name };
   }
@@ -61,8 +70,8 @@ results.sort((a, b) => Number(a.ok) - Number(b.ok) || a.url.localeCompare(b.url)
 let md = '### Outbound links\n\n| Result | Status | URL | Final URL |\n|---|---|---|---|\n';
 for (const r of results) {
   const mark = r.ok ? 'OK  ' : 'FAIL';
-  console.log(`${mark} ${String(r.status).padStart(3)} ${r.url}${r.final && r.final !== r.url ? ` -> ${r.final}` : ''}${r.error ? ` (${r.error})` : ''}`);
-  md += `| ${r.ok ? 'ok' : '**fail**'} | ${r.status || r.error} | ${r.url} | ${r.final !== r.url ? r.final : ''} |\n`;
+  console.log(`${mark} ${String(r.status).padStart(3)} ${r.url}${r.final && r.final !== r.url ? ` -> ${r.final}` : ''}${r.error ? ` (${r.error})` : ''}${r.note ? ` (${r.note})` : ''}`);
+  md += `| ${r.ok ? (r.note ? `ok (${r.note})` : 'ok') : '**fail**'} | ${r.status || r.error} | ${r.url} | ${r.final !== r.url ? r.final : ''} |\n`;
 }
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length} links, ${failed.length} failing.`);

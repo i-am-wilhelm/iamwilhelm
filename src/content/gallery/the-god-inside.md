@@ -10,7 +10,7 @@ status: on-view
 sign: libra
 plate: "#0b0a10"
 date: 2026-11-23
-verb: "thirty-four cards, one night sky · you choose the god"
+verb: "thirty-four cards, one long day · you choose the god"
 series: in-the-original
 seriesNo: 6
 tags: [eros, love, aphrodite, greek-myth, greek-words, plato, the-soul, psychology, dionysus, zeus]
