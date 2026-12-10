@@ -226,8 +226,29 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
   'depth-chart': [],
   /* Free Won't ships as delivered: its file already carries the twin's
      sentences (data-twin), the share-card frame (data-og-frame) and the
-     marks that keep its top bar out of both. */
-  'free-wont': [],
+     marks that keep its top bar out of both. One line added since it was
+     hung, at the owner's direction (9 December 2026): "Every gap you leave
+     unclaimed is ad space.", as its own beat just before "Will lives in the
+     veto." in Chapter II, so the chapter turns from threat to answer: the
+     gap left unclaimed is sold, and the veto claims it back. To give it a
+     beat of its own the veto card is cut in two where the new line goes;
+     the copy on either side is the file's, word for word, in the order the
+     file has it. The new line and "Will lives in the veto." are each a card
+     of their own, set as the file sets its pull lines (.card .big), and all
+     three cards keep the veto's sky (data-k="veto"), so the rails stay up
+     through the beat. A small bumper before the new line slows the scroll
+     into it; its thread is left out, since the sky behind is already moving
+     and the thread would stand on the trace. */
+  'free-wont': [
+    [
+      'the veto card',
+      '      <div class="step" data-k="veto"><div class="card"><p>So the will keeps hours. It is open while an impulse is still climbing, and it closes a fifth of a second before the body commits.</p><p>Free will only exists in the present moment.</p><p class="big">Will lives in the veto.</p></div></div>\n',
+      '      <div class="step" data-k="veto"><div class="card"><p>So the will keeps hours. It is open while an impulse is still climbing, and it closes a fifth of a second before the body commits.</p><p>Free will only exists in the present moment.</p></div></div>\n' +
+        '      <div data-bumper data-bumper-thread="off"></div>\n' +
+        '      <div class="step" data-k="veto"><div class="card"><p class="big">Every gap you leave unclaimed is ad space.</p></div></div>\n' +
+        '      <div class="step" data-k="veto"><div class="card"><p class="big">Will lives in the veto.</p></div></div>\n',
+    ],
+  ],
   /* Nine Locks ships as delivered: its file already carries the twin's
      sentences (data-twin on the hero sky, each drawing and the two key
      readouts), the marks that keep its chapter rail out of the share card
