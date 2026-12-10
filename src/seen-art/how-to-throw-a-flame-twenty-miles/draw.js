@@ -948,5 +948,23 @@ function s5(ctx, o) {
   ctx.restore();
 }
 
-return { hero, lamp, ship: shipLit, s1, s2, s3, s4, beacon, s4chart, s5 };
+/* The close. At "It stands in Astoria now" the Cape Mendocino lens comes
+   back, large and lit, over the diagram, turning at its own pace: once in
+   eight minutes, a flash each thirty seconds. Its first flash comes a
+   second and a half after the line arrives. */
+let closeT0 = -1;
+function close(ctx, o) {
+  const { Z, D, fs, sy, t } = o, k = reach('s5', 'It stands in Astoria now');
+  if (k <= .005) { closeT0 = -1; return; }
+  if (closeT0 < 0 && k > .6) closeT0 = t;
+  const y0 = Z.y0 - 4, y1 = sy - fs * 3.1, H =Math.min((y1 - y0) / 1.36, Z.zw * .9 / (2 * RV)), cx = Z.cx, cy = y0 + H * .64 + ((y1 - y0) - H * 1.36) / 2;
+  const vg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(Z.zw, y1 - y0) * .7); vg.addColorStop(0, `rgba(10,18,32,${(.9 * k).toFixed(3)})`); vg.addColorStop(.7, `rgba(10,18,32,${(.84 * k).toFixed(3)})`); vg.addColorStop(1, 'rgba(10,18,32,0)');
+  ctx.fillStyle = vg; ctx.fillRect(Z.x0 - 8, Z.y0 - 10, Z.zw + 16, y1 - Z.y0 + 14);
+  const turn = TAU / 480, rot = reduce || closeT0 < 0 ? -1.6 * D2R : -1.5 * turn + (t - closeT0) / 1000 * turn;
+  ctx.save(); ctx.beginPath(); ctx.rect(Z.x0 - 8, Z.y0 - 10, Z.zw + 16, y1 - Z.y0 + 14); ctx.clip();
+  lens16(ctx, ctx.canvas.clientWidth, ctx.canvas.clientHeight, cx, cy, H, rot, { ped: true, lit: 1, a: k, beams: Z.zw * .46, beamA: .6, glareW: 1.4 * D2R, name: 'close', step: .25 * D2R });
+  ctx.restore();
+}
+
+return { hero, lamp, ship: shipLit, s1, s2, s3, s4, beacon, s4chart, s5, close };
 })();

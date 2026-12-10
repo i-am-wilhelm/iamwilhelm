@@ -728,7 +728,8 @@ const FIXES: Record<string, [string, string, string][]> = {
                     Disappointment's headland and tower (raised by the
                     slider), North Head, the bar; at the headland's line, a
                     chart where a ship from the north loses the light
-       V            each light's own tower at the centre of its beams */
+       V            each light's own tower at the centre of its beams; at
+                    "It stands in Astoria now" the Mendocino lens again */
   'how-to-throw-a-flame-twenty-miles': [
     [
       'the hero\'s picture',
@@ -770,9 +771,9 @@ const FIXES: Record<string, [string, string, string][]> = {
       '  ART.s5(ctx, { ox, oy, R, lit, litCol, light, t });\n',
     ],
     [
-      'the drawing pass itself',
+      'the close, and the drawing pass itself',
       "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
-      `'center', fs - 1);\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
+      `'center', fs - 1);\n  ART.close(ctx, { Z, D, fs, sy, t });\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
     ],
     [
       'Part I\'s picture, for the twin',
@@ -811,7 +812,7 @@ const FIXES: Record<string, [string, string, string][]> = {
       'aria-label="Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count."',
       flameTwin(
         'Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count.',
-        'Each light flashes from a drawing of its own tower at the centre: Cape Disappointment\'s white tower with its black band, North Head\'s white tower, Cordouan\'s tiered stone tower on its reef, and Cape Mendocino\'s sixteen-sided iron tower.',
+        'Each light flashes from a drawing of its own tower at the centre: Cape Disappointment\'s white tower with its black band, North Head\'s white tower, Cordouan\'s tiered stone tower on its reef, and Cape Mendocino\'s sixteen-sided iron tower. At the line about Astoria, the Cape Mendocino lens returns large and lit, turning on its thirty-second flash.',
       ),
     ],
   ],
