@@ -1,4 +1,8 @@
 /**
+ * Unmounted, kept in the repo with components/museum/Archive.astro: the
+ * Plan Chest replaced the Archive in Room II in December 2026, and this
+ * script runs only where Archive.astro is mounted.
+ *
  * The Archive (Room II on the homepage): boxes shelved by series, and a
  * reading table where the chosen box opens.
  *

@@ -1,5 +1,11 @@
 ---
 /**
+ * Unmounted, kept in the repo: the Plan Chest (PlanChest.astro) replaced
+ * these shelves in Room II in December 2026. This component and
+ * src/scripts/archive.ts still build; import it in
+ * rooms/RoomGallery.astro to shelve the collection here again. Its shelf
+ * order and bays come from src/lib/shelves.ts, shared with the Plan Chest.
+ *
  * The Archive: Room II's collection on the homepage. Every scroll page on
  * view is one archive box, shelved by series in a cabinet; beside it (a
  * bottom sheet on a phone) is the reading table, where the chosen box opens
@@ -16,61 +22,23 @@
  * animates, framed on the motion (scripts/reel-scrollies.mjs), with the
  * poster and loop the Gallery page's tile uses.
  */
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { series as registry, type SeriesId } from '../../config/series';
 import { getScrollPieces, type Piece } from '../../lib/pieces';
+import { buildBays } from '../../lib/shelves';
+import { REEL_FRAMES, assertReelFrames } from '../../lib/reel';
 
-/** Stills per piece on the reading table. */
-const REEL_FRAMES = 5;
-
-/**
- * Shelf order. The Futurist bay leads, with Money, the charts that left
- * it, beside it; a piece in no series is shelved under "Elsewhere" (null);
- * Seen, the long shelf, closes the cabinet. A series not named here is
- * shelved after these, in registry order.
- */
-const SHELF: (SeriesId | null)[] = ['futurist', 'money', 'in-the-original', 'through-the-lens', 'mythmaking', 'poems', 'machines', null, 'seen'];
-const ELSEWHERE_ACCENT = '#7a5a1f';
 /** Titles this long are set a size down so they fit the box front. */
 const LONG_TITLE = 28;
 /** And these another size down: at the narrowest box they would run to a
     third column and off the front (The Paranoiac-Critical Method, Applied). */
 const LONGER_TITLE = 36;
 
-const pieces = await getScrollPieces();
-
-interface Bay {
-  name: string;
-  href?: string;
-  accent: string;
-  boxes: Piece[];
-}
-const order: (SeriesId | null)[] = [...SHELF, ...(Object.keys(registry) as SeriesId[]).filter((id) => !SHELF.includes(id))];
-const bays: Bay[] = [];
-for (const id of order) {
-  const boxes =
-    id === null
-      ? pieces.filter((p) => !p.series)
-      : pieces.filter((p) => p.series === id).sort((a, b) => (a.seriesNo ?? 0) - (b.seriesNo ?? 0));
-  if (!boxes.length) continue;
-  bays.push(
-    id === null
-      ? { name: 'Elsewhere', accent: ELSEWHERE_ACCENT, boxes }
-      : { name: registry[id].name, href: registry[id].href, accent: registry[id].accent, boxes },
-  );
-}
+const bays = buildBays(await getScrollPieces());
 
 const total = bays.reduce((n, b) => n + b.boxes.length, 0);
 const longest = Math.max(...bays.map((b) => b.boxes.length));
 
 /* Every shelved piece needs its reel, or the table would show a gap. */
-for (const p of bays.flatMap((b) => b.boxes)) {
-  for (let n = 1; n <= REEL_FRAMES; n++) {
-    const file = resolve(process.cwd(), `public/reel/${p.id}/${n}.jpg`);
-    if (!existsSync(file)) throw new Error(`Archive: ${p.id} is missing its reel frame public/reel/${p.id}/${n}.jpg.`);
-  }
-}
+assertReelFrames('Archive', bays.flatMap((b) => b.boxes.map((p) => p.id)));
 
 const plateOf = (p: Piece) => p.gallery?.data.plate ?? '#2b2230';
 /** A pale plate (Type Is an Image) takes dark lettering. */

@@ -1,0 +1,439 @@
+---
+/**
+ * The Plan Chest: Room II's collection on the homepage, kept the way a
+ * print room keeps its works on paper. One drawer to a series, in the
+ * shelf order the Archive used (src/lib/shelves.ts); pull a drawer and the
+ * pieces lie flat inside as matted prints, each a link to its piece.
+ * Approved by Mike on 9 December 2026 (_incoming/handoff-2026-12-09-stoa-chest/).
+ *
+ * No script: every drawer is a <details name="plan-chest">, so one opens at
+ * a time and the first (Futurist) is open on load. Where the browser has
+ * ::details-content and interpolate-size the drawer slides open; elsewhere
+ * it simply opens. A closed drawer's prints are out of the tab order and
+ * their stills do not load until it is pulled.
+ *
+ * The drawers come from the one view of the collection (src/lib/pieces.ts),
+ * so a new gallery entry is filed with no change here. Each print shows the
+ * first still of the piece's reel (public/reel/<id>/1.jpg), which the
+ * build checks for.
+ */
+import { getScrollPieces, type Piece } from '../../lib/pieces';
+import { buildBays } from '../../lib/shelves';
+import { accentStyle } from '../../lib/accent';
+import { assertReelFrames, reelSrc } from '../../lib/reel';
+import { roman } from './zodiac';
+
+const bays = buildBays(await getScrollPieces());
+assertReelFrames('The Plan Chest', bays.flatMap((b) => b.boxes.map((p) => p.id)), 1);
+
+/** Elsewhere has no statement in the series registry. */
+const ELSEWHERE_STATEMENT = 'Pieces kept outside any series: standalones, endorsements and work made for others.';
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const inWords = (k: number) => WORDS[k] ?? String(k);
+const works = (k: number) => `${k} ${k === 1 ? 'work' : 'works'}`;
+
+/** "No. 1–6", "No. 3" for a single piece, "Unnumbered" for Elsewhere. */
+function range(boxes: Piece[]): string {
+  const nums = boxes.map((p) => p.seriesNo).filter((x): x is number => !!x);
+  if (!nums.length) return 'Unnumbered';
+  return nums.length === 1 ? `No. ${nums[0]}` : `No. ${nums[0]}–${nums[nums.length - 1]}`;
+}
+
+/** Each print lies a little askew, the same way on every visit: ±1.28° in steps of .32°. */
+function tilt(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
+  return ((h % 9) - 4) * 0.32;
+}
+
+const total = bays.reduce((k, b) => k + b.boxes.length, 0);
+const drawers = bays.map((bay, i) => ({
+  ...bay,
+  numeral: roman(i + 1),
+  range: range(bay.boxes),
+  count: works(bay.boxes.length),
+  statement: bay.statement ?? ELSEWHERE_STATEMENT,
+}));
+---
+
+<div class="pc" data-reveal>
+  <div class="pc-chest">
+    <div class="pc-chest__in">
+      <p class="pc-cornice">
+        <span class="pc-cornice__name">The Plan Chest</span>
+        <span class="pc-cornice__count mono">
+          {total} works · {inWords(drawers.length)} {drawers.length === 1 ? 'drawer' : 'drawers'} · one to a series
+        </span>
+      </p>
+      {
+        drawers.map((d, i) => (
+          <details class="pc-drawer" name="plan-chest" open={i === 0} style={accentStyle('--room-accent', d.accent)}>
+            <summary class="pc-front">
+              <span class="pc-front__strip" aria-hidden="true" />
+              <span class="pc-holder">
+                <span class="pc-holder__card">
+                  <span class="pc-holder__no mono">
+                    Drawer {d.numeral} · {d.range}
+                  </span>
+                  <span class="pc-holder__name">{d.name}</span>
+                </span>
+              </span>
+              <span class="pc-front__st">{d.statement}</span>
+              <span class="pc-pull" aria-hidden="true" />
+              <span class="pc-pull pc-pull--two" aria-hidden="true" />
+              <span class="pc-front__n mono">{d.count}</span>
+            </summary>
+            <div class="pc-tray">
+              <p class="pc-tray__head">
+                <span class="pc-tray__label mono">
+                  Drawer {d.numeral} · {d.name} · {d.count}
+                </span>
+                {d.href && (
+                  <a class="pc-tray__index" href={d.href}>
+                    The series index<span class="sr-only">: {d.name}</span> &rarr;
+                  </a>
+                )}
+              </p>
+              <ol class="pc-prints" role="list">
+                {d.boxes.map((p) => (
+                  <li>
+                    <a class="pc-print" href={p.path}>
+                      <span class="pc-print__mat" style={`--r:${tilt(p.id).toFixed(2)}deg`}>
+                        <img
+                          src={reelSrc(p.id, 1)}
+                          alt=""
+                          width="800"
+                          height="420"
+                          loading="lazy"
+                          decoding="async"
+                          style={`background:${p.gallery?.data.plate ?? '#2b2230'}`}
+                        />
+                      </span>
+                      <span class="pc-print__text">
+                        <span class="pc-print__tag mono">{p.label ?? 'Elsewhere'}</span>
+                        <span class="pc-print__title">{p.title}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .pc {
+    --pc-paper: #f3ecdd;
+    --pc-mat: #fbf8f1;
+    interpolate-size: allow-keywords;
+  }
+  :global(html[data-mode='mysteries']) .pc {
+    --pc-paper: #161c26;
+    --pc-mat: #ece5d6;
+  }
+  /* The chest in the Gallery's moulding, a gilt fillet inside it. */
+  .pc-chest {
+    padding: 12px;
+    background: linear-gradient(135deg, #2a2622, #1a1815 60%, #2a2622);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35),
+      0 36px 54px -30px rgba(40, 28, 12, 0.75);
+  }
+  .pc-chest__in {
+    display: grid;
+    gap: 5px;
+    padding-bottom: 5px;
+    background: #0f0e0c;
+    outline: 1px solid var(--gilt);
+    outline-offset: -1px;
+  }
+  .pc-cornice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding: 11px 18px 12px;
+    background: linear-gradient(#2e2a25, #1c1a17);
+    border-bottom: 1px solid var(--gilt);
+    color: #ead9b0;
+  }
+  .pc-cornice__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.1875rem;
+    letter-spacing: 0.24em;
+    font-variant-caps: all-small-caps;
+  }
+  .pc-cornice__count {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(234, 217, 176, 0.75);
+  }
+
+  /* ---- The drawer front ---- */
+  .pc-front {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 80px;
+    padding: 10px 24px 10px 0;
+    list-style: none;
+    background: linear-gradient(#34302a, #221f1b 55%, #1a1815);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 190, 0.14),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+    color: #ead9b0;
+    cursor: pointer;
+    transition:
+      transform 0.45s var(--ease-settle),
+      box-shadow 0.45s var(--ease-settle);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pc-front::-webkit-details-marker {
+    display: none;
+  }
+  .pc-front::marker {
+    content: '';
+  }
+  .pc-front:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 190, 0.26),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+      0 7px 10px -6px #000;
+  }
+  .pc-front:focus-visible {
+    outline: 2px solid var(--gilt-bright);
+    outline-offset: -4px;
+  }
+  /* The open drawer: a gilt top edge, and a shadow cast on its tray. */
+  .pc-drawer[open] > .pc-front {
+    position: relative;
+    z-index: 2;
+    box-shadow:
+      inset 0 1px 0 var(--gilt-bright),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+      0 14px 18px -10px #000;
+  }
+  .pc-drawer[open] .pc-pull {
+    filter: brightness(1.15);
+  }
+  .pc-front__strip {
+    flex: none;
+    align-self: stretch;
+    width: 7px;
+    margin-block: -10px;
+    background: var(--accent-lit);
+  }
+  .pc-holder {
+    flex: none;
+    width: 260px;
+    padding: 3px;
+    background: linear-gradient(135deg, #f3dc97, #b5893a 50%, #e6c877);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .pc-holder__card {
+    display: grid;
+    gap: 1px;
+    padding: 7px 13px;
+    background: #f6f0e3;
+    color: #1d1b18;
+  }
+  .pc-holder__no {
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #625b50;
+  }
+  .pc-holder__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.4375rem;
+    line-height: 1.05;
+  }
+  .pc-front__st {
+    flex: 1;
+    min-width: 0;
+    color: #cfc3aa;
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .pc-pull {
+    flex: none;
+    width: 74px;
+    height: 20px;
+    border-radius: 2px 2px 14px 14px;
+    background: linear-gradient(#f3dc97, #c9a45c 40%, #7a5a1f);
+    box-shadow:
+      0 3px 5px rgba(0, 0, 0, 0.65),
+      inset 0 1px rgba(255, 255, 255, 0.6);
+  }
+  .pc-front__n {
+    flex: none;
+    width: 74px;
+    text-align: right;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #bfb399;
+  }
+
+  /* ---- The tray ---- */
+  .pc-tray {
+    margin: 0 10px;
+    padding: 24px 28px 32px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 20px),
+      repeating-linear-gradient(0deg, transparent 0 23px, rgba(120, 96, 60, 0.07) 23px 24px),
+      var(--pc-paper);
+    box-shadow:
+      inset 12px 0 14px -12px rgba(0, 0, 0, 0.5),
+      inset -12px 0 14px -12px rgba(0, 0, 0, 0.5);
+  }
+  .pc-tray__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-bottom: 22px;
+  }
+  .pc-tray__label {
+    color: var(--room-accent);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .pc-tray__index {
+    color: var(--room-accent);
+    font-size: 1.0625rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+  .pc-prints {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 30px 24px;
+  }
+  .pc-print {
+    display: grid;
+    gap: 9px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pc-print__mat {
+    display: block;
+    padding: 7px;
+    background: var(--pc-mat);
+    border: 1px solid rgba(29, 27, 24, 0.12);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 8px 12px -8px rgba(40, 28, 12, 0.55);
+    transform: rotate(var(--r));
+    transition:
+      transform 0.55s var(--ease-settle),
+      box-shadow 0.55s var(--ease-settle);
+  }
+  .pc-print:hover .pc-print__mat,
+  .pc-print:focus-visible .pc-print__mat {
+    transform: translateY(-8px) rotate(0deg) scale(1.04);
+    box-shadow:
+      0 1px 0 #fff inset,
+      0 24px 26px -14px rgba(0, 0, 0, 0.6);
+  }
+  .pc-print__mat img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 420;
+    object-fit: cover;
+  }
+  .pc-print__text {
+    display: grid;
+    gap: 2px;
+  }
+  .pc-print__tag {
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .pc-print__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.15;
+  }
+  .pc-print:hover .pc-print__title {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Pulling a drawer: it slides open where the browser can size to auto. */
+  @supports selector(::details-content) {
+    .pc-drawer::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 0.95s var(--ease-settle),
+        content-visibility 0.95s var(--ease-settle) allow-discrete;
+    }
+    .pc-drawer[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .pc-prints {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .pc-front__st {
+      display: none;
+    }
+  }
+  @media (max-width: 720px) {
+    .pc-front {
+      gap: 12px;
+      min-height: 72px;
+      padding-right: 14px;
+    }
+    .pc-holder {
+      flex: 1;
+      width: auto;
+    }
+    .pc-pull--two,
+    .pc-front__n {
+      display: none;
+    }
+    .pc-tray {
+      padding: 18px 14px 22px;
+    }
+  }
+  @media (max-width: 640px) {
+    .pc-prints {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pc-front,
+    .pc-print__mat {
+      transition: none;
+    }
+    .pc-drawer::details-content {
+      transition: none;
+    }
+  }
+</style>
