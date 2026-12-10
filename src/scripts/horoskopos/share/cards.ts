@@ -27,8 +27,13 @@ export const SIZES: readonly CardSize[] = [
 ];
 export const sizeById = (id: string) => SIZES.find((s) => s.id === id) || SIZES[2];
 
-/* The engine's own palette (public/machines/natal/engine.js, COL). */
-export const INK = { night: '#0b0a10', slab: '#15131c', ink: '#efe8d8', mute: '#aaa49b', rule: '#2d2935', ichor: '#f2c56b' };
+/* The engine's own palette (public/machines/natal/engine.js, PAL). Cards paint in the night room unless the sharer
+   reads in the day room (cardRoom, from page.ts). The Worker never calls it, so link previews stay night. */
+export const INK = { night: '#0b0a10', slab: '#15131c', ink: '#efe8d8', mute: '#bdb6aa', rule: '#322d3b', ichor: '#f2c56b' };
+const NIGHT_INK = { ...INK };
+export const DAY_INK = { night: '#efe9df', slab: '#f8f4ec', ink: '#1d1a16', mute: '#574f44', rule: '#d6ccbb', ichor: '#875c0c' };
+export type Room = 'day' | 'night';
+export function cardRoom(room: Room) { Object.assign(INK, room === 'day' ? DAY_INK : NIGHT_INK); }
 /** The Horoskopos mark: the wheel, the horizon through it, and the rising point at nine o'clock, where the hour-marker sits. */
 export const MARK = { ring: 'M20.5 12A8.5 8.5 0 1 0 3.5 12A8.5 8.5 0 1 0 20.5 12', horizon: 'M0.6 12H23.4', dot: [3.5, 12, 2.1] as const };
 export const SITE_LINE = 'iamwilhelm.com';

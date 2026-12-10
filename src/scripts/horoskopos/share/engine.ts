@@ -42,13 +42,15 @@ export interface Natal {
   S: { charts: EngineChart[]; view: string; tab: string; trail: Stop[]; at: number; focus: number; still: boolean; specs: unknown[]; slotOf(ch: EngineChart): number; foc?: unknown };
   C: { SIGNS: string[]; PLANETS: string[]; MINOR: string[]; norm(x: number): number; houseOf(lon: number, cusps: number[]): number; signOf(lon: number): { sign: number; name: string; deg: number; min: number } };
   D: { PG: Record<string, string>; ZG: string[]; PT: Record<string, { n: string; g: string; k: string }>; PCOL: Record<string, string>; COL: Record<string, string>; TXT: Record<string, string> };
-  FONT: { mono: string; serif: string; dpr?: number };
+  FONT: { mono: string; serif: string; dpr?: number; room?: 'day' | 'night' };
+  /** A night colour from the engine's palette, deepened for the day room (unknown colours pass through). */
+  dayInk?(hex: string): string;
   charts(): EngineChart[];
   links(): EngineLink[];
   dav(): EngineChart | null;
   loadShared(charts: EngineChart[], o?: { view?: string; tab?: string; trail?: Stop[] }): void;
   withShared<T>(charts: EngineChart[], o: { view?: string; trail?: Stop[]; foc?: unknown } | null, fn: () => T): T;
-  paint(ctx: unknown, w: number, h: number, t: number, font?: { mono: string; serif: string; dpr?: number }): void;
+  paint(ctx: unknown, w: number, h: number, t: number, font?: { mono: string; serif: string; dpr?: number; room?: 'day' | 'night' }): void;
   go(t: string, k: string, src?: string): void;
   goTo(v: string): void;
   syncJourney(): void;
