@@ -83,16 +83,16 @@ References, gathered before drawing:
 
 Items:
 
-- [ ] The lens, at the hero. The Cape Mendocino first-order lens as an object: brass frame, the sixteen bull's-eye panels of its drum, the prism rings above and below, the lamp inside, the drum turning so each panel throws its beam in turn. The hero's existing beam comes out of it.
-- [ ] Part I, the flame. The bare lamp drawn as a real lamp at the focal point, and the ship as a drawn vessel with mass and a lit window or two, moved by the existing ship slider. The inverse-square grid stays.
-- [ ] Part II, the bend. Beside the solid-lens diagram, the solid lens as an object: a thick boulder of glass in its mount, showing the bulk the copy talks about. The lamp slider drives the diagram as now.
-- [ ] Part III, the rings. Beside the ring diagram, Fresnel's 1823 Cordouan lens in its frame, its panels catching the lamp, kept in step with the ring slider where that reads well.
-- [ ] Part IV, the reach. The mouth of the Columbia as the scene the horizon diagram sits on: Cape Disappointment's tower on its cliff, North Head to the north, the bar breaking between them. At "Height cannot see around a headland" a ship coming from the north loses the Cape Disappointment light behind the head, and North Head's light comes on. The lamp-height slider raises the drawn lamp along with the diagram's.
-- [ ] Part V, the signatures. At night, each light flashes from its own drawn tower at the center of the beam diagram (Cape Disappointment, North Head, Cordouan, Cape Mendocino), switched by the existing light buttons. The flash timing stays as the page has it.
-- [ ] The close. At "It stands in Astoria now" the Cape Mendocino lens returns large and lit, turning on its thirty-second flash.
-- [ ] See the real thing. A small engraved plate beside each entry of the end list: the Cape Mendocino lens, the first-order lens of Cape Disappointment and North Head, the two lights, the lightship *Columbia*.
-- [ ] Bumpers: big `into-the-lens` before Part II (the lamp lights, the drum turns); small between Part II and Part III; big `up-the-tower` before Part IV (the view rises from sea level to the lamp's height); big `nightfall` before Part V.
-- [ ] Finish: twin sentences, reduced motion, phone frame rate, exhibit mode, share card, reel, before and after at every scroll mark (`docs/screenshots/seen-art/13-how-to-throw-a-flame-twenty-miles/`).
+- [x] The lens, at the hero. The Cape Mendocino first-order lens as an object: brass frame, the sixteen bull's-eye panels of its drum, the prism rings above and below, the lamp inside, the drum turning so each panel throws its beam in turn. The hero's existing beam comes out of it. (4e43ac4)
+- [x] Part I, the flame. The bare lamp drawn as a real lamp at the focal point, and the ship as a drawn vessel with mass and a lit window or two, moved by the existing ship slider. The inverse-square grid stays. The same lamp stands at the focus in Parts II and III, the same schooner sails in IV and V. (f24fe47)
+- [x] Part II, the bend. Beside the solid-lens diagram, the solid lens as an object: a thick boulder of glass in its mount, showing the bulk the copy talks about. The lamp slider drives the diagram as now. Drawn under the diagram, cut on its plane, rather than beside it, so the rays pass through the glass they describe; at "a boulder of glass" a keeper stands beside it for scale. (6bdae5d)
+- [x] Part III, the rings. Beside the ring diagram, Fresnel's 1823 Cordouan lens in its frame, its panels catching the lamp, kept in step with the ring slider where that reads well. It takes the solid lens's place at its own line, "at Cordouan in France". (c3f3377)
+- [x] Part IV, the reach. The mouth of the Columbia as the scene the horizon diagram sits on: Cape Disappointment's tower on its cliff, North Head to the north, the bar breaking between them. At "Height cannot see around a headland" a ship coming from the north loses the Cape Disappointment light behind the head, and North Head's light comes on. The lamp-height slider raises the drawn lamp along with the diagram's. (302b0c9)
+- [x] Part V, the signatures. At night, each light flashes from its own drawn tower at the center of the beam diagram (Cape Disappointment, North Head, Cordouan, Cape Mendocino), switched by the existing light buttons. The flash timing stays as the page has it. (f9c4103)
+- [x] The close. At "It stands in Astoria now" the Cape Mendocino lens returns large and lit, turning on its thirty-second flash. (82f7061)
+- [x] See the real thing. A small engraved plate beside each entry of the end list: the Cape Mendocino lens, the first-order lens of Cape Disappointment and North Head, the two lights, the lightship *Columbia*. (b4fdd82)
+- [x] Bumpers: big `into-the-lens` before Part II (the lamp lights, the drum turns); small between Part II and Part III; big `up-the-tower` before Part IV (the view rises from sea level to the lamp's height); big `nightfall` before Part V. (3942b2b)
+- [x] Finish: twin sentences, reduced motion, phone frame rate, exhibit mode, share card, reel, before and after at every scroll mark (`docs/screenshots/seen-art/13-how-to-throw-a-flame-twenty-miles/`). (775f20d)
 
 Nine Hundred Lights credits its lighthouse drawings to this page by link;
 it is left as it is.
