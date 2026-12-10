@@ -300,8 +300,12 @@ const art = (file: string): string => readFileSync(resolve(process.cwd(), 'src/s
    (bumpers.js there). A big one is 140vh with its rest point at 80%. */
 const loudSkyBumper = (name: string, big = false): string =>
   `<div class="lsb" data-bumper${big ? '="big"' : ''} data-bumper-name="${name}"${big ? ' style="--bh:140vh;--rest:80%"' : ''}><div class="lsb-a"><canvas></canvas></div></div>\n`;
-/* How to Throw a Flame Twenty Miles: the sentence a drawing adds to its
-   scene's own, for the twin. */
+/* How to Throw a Flame Twenty Miles: a bumper's markup, a canvas the
+   drawing pass paints (draw.js there) and its sentence for the twin. A big
+   one is 150vh with its rest point at 66%. */
+const flameBumper = (name: string, twin: string, big = false): string =>
+  `<div class="hlb" data-bumper${big ? '="big"' : ''} data-bumper-name="${name}" data-bumper-thread="off" data-twin="${twin}"${big ? ' style="--bh:150vh;--rest:66%"' : ''}><canvas class="hlb-cv"></canvas></div>\n\n`;
+/* ...and the sentence a drawing adds to its scene's own, for the twin. */
 const flameTwin = (label: string, more: string): string =>
   `aria-label="${label}" data-twin="${label} ${more}"`;
 /* The Myrtle and the Vine: the art its bumpers draw, set into the page's
@@ -730,7 +734,9 @@ const FIXES: Record<string, [string, string, string][]> = {
                     chart where a ship from the north loses the light
        V            each light's own tower at the centre of its beams; at
                     "It stands in Astoria now" the Mendocino lens again
-       the end      an engraved plate beside each thing to go and see */
+       the end      an engraved plate beside each thing to go and see
+     and four bumpers: into-the-lens before II, solid-to-rings between II
+     and III, up-the-tower before IV, nightfall before V. */
   'how-to-throw-a-flame-twenty-miles': [
     ['the end of the stylesheet', '</style>\n</head>', `${art('how-to-throw-a-flame-twenty-miles/art.css')}\n</style>\n</head>`],
     [
@@ -816,6 +822,26 @@ const FIXES: Record<string, [string, string, string][]> = {
         'Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count.',
         'Each light flashes from a drawing of its own tower at the centre: Cape Disappointment\'s white tower with its black band, North Head\'s white tower, Cordouan\'s tiered stone tower on its reef, and Cape Mendocino\'s sixteen-sided iron tower. At the line about Astoria, the Cape Mendocino lens returns large and lit, turning on its thirty-second flash.',
       ),
+    ],
+    [
+      'the bumper into Part II',
+      '<!-- II · the bend -->',
+      `${flameBumper('into-the-lens', 'The lamp is lit, and the drum of a first-order lens closes around it and starts to turn, its beams reaching out across the paper.', true)}<!-- II · the bend -->`,
+    ],
+    [
+      'the bumper into Part III',
+      '<!-- III · the rings -->',
+      `${flameBumper('solid-to-rings', 'The solid lens loses its bulk ring by ring, until only the slopes of its face are left.')}<!-- III · the rings -->`,
+    ],
+    [
+      'the bumper into Part IV',
+      '<!-- IV · the reach -->',
+      `${flameBumper('up-the-tower', 'The view climbs from the surf up Cape Disappointment\'s cliff and tower to the lamp, 67 meters up, and the sea opens out below the horizon.', true)}<!-- IV · the reach -->`,
+    ],
+    [
+      'the bumper into Part V',
+      '<!-- V · the signature -->',
+      `${flameBumper('nightfall', 'Over the river mouth the last of the evening goes off the sea, the stars come out, and the Cape Disappointment light comes on, white, then red.', true)}<!-- V · the signature -->`,
     ],
     [
       'the Cape Mendocino lens\'s plate',

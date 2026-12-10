@@ -966,6 +966,109 @@ function close(ctx, o) {
   ctx.restore();
 }
 
+/* ================= the bumpers ================= */
+/* Each drawn from its bumper's p alone (0 to 1, from the scroll kit's
+   iw:bumper), so it reads the same forwards and backwards and at any
+   speed. A big one is finished by p = 0.62 and holds to its rest point
+   (66%), where its picture fills the screen. */
+function paperOn(ctx, w, h) { paper(ctx, w, h); }
+const BUMP = {
+  /* into the lens: the lamp is lit, and the drum of a first-order lens
+     closes round it and turns */
+  'into-the-lens'(ctx, w, h, p) {
+    paperOn(ctx, w, h);
+    const lit = ease(p, .04, .24), come = ease(p, .18, .5), H = Math.min(h * .62, w * .86 / (2 * RV)), cx = w / 2, cy = h * .47, rot = -1.2 + p * 2.2;
+    if (come < 1) { ctx.save(); ctx.globalAlpha = 1 - come * .9; lamp(ctx, cx, cy, H * .07, 0); ctx.restore(); }
+    if (come > 0) {
+      ctx.save(); ctx.globalAlpha = come; ctx.translate(cx, cy); ctx.scale(.7 + .3 * come, .7 + .3 * come); ctx.translate(-cx, -cy);
+      lens16(ctx, w, h, cx, cy, H, rot, { ped: true, lit, beams: Math.max(w, h) * .8, beamA: ease(p, .42, .62), name: 'bump-lens' });
+      ctx.restore();
+    } else glow(ctx, cx, cy, H * .5, LAMPC, .4 * lit);
+  },
+  /* from the solid lens to the rings: its bulk drops away, ring by ring,
+     and only the slopes are left */
+  'solid-to-rings'(ctx, w, h, p) {
+    paperOn(ctx, w, h);
+    const H = Math.min(h * .36, 120), T0 = H * .5, x = w / 2 - H * .15, cy = h / 2, n = 1 + ease(p, .1, .9) * 11, base = Math.max(2, T0 * .07);
+    const prof = (hh) => T0 * (1 - (hh / H) ** 2), th = (hh) => base + (n < 1.02 ? prof(hh) : (prof(hh) - 1e-4) % (T0 / n));
+    ctx.strokeStyle = 'rgba(255,214,130,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = -3; i <= 3; i++) { const hh = i / 3 * H * .9; ctx.moveTo(x - H * 1.1, cy); ctx.lineTo(x, cy - hh); ctx.lineTo(x + H * 1.6, cy - hh); } ctx.stroke();
+    ctx.fillStyle = 'rgba(159,216,232,.32)'; ctx.strokeStyle = GLASS; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, cy - H); for (let hh = -H; hh <= H; hh += 1) ctx.lineTo(x + th(hh), cy + hh); ctx.lineTo(x, cy + H); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = rgb(GL, .28 * (1 - ease(p, .6, 1))); ctx.beginPath(); ctx.moveTo(x, cy - H); for (let hh = -H; hh <= H; hh += 2) ctx.lineTo(x + base + prof(hh), cy + hh); ctx.stroke(); ctx.setLineDash([]);
+    lamp(ctx, x - H * 1.1, cy, Math.max(5, H * .07), 0, .9);
+  },
+  /* up the tower: the eye climbs from the surf at the cliff's foot to the
+     lamp, 67 m up, and the sea opens out below a horizon that stays at eye
+     level (the curve of the earth is too slight to draw at this scale) */
+  'up-the-tower'(ctx, w, h, p) {
+    paperOn(ctx, w, h);
+    const e = lerp(1.6, 67, ease(p, .05, .62)), cyH = h * .5, D = 34, f = h * 1.05, s = f / D; // px per metre at the cliff
+    const xT = w * (w > h ? .3 : .34), Y = (m) => cyH - (m - e) * s;
+    // the sea, in perspective, opening out as the eye rises
+    const sg = ctx.createLinearGradient(0, cyH, 0, h); sg.addColorStop(0, rgb(SEA, .35)); sg.addColorStop(1, rgb(SEA, .75)); ctx.fillStyle = sg; ctx.fillRect(0, cyH, w, h - cyH);
+    ctx.strokeStyle = rgb(GL, .7); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, cyH); ctx.lineTo(w, cyH); ctx.stroke();
+    ctx.strokeStyle = rgb(GL, .2); ctx.lineWidth = 1; ctx.beginPath();
+    for (let dd = 6; dd < 20000; dd *= 1.42) { const y = cyH + f * e / dd; if (y > h + 4) continue; if (y - cyH < 1.2) break; ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+    // the light's reach: from the lamp, level, to the horizon
+    const reachA = ease(p, .48, .62); if (reachA > 0) { ctx.strokeStyle = `rgba(255,214,130,${(.75 * reachA).toFixed(3)})`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xT, Y(67)); ctx.lineTo(w, cyH); ctx.stroke(); }
+    // the cliff, the trees, the tower, at the scale of the near cliff
+    const seaY = () => Y(0);
+    headland(ctx, { xw: xT - 51 * s * 2.2, xl: xT - 51 * s * .5, xe: xT + 3.2 * s, top: Y(51), seaY, tree: 24 * s, clear: [xT - 6 * s, xT + 4 * s] });
+    surf(ctx, xT + 3.2 * s + 51 * s * .3, w, () => Y(0), Math.max(5, s * 1.2), 0, 1);
+    towerCD(ctx, xT, Y(51) + 1, Y(67), ease(p, .5, .62), FLASHC);
+    // through the lantern's glass, at the top: the lens
+    if (s > 6) { const H2 = s * 2.6; lens16(ctx, w, h, xT, Y(67), H2, .4, { lit: ease(p, .5, .62), a: .9, name: 'tower-lens' }); }
+  },
+  /* nightfall: over the river mouth the last light goes off the sea, the
+     stars come out, and the Cape Disappointment light comes on: white,
+     then red, the lens turning with the scroll */
+  'nightfall'(ctx, w, h, p) {
+    paperOn(ctx, w, h);
+    const dusk = 1 - ease(p, .05, .45), stars = ease(p, .25, .55), on = ease(p, .4, .52), hz = h * .66;
+    const sky = ctx.createLinearGradient(0, hz - h * .5, 0, hz); sky.addColorStop(0, 'rgba(10,18,32,0)'); sky.addColorStop(1, `rgba(214,128,70,${(.42 * dusk).toFixed(3)})`); ctx.fillStyle = sky; ctx.fillRect(0, hz - h * .5, w, h * .5);
+    if (dusk > 0) glow(ctx, w * .78, hz, h * .2, [255, 170, 96], .6 * dusk);
+    if (stars > 0) { for (let i = 0; i < 140; i++) { const sx = frac(Math.sin(i * 12.9898) * 43758.5453) * w, sy = frac(Math.sin(i * 78.233) * 12543.21) * (hz - 8), m = frac(i * .37); ctx.fillStyle = `rgba(230,236,255,${(stars * (.25 + .6 * m)).toFixed(3)})`; ctx.fillRect(sx, sy, m > .8 ? 2 : 1.2, m > .8 ? 2 : 1.2); } }
+    const sea = ctx.createLinearGradient(0, hz, 0, h); sea.addColorStop(0, rgb(SEA, .55)); sea.addColorStop(1, rgb(SEA, .85)); ctx.fillStyle = sea; ctx.fillRect(0, hz, w, h - hz);
+    ctx.strokeStyle = rgb(GL, .65); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(w, hz); ctx.stroke();
+    ctx.strokeStyle = rgb(GL, .1); ctx.lineWidth = 1; ctx.beginPath(); for (let j = 1; j <= 16; j++) { const y = hz + (h - hz) * (j / 16) ** 2.1; for (let x = (j * 37) % 60 - 60; x < w; x += 60 + j * 6) { ctx.moveTo(x, y); ctx.lineTo(x + 24 + j * 3, y); } } ctx.stroke(); // the swell, closer and larger toward us
+    const s = Math.min(h * .0042, w * .0064), xT = w * (w > h ? .24 : .44), seaY = () => hz, f = .72;
+    const xl = xT - s * 16, xw = xl - s * 44, ne = xw + s * 18;
+    headland(ctx, { xw: ne - s * 130 * f, xl: ne - s * 40 * f, xe: ne, top: hz - s * 42 * f, seaY, far: true, tree: s * 26 * f, clear: [ne - s * 18 * f, ne] });
+    towerNH(ctx, ne - s * 11 * f, hz - s * 42 * f + .5, hz - s * 59 * f, .45 * on); // North Head, farther off, lit with the cape
+    headland(ctx, { xw, xl, xe: xT + s * 6, top: hz - s * 51, seaY, tree: s * 26, clear: [xT - s * 6, xT + s * 6] });
+    surf(ctx, xT + s * 6 + s * 51 * .3 - 4, xT + s * 6 + s * 51 * .3 + w * .22, seaY, Math.max(3.5, s * 2.4), 0, 1 - .4 * stars, 3); // the surf at the cliff's foot
+    // the light: Cape Disappointment's white and red beams, a half turn apart
+    const rot = p * TAU * 1.25 - .8, ly = hz - s * 67, len = w * 1.1;
+    if (on > 0) for (const [deg, col] of [[0, FLASHC], [180, REDC]]) {
+      const a = rot + deg * D2R, c = Math.cos(a), sn = Math.sin(a), fx3 = xT + len * sn, fy3 = ly + len * c * KT * .5, wd = len * .045;
+      const g = ctx.createLinearGradient(xT, ly, fx3, fy3); g.addColorStop(0, rgb(col, .5 * on)); g.addColorStop(1, rgb(col, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(xT, ly - 2); ctx.lineTo(fx3, fy3 - wd); ctx.lineTo(fx3, fy3 + wd); ctx.lineTo(xT, ly + 2); ctx.closePath(); ctx.fill();
+      const face = Math.exp(-((wrapA(a) / (9 * D2R)) ** 2)) * on; if (face > .02) glow(ctx, xT, ly, h * .35 * face, col, .7 * face);
+    }
+    towerCD(ctx, xT, hz - s * 51 + 1, ly, on, FLASHC);
+    // the lantern on the water: a broken column of light below it, brightest while a beam faces us
+    if (on > 0) { const r = rng(7), white = Math.exp(-((wrapA(rot) / (14 * D2R)) ** 2)), red = Math.exp(-((wrapA(rot + Math.PI) / (14 * D2R)) ** 2));
+      for (let i = 0; i < 46; i++) { const d = (i + r()) / 46, y = hz + 3 + (h - hz) * d ** 1.6, wid = (8 + 90 * d) * (.4 + r()), x = xT + (r() - .5) * (14 + 150 * d) - wid / 2, col = red > white ? REDC : FLASHC;
+        ctx.fillStyle = rgb(col, on * (.18 + .55 * Math.max(white, red)) * (1 - d * .6)); ctx.fillRect(x, y, wid, Math.max(1, 1 + 2.5 * d)); } }
+  },
+};
+const bumps = [];
+for (const el of document.querySelectorAll('.hlb[data-bumper-name]')) {
+  const cv = el.querySelector('canvas'), draw = BUMP[el.getAttribute('data-bumper-name')];
+  if (cv && draw) bumps.push({ el, cv, draw, p: parseFloat(el.style.getPropertyValue('--p')) || 0, due: false });
+}
+function paintBump(b) {
+  b.due = false;
+  const r = b.cv.getBoundingClientRect(); if (!r.width || !r.height) return;
+  const { ctx, w, h } = prep(b.cv);
+  try { b.draw(ctx, w, h, b.p); } catch (e) { /* one bad frame must not end the picture */ }
+}
+const askBump = (b) => { if (!b.due) { b.due = true; requestAnimationFrame(() => paintBump(b)); } };
+document.addEventListener('iw:bumper', (e) => { for (const b of bumps) if (b.el === e.target) { b.p = e.detail.p; askBump(b); } });
+addEventListener('resize', () => bumps.forEach(askBump));
+if ('ResizeObserver' in window) for (const b of bumps) new ResizeObserver(() => askBump(b)).observe(b.cv);
+bumps.forEach(askBump);
+
 /* ================= the plates in "See the real thing" ================= */
 /* A small engraved plate beside each object the reader can go and see,
    drawn once at its size. */

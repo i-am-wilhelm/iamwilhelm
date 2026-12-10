@@ -1,4 +1,14 @@
 /* site: How to Throw a Flame Twenty Miles, the drawing pass (src/seen-art/how-to-throw-a-flame-twenty-miles/, set in by src/lib/seen.ts) */
+/* The bumpers. A big one's drawing is pinned to the screen while its
+   scroll drives it, and is still pinned, finished, at its rest point
+   (66%); a small one's lies under it and scrolls past. Neither carries a
+   thread: the drawing fills the stretch. */
+.hlb-cv{display:block;width:100%}
+.hlb[data-bumper=big]>.hlb-cv{position:sticky;top:0;height:100vh;height:100svh}
+.hlb[data-bumper]:not([data-bumper=big])>.hlb-cv{position:absolute;inset:0;height:100%}
+/* Exhibit mode scrolls the page itself, a little every frame. The rest
+   points' snap would catch and hold it, so there is none while it runs. */
+html.iw-bumpers-rest.exhibit{scroll-snap-type:none}
 /* The plates in "See the real thing": a small engraved plate beside each
    object, in a column of its own to the right of the words. The last row
    takes what the plate adds, so the lines above keep their spacing. */
