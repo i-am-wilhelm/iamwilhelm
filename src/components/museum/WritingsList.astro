@@ -8,10 +8,20 @@
  * readings alike, numbered in it) and the tags' pages (`pieces`: the pieces
  * filed under the tag, from every series). The catalogue number is a sort
  * key and is not printed.
+ *
+ * With `reels` (the series indexes), a scroll page's row also carries its
+ * preview beside the text, as its tile on the Gallery's wall shows it
+ * (GalleryGrid.astro): the poster, else the first reel still, else the
+ * share image (src/lib/reel.ts), and over it the five-second loop where one
+ * has been shot, which src/scripts/gallery-grid.ts plays while the pointer
+ * rests on the row or a link in it has focus, or on a touch screen while
+ * the picture is the one most in view; never under reduced motion or
+ * Save-Data. A row with no picture (a reading) stays as it was.
  */
 import { accentStyle } from '../../lib/accent';
 import { series as seriesSpec, seriesAccent, type SeriesId } from '../../config/series';
 import { getReadings, getSeriesPieces, type Piece } from '../../lib/pieces';
+import { reelPreview } from '../../lib/reel';
 
 interface Props {
   limit?: number;
@@ -20,8 +30,10 @@ interface Props {
   series?: SeriesId;
   /** These pieces, as given (a tag's page). */
   pieces?: Piece[];
+  /** Each scroll page's preview beside its row (the series indexes; the script is SeriesIndex's). */
+  reels?: boolean;
 }
-const { limit, level = 3, series, pieces } = Astro.props;
+const { limit, level = 3, series, pieces, reels = false } = Astro.props;
 const H = `h${level}` as 'h2' | 'h3';
 
 /* A series index reads by number, No. 1 first, like the series' wall in the
@@ -34,42 +46,59 @@ const fmt = (d: Date) =>
   d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 
-<ol class="writings" role="list">
+<ol class="writings" role="list" data-series-reels={reels ? '' : undefined}>
   {
-    posts.map((p) => (
-      <li class="entry" data-reveal>
-        <span class="entry__num mono">{p.seriesNo ? `No. ${p.seriesNo}` : '·'}</span>
-        <div class="entry__body">
-          {p.series && p.label && (
-            <p class="entry__series mono" style={accentStyle('--series-accent', seriesAccent(p.series))}>
-              {series ? <span>{p.label}</span> : <a href={seriesSpec[p.series].href}>{p.label}</a>}
-              {p.kind === 'scroll' && <span class="entry__kind">Scroll page</span>}
-              {pieces && p.kind === 'reading' && <span class="entry__kind">Reading</span>}
+    posts.map((p) => {
+      const { poster, loop }: { poster?: string; loop?: string } = reels && p.kind === 'scroll' ? reelPreview(p.id) : {};
+      return (
+        <li class:list={['entry', poster && 'entry--reel']} data-reveal data-tile={poster ? '' : undefined}>
+          <span class="entry__num mono">{p.seriesNo ? `No. ${p.seriesNo}` : '·'}</span>
+          <div class="entry__body">
+            {p.series && p.label && (
+              <p class="entry__series mono" style={accentStyle('--series-accent', seriesAccent(p.series))}>
+                {series ? <span>{p.label}</span> : <a href={seriesSpec[p.series].href}>{p.label}</a>}
+                {p.kind === 'scroll' && <span class="entry__kind">Scroll page</span>}
+                {pieces && p.kind === 'reading' && <span class="entry__kind">Reading</span>}
+              </p>
+            )}
+            {pieces && !p.series && (
+              <p class="entry__series mono">
+                <span class="entry__kind">{p.kind === 'scroll' ? 'Elsewhere · Scroll page' : 'Reading'}</span>
+              </p>
+            )}
+            <H class="entry__title">
+              <a href={p.path}>{p.title}</a>
+            </H>
+            <p class="entry__date">
+              <time datetime={p.date.toISOString()}>{fmt(p.date)}</time>
             </p>
+            {p.line && <p class="entry__desc">{p.line}</p>}
+            {p.verb && <p class="entry__verb">{p.verb}</p>}
+            {p.companion && (
+              <p class="entry__companion">
+                <a class="text-link" href={p.companion.path}>
+                  Read the headnote and essay
+                </a>
+              </p>
+            )}
+          </div>
+          {poster && (
+            <a
+              class="entry__thumb"
+              href={p.path}
+              tabindex="-1"
+              aria-hidden="true"
+              style={p.series ? accentStyle('--series-accent', seriesAccent(p.series)) : undefined}
+            >
+              <span class="entry__frame" style={`--plate: ${p.gallery?.data.plate ?? '#1b1a18'}`}>
+                <img class="entry__poster" src={poster} alt="" width="800" height="420" loading="lazy" decoding="async" />
+                {loop && <video class="entry__loop" data-src={loop} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" />}
+              </span>
+            </a>
           )}
-          {pieces && !p.series && (
-            <p class="entry__series mono">
-              <span class="entry__kind">{p.kind === 'scroll' ? 'Elsewhere · Scroll page' : 'Reading'}</span>
-            </p>
-          )}
-          <H class="entry__title">
-            <a href={p.path}>{p.title}</a>
-          </H>
-          <p class="entry__date">
-            <time datetime={p.date.toISOString()}>{fmt(p.date)}</time>
-          </p>
-          {p.line && <p class="entry__desc">{p.line}</p>}
-          {p.verb && <p class="entry__verb">{p.verb}</p>}
-          {p.companion && (
-            <p class="entry__companion">
-              <a class="text-link" href={p.companion.path}>
-                Read the headnote and essay
-              </a>
-            </p>
-          )}
-        </div>
-      </li>
-    ))
+        </li>
+      );
+    })
   }
 </ol>
 
@@ -157,6 +186,84 @@ const fmt = (d: Date) =>
     }
     .entry__num {
       padding-top: 0;
+    }
+  }
+
+  /* ---- A row with its preview (`reels`): the picture beside the text, as
+     the Gallery's tile frames it; on a phone, under the number. ---- */
+  .entry--reel {
+    grid-template-columns: 4.5rem minmax(0, 1fr) clamp(9rem, 26vw, 21rem);
+    grid-template-areas: 'num body thumb';
+  }
+  .entry--reel .entry__num {
+    grid-area: num;
+  }
+  .entry--reel .entry__body {
+    grid-area: body;
+  }
+  .entry__thumb {
+    grid-area: thumb;
+    align-self: start;
+    display: block;
+    margin: 0.45rem 0 0 clamp(0rem, 1.5vw - 0.25rem, 1rem);
+    text-decoration: none;
+  }
+  .entry__frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--plate, #1b1a18);
+    outline: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+    outline-offset: 3px;
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.06),
+      0 10px 22px -16px rgba(30, 22, 10, 0.55);
+    transition:
+      outline-color 500ms var(--ease-settle),
+      box-shadow 500ms var(--ease-settle),
+      transform 500ms var(--ease-settle);
+  }
+  .entry__poster,
+  .entry__loop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .entry__loop {
+    opacity: 0;
+    transition: opacity 450ms ease;
+  }
+  .entry__loop.is-playing {
+    opacity: 1;
+  }
+  .entry--reel:hover .entry__frame,
+  .entry--reel:focus-within .entry__frame {
+    outline-color: var(--series-accent, var(--gilt));
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.06),
+      0 16px 28px -16px rgba(30, 22, 10, 0.65);
+  }
+  @media (max-width: 480px) {
+    .entry--reel {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'num' 'thumb' 'body';
+    }
+    .entry__thumb {
+      margin: 0.35rem 0 0.6rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .entry__frame,
+    .entry__loop {
+      transition: none;
+    }
+    .entry--reel:hover .entry__frame,
+    .entry--reel:focus-within .entry__frame {
+      transform: none;
     }
   }
 </style>

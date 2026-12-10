@@ -1,9 +1,11 @@
 /**
- * The Gallery page's tiles (GalleryGrid.astro): each preview's loop plays
+ * The Gallery page's tiles (GalleryGrid.astro), and the rows of a series
+ * index that carry a preview (SeriesIndex.astro): each preview's loop plays
  * while the reader is looking at that tile, and only then.
  *
  *   - With a pointer that hovers: while it rests on the tile, or the tile
- *     has keyboard focus. Leaving pauses it; the poster comes back.
+ *     (or a link inside it) has keyboard focus. Leaving pauses it; the
+ *     poster comes back.
  *   - On a touch screen: the tile nearest the middle of the screen, once
  *     it is at least three-quarters in view, plays; the rest are paused.
  *   - Never under reduced motion or Save-Data: the poster stays.
@@ -11,18 +13,21 @@
  * A loop's file is fetched the first time it is asked to play (the video
  * carries data-src and preload="none"), so the wall costs only its posters
  * until someone looks closer.
+ *
+ * `selector` names the element that holds the tiles; each tile is marked
+ * data-tile and holds the video, whose parent is the picture's frame.
  */
-export function initGalleryGrid() {
-  const root = document.querySelector<HTMLElement>('[data-gallery-grid]');
+export function initGalleryGrid(selector = '[data-gallery-grid]') {
+  const root = document.querySelector<HTMLElement>(selector);
   if (!root) return;
   const still =
     matchMedia('(prefers-reduced-motion: reduce)').matches ||
     Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
   if (still) return;
 
-  const tiles = [...root.querySelectorAll<HTMLAnchorElement>('[data-tile]')]
+  const tiles = [...root.querySelectorAll<HTMLElement>('[data-tile]')]
     .map((a) => ({ a, v: a.querySelector<HTMLVideoElement>('video[data-src]') }))
-    .filter((t): t is { a: HTMLAnchorElement; v: HTMLVideoElement } => !!t.v);
+    .filter((t): t is { a: HTMLElement; v: HTMLVideoElement } => !!t.v);
 
   const play = (v: HTMLVideoElement) => {
     if (!v.src) v.src = v.dataset.src!;
@@ -40,8 +45,8 @@ export function initGalleryGrid() {
     for (const { a, v } of tiles) {
       a.addEventListener('pointerenter', () => play(v));
       a.addEventListener('pointerleave', () => stop(v));
-      a.addEventListener('focus', () => play(v));
-      a.addEventListener('blur', () => stop(v));
+      a.addEventListener('focusin', () => play(v));
+      a.addEventListener('focusout', () => stop(v));
     }
     return;
   }
@@ -77,7 +82,7 @@ export function initGalleryGrid() {
     },
     { threshold: [0, 0.75, 1] },
   );
-  for (const { a } of tiles) io.observe(a.querySelector('.tile__frame')!);
+  for (const { v } of tiles) io.observe(v.parentElement!);
   addEventListener(
     'scroll',
     () => {

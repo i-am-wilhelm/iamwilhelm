@@ -22,11 +22,10 @@
  * Archive (the homepage) and /services keep theirs.
  */
 import { accentStyle } from '../../lib/accent';
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { getCollection } from 'astro:content';
 import { series as registry, seriesAccent, seriesIds, type SeriesId } from '../../config/series';
 import { getScrollPieces, type Piece } from '../../lib/pieces';
+import { reelPreview } from '../../lib/reel';
 
 interface Props {
   /** Heading level for the series headings; tiles take the next one down. */
@@ -41,7 +40,6 @@ const ELSEWHERE_ACCENT = '#7a5a1f';
 
 const frames = (await getCollection('gallery')).sort((a, b) => a.data.order - b.data.order);
 const pieces = new Map((await getScrollPieces()).map((p) => [p.id, p]));
-const has = (path: string) => existsSync(resolve(process.cwd(), 'public', path.replace(/^\//, '')));
 
 type Frame = (typeof frames)[number];
 interface Wall {
@@ -69,12 +67,6 @@ if (feature) {
 const loose = frames.filter((f) => !pieces.get(f.id)?.series);
 if (loose.length) walls.push({ id: 'elsewhere', name: 'Elsewhere', statement: 'Pieces in no series: endorsements, demonstrations, a toy and an essay or two.', accent: ELSEWHERE_ACCENT, frames: loose });
 
-/** The tile's picture: the poster, else the first reel still, else the share image. */
-function preview(id: string): { poster?: string; loop?: string } {
-  const poster = [`/reel/${id}/poster.jpg`, `/reel/${id}/1.jpg`, `/og/${id}.jpg`].find(has);
-  const loop = has(`/reel/${id}/loop.mp4`) ? `/reel/${id}/loop.mp4` : undefined;
-  return { poster, loop };
-}
 const count = (n: number) => (n === 1 ? '1 piece' : `${n} pieces`);
 const onView = (w: Wall) => w.frames.filter((f) => pieces.has(f.id)).length;
 ---
@@ -121,7 +113,8 @@ const onView = (w: Wall) => w.frames.filter((f) => pieces.has(f.id)).length;
         <ul class="tiles" role="list">
           {w.frames.map((f) => {
             const p: Piece | undefined = pieces.get(f.id);
-            const { poster, loop } = preview(f.id);
+            /* The tile's picture: the poster, else the first reel still, else the share image (src/lib/reel.ts). */
+            const { poster, loop } = reelPreview(f.id);
             const plate = (
               <span class="tile__plate" style={`--plate: ${f.data.plate}`}>
                 <span class="tile__plate-title">{f.data.plateTitle ?? f.data.title}</span>

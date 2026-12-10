@@ -2,7 +2,10 @@
 /**
  * A series' index (/writings/<id>/), in the reading room's style: the
  * series' one-line statement, its pieces in number order (scroll pages and
- * readings alike, from src/lib/pieces.ts), and its own feed. Everything
+ * readings alike, from src/lib/pieces.ts), each scroll page with its
+ * preview beside it and the preview's loop playing as on the Gallery's
+ * wall (WritingsList `reels`, src/scripts/gallery-grid.ts), and its own
+ * feed. Everything
  * comes from the series registry (src/config/series.ts) and the entries
  * that name the series, so the page never needs touching when a piece
  * joins.
@@ -67,7 +70,7 @@ const room = CRUMB_ROOMS[s.room];
           </p>
         </div>
       </div>
-      <WritingsList level={2} series={id} />
+      <WritingsList level={2} series={id} reels />
       <div data-reveal>
         <a class="cta" href="/writings/">The reading room</a>
       </div>
@@ -76,6 +79,11 @@ const room = CRUMB_ROOMS[s.room];
   <Meander />
   <Colophon />
 </Museum>
+
+<script>
+  import { initGalleryGrid } from '../../scripts/gallery-grid';
+  initGalleryGrid('[data-series-reels]');
+</script>
 
 <style>
   .page {
