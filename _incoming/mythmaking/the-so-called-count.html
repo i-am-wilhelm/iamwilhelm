@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The So-Called Count</title>
+<meta name="claude:search" content="A long scroll story about the Comte de Saint-Germain, the eighteenth-century adventurer said never to die. The reader scrolls through candlelit rooms drawn on a canvas: an empty gilt portrait frame, a dinner table of burning candles, a coin turning to gold in a brazier, a wing of rumor that grows a feather with each retelling, a burial register. Interactive controls let you shuffle his aliases, scrub the years, blow on the coals, steep a tea and assay the claims.">
 <meta name="description" content="The Comte de Saint-Germain walked into the record in 1745 with a fortune, a violin and no birthday, and out of it in 1784 under a burial entry that didn't know who it was burying. A scrolly on the man, the myth, and who wrote it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Martian+Mono:wght@400;500&family=GFS+Didot&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=Martian+Mono:wght@400;500&family=GFS+Didot&family=Pinyon+Script&family=VT323&display=swap" rel="stylesheet">
 <style>
+
 :root{
   /* one fixed canvas draws every scene; text cards scroll over it (bottom on portrait, right column on wide screens) */
   --bg:#0b0908; --bone:#efe6d2; --gold:#d9b55a; --gold-hi:#f5dc8e; --ember:#c8562a; --wax:#a5281b;
@@ -22,7 +24,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--bone)}
-body{font-family:var(--body);font-size:18px;line-height:1.58;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:var(--body);font-size:18px;line-height:1.58;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:var(--gold-hi)}
 :focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -36,11 +38,11 @@ main{position:relative;z-index:1}
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:14vh 22px 12vh}
 .hero .inner{max-width:900px}
 .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-h1{font-family:var(--disp);font-weight:400;font-size:clamp(46px,11.6vw,132px);line-height:.94;margin:.5em 0 .28em;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.8)}
+h1{font-family:var(--disp);font-weight:540;font-size:clamp(46px,11.6vw,132px);line-height:.94;margin:.5em 0 .28em;letter-spacing:-.012em;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.8)}
 h1 .ins{position:relative;display:inline-block;font-family:var(--script);font-weight:400;font-size:.58em;color:var(--gold-hi);letter-spacing:0;transform:translateY(-.62em) rotate(-5deg);margin:0 .06em;clip-path:inset(-.4em 100% -.4em 0);animation:write 1.5s 1.1s cubic-bezier(.55,0,.25,1) forwards}
 h1 .ins::after{content:'';position:absolute;left:50%;bottom:-.42em;width:.36em;height:.36em;border-left:2px solid var(--gold);border-top:2px solid var(--gold);transform:translateX(-50%) rotate(45deg);opacity:.85}
 @keyframes write{to{clip-path:inset(-.4em -.2em -.4em 0)}}
-.alias{font-family:var(--disp);font-style:italic;font-size:clamp(20px,3.3vw,30px);color:var(--gold-hi);min-height:1.4em;margin:0}
+.alias{font-family:var(--disp);font-style:italic;font-weight:520;font-size:clamp(20px,3.3vw,30px);color:var(--gold-hi);min-height:1.4em;margin:0}
 .alias .k{font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.22em;color:var(--muted);vertical-align:middle;margin-right:.9em;text-transform:uppercase}
 .sub{max-width:42ch;margin:1.1em auto 0;font-size:clamp(17px,2vw,20px);color:#d8cfba;font-style:italic;text-shadow:0 1px 14px rgba(0,0,0,.9)}
 .hint{margin-top:9vh;font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--muted)}
@@ -136,7 +138,7 @@ h1 .ins::after{content:'';position:absolute;left:50%;bottom:-.42em;width:.36em;h
 /* the end matter */
 .end{position:relative;z-index:1;background:linear-gradient(rgba(11,9,8,0),rgba(11,9,8,.95) 16vh);padding:22vh 22px 12vh}
 .end .wrap{max-width:760px;margin:0 auto}
-.end h2{font-family:var(--disp);font-weight:400;font-size:clamp(40px,8vw,72px);line-height:1;margin:0 0 .4em;text-align:center}
+.end h2{font-family:var(--disp);font-weight:540;font-size:clamp(40px,8vw,72px);line-height:1;margin:0 0 .4em;text-align:center}
 .end .lede{color:#d8cfba;max-width:48ch;margin:0 auto 2.2em;text-align:center;font-style:italic}
 .end h3{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:9vh 0 1.2em}
 .src{margin:0;padding-left:1.2em;font-size:15.5px;color:#d8cfba;display:grid;gap:9px}
@@ -151,6 +153,18 @@ h1 .ins::after{content:'';position:absolute;left:50%;bottom:-.42em;width:.36em;h
   h1 .ins{animation:none;clip-path:none}
   .dock{transition:none}
 }
+
+/* v2: the scroll kit's bumpers on this page's night, and the bridge to No. 4 */
+html{overflow-x:clip}
+[data-bumper]{--bumper-ink:#d9b55a}
+.final .bridge{max-width:34ch;margin:3.2em auto 0;font-family:var(--body);font-style:italic;font-size:clamp(16px,1.8vw,19px);line-height:1.5;color:#d8cfba;pointer-events:auto;text-shadow:0 1px 14px rgba(0,0,0,.9)}
+.final .bridge a{display:inline-block;margin-top:.7em;font-family:var(--mono);font-style:normal;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#84f0a2;text-decoration:none;border-bottom:1px solid rgba(132,240,162,.45);padding-bottom:3px}
+.final .bridge a i{font-family:var(--disp);font-size:14px;letter-spacing:0;text-transform:none;font-weight:520}
+.final .bridge a:hover{color:#c8ffd6}
+
+/* on a phone, the cards keep clear of the pager's corner */
+@media (max-width:600px){.step:not(.final){padding-right:62px;padding-left:12px}}
+
 </style>
 </head>
 <body>
@@ -208,98 +222,104 @@ h1 .ins::after{content:'';position:absolute;left:50%;bottom:-.42em;width:.36em;h
     <h1>The <span class="ins">so-called</span> Count</h1>
     <p class="alias" aria-hidden="true"><span class="k">alias</span><span id="alias">Comte de Saint-Germain</span></p>
     <p class="sr-only">He also went by Marquis de Montferrat, Comte Bellamarre, Chevalier Schoening, Count Weldon, Comte Soltikoff, Graf Tzarogy and Prinz Ragoczy.</p>
-    <p class="sub">He walks into the record in 1745 already grown, rich and nameless. He walks out of it in 1784 under a burial entry that admits it doesn't know who it's burying. Everything in between, he let other people write.</p>
+    <p class="sub">He walks into the record in 1745, grown, rich and nameless. He walks out of it in 1784 under a burial entry that can't say who it's burying. Everything in between, other people wrote for him.</p>
     <div class="hint" aria-hidden="true">SCROLL &darr;</div>
   </div>
 </header>
 
 <!-- I · a name -->
 <section class="scene" data-scene id="s1" aria-labelledby="s1h">
-  <p class="sr-only">An empty oval portrait frame in gilt. Under it, a brass nameplate. As the story goes on, a lantern beam sweeps the frame, lines of a letter appear inside it, the guesses London made about him hang from threads around it, and eight names circle it like planets. The frame stays empty.</p>
+  <p class="sr-only">An empty oval portrait frame in carved gilt, hung on a dark damask wall between two candle sconces. Under it, a brass nameplate. A lantern beam sweeps the frame, two lines of a letter appear inside it, the guesses London made about him hang from threads around it, and eight names circle it like planets. Seven letter tiles spell RAGOTZY and shuffle themselves into TZAROGY. The frame stays empty.</p>
   <div class="step"><div class="card"><span class="n">I · <span class="gk">ὄνομα</span> · <i>onoma, a name</i></span><h2 id="s1h">Goes by the Name Of</h2><p>London, December 1745. A Stuart prince's army has just turned back at Derby, a few days' march from the capital, and the city is jumpy about foreigners. Officers pick up one who calls himself Count St. Germain.</p></div></div>
-  <div class="step"><div class="card"><p>Horace Walpole, son of the late prime minister, wrote the arrest up for a friend in Florence.</p><blockquote>“…will not tell who he is, or whence, but professes that he does not go by his right name.”</blockquote><cite>Horace Walpole to Horace Mann, 9 December 1745</cite></div></div>
-  <div class="step"><div class="card"><p>He sings, Walpole goes on. He plays the violin wonderfully. He composes. London fills in the rest: he's Italian, or Spanish, or a Pole. A priest, a fiddler, a vast nobleman. A man who married a fortune in Mexico and ran off to Constantinople with her jewels.</p><p>Nothing is proved. They let him go, and he stays in town telling people about the time he was arrested as a spy. Walpole takes that as proof he's no gentleman.</p></div></div>
-  <div class="step"><div class="card"><p>Over the next forty years he goes by Marquis de Montferrat, Comte Bellamarre, Chevalier Schoening, Count Weldon, Comte Soltikoff, Graf Tzarogy, Prinz Ragoczy. Ask him which one is real.</p><p>The frame stays empty. The one painting of him anyone knows of is lost. An engraving made from it in 1783 is all that's left of his face.</p></div></div>
-  <div class="step"><div class="card"><p>Two of those names are one name. Spell Rákóczi the old German way, RAGOTZY, and shuffle the letters: TZAROGY.</p><p>Late in life he told a German prince what the shuffle was hiding. He was a son of Francis II Rákóczi, the rebel Prince of Transylvania. He never proved it. A margrave he'd stayed with looked into it, doubted it, and the two parted ways.</p><p class="pull">A name you choose is a story you get to start.</p></div></div>
+  <div class="step"><div class="card"><p>Horace Walpole, son of the late prime minister, writes the arrest up for a friend in Florence.</p><blockquote>“…will not tell who he is, or whence, but professes that he does not go by his right name.”</blockquote><cite>Horace Walpole to Horace Mann, 9 December 1745</cite></div></div>
+  <div class="step"><div class="card"><p>He sings, Walpole adds. He plays the violin wonderfully. London supplies the rest: an Italian, a Spaniard, a Pole. A priest, a fiddler, a vast nobleman. A man who married a fortune in Mexico and ran off to Constantinople with her jewels.</p><p>Nothing is proved and they let him go. He stays in town and dines out on the story of his arrest, which Walpole takes as proof he's no gentleman.</p></div></div>
+  <div class="step"><div class="card"><p>Over the next forty years he answers to Marquis de Montferrat, Comte Bellamarre, Chevalier Schoening, Count Weldon, Comte Soltikoff, Graf Tzarogy and Prinz Ragoczy. Ask him which one is real.</p><p>The one painting of him anyone knew of is lost. An engraving made from it in 1783 is all that's left of his face. The frame stays empty.</p></div></div>
+  <div data-bumper></div>
+  <div class="step"><div class="card"><p>Two of those names are one name. Spell Rákóczi the old German way, RAGOTZY, and shuffle the letters: TZAROGY.</p><p>Late in life he told a German prince what the shuffle was hiding. He was a son of Francis II Rákóczi, the rebel Prince of Transylvania. He never proved it. A margrave he'd stayed with looked into it, doubted it, and the two parted ways.</p><p class="pull">Choose your own name and the story starts where you say it does.</p></div></div>
 </section>
 
 <!-- II · time -->
 <section class="scene" data-scene id="s2" aria-labelledby="s2h">
-  <p class="sr-only">Seven candles in a row, with the year written large above them. Six belong to people of his time: Voltaire, Horace Walpole, Louis XV, Madame de Pompadour, Frederick the Great and Casanova. Each one is born at its full height and burns down to nothing at its owner's death. The gold candle in the middle is the count's. It stays the same height, marked about fifty, until 1784, when it goes out. A slider moves the year from 1710 to 1784.</p>
+  <p class="sr-only">The frame lifts away and a long dinner table rises out of the dark: a white cloth, brass candlesticks, a plate and a place card at every seat. Seven candles stand on it with the year written large above them. Six belong to people of his time: Voltaire, Horace Walpole, Louis XV, Madame de Pompadour, Frederick the Great and Casanova. Each is lit at its full height and burns down to nothing at its owner's death. The gilt candle in the middle is the count's. It holds the same height, marked about fifty, until 1784, when it goes out. His plate stays clean. A slider moves the year from 1710 to 1784.</p>
+  <div data-bumper="big" data-bumper-name="to-versailles" style="--bumper-ink:#d9b55a"></div>
   <div class="step"><div class="card"><span class="n">II · <span class="gk">χρόνος</span> · <i>chronos, time</i></span><h2 id="s2h">The Man Who Never Dies</h2><p>By the late 1750s he's at Versailles, a regular in Madame de Pompadour's rooms. Casanova says the king gave him rooms at the château of Chambord for a laboratory.</p></div></div>
-  <div class="step"><div class="card"><p>Pompadour's lady's maid, Madame du Hausset, kept notes. He looked about fifty, she wrote. Neither fat nor thin. Dressed simply and in good taste, with diamonds on his rings, his watch, his snuffbox and his shoe buckles.</p></div></div>
-  <div class="step"><div class="card"><p>An old lady at court, Madame de Gergy, swore she had known him in Venice years before, and that he hadn't changed at all. Pompadour asked him about it. It was not impossible, he said, that he was over a hundred. It was also possible Madame de Gergy was in her dotage.</p></div></div>
-  <div class="step"><div class="card"><p>He could describe Francis I, two centuries dead, the way you'd describe a man you had watched across a room. His own explanation, as Madame du Hausset set it down: a good memory, and he sometimes amused himself by letting people believe he'd lived in the old days.</p><p>Drag the years. Everyone at that table burns down. On paper, his candle never does.</p></div></div>
+  <div class="step"><div class="card"><p>Pompadour's lady's maid, Madame du Hausset, kept notes. About fifty, she wrote. Neither fat nor thin. Dressed simply and in good taste, with diamonds on his rings, his watch, his snuffbox and his shoe buckles.</p></div></div>
+  <div class="step"><div class="card"><p>An old lady at court, Madame de Gergy, swore she'd known him in Venice years before and he hadn't changed at all. Pompadour asked him about it. It was not impossible, he said, that he was over a hundred. It was also possible Madame de Gergy was in her dotage.</p></div></div>
+  <div data-bumper></div>
+  <div class="step"><div class="card"><p>He could describe Francis I, two centuries dead, the way you'd describe a man across the room. His own explanation, as du Hausset set it down: a good memory, and a taste for letting people believe he'd lived in the old days.</p><p>Drag the years. Everyone at the table burns down. His candle holds at fifty.</p></div></div>
   <div class="step"><div class="card"><p>Voltaire, writing to Frederick the Great, gave the legend its tagline:</p><blockquote>“a man who never dies, and who knows everything.”</blockquote><cite>Voltaire to Frederick II, 15 April 1760</cite><p>He was joking. In the same letter he has the count dining with the fathers of the Council of Trent, two hundred years before. The joke outlived Voltaire.</p></div></div>
-  <div class="step"><div class="card"><p>One more thing people noticed. At a dinner in Paris in 1757, Casanova watched him talk from the first course to the last and eat nothing. As a talker, Casanova wrote, he was unequalled. His boasts, Casanova added, were barefaced lies.</p><p class="pull">He never said he was immortal. He let you do the arithmetic.</p></div></div>
+  <div class="step"><div class="card"><p>One more thing people noticed. At a dinner in Paris in 1757, Casanova watched him talk from the first course to the last and eat nothing. As a talker, Casanova wrote, he was unequalled. His boasts were barefaced lies.</p><p class="pull">He left the arithmetic to you.</p></div></div>
 </section>
 
 <!-- III · gold-making -->
 <section class="scene" data-scene id="s3" aria-labelledby="s3h">
-  <p class="sr-only">First, a cut diamond seen from above, with a dark flaw near its table that fades away; beside it a ledger of three bars: 240 louis flawed, 400 louis clean, and 380 louis, what the jeweller paid. Then a small iron brazier of coals with a silver coin on top and a blowpipe at its side. Holding the button heats the coals until the coin turns gold. Watch his hands shows the trick Casanova suspected: the silver coin going up a lace cuff, and a gold one waiting in the palm.</p>
+  <p class="sr-only">First, a cut diamond on a velvet cushion under a jeweller's loupe, with a dark flaw near its table that fades away; beside it a ledger of three bars: 240 louis flawed, 400 louis clean, and 380 louis, what the jeweller paid. The light goes down to the glow of an iron brazier of coals with a silver coin on top and a blowpipe at its side. Holding the button heats the coals until the coin turns gold. Watch his hands shows the trick Casanova suspected: the silver coin going up a lace cuff, and a gold one waiting in the palm.</p>
   <div class="step"><div class="card"><span class="n">III · <span class="gk">χρυσοποιία</span> · <i>chrysopoeia, gold-making</i></span><h2 id="s3h">The Coin in the Coals</h2><p>Louis XV owned a diamond with a flaw in it. Flawed, it was worth 240 louis. Clean, 400. Could the count, the king wondered, put the difference in his pocket?</p></div></div>
-  <div class="step"><div class="card"><p>A month later the stone came back wrapped in asbestos cloth, clean, its weight barely changed. The king's jeweller paid 380 louis for it. The king gave back the money and kept the stone as a curiosity. The count must be worth millions, he decided. The count neither confirmed nor denied having the secret.</p><p>A century and a half later the Scottish writer Andrew Lang guessed it wasn't the same stone at all.</p></div></div>
+  <div class="step"><div class="card"><p>A month later the stone came back wrapped in asbestos cloth, clean, its weight barely changed. The king's jeweller paid 380 louis for it. The king gave back the money and kept the stone as a curiosity, sure the count must be worth millions. The count neither confirmed nor denied having the secret.</p><p>A century and a half later the Scottish writer Andrew Lang guessed it was a second stone.</p></div></div>
+  <div data-bumper="big" data-bumper-name="the-coals" style="--bumper-ink:#c8562a"></div>
   <div class="step"><div class="card"><p>Tournai, 1764. Casanova finds him in a room full of retorts, wearing a beard two inches long and setting up a hat factory for Count Cobenzl, the Austrian minister in Brussels. Casanova arrives a skeptic.</p></div></div>
   <div class="step"><div class="card"><p>Casanova hands over a silver twelve-sols piece. The count sets it on the coals with a small black grain, and blows.</p><p>Hold the button and blow with him.</p></div></div>
-  <div class="step"><div class="card"><p>When it cools, it's gold. Casanova is sure his silver piece was smuggled away and a gold one slipped in. He writes the count down as a celebrated and learned impostor. Watch the hands.</p><blockquote>“Those that are capable of entertaining doubts of my art are not worthy to speak to me.”</blockquote><cite>The count to Casanova, as Casanova tells it</cite><p class="pull">The oldest alchemy works on the audience.</p></div></div>
+  <div class="step"><div class="card"><p>It cools gold. Casanova is sure his silver piece was palmed and a gold one slipped in, and he writes the count down as a celebrated and learned impostor. Watch the hands.</p><blockquote>“Those that are capable of entertaining doubts of my art are not worthy to speak to me.”</blockquote><cite>The count to Casanova, as Casanova tells it</cite><p class="pull">The oldest alchemy works on the audience.</p></div></div>
 </section>
 
 <!-- IV · the elixir -->
 <section class="scene" data-scene id="s4" aria-labelledby="s4h">
-  <p class="sr-only">A porcelain cup of tea on a saucer. Its steam rises and spells a word that changes as the story goes: elixir, then the Greek ξήριον, then al-iksīr, then elixir again. A slider steeps the tea from 0 to 10 minutes. The tea darkens, a paper packet labeled Saint-Germain tea, folia sennae, appears beside the cup, and the steam changes its word to senna.</p>
-  <div class="step"><div class="card"><span class="n">IV · <span class="gk">ξήριον</span> · <i>xērion, a drying powder for wounds</i></span><h2 id="s4h">The Tea</h2><p>Madame de Gergy told Pompadour the count's elixir had made her feel twenty-four again. Why not give some to the king? The count looked alarmed. He would have to be mad, he said, to give the king an unknown drug.</p></div></div>
-  <div class="step"><div class="card"><p>Elixir has come a long way to get here. Greek <i>xērion</i>, a dry powder for wounds. Arabic <i>al-iksīr</i>, the powder alchemists hoped would perfect a metal. Medieval Latin <i>elixir</i>, a cure for everything. Then the bottle on every quack's cart.</p></div></div>
+  <p class="sr-only">A porcelain cup of tea on a gilt-edged saucer. Its steam rises and spells a word that changes as the story goes: elixir, then the Greek ξήριον, then al-iksīr, then elixir again. A slider steeps the tea from 0 to 10 minutes. The tea darkens, a paper packet labeled Saint-Germain tea, folia sennae, appears beside the cup with two senna leaves, and the steam changes its word to senna.</p>
+  <div class="step"><div class="card"><span class="n">IV · <span class="gk">ξήριον</span> · <i>xērion, a drying powder for wounds</i></span><h2 id="s4h">The Tea</h2><p>Madame de Gergy told Pompadour the count's elixir had made her feel twenty-four again. Why not give some to the king? The count looked alarmed. He'd have to be mad, he said, to give the king an unknown drug.</p></div></div>
+  <div class="step"><div class="card"><p>The word had travelled a long way to reach that room. Greek <i>xērion</i>, a dry powder for wounds. Arabic <i>al-iksīr</i>, the powder alchemists hoped would perfect a metal. Medieval Latin <i>elixir</i>, a cure for everything. Then the bottle on every quack's cart.</p></div></div>
   <div class="step"><div class="card"><p>In Tournai he offered Casanova fifteen pills that would cure him in three days, and showed off a white liquid he called the universal spirit of nature.</p></div></div>
-  <div class="step"><div class="card"><p>What actually survived him was a tea. In nineteenth-century Germany and Denmark, people drank something called Saint-Germain tea. The leaf that did the work was senna. Steep it and see.</p></div></div>
+  <div class="step"><div class="card"><p>What survived him was a tea. In nineteenth-century Germany and Denmark people drank something called Saint-Germain tea, and the leaf doing the work was senna. Steep it and see.</p></div></div>
   <div class="step"><div class="card"><p>Senna is a laxative.</p><p class="pull">The elixir of life, as sold, kept things moving.</p></div></div>
 </section>
 
 <!-- V · rumor -->
 <section class="scene" data-scene id="s5" aria-labelledby="s5h">
-  <p class="sr-only">A chart of his age as each teller gave it, on a scale that multiplies by ten at each line, from 10 to 10,000 years. A pale band marks what he probably was around 1760, between 48 and 69. The points climb: about 50 by Madame du Hausset; 88, his own figure to Prince Charles, ringed; over 100, to Pompadour; 300, per Casanova; 350, per Count Lamberg; 500, per Baron Gleichen; more than 1,700, from a comedian's act; 2,000, from an editor's footnote; and a last point that leaves the top of the chart, marked infinity, for the twentieth-century belief in him as an ageless master. The Tell it again button adds the next point.</p>
+  <p class="sr-only">Rumor's wing, opening feather by feather out of the dark. Its rings are years, ten times more at each ring, from 10 to 10,000. A pale band between two rings marks what he probably was around 1760, between 48 and 69. Each telling adds a feather with an open eye at its tip, as long as the age it gives: about 50 by Madame du Hausset; 88, his own figure to Prince Charles, ringed in gold; over 100, to Pompadour; 300, per Casanova; 350, per Count Lamberg; 500, per Baron Gleichen; more than 1,700, from a comedian's act; 2,000, from an editor's footnote; and a last feather that runs off the top of the picture, marked infinity, for the twentieth-century belief in him as an ageless master. The Tell it again button adds the next feather.</p>
   <div class="step"><div class="card"><span class="n">V · <span class="gk">φήμη</span> · <i>phēmē, a rumor, a voice going around</i></span><h2 id="s5h">Tell It Again</h2><p>Virgil drew Rumor as a monster with an eye, a tongue and an ear under every feather, who grows stronger the farther she travels.</p><blockquote lang="la">vires acquirit eundo</blockquote><cite>Virgil, Aeneid 4.175 · she gathers strength by going</cite></div></div>
-  <div class="step"><div class="card"><p>Watch his age do it. Every time someone tells the story, tap Tell it again.</p></div></div>
-  <div class="step"><div class="card"><p>Look at who's talking. A maid's memory. A rival's memoirs. A count's diary, a baron's gossip, a comedian's act, an editor's footnote. One number came from the man himself with a source attached: 88.</p><p>The footnote even gave him a valet, who said he had only had the honor of serving his master for five hundred years.</p></div></div>
-  <div class="step"><div class="card"><p>Retellings don't only grow. They drift. In du Hausset, Madame de Gergy knew him in Venice. By 1912 a biographer had her down as the Countess de Georgy, and the meeting dated to 1710.</p></div></div>
+  <div class="step"><div class="card"><p>Give her his age and watch the wing open. Each time someone tells the story, tap Tell it again.</p></div></div>
+  <div class="step"><div class="card"><p>Look at who's talking. A maid's memory. A rival's memoirs. A count's diary, a baron's gossip, a comedian's act, an editor's footnote. One number came from the man himself, with a source attached: 88.</p><p>The footnote even gave him a valet, who'd had the honor of serving his master for a mere five hundred years.</p></div></div>
+  <div class="step"><div class="card"><p>Retellings drift as they grow. In du Hausset, Madame de Gergy knew him in Venice. By 1912 a biographer has her as the Countess de Georgy, and the meeting dated to 1710.</p></div></div>
   <div class="step"><div class="card"><p>That was the method, if it was a method. He left a gap the exact shape of a miracle, and everyone who passed through it came out with a bigger number.</p></div></div>
 </section>
 
 <!-- VI · the register -->
 <section class="scene" data-scene id="s6" aria-labelledby="s6h">
-  <p class="sr-only">A page of a parish burial register, ruled and yellowed, headed Todten-Register, 1784. A candle burns beside it, then goes out. A hand writes the entry line by line: Deceased on February 27th, buried on March 2nd, 1784, the so-called Comte de St. Germain and Weldon. Further information not known. A small slip of paper lists the estate: about 82 reichsthaler and 13 shillings, clothing, linen, small effects. Gold, jewels and elixir are each listed, and struck through.</p>
+  <p class="sr-only">A page of a parish burial register, ruled and yellowed, headed Todten-Register, 1784, lit by one candle. The candle gutters and goes out, and the room turns cold. A hand writes the entry line by line: Deceased on February 27th, buried on March 2nd, 1784, the so-called Comte de St. Germain and Weldon. Further information not known. A small slip of paper lists the estate: about 82 reichsthaler and 13 shillings, clothing, linen, small effects. Gold, jewels and elixir are each listed, and struck through.</p>
   <div class="step"><div class="card"><span class="n">VI · <span class="gk">σῆμα</span> · <i>sēma, a sign; also a grave-mound</i></span><h2 id="s6h">Further Information Not Known</h2><p>1779. He turns up in Schleswig, on the Baltic, and finds a last patron: Prince Charles of Hesse-Kassel, who sets him up in an empty factory at Eckernförde to work on dyes for cloth.</p></div></div>
   <div class="step"><div class="card"><p>He tells the prince he's 88. The prince calls him one of the greatest philosophers who ever lived.</p></div></div>
+  <div data-bumper="big" data-bumper-name="candle-out" style="--bumper-ink:#9a948a"></div>
   <div class="step"><div class="card"><p>He dies at Eckernförde on 27 February 1784, while the prince is away in Kassel. The clerk at St. Nicolai writes him into the burial register.</p><blockquote>“Deceased on February 27th, buried on March 2nd, 1784, the so-called Comte de St. Germain and Weldon. Further information not known.”</blockquote><cite>Burial register, St. Nicolai, Eckernförde · as usually translated</cite></div></div>
-  <div class="step"><div class="card"><p>The town counts up what he left. About 82 reichsthaler. Clothes, linen, a few small things. No gold. No jewels. No elixir.</p></div></div>
+  <div class="step"><div class="card"><p>The town counts what he left. About 82 reichsthaler. Clothes, linen, a few small things. No gold. No jewels. No elixir.</p></div></div>
   <div class="step"><div class="card"><p>Even the record hedges.</p><p class="pull">So-called.</p></div></div>
 </section>
 
 <!-- VII · the apparition -->
 <section class="scene" data-scene id="s7" aria-labelledby="s7h">
-  <p class="sr-only">A timeline from 1740 to 2030, squeezed on the left so his lifetime fits. Gold dots mark his documented years: London 1745, Paris 1757, Voltaire's letter 1760, Tournai 1764, Schleswig 1779, and a small gravestone at 1784. After the grave, smoke-blue rings appear one by one: the forged memoir of 1836, Annie Besant in 1896, Mount Shasta in 1930, French television in 1972, and a last ring at 2026 marked here. A figure made of dust drifts from the grave to each new ring.</p>
+  <p class="sr-only">A timeline from 1740 to 2030, squeezed on the left so his lifetime fits. Gold dots mark his documented years: London 1745, Paris 1757, Voltaire's letter 1760, Tournai 1764, Schleswig 1779, and a small gravestone at 1784. After the grave, smoke-blue rings appear one by one, each with a small picture over it: a bound book for the forged memoir of 1836, an oil lamp for Annie Besant in 1896, a snow-capped mountain for Mount Shasta in 1930, a television set for 1972, and a lit phone screen at 2026, marked here. A figure made of dust drifts from the grave to each new ring.</p>
   <div class="step"><div class="card"><span class="n">VII · <span class="gk">φάσμα</span> · <i>phasma, an apparition</i></span><h2 id="s7h">He Would Not Stay Buried</h2><p>Then he kept turning up.</p></div></div>
-  <div class="step"><div class="card"><p>In 1836 a book appeared: the memoirs of the Comtesse d'Adhémar, a lady of Marie Antoinette's court. In them the count warns the queen of a bloody revolution, then keeps calling on the countess, unchanged, for years after his burial. The book was a forgery, written by Étienne-Léon de Lamothe-Langon, who made a career of inventing other people's memoirs.</p></div></div>
+  <div class="step"><div class="card"><p>In 1836 a book appeared: the memoirs of the Comtesse d'Adhémar, a lady of Marie Antoinette's court. In them the count warns the queen of a bloody revolution, then keeps calling on the countess, unchanged, for years after his burial. Étienne-Léon de Lamothe-Langon wrote it. He made a career of inventing other people's memoirs.</p></div></div>
   <div class="step"><div class="card"><p>The Theosophists took him up next. Helena Blavatsky called him the greatest adept Europe had seen in centuries. Annie Besant said she met him in 1896.</p></div></div>
-  <div class="step"><div class="card"><p>In August 1930, on the slopes of Mount Shasta, a mining engineer named Guy Ballard said he met the count, by then an Ascended Master. His 1934 book launched the I AM movement, which still teaches in the count's name. For believers he is a living teacher, and a parish register has nothing to say about that.</p></div></div>
-  <div class="step"><div class="card"><p>In January 1972 a Frenchman named Richard Chanfray went on French television, said he was the Comte de Saint-Germain, and turned lead into gold on camera. The last ring on the line is you, reading about him.</p><p class="pull">The grave is in the register. The name kept walking.</p></div></div>
+  <div class="step"><div class="card"><p>In August 1930, on the slopes of Mount Shasta, a mining engineer named Guy Ballard said he met the count, by then an Ascended Master. His 1934 book launched the I AM movement, which still teaches in the count's name. For believers he's a living teacher, and a parish register has nothing to say about that.</p></div></div>
+  <div class="step"><div class="card"><p>In January 1972 a Frenchman named Richard Chanfray went on French television as the Comte de Saint-Germain and turned lead into gold on camera. The last ring on the line is you, reading about him.</p><p class="pull">The grave is in the register. The name kept walking.</p></div></div>
 </section>
 
 <!-- VIII · the touchstone -->
 <section class="scene" data-scene id="s8" aria-labelledby="s8h">
-  <p class="sr-only">A slab of black touchstone. Each claim you rub on it leaves a streak: bright gold, dull brass or gray lead, with a small label and the old metal sign for each, the sun for gold, Venus for copper and brass, Saturn for lead. When all nine are done, the stone holds three of each.</p>
-  <div class="step"><div class="card"><span class="n">VIII · <span class="gk">βάσανος</span> · <i>basanos, a touchstone; later, any hard test</i></span><h2 id="s8h">Assay</h2><p>Goldsmiths had a way to tell gold from brass without melting anything. Draw the metal across a black stone and read the streak. The Greeks called the stone <i>basanos</i>. The word grew to mean any hard test.</p></div></div>
+  <p class="sr-only">A slab of black touchstone on a jeweller's bench. Each claim you rub on it leaves a streak: bright gold, dull brass or gray lead, with a small label and the old metal sign for each, the sun for gold, Venus for copper and brass, Saturn for lead. When all nine are done, the stone holds three of each.</p>
+  <div class="step"><div class="card"><span class="n">VIII · <span class="gk">βάσανος</span> · <i>basanos, a touchstone; later, any hard test</i></span><h2 id="s8h">Assay</h2><p>Goldsmiths had a way to tell gold from brass without melting anything. Draw the metal across a black stone and read the streak. The Greeks called the stone <i>basanos</i>, and the word grew to mean any hard test.</p></div></div>
   <div class="step"><div class="card"><p>Here are nine things people say about him. Rub each one on the stone.</p><ul class="key"><li><b class="kg">☉ Gold</b>on the record at the time, from someone in a position to know</li><li><b class="kb">♀ Brass</b>one witness's word, or his own, never proved</li><li><b class="kl">♄ Lead</b>rumor or forgery, with no witness at all</li></ul></div></div>
-  <div class="step"><div class="card"><p>Three streaks of gold: a fiddler, a joke of Voltaire's, a burial. That's the man. Everything else is the myth, and the myth is the part still working.</p></div></div>
+  <div class="step"><div class="card"><p>Three streaks of gold: a fiddler, a joke of Voltaire's, a burial. That's the man. The rest is the myth, and the myth is the part still working.</p></div></div>
 </section>
 
 <!-- coda · what is told -->
 <section class="scene" data-scene id="s9" aria-labelledby="s9h">
-  <p class="sr-only">The dust of every story told about him gathers into the silhouette of an eighteenth-century gentleman in a tricorn hat and a tied wig. The gilt frame from the beginning closes around it. At the end the dust lifts away like smoke and the frame is empty again.</p>
+  <p class="sr-only">The dust of every story told about him gathers into the silhouette of an eighteenth-century gentleman in a tricorn hat and a tied wig. The gilt frame from the beginning closes around it. Then the dust lifts away like smoke and the frame is empty again, until a small green cursor starts blinking inside it.</p>
   <div class="step"><div class="card"><span class="n"><span class="gk">μῦθος</span> · <i>mythos, a thing said; a story</i></span><h2 id="s9h">Leave the Gap</h2><p>He never told anyone he was immortal. He described a dead king's face, and smiled. He let an old woman's memory do the arithmetic. Asked about the diamond, he neither confirmed nor denied.</p></div></div>
   <div class="step"><div class="card"><p>He made himself out of what was at hand: a violin, a good coat, diamonds on his buckles, a laboratory, and silence at exactly the right moment.</p></div></div>
   <div class="step"><div class="card"><p>Everyone else did the rest. A maid, a rival, a philosopher, a comedian, a forger, a mystic, a man on television. Two hundred and forty years of people finishing his story for him.</p></div></div>
-  <div class="step"><div class="card"><p>That's the lever under every myth. Leave a gap the shape of a miracle and someone will fill it. It cuts both ways. The same gap let a forger put words in his mouth, and a stranger wear his name on TV.</p><p class="pull">Tell your own story while you're holding the pen.</p></div></div>
-  <div class="step final"><p class="last">Further information not known.</p><p class="lastsub">St. Nicolai · Eckernförde · 2 March 1784</p><button type="button" class="btn" id="again">Begin again ↑</button></div>
+  <div class="step"><div class="card"><p>That's the lever under every myth. Leave a gap the shape of a miracle and someone will fill it. The lever cuts both ways: the same gap let a forger put words in his mouth, and a stranger wear his name on television.</p><p class="pull">Tell your own story while you're holding the pen.</p></div></div>
+  <div data-bumper="big" data-bumper-name="the-gap" style="--bumper-ink:#d9b55a"></div>
+  <div class="step final"><p class="last">Further information not known.</p><p class="lastsub">St. Nicolai · Eckernförde · 2 March 1784</p><p class="bridge">Two hundred and thirty-seven years later, another man walked out of the record the same way.<br><a href="/gallery/cannot-be-uninstalled/">Mythmaking No. 4 · <i>Cannot Be Uninstalled</i></a></p><button type="button" class="btn" id="again">Begin again ↑</button></div>
 </section>
 
 <section class="end" id="cairns" aria-labelledby="cairnsH">
@@ -324,13 +344,14 @@ h1 .ins::after{content:'';position:absolute;left:50%;bottom:-.42em;width:.36em;h
       <li>“Count of St. Germain,” Wikipedia, and “Graf von Saint Germain,” German Wikipedia: Chambord, the music, the engraving, the Saint-Germain tea.</li>
     </ol>
     <h3>A note on the assay</h3>
-    <p>The gold, brass and lead verdicts are this piece's judgment calls, made from the sources above. Belief in him as a spiritual teacher is left off the stone on purpose: a register can test a burial, not a faith. The birth band on the age chart runs from 1691, the year his own “88” implies, to 1712, the other year his biographers give.</p>
+    <p>The gold, brass and lead verdicts are this piece's judgment calls, made from the sources above. Belief in him as a spiritual teacher is left off the stone on purpose: a register can test a burial, and a faith is another matter. The band on the wing runs from 48 to 69, his age around 1760 if he was born in 1691, the year his own “88” implies, or in 1712, the other year his biographers give.</p>
     <p class="series">Mythmaking · No. 3 · Previous: Questions Wearing Teeth</p>
     <p class="colophon">Research, writing and code made with AI assistance and checked against the sources listed.</p>
   </div>
 </section>
 </main>
 <p class="sr-only" id="live" aria-live="polite"></p>
+
 <script>
 (() => {
 'use strict';
@@ -348,6 +369,9 @@ const GLY = 'αβγδεζηθλμξπρσφχψωΔΘΛΞΣΦΨΩ☉☽☿♀♂
 const say = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), f = s => Math.round(lerp(A >> s & 255, B >> s & 255, t)); return '#' + ((1 << 24) + (f(16) << 16) + (f(8) << 8) + f(0)).toString(16).slice(1); };
+const BP = {}; // bumper progress by name, 0..1 (src/scroll-kit/bumpers.js sends iw:bumper)
+document.addEventListener('iw:bumper', e => { const d = e.detail || {}; if (d.name) BP[d.name] = d.p; });
+const bp = n => BP[n] || 0;
 const ck = (p, n) => { const x = p * n, k = Math.min(n - 1, Math.floor(x)); return [k, x - k]; };
 
 /* ---------- canvas, zone, alpha ---------- */
@@ -363,7 +387,7 @@ function zoneCalc() {
 const swarms = [];
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); zoneCalc(); buildDust();
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); zoneCalc(); buildDust(); wallKey = '';
   for (const s of swarms) s.key = '';
 }
 
@@ -387,12 +411,88 @@ function scramble(s, el, t) {
 }
 function squiggle(o, x0, x1, y, amp, seed) { o.beginPath(); for (let x = x0; x <= x1; x += 3) { const yy = y + Math.sin(x * .32 + seed) * amp + Math.sin(x * .09 + seed * 2) * amp * .6; x === x0 ? o.moveTo(x, yy) : o.lineTo(x, yy); } o.stroke(); }
 
+/* ---------- the room: a damask wall over a panelled dado, lit by what each scene has burning ---------- */
+let wallC = null, wallKey = '';
+function damaskTile() {
+  const tw = 132, th = 176, c = document.createElement('canvas'); c.width = tw * 2; c.height = th * 2; const o = c.getContext('2d'); o.scale(2, 2);
+  o.fillStyle = '#150f0b'; o.fillRect(0, 0, tw, th);
+  const motif = (cx, cy, k) => {
+    o.save(); o.translate(cx, cy); o.scale(k, k);
+    for (const side of [1, -1]) {
+      o.save(); o.scale(side, 1);
+      o.beginPath(); o.moveTo(0, -60); o.bezierCurveTo(16, -44, 30, -30, 22, -8); o.bezierCurveTo(16, 8, 30, 20, 38, 12); o.bezierCurveTo(46, 4, 40, -10, 30, -6);
+      o.moveTo(0, -18); o.bezierCurveTo(10, -4, 12, 18, 0, 34); o.moveTo(6, 30); o.bezierCurveTo(24, 36, 34, 52, 22, 62); o.bezierCurveTo(14, 68, 6, 60, 12, 54);
+      o.moveTo(18, -40); o.bezierCurveTo(34, -52, 50, -40, 44, -24); o.bezierCurveTo(40, -16, 32, -20, 34, -26);
+      o.stroke(); o.restore();
+    }
+    o.beginPath(); o.moveTo(0, -70); o.bezierCurveTo(9, -60, 9, -48, 0, -40); o.bezierCurveTo(-9, -48, -9, -60, 0, -70); o.fill();
+    o.beginPath(); o.ellipse(0, 6, 7, 13, 0, 0, TAU); o.fill();
+    o.restore();
+  };
+  o.strokeStyle = '#2a1d13'; o.fillStyle = '#24190f'; o.lineWidth = 2.6;
+  motif(tw / 2, th * .28, .62); motif(0, th * .78, .62); motif(tw, th * .78, .62);
+  o.strokeStyle = 'rgba(120,90,45,.22)'; o.lineWidth = .7;
+  motif(tw / 2, th * .28, .62); motif(0, th * .78, .62); motif(tw, th * .78, .62);
+  return c;
+}
+function wall() {
+  const key = `${W}x${H}x${DPR}`; if (wallKey === key && wallC) return wallC;
+  const c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); const o = c.getContext('2d'); o.scale(DPR, DPR);
+  const dado = H * .8;
+  o.fillStyle = o.createPattern(damaskTile(), 'repeat'); o.save(); o.scale(.5, .5); o.fillRect(0, 0, W * 2, dado * 2); o.restore();
+  const sh = o.createLinearGradient(0, 0, 0, dado); sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(.6, 'rgba(0,0,0,.15)'); sh.addColorStop(1, 'rgba(0,0,0,.4)'); o.fillStyle = sh; o.fillRect(0, 0, W, dado);
+  // dado rail and panels
+  const pg = o.createLinearGradient(0, dado, 0, H); pg.addColorStop(0, '#1c130d'); pg.addColorStop(1, '#0a0706'); o.fillStyle = pg; o.fillRect(0, dado, W, H - dado);
+  o.fillStyle = '#3b2a17'; o.fillRect(0, dado - 3, W, 6); o.fillStyle = 'rgba(217,181,90,.35)'; o.fillRect(0, dado - 3, W, 1);
+  o.fillStyle = 'rgba(0,0,0,.6)'; o.fillRect(0, dado + 3, W, 2);
+  const pw = 180, ph = H - dado - 28;
+  for (let x = 16; x < W; x += pw + 22) { o.strokeStyle = 'rgba(217,181,90,.12)'; o.lineWidth = 1; o.strokeRect(x + .5, dado + 14.5, pw, ph); o.strokeStyle = 'rgba(0,0,0,.6)'; o.strokeRect(x + 3.5, dado + 17.5, pw - 6, ph - 6); }
+  wallC = c; wallKey = key; return c;
+}
+const LIGHT = [.62, .55, .8, .62, .58, .34, .6, .26, .46, .5];
+const WARM = [C.gold, C.gold, '#ffb860', '#e8e4ff', C.verd, C.ember, '#ffc070', C.prus, C.gold, C.gold];
+let roomL = .6;
+function drawRoom(best, t) {
+  let L = LIGHT[best];
+  if (best === 2) L = lerp(.35, .82, ease(bp('to-versailles'), .1, .9));
+  if (best === 3) L = lerp(.62, .3, ease(bp('the-coals'), .2, .8));
+  if (best === 6) L = lerp(.6, .2, ease(bp('candle-out'), .45, .85));
+  if (best === 9) L = lerp(.5, .3, ease(bp('the-gap'), .2, .9));
+  roomL = lerp(roomL, L, .08);
+  g.globalAlpha = .25 + .75 * roomL; g.drawImage(wall(), 0, 0, W, H); g.globalAlpha = 1;
+  const lx = Z.cx, ly = Z.cy, lr = Math.max(W, H) * (.35 + .35 * roomL), warm = best === 6 && bp('candle-out') > .6 ? C.prus : WARM[best];
+  const lg = g.createRadialGradient(lx, ly, 0, lx, ly, lr); lg.addColorStop(0, hexA(warm, .1 + .12 * roomL)); lg.addColorStop(.55, hexA(warm, .03)); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  const vg = g.createRadialGradient(lx, ly, Math.min(W, H) * .25, lx, ly, Math.max(W, H) * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.75 - .35 * roomL})`);
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+}
+/* a wall sconce: brass backplate, a candle, its pool of light on the damask */
+function sconce(x, y, s, lit, t, seed) {
+  if (lit > 0) { const gl = g.createRadialGradient(x, y - s * 1.2, 0, x, y - s * 1.2, s * 9); gl.addColorStop(0, `rgba(255,190,110,${.22 * lit})`); gl.addColorStop(1, 'rgba(255,190,110,0)'); ga(1); g.fillStyle = gl; g.fillRect(x - s * 9, y - s * 10, s * 18, s * 18); }
+  const bg = g.createLinearGradient(x - s, 0, x + s, 0); bg.addColorStop(0, '#6b4e1d'); bg.addColorStop(.5, '#e2c06a'); bg.addColorStop(1, '#5a4116');
+  ga(1); g.fillStyle = bg; g.beginPath(); g.ellipse(x, y + s * 1.4, s * .55, s * 1.3, 0, 0, TAU); g.fill();
+  g.strokeStyle = bg; g.lineWidth = Math.max(1.5, s * .18); g.beginPath(); g.moveTo(x, y + s * 1.2); g.quadraticCurveTo(x + s * 1.4, y + s * 1.1, x + s * .9, y + s * .1); g.stroke();
+  g.fillStyle = '#c9a24e'; g.beginPath(); g.ellipse(x + s * .9, y + s * .1, s * .55, s * .16, 0, 0, TAU); g.fill();
+  candle(x + s * .9, y, s * .38, s * 1.5, lit > .5, t, seed, false);
+}
+
 /* the gilt oval frame: empty at the start, empty at the end */
 function gilt(cx, cy, rx, ry, a = 1, interior = true) {
+  ga(a * .55); const sg = g.createRadialGradient(cx + rx * .08, cy + ry * .12, rx * .9, cx + rx * .08, cy + ry * .12, rx * 1.55); sg.addColorStop(0, 'rgba(0,0,0,.85)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg; g.fillRect(cx - rx * 1.8, cy - ry * 1.8, rx * 3.6, ry * 3.6);
+  ga(a * .7); g.strokeStyle = '#6b5424'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy - ry * 1.32); g.lineTo(cx - rx * .55, cy - ry * 1.9); g.moveTo(cx, cy - ry * 1.32); g.lineTo(cx + rx * .55, cy - ry * 1.9); g.stroke();
+  ga(a); g.fillStyle = '#b8933f'; g.beginPath(); g.arc(cx - rx * .55, cy - ry * 1.9, 2.2, 0, TAU); g.arc(cx + rx * .55, cy - ry * 1.9, 2.2, 0, TAU); g.fill();
   if (interior) { const ig = g.createRadialGradient(cx, cy - ry * .25, rx * .05, cx, cy, ry * 1.05); ig.addColorStop(0, '#1d1813'); ig.addColorStop(1, '#050404'); ga(a); g.fillStyle = ig; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.fill(); }
   const fg = g.createLinearGradient(cx - rx, cy - ry, cx + rx * .8, cy + ry); fg.addColorStop(0, '#f6de94'); fg.addColorStop(.3, '#9c7428'); fg.addColorStop(.55, '#f2d27c'); fg.addColorStop(.8, '#7a5819'); fg.addColorStop(1, '#d9b55a');
   ga(a); g.strokeStyle = fg; g.lineWidth = Math.max(3, rx * .085); g.beginPath(); g.ellipse(cx, cy, rx * 1.055, ry * 1.045, 0, 0, TAU); g.stroke();
   g.lineWidth = 1; g.strokeStyle = 'rgba(245,220,142,.55)'; g.beginPath(); g.ellipse(cx, cy, rx * 1.15, ry * 1.125, 0, 0, TAU); g.stroke(); g.beginPath(); g.ellipse(cx, cy, rx * .995, ry * .99, 0, 0, TAU); g.stroke();
+  // carved leaves round the outer moulding, lit from the upper left
+  const nl = 40, lr = Math.max(2.4, rx * .05);
+  for (let i = 0; i < nl; i++) {
+    const q = i / nl * TAU, ex = cx + Math.cos(q) * rx * 1.1, ey = cy + Math.sin(q) * ry * 1.088, lit = .5 + .5 * Math.cos(q + 2.3);
+    g.save(); g.translate(ex, ey); g.rotate(q + Math.PI / 2);
+    g.fillStyle = mixHex('#5e4415', '#f6de94', lit); g.beginPath(); g.moveTo(-lr, 0); g.quadraticCurveTo(0, -lr * 1.5, lr, 0); g.quadraticCurveTo(0, lr * .5, -lr, 0); g.fill();
+    g.restore();
+  }
   g.fillStyle = '#e4c46e'; const nb = 56, br = Math.max(.9, rx * .011);
   for (let i = 0; i < nb; i++) { const q = i / nb * TAU; g.beginPath(); g.arc(cx + Math.cos(q) * rx * 1.15, cy + Math.sin(q) * ry * 1.125, br, 0, TAU); g.fill(); }
   const ty = cy - ry * 1.16; g.strokeStyle = fg; g.lineWidth = Math.max(1.5, rx * .025); g.beginPath(); g.moveTo(cx - rx * .24, ty + rx * .03); g.quadraticCurveTo(cx - rx * .12, ty - rx * .17, cx, ty - rx * .05); g.quadraticCurveTo(cx + rx * .12, ty - rx * .17, cx + rx * .24, ty + rx * .03); g.stroke();
@@ -570,7 +670,8 @@ function drawWatch() {
 const aliasEl = $('#alias'); let heroI = 0, heroT0 = 0;
 function drawHero(p, t) {
   const cx = W / 2, cy = H * .47, R = Math.min(W * .27, H * .25), ry = R * 1.3;
-  orbits(cx, cy, R, t, false, .38); gilt(cx, cy, R, ry, .32); orbits(cx, cy, R, t, true, .34);
+  if (W >= 700) { const sx = Math.min(R * 2.1, W * .36), ss = clamp(R * .12, 9, 18); sconce(cx - sx, cy - ry * .05, ss, 1, t, 2); sconce(cx + sx, cy - ry * .05, ss, 1, t, 5); }
+  orbits(cx, cy, R, t, false, .38); gilt(cx, cy, R, ry, .42); orbits(cx, cy, R, t, true, .34);
   if (!reduce) { if (t - heroT0 > 3200) { heroT0 = t; heroI = (heroI + 1) % ALIASES.length; } say(aliasEl, scramble(ALIASES[heroI], t - heroT0, t)); }
 }
 
@@ -664,27 +765,55 @@ function candle(x, base, w, h, lit, t, seed, gold) {
   if (lit) flame(x, top - w * .28, Math.max(5, w * .55), t, seed, gold);
 }
 function wisp(x, y, t, seed) { if (reduce) return; for (let j = 0; j < 6; j++) { const ph = (t * .0004 + j / 6 + seed * .13) % 1; ga((1 - ph) * .22); g.fillStyle = C.smoke; g.beginPath(); g.arc(x + Math.sin(ph * 7 + seed) * 6 * ph, y - ph * 70, 2 + ph * 9, 0, TAU); g.fill(); } ga(1); }
+function candlestick(x, base, w, h) {
+  const bg = g.createLinearGradient(x - w, 0, x + w, 0); bg.addColorStop(0, '#5b4316'); bg.addColorStop(.42, '#f1d27e'); bg.addColorStop(.6, '#b38a3a'); bg.addColorStop(1, '#4a3510');
+  ga(1); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x + w * .25, base + w * .08, w * 1.25, w * .3, 0, 0, TAU); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.ellipse(x, base, w, w * .26, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(x - w, base); g.quadraticCurveTo(x - w * .3, base - h * .2, x - w * .18, base - h * .45); g.lineTo(x - w * .28, base - h * .6); g.quadraticCurveTo(x - w * .12, base - h * .75, x - w * .14, base - h * .9);
+  g.lineTo(x - w * .5, base - h); g.lineTo(x + w * .5, base - h); g.lineTo(x + w * .14, base - h * .9); g.quadraticCurveTo(x + w * .12, base - h * .75, x + w * .28, base - h * .6); g.lineTo(x + w * .18, base - h * .45); g.quadraticCurveTo(x + w * .3, base - h * .2, x + w, base); g.closePath(); g.fill();
+  g.fillStyle = '#f6de94'; g.globalAlpha = GA * .5; g.fillRect(x - w * .1, base - h * .95, w * .08, h * .85); ga(1);
+  g.fillStyle = bg; g.beginPath(); g.ellipse(x, base - h, w * .55, w * .14, 0, 0, TAU); g.fill();
+}
 function drawS2(p, t) {
-  const [k] = ck(p, 6);
+  const [k] = ck(p, 6), intro = ease(bp('to-versailles'), .15, .95), rise = (1 - intro) * Z.h * .45;
   if (!userYr) { const v = p < .5 ? 1757 + Math.round(3 * ease(p, .05, .45)) : Math.round(lerp(1760, 1784, ease(p, .5, .96))); if (+yIn.value !== v) yIn.value = String(v); }
   const yr = +yIn.value; if (yOut.textContent !== String(yr)) { yOut.textContent = String(yr); yIn.setAttribute('aria-valuetext', String(yr) + (yr >= 1784 ? ', the count is dead' : '')); }
   meta.anno = String(yr);
-  tag(k < 3 ? 'Versailles · Paris · 1757–1760' : 'Scrub the years · 1710–1784');
-  const fs = Z.fs, n = 7, sp = Math.min(Z.w * .86 / n, 116), base = Z.y + Z.h * (Z.wide ? .76 : .74), mh = Z.h * .4, narrow = sp < 70;
-  txt(String(yr), Z.cx, Z.y + Z.h * (Z.wide ? .2 : .2), `400 ${Math.min(Z.h * .15, 92)}px ${DISP}`, C.bone, .9);
+  tag(k < 3 ? 'Versailles · Paris · 1757–1760' : 'Scrub the years · 1710–1784', intro);
+  const fs = Z.fs, n = 7, sp = Math.min(Z.w * .9 / n, 120), narrow = sp < 70, base = Z.y + Z.h * (Z.wide ? .7 : .66) + rise, mh = Z.h * (Z.wide ? .38 : .34);
+  const GA0 = GA; GA = GA0 * intro;
+  txt(String(yr), Z.cx, Z.y + Z.h * .19 + rise * .3, `540 ${Math.min(Z.h * .15, 92)}px ${DISP}`, C.bone, .92);
+  // the table: a white cloth falling in folds to the floor, its top edge lit by the candles
+  const tw = sp * n + sp * .4, tx = Z.cx - tw / 2, top = base + sp * .1, front = top + Math.max(18, sp * .32), floor = Math.min(H + 20, front + Z.h * .5);
+  ga(1); const tg = g.createLinearGradient(0, top - sp * .25, 0, top + 4); tg.addColorStop(0, '#cdbf9e'); tg.addColorStop(1, '#efe6d2');
+  g.fillStyle = tg; g.beginPath(); g.moveTo(tx + sp * .3, top - sp * .28); g.lineTo(tx + tw - sp * .3, top - sp * .28); g.lineTo(tx + tw, front); g.lineTo(tx, front); g.closePath(); g.fill();
+  const cg = g.createLinearGradient(0, front, 0, floor); cg.addColorStop(0, '#e4d9c0'); cg.addColorStop(.35, '#9a8e76'); cg.addColorStop(1, '#2a241b');
+  g.fillStyle = cg; g.fillRect(tx, front, tw, floor - front);
+  for (let f = 0; f <= 14; f++) { const fx = tx + f / 14 * tw, dark = f % 2; const fg = g.createLinearGradient(fx - tw / 28, 0, fx + tw / 28, 0); fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(.5, dark ? 'rgba(0,0,0,.28)' : 'rgba(255,250,235,.12)'); fg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = fg; g.fillRect(fx - tw / 28, front + 2, tw / 14, floor - front); }
+  g.strokeStyle = 'rgba(217,181,90,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(tx, front + 6); g.lineTo(tx + tw, front + 6); g.stroke();
   for (let i = 0; i < n; i++) {
-    const [name, b, d] = PEOPLE[i], x = Z.cx + (i - 3) * sp, count = b === null, w = count ? Math.min(sp * .34, 30) : Math.min(sp * .22, 22);
+    const [name, b, d] = PEOPLE[i], x = Z.cx + (i - 3) * sp, count = b === null, w = count ? Math.min(sp * .3, 26) : Math.min(sp * .2, 19);
     let frac = 0, lit = false, unborn = false;
-    if (count) { lit = yr < 1784; frac = lit ? .7 : .06; } else if (yr < b) unborn = true; else if (yr >= d) frac = .06; else { frac = .12 + .88 * (1 - (yr - b) / (d - b)); lit = true; }
-    const h = mh * frac;
-    if (unborn) { ga(.25); g.setLineDash([3, 4]); g.strokeStyle = C.bone; g.lineWidth = 1; g.strokeRect(x - w / 2, base - mh, w, mh); g.setLineDash([]); ga(1); }
-    else candle(x, base, w, h, lit, t, i * 1.7, count);
-    if (!lit && !unborn) wisp(x, base - h - 4, t, i);
-    const ly = base + fs * 2 + (narrow && i % 2 ? fs * 2.7 : 0), da = unborn ? .35 : (lit ? 1 : .55);
-    mono(name, x, ly, count ? C.goldHi : C.bone, da, 'center', count ? fs : fs * .92);
-    mono(count ? '? – 1784' : `${b}–${d}`, x, ly + fs * 1.35, C.muted, da * .9, 'center', fs * .82);
-    if (lit) mono(count ? '≈50' : String(yr - b), x, base - h - w * 2.7 - fs * .5, count ? C.goldHi : C.muted, .9, 'center', fs * .9);
+    if (count) { lit = yr < 1784; frac = lit ? .62 : .05; } else if (yr < b) unborn = true; else if (yr >= d) frac = .05; else { frac = .1 + .8 * (1 - (yr - b) / (d - b)); lit = true; }
+    const stick = w * 2.2, cb = top - sp * .14, h = mh * frac;
+    // the plate: everyone else's is used by the time Casanova notices; the count's stays clean
+    const px = x + sp * .02, py = top - sp * .05, pr = Math.min(sp * .3, 30);
+    ga(1); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px + 2, py + 3, pr, pr * .26, 0, 0, TAU); g.fill();
+    g.fillStyle = '#f6f0e2'; g.beginPath(); g.ellipse(px, py, pr, pr * .26, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(217,181,90,.8)'; g.lineWidth = 1; g.beginPath(); g.ellipse(px, py, pr * .8, pr * .2, 0, 0, TAU); g.stroke();
+    if (k >= 5 && !count && !unborn) { g.fillStyle = 'rgba(120,70,30,.55)'; for (let j = 0; j < 4; j++) g.fillRect(px - pr * .3 + j * pr * .17, py - pr * .03 + (j % 2) * 2, 2, 1.5); g.strokeStyle = '#a99b80'; g.beginPath(); g.moveTo(px + pr * .2, py - pr * .08); g.lineTo(px + pr * .55, py + pr * .02); g.stroke(); }
+    if (unborn) { ga(.25); g.setLineDash([3, 4]); g.strokeStyle = C.bone; g.lineWidth = 1; g.strokeRect(x - w / 2, cb - stick - mh * .9, w, mh * .9); g.setLineDash([]); ga(1); }
+    else { candlestick(x, cb, w * .95, stick); candle(x, cb - stick, w, h, lit, t, i * 1.7, count); }
+    if (!lit && !unborn) wisp(x, cb - stick - h - 4, t, i);
+    // the place card on the cloth's front edge
+    const ly = front + fs * 1.9 + (narrow && i % 2 ? fs * 2.9 : 0), da = unborn ? .4 : (lit ? 1 : .6);
+    g.font = `500 ${count ? fs : fs * .92}px ${MONO}`; const cw = Math.max(g.measureText(name).width, g.measureText('0000–0000').width) + 12;
+    ga(da * .95); g.fillStyle = count ? '#2a1f10' : '#f1e8d2'; g.fillRect(x - cw / 2, ly - fs * 1.25, cw, fs * 2.85); g.strokeStyle = count ? C.goldHi : '#a58f5c'; g.lineWidth = 1; g.strokeRect(x - cw / 2 + .5, ly - fs * 1.25 + .5, cw - 1, fs * 2.85 - 1);
+    mono(name, x, ly, count ? C.goldHi : '#2a1f10', da, 'center', count ? fs : fs * .92);
+    mono(count ? '? – 1784' : `${b}–${d}`, x, ly + fs * 1.3, count ? C.gold : '#6b5a3a', da, 'center', fs * .8);
+    if (lit) mono(count ? '≈50' : String(yr - b), x, cb - stick - h - w * 2.7 - fs * .5, count ? C.goldHi : C.muted, .9, 'center', fs * .9);
+    if (count && k >= 5) mono('UNTOUCHED', px, py + pr * .26 + fs * 1.1, C.goldHi, .9, 'center', fs * .72);
   }
+  GA = GA0;
 }
 
 /* ---------- III · gold-making ---------- */
@@ -720,6 +849,14 @@ function drawDiamond(p, t) {
   const G = [], T = [];
   for (let i = 0; i < 16; i++) { const a = i / 16 * TAU - Math.PI / 2; G.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); }
   for (let m = 0; m < 8; m++) { const a = (2 * m + 1) / 16 * TAU - Math.PI / 2; T.push([cx + Math.cos(a) * R * .56, cy + Math.sin(a) * R * .56]); }
+  // a velvet cushion, a loupe lying beside it
+  const cu = g.createRadialGradient(cx - R * .3, cy + R * .2, R * .2, cx, cy + R * .45, R * 1.7); cu.addColorStop(0, '#5a1420'); cu.addColorStop(1, '#14050a');
+  ga(1); g.fillStyle = cu; g.beginPath(); g.moveTo(cx - R * 1.55, cy + R * .55); g.bezierCurveTo(cx - R * 1.7, cy - R * .25, cx - R * 1.2, cy - R * .5, cx, cy - R * .42); g.bezierCurveTo(cx + R * 1.2, cy - R * .5, cx + R * 1.7, cy - R * .25, cx + R * 1.55, cy + R * .55); g.bezierCurveTo(cx + R, cy + R * .95, cx - R, cy + R * .95, cx - R * 1.55, cy + R * .55); g.fill();
+  g.strokeStyle = 'rgba(217,181,90,.45)'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.ellipse(cx, cy + R * .2, R * 1.3, R * .58, 0, 0, TAU); g.stroke(); g.setLineDash([]);
+  const lpx = cx + R * 1.55, lpy = cy - R * .9, lpr = R * .36;
+  g.strokeStyle = '#2a2018'; g.lineWidth = lpr * .22; g.lineCap = 'round'; g.beginPath(); g.moveTo(lpx + lpr * .7, lpy + lpr * .7); g.lineTo(lpx + lpr * 1.5, lpy + lpr * 1.5); g.stroke(); g.lineCap = 'butt';
+  const lg2 = g.createRadialGradient(lpx - lpr * .3, lpy - lpr * .3, 0, lpx, lpy, lpr); lg2.addColorStop(0, 'rgba(230,240,255,.35)'); lg2.addColorStop(1, 'rgba(120,140,160,.08)'); g.fillStyle = lg2; g.beginPath(); g.arc(lpx, lpy, lpr, 0, TAU); g.fill();
+  g.strokeStyle = '#c9a24e'; g.lineWidth = Math.max(2, lpr * .12); g.stroke();
   const glow = g.createRadialGradient(cx, cy, R * .5, cx, cy, R * 2); glow.addColorStop(0, 'rgba(200,225,255,.12)'); glow.addColorStop(1, 'rgba(200,225,255,0)'); ga(1); g.fillStyle = glow; g.fillRect(cx - R * 2, cy - R * 2, R * 4, R * 4);
   const bg = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .05, cx, cy, R * 1.05); bg.addColorStop(0, '#f6fbff'); bg.addColorStop(.55, '#a9bccb'); bg.addColorStop(1, '#3b4b5a'); g.fillStyle = bg; poly(G); g.fill();
   const sh = j => .5 + .35 * Math.sin(tt * .0011 + j * 1.9) + .15 * Math.sin(j * 4.1);
@@ -796,9 +933,9 @@ function drawHands(cx, cy, R, coinX, coinY, t, fs) {
   ga(1);
 }
 function drawS3(p, t) {
-  const A = 1 - ease(p, .36, .42), B = ease(p, .38, .46), base = GA;
-  tag(p < .4 ? 'Versailles · the king\'s diamond' : 'Tournai · 1764');
-  meta.anno = p < .4 ? '1758' : '1764';
+  const bc = bp('the-coals'), A = 1 - ease(bc, .12, .5), B = ease(bc, .5, .95), base = GA;
+  tag(bc < .5 ? 'Versailles · the king\'s diamond' : 'Tournai · 1764');
+  meta.anno = bc < .5 ? '1758' : '1764';
   if (A > 0) { GA = base * A; drawDiamond(p, t); }
   if (B > 0) { GA = base * B; drawBrazier(p, t); }
   GA = base;
@@ -855,14 +992,41 @@ const RET = [
   { v: 300, lab: '300', who: 'Casanova', note: '300: what he claimed at dinner in Paris in 1757, according to Casanova.' },
   { v: 350, lab: '350', who: 'Lamberg', note: '350: what Count Lamberg wrote down.' },
   { v: 500, lab: '500', who: 'Gleichen', note: '500: what Paris believed, as Baron von Gleichen reported it.' },
-  { v: 1730, lab: '1,700+', who: 'a comedian', note: 'More than 1,700: Milord Gower, an English comic who played him at parties, remembered advising Jesus.' },
+  { v: 1730, lab: '1,700+', who: 'a comedian', note: 'More than 1,700: from Milord Gower, an English comic who played him at parties, with memories that ran back to antiquity.' },
   { v: 2000, lab: '2,000', who: 'a footnote', note: '2,000, “and still running”: an editor\'s footnote to du Hausset\'s memoir.' },
-  { v: Infinity, lab: '∞', who: 'the faithful', note: 'Ageless: a living Master, for the Theosophists and the I AM movement. A belief, not a number, so it leaves the chart.' }
+  { v: Infinity, lab: '∞', who: 'the faithful', note: 'Ageless: a living Master, for the Theosophists and the I AM movement. That one is a belief, so its feather runs off the picture.' }
 ];
 let userN = null, autoN = 0; const retT = new Array(9).fill(null), o5 = $('#o5'), tellBtn = $('#tellBtn');
 tellBtn.addEventListener('click', () => { const n = Math.min(9, (userN === null ? autoN : userN) + 1); userN = n; say(o5, RET[n - 1].note); tellBtn.disabled = n >= 9; notes([[60 + n * 2, 2]]); });
 $('#tellReset').addEventListener('click', () => { userN = 0; tellBtn.disabled = false; say(o5, 'Back to the start. Nobody has told it yet.'); });
 const RSTARS = (() => { const R = rng(175), a = []; for (let i = 0; i < 270; i++) a.push([R(), R(), R() * TAU, R()]); return a; })();
+/* one feather of Rumor's wing: a quill, a vane, barbs, and an eye near the tip that blinks on its own clock */
+function feather(x0, y0, ang, len, w, i, a, t, self, inf) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), nx = -sa, ny = ca, P = (u, v) => [x0 + ca * len * u + nx * v, y0 + sa * len * u + ny * v];
+  const half = (u, s) => w * s * Math.pow(Math.sin(Math.PI * clamp((u - .05) / .95, 0, 1)), .55) * (1 - .25 * u);
+  g.beginPath(); let q = P(.05, 0); g.moveTo(q[0], q[1]);
+  for (let s = 1; s <= 24; s++) { const u = .05 + .95 * s / 24; q = P(u, half(u, 1)); g.lineTo(q[0], q[1]); }
+  for (let s = 24; s >= 0; s--) { const u = .05 + .95 * s / 24; q = P(u, -half(u, .72)); g.lineTo(q[0], q[1]); }
+  g.closePath();
+  const [ax, ay] = P(0, 0), [bx, by] = P(1, 0), vg = g.createLinearGradient(ax, ay, bx, by);
+  vg.addColorStop(0, '#1a110b'); vg.addColorStop(.45, inf ? '#24304a' : '#3b2614'); vg.addColorStop(1, inf ? C.prus : self ? C.goldHi : C.ember);
+  ga(a * .92); g.fillStyle = vg; g.fill();
+  ga(a * .5); g.strokeStyle = self ? C.goldHi : 'rgba(245,220,142,.6)'; g.lineWidth = .8; g.stroke();
+  // barbs
+  ga(a * .35); g.strokeStyle = inf ? '#a9c2e6' : '#e7c27a'; g.lineWidth = .7; g.beginPath();
+  const nb = Math.max(8, Math.floor(len / 9));
+  for (let s = 2; s < nb; s++) { const u = s / nb, [rx, ry] = P(u, 0); for (const side of [1, -.72]) { const h = half(u, side), [ex, ey] = P(u + .045, h * .96); g.moveTo(rx, ry); g.lineTo(ex, ey); } }
+  g.stroke();
+  // rachis
+  ga(a); g.strokeStyle = '#efe6d2'; g.lineWidth = Math.max(1, w * .08); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+  // the eye
+  const eu = inf ? .5 : .8, [ex, ey] = P(eu, w * .08), es = Math.max(5, w * .42), blink = reduce ? 1 : (((t * .00023 + i * .37) % 1) < .035 ? .12 : 1);
+  g.save(); g.translate(ex, ey); g.rotate(ang);
+  ga(a); g.fillStyle = '#efe6d2'; g.beginPath(); g.moveTo(-es, 0); g.quadraticCurveTo(0, -es * .75 * blink, es, 0); g.quadraticCurveTo(0, es * .75 * blink, -es, 0); g.fill();
+  if (blink > .5) { const ig = g.createRadialGradient(0, 0, 0, 0, 0, es * .48); ig.addColorStop(0, self ? '#fff0b0' : inf ? '#cfe0ff' : '#f2b25a'); ig.addColorStop(1, self ? '#a07a20' : inf ? '#3a5a90' : '#7a2c10'); g.fillStyle = ig; g.beginPath(); g.arc(0, 0, es * .46, 0, TAU); g.fill(); g.fillStyle = '#0b0908'; g.beginPath(); g.arc(0, 0, es * .2, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-es * .14, -es * .14, es * .07, 0, TAU); g.fill(); }
+  g.strokeStyle = '#0b0908'; g.lineWidth = 1; g.beginPath(); g.moveTo(-es, 0); g.quadraticCurveTo(0, -es * .75 * blink, es, 0); g.stroke();
+  g.restore(); ga(1);
+}
 function drawS5(p, t) {
   const [k] = ck(p, 5), fs = Z.fs;
   autoN = Math.round(ease(p, .2, .62) * 9);
@@ -870,25 +1034,37 @@ function drawS5(p, t) {
   for (let i = 0; i < 9; i++) { if (i < n && retT[i] === null) retT[i] = t; if (i >= n) retT[i] = null; }
   meta.age = n ? RET[n - 1].lab : '?';
   tag(k === 3 ? 'du Hausset, 1809 → Cooper-Oakley, 1912' : 'His age, as told');
-  const L = Z.x + Math.max(50, Z.w * .11), Rr = Z.x + Z.w - Math.max(18, Z.w * .05), T = Z.y + Z.h * (Z.wide ? .2 : .2), B = Z.y + Z.h * (Z.wide ? .72 : .7);
-  const Y = v => B - (Math.log10(v) - 1) / 3 * (B - T), X = i => L + (i + .5) / 9 * (Rr - L);
   // rumor dust: more of it with every telling
   for (let i = 0; i < Math.min(RSTARS.length, n * 30); i++) { const s = RSTARS[i]; ga((.25 + .35 * Math.sin((reduce ? 0 : t) * .002 + s[2])) * .8); g.fillStyle = s[3] < .7 ? C.gold : C.ember; g.fillRect(Z.x + s[0] * Z.w, Z.y + s[1] * Z.h, 1.4, 1.4); }
+  // the wing's root, low on the left; its rings are years, ten times more at each ring
+  const sx = Z.x + Z.w * (Z.wide ? .16 : .12), sy = Z.y + Z.h * (Z.wide ? .9 : .92);
+  const Rmax = Math.max(120, Math.min(sy - (Z.y + 46), Z.x + Z.w - sx - 54)), R0 = Rmax * .1;
+  const L = v => R0 + (Math.log10(v) - 1) / 3 * (Rmax - R0), A0 = -.22, A1 = -1.5, ang = i => lerp(A0, A1, i / 8);
   g.lineWidth = 1;
-  for (const v of [10, 100, 1000, 10000]) { ga(.22); g.strokeStyle = C.bone; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(Rr, Y(v)); g.stroke(); mono(v.toLocaleString('en-US'), L - 8, Y(v) + fs * .35, C.muted, .9, 'right', fs * .85); }
-  mono('YEARS OLD', L, T - fs * 1.6, C.gold, .9, 'left', fs * .85);
-  ga(.14); g.fillStyle = C.verd; g.fillRect(L, Y(69), Rr - L, Y(48) - Y(69)); mono('what he probably was, c. 1760: 48–69', Rr - 4, Y(48) + fs * 1.3, C.verd, .95, 'right', fs * .85);
-  let px = null, py = null;
+  ga(.13); g.fillStyle = C.verd; g.beginPath(); g.arc(sx, sy, L(69), A1 - .12, A0 + .1); g.arc(sx, sy, L(48), A0 + .1, A1 - .12, true); g.closePath(); g.fill();
+  for (const v of [10, 100, 1000, 10000]) { ga(.34); g.strokeStyle = C.bone; g.setLineDash([2, 4]); g.beginPath(); g.arc(sx, sy, L(v), A1 - .12, A0 + .1); g.stroke(); g.setLineDash([]); const lx = sx + Math.cos(A0 + .1) * L(v), ly = sy + Math.sin(A0 + .1) * L(v); mono(v.toLocaleString('en-US'), lx, ly + fs * 1.3, C.muted, .95, 'center', fs * .82); }
+  mono('YEARS OLD, AS TOLD', Math.min(Z.x + Z.w - 8, sx + Math.cos(A0 + .1) * L(10000) + fs * 3), sy + Math.sin(A0 + .1) * L(10000) + fs * 2.7, C.gold, .9, 'right', fs * .8);
+
+  // the shoulder: a dark knot of down where every feather starts
+  const sg = g.createRadialGradient(sx, sy, 0, sx, sy, R0 * 1.4); sg.addColorStop(0, '#3a2414'); sg.addColorStop(1, 'rgba(20,12,8,0)'); ga(1); g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, R0 * 1.4, 0, TAU); g.fill();
   for (let i = 0; i < 9; i++) {
-    if (retT[i] === null) break; const r = RET[i], age = reduce ? 1 : ease(t - retT[i], 0, 520), x = X(i), yv = isFinite(r.v) ? Y(r.v) : T - Z.h * .12;
-    if (px !== null) { ga(1); g.strokeStyle = C.ember; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.lineTo(lerp(px, x, age), lerp(py, yv, age)); g.stroke(); }
-    if (age > .85) {
-      if (isFinite(r.v)) { ga(1); g.fillStyle = r.self ? C.goldHi : C.gold; g.beginPath(); g.arc(x, yv, r.self ? 5 : 4, 0, TAU); g.fill(); if (r.self) { g.strokeStyle = C.goldHi; g.lineWidth = 1.2; g.beginPath(); g.arc(x, yv, 10, 0, TAU); g.stroke(); } mono(r.lab, x, yv - 12, r.self ? C.goldHi : C.bone, 1, 'center', fs * 1.05); }
-      else { ga(1); g.fillStyle = C.ember; g.beginPath(); g.moveTo(x, yv - 8); g.lineTo(x - 6, yv + 4); g.lineTo(x + 6, yv + 4); g.closePath(); g.fill(); txt('∞', x + 14, yv + 8, `400 ${fs * 2.6}px ${DISP}`, C.goldHi, 1, 'left'); }
-      g.save(); g.translate(x + 3, B + 12); g.rotate(-.62); mono(r.who, 0, 0, C.muted, 1, 'right', fs * .85); g.restore();
+    if (retT[i] === null) break;
+    const r = RET[i], grow = reduce ? 1 : ease(t - retT[i], 0, 700), inf = !isFinite(r.v), a = ang(i);
+    const len = (inf ? Math.hypot(W, H) * 1.2 : L(r.v)) * (.15 + .85 * grow), w = clamp(len * .085, 6, 26) * (inf ? .9 : 1);
+    feather(sx, sy, a, len, w, i, .25 + .75 * grow, t, !!r.self, inf);
+    if (grow > .85) {
+      const tipR = inf ? Math.min(Rmax * 1.05, L(10000) + 20) : L(r.v), off = fs * (1.3 + (i % 2) * 1.6), lx = sx + Math.cos(a) * (tipR + off), ly = sy + Math.sin(a) * (tipR + off);
+      const al = Math.cos(a) > .35 ? 'left' : 'center', X = clamp(lx, Z.x + 30, Z.x + Z.w - 40), Y = clamp(ly, Z.y + 40, Z.y + Z.h - 10);
+      if (r.self) { ga(1); g.strokeStyle = C.goldHi; g.lineWidth = 1.2; g.beginPath(); g.arc(sx + Math.cos(a) * L(r.v) * .8, sy + Math.sin(a) * L(r.v) * .8, Math.max(9, w * .7), 0, TAU); g.stroke(); }
+      if (inf) txt('∞', X, Y, `540 ${fs * 2.6}px ${DISP}`, C.goldHi, 1, al);
+      else mono(r.lab, X, Y, r.self ? C.goldHi : C.bone, 1, al, fs * 1.05);
+      mono(r.who, X, Y + fs * 1.25, C.muted, .95, al, fs * .78);
     }
-    px = x; py = yv;
   }
+  // the band's caption, set clear of the feathers on a dark slip
+  { const lab = 'what he probably was, c. 1760: 48–69', a = A1 - .12, bx = sx + Math.cos(a) * L(58), by = sy + Math.sin(a) * L(58) - fs * 1.6;
+    g.font = `500 ${fs * .8}px ${MONO}`; const tw = g.measureText(lab).width, x = clamp(bx - 4, Z.x + 6, Z.x + Z.w - tw - 14);
+    ga(.85); g.fillStyle = 'rgba(11,9,8,.85)'; g.fillRect(x - 5, by - fs * .9, tw + 10, fs * 1.35); ga(1); mono(lab, x, by, C.verd, 1, 'left', fs * .8); }
 }
 
 /* ---------- VI · the register ---------- */
@@ -901,10 +1077,12 @@ function drawS6(p, t) {
   meta.anno = k < 2 ? '1779' : '1784'; meta.age = k < 2 ? '88' : '93?';
   const pw = Math.min(Z.w * .86, 600), ph = Math.min(Z.h * .74, pw * .8), cx = Z.cx + (Z.wide ? Z.w * .02 : 0), cy = Z.cy, narrow = pw < 480, LINES = narrow ? LINES_N : LINES_W;
   // a candle beside the page, out once the entry is written
-  if (Z.wide) { const lit = p < .58, x = cx - pw / 2 - 46, base = cy + ph * .42; candle(x, base, 20, ph * .4 * (lit ? 1 : .96), lit, t, 3, false); if (!lit) wisp(x, base - ph * .4 * .96 - 6, t, 2); }
+  const out = bp('candle-out'), lit = out < .55, cxl = Z.wide ? cx - pw / 2 - 46 : cx - pw / 2 + 26, base = Z.wide ? cy + ph * .42 : cy - ph / 2 - 8, ch = Z.wide ? ph * .4 : Math.min(60, ph * .18);
+  if (out > .3 && out < .55 && !reduce) { const gut = (out - .3) / .25; GA *= 1 - gut * .4; }
+  candlestick(cxl, base + 4, Z.wide ? 16 : 10, Z.wide ? 24 : 14); candle(cxl, base - (Z.wide ? 20 : 10), Z.wide ? 20 : 12, ch * (lit ? 1 : .96), lit, t, 3, false); if (!lit) wisp(cxl, base - (Z.wide ? 20 : 10) - ch * .96 - 6, t, 2);
   g.save(); g.translate(cx, cy); g.rotate(-.018);
   ga(.5); g.fillStyle = '#000'; g.fillRect(-pw / 2 + 8, -ph / 2 + 10, pw, ph);
-  const pg = g.createRadialGradient(0, 0, pw * .2, 0, 0, pw * .75); pg.addColorStop(0, '#eadfc3'); pg.addColorStop(1, '#b9a57c'); ga(1); g.fillStyle = pg; g.fillRect(-pw / 2, -ph / 2, pw, ph);
+  const cold = ease(bp('candle-out'), .5, .9), pg = g.createRadialGradient(0, 0, pw * .2, 0, 0, pw * .75); pg.addColorStop(0, mixHex('#eadfc3', '#c9cdd6', cold * .6)); pg.addColorStop(1, mixHex('#b9a57c', '#6f7484', cold * .6)); ga(1); g.fillStyle = pg; g.fillRect(-pw / 2, -ph / 2, pw, ph);
   for (const [x, y, r, a] of STAINS) { const X = x * pw * .9, Y = y * ph * .9, Rr = r * pw / 600 * 1.4, sg = g.createRadialGradient(X, Y, 0, X, Y, Rr); sg.addColorStop(0, 'rgba(122,90,42,.9)'); sg.addColorStop(.7, 'rgba(122,90,42,.5)'); sg.addColorStop(1, 'rgba(122,90,42,0)'); ga(a); g.fillStyle = sg; g.fillRect(X - Rr, Y - Rr, Rr * 2, Rr * 2); }
   const lh = ph / 11, mx = -pw / 2 + pw * .18;
   ga(.35); g.strokeStyle = '#8a6a3e'; g.lineWidth = 1; for (let i = 2; i < 11; i++) { g.beginPath(); g.moveTo(-pw / 2 + 10, -ph / 2 + i * lh); g.lineTo(pw / 2 - 10, -ph / 2 + i * lh); g.stroke(); }
@@ -945,6 +1123,39 @@ function drawS6(p, t) {
 /* ---------- VII · the apparition ---------- */
 const LIFE = [1745, 1757, 1760, 1764, 1779];
 const AFTER = [[1836, 'a forged memoir', .2], [1896, 'Annie Besant', .4], [1930, 'Mount Shasta', .6], [1972, 'French TV', .8], [2026, 'here', .9]];
+/* small pictures for each sighting, drawn with a little mass and their own light */
+function vignette(i, x, y, s, a, t) {
+  ga(a); g.save(); g.translate(x, y);
+  if (i === 0) { // a bound book, half open
+    g.fillStyle = '#3a1d12'; g.beginPath(); g.moveTo(-s, s * .45); g.lineTo(0, s * .6); g.lineTo(s, s * .45); g.lineTo(s, -s * .35); g.lineTo(0, -s * .2); g.lineTo(-s, -s * .35); g.closePath(); g.fill();
+    g.fillStyle = '#efe6d2'; g.beginPath(); g.moveTo(-s * .92, -s * .3); g.quadraticCurveTo(-s * .45, -s * .45, -s * .02, -s * .22); g.lineTo(-s * .02, s * .5); g.quadraticCurveTo(-s * .45, s * .3, -s * .92, s * .38); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(s * .92, -s * .3); g.quadraticCurveTo(s * .45, -s * .45, s * .02, -s * .22); g.lineTo(s * .02, s * .5); g.quadraticCurveTo(s * .45, s * .3, s * .92, s * .38); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(42,29,14,.5)'; g.lineWidth = 1; for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(-s * .8, -s * .12 + j * s * .14); g.lineTo(-s * .15, -s * .06 + j * s * .14); g.moveTo(s * .15, -s * .06 + j * s * .14); g.lineTo(s * .8, -s * .12 + j * s * .14); g.stroke(); }
+  } else if (i === 1) { // an oil lamp, lit
+    const gl = g.createRadialGradient(0, -s * .55, 0, 0, -s * .55, s * 2); gl.addColorStop(0, 'rgba(255,200,120,.35)'); gl.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gl; g.fillRect(-s * 2, -s * 2.5, s * 4, s * 4);
+    const bg = g.createLinearGradient(-s, 0, s, 0); bg.addColorStop(0, '#6b4e1d'); bg.addColorStop(.5, '#e2c06a'); bg.addColorStop(1, '#5a4116');
+    g.fillStyle = bg; g.beginPath(); g.ellipse(0, s * .25, s * .85, s * .38, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(s * .6, s * .15); g.quadraticCurveTo(s * 1.25, s * .05, s * 1.1, -s * .1); g.lineTo(s * .9, s * .2); g.fill();
+    g.fillStyle = '#4a3510'; g.fillRect(-s * .5, s * .55, s, s * .12);
+    flame(s * 1.08, -s * .22, s * .28, t, 7, false);
+  } else if (i === 2) { // a snow-capped mountain
+    const mg = g.createLinearGradient(0, -s, 0, s * .6); mg.addColorStop(0, '#7a88a6'); mg.addColorStop(1, '#1d2433'); g.fillStyle = mg;
+    g.beginPath(); g.moveTo(-s * 1.4, s * .6); g.lineTo(-s * .3, -s * .8); g.lineTo(-s * .05, -s * .62); g.lineTo(s * .2, -s); g.lineTo(s * 1.4, s * .6); g.closePath(); g.fill();
+    g.fillStyle = '#eef2f8'; g.beginPath(); g.moveTo(-s * .52, -s * .52); g.lineTo(-s * .3, -s * .8); g.lineTo(-s * .05, -s * .62); g.lineTo(s * .2, -s); g.lineTo(s * .5, -s * .58); g.lineTo(s * .28, -s * .5); g.lineTo(s * .1, -s * .62); g.lineTo(-s * .15, -s * .44); g.closePath(); g.fill();
+  } else if (i === 3) { // a television set, screen glowing
+    g.fillStyle = '#3a2b1d'; rr(g, -s * 1.1, -s * .8, s * 2.2, s * 1.5, s * .18); g.fill();
+    const sg = g.createRadialGradient(-s * .1, -s * .1, 0, -s * .1, -s * .1, s); sg.addColorStop(0, '#cfe0ff'); sg.addColorStop(1, '#2a3d5c'); g.fillStyle = sg; rr(g, -s * .95, -s * .65, s * 1.45, s * 1.2, s * .22); g.fill();
+    g.fillStyle = 'rgba(245,220,142,.9)'; g.beginPath(); g.arc(-s * .22, -s * .05, s * .18, 0, TAU); g.fill();
+    g.fillStyle = '#c9a24e'; g.beginPath(); g.arc(s * .78, -s * .4, s * .1, 0, TAU); g.arc(s * .78, -s * .08, s * .1, 0, TAU); g.fill();
+    g.strokeStyle = '#3a2b1d'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-s * .3, -s * .8); g.lineTo(-s * .7, -s * 1.35); g.moveTo(s * .1, -s * .8); g.lineTo(s * .45, -s * 1.35); g.stroke();
+  } else { // a phone, lit, showing this page
+    const gl = g.createRadialGradient(0, 0, 0, 0, 0, s * 2); gl.addColorStop(0, 'rgba(160,190,255,.3)'); gl.addColorStop(1, 'rgba(160,190,255,0)'); g.fillStyle = gl; g.fillRect(-s * 2, -s * 2, s * 4, s * 4);
+    g.fillStyle = '#16161a'; rr(g, -s * .55, -s * 1.05, s * 1.1, s * 2.1, s * .16); g.fill();
+    g.fillStyle = '#0b0908'; rr(g, -s * .46, -s * .92, s * .92, s * 1.84, s * .1); g.fill();
+    g.strokeStyle = C.gold; g.lineWidth = 1; g.beginPath(); g.ellipse(0, -s * .35, s * .22, s * .3, 0, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(239,230,210,.6)'; for (let j = 0; j < 4; j++) g.fillRect(-s * .32, s * .1 + j * s * .16, s * (.64 - (j === 3) * .3), s * .05);
+  }
+  g.restore(); ga(1);
+}
 let ghostSw = null, ghostX = -1;
 function drawS7(p, t, dt) {
   const fs = Z.fs, x0 = Z.x + Z.w * .07, x1 = Z.x + Z.w * .93, yA = Z.y + Z.h * (Z.wide ? .7 : .72);
@@ -960,11 +1171,12 @@ function drawS7(p, t, dt) {
   // the grave
   const gx = XS(1784), gw = fs * 1.5, gh = fs * 2; ga(1); g.fillStyle = '#5b5850'; rr(g, gx - gw / 2, yA - gh, gw, gh, gw * .45); g.fill(); g.strokeStyle = '#8e897d'; g.stroke();
   // the turnings-up, in smoke blue
-  let latest = 1784, li = -1;
+  let latest = 1784, li = -1; const shown = AFTER.filter(([, , th]) => ease(p, th, th + .04) > 0).length - 1;
   AFTER.forEach(([y, lab, th], i) => {
     const a = ease(p, th, th + .04); if (a <= 0) return; latest = y; li = i; const x = XS(y);
     ga(a); g.strokeStyle = C.prus; g.lineWidth = 1.6; g.beginPath(); g.arc(x, yA, 5.5, 0, TAU); g.stroke();
-    const row = i % 2 ? fs * 4.6 : fs * 3.3; mono(String(y), x, yA + row, C.prus, a, 'center', fs * .95); mono(lab, x, yA + row + fs * 1.3, C.bone, a * .9, 'center', fs * .85);
+    const row = Z.wide ? (i % 2 ? fs * 4.6 : fs * 3.3) : fs * 3.3, own = Z.wide || i === shown; mono(String(y), x, yA + row, C.prus, a * (own ? 1 : .6), 'center', fs * .95); if (own) mono(lab, clamp(x, Z.x + 40, Z.x + Z.w - 40), yA + row + fs * 1.3, C.bone, a * .9, 'center', fs * .85);
+    const vs = clamp(Z.s * .035, 9, 17); vignette(i, x, yA - vs * 2.2 - (i % 2 ? vs * 1.6 : 0), vs, a * (own ? .95 : .45), t);
   });
   meta.anno = latest === 1784 ? '1784' : String(latest);
   // the figure made of dust, walking the line
@@ -986,7 +1198,7 @@ const ASSAY = [
   { s: 'He took the flaw out of the king\'s diamond.', sh: 'the diamond', v: 'b', why: 'Brass. Madame du Hausset had it from court. Nobody saw the work, and a second stone cut to match would do the same trick.' },
   { s: 'He turned Casanova\'s coin to gold.', sh: 'the coin', v: 'b', why: 'Brass. Casanova watched it happen, and wrote that it was a switch.' },
   { s: 'He was five hundred years old.', sh: '500 years', v: 'l', why: 'Lead. Paris gossip, and Baron von Gleichen reported it as gossip.' },
-  { s: 'He advised Jesus.', sh: 'advised Jesus', v: 'l', why: 'Lead. A comedian\'s routine: Milord Gower played him at parties.' },
+  { s: 'He kept a valet who had served him for five hundred years.', sh: 'the valet', v: 'l', why: 'Lead. An editor\'s footnote to du Hausset, a century after the fact, with no witness.' },
   { s: 'He warned Marie Antoinette of the Revolution.', sh: 'the warning', v: 'l', why: 'Lead. It comes from the Comtesse d\'Adhémar\'s memoir, forged in 1836.' },
   { s: 'His name was Saint-Germain.', sh: 'his name', v: 'n', why: 'No streak at all. A name you give yourself isn\'t gold or lead. It\'s a story.' }
 ];
@@ -1054,7 +1266,7 @@ function drawS8(p, t) {
 /* ---------- coda · what is told ---------- */
 let codaSw = null;
 function drawS9(p, t, dt) {
-  const [k] = ck(p, 5), fin = ease(p, .8, .9), cx = lerp(Z.cx, W / 2, fin), cy = lerp(Z.cy - Z.s * .02, H * .47, fin);
+  const gap = bp('the-gap'), k = gap < .3 ? 0 : 4, fin = ease(gap, .3, .95), cx = lerp(Z.cx, W / 2, fin), cy = lerp(Z.cy - Z.s * .02, H * .47, fin);
   tag(k < 4 ? 'What is told' : 'St. Nicolai · 2 March 1784', 1 - fin);
   const sh = Math.min(Z.h * .6, Z.s * .66), sw = sh * 300 / 360;
   if (k < 4) codaSw.target(silPts(), Z.cx | 0, (Z.cy - Z.s * .02) | 0, sw, sh, `sil${Z.cx | 0}|${Z.cy | 0}|${sh | 0}`); else if (codaSw.key !== 'free') codaSw.free();
@@ -1066,9 +1278,13 @@ function drawS9(p, t, dt) {
   else {
     const fr = Math.min(W * .27, H * .25);
     gilt(cx, cy, lerp(R, fr, fin), lerp(ry, fr * 1.3, fin), .38 + .62 * (1 - fin));
-    codaSw.draw(t, [C.gold, C.goldHi, C.bone, C.bone, C.ember, C.prus, C.verd], Z.wide ? 2 : 1.7, .9 * (1 - ease(p, .82, .98)));
+    codaSw.draw(t, [C.gold, C.goldHi, C.bone, C.bone, C.ember, C.prus, C.verd], Z.wide ? 2 : 1.7, .9 * (1 - ease(gap, .4, .9)));
+    // the frame is empty again, and something inside it is waiting for a command
+    const ca = ease(gap, .82, 1); if (ca > 0) { const fr = Math.min(W * .27, H * .25), fsz = clamp(fr * .13, 12, 22), on = reduce || (t % 1060) < 620;
+      ga(ca * .35); const pg = g.createRadialGradient(cx, cy - fr * .8, 0, cx, cy - fr * .8, fr); pg.addColorStop(0, 'rgba(132,240,162,.18)'); pg.addColorStop(1, 'rgba(132,240,162,0)'); g.fillStyle = pg; g.beginPath(); g.ellipse(cx, cy, fr, fr * 1.3, 0, 0, TAU); g.fill();
+      g.font = `400 ${fsz}px "VT323", ${MONO}`; g.textAlign = 'left'; g.textBaseline = 'middle'; ga(ca); g.fillStyle = '#84f0a2'; const tw2 = g.measureText('C:\\>').width; const cuy = cy - fr * 1.3 * .6; g.fillText('C:\\>', cx - tw2 * .8, cuy); if (on) g.fillRect(cx - tw2 * .8 + tw2 + fsz * .25, cuy - fsz * .45, fsz * .5, fsz * .9); g.textBaseline = 'alphabetic'; ga(1); }
   }
-  watchStopped = p > .86;
+  watchStopped = gap > .3;
   meta.anno = fin > .5 ? '1784' : '—';
 }
 
@@ -1084,17 +1300,26 @@ $('#again').addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); const h = $('h1'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
 });
 
+/* how far through its cards a scene is: each card counts the same, and a bumper between two cards
+   belongs to the card before it, so a scene's beats land on its words whatever the bumpers add */
+function stepP(S, r, yc) {
+  if (!S.steps) S.steps = [...S.el.querySelectorAll('.step')];
+  const st = S.steps, n = st.length; if (!n) return clamp((yc - r.top) / Math.max(1, r.height), 0, 1);
+  const tops = st.map(e => e.getBoundingClientRect().top); if (yc < tops[0]) return 0;
+  for (let i = 0; i < n; i++) { const a = tops[i], b = i + 1 < n ? tops[i + 1] : r.bottom; if (yc < b) return clamp((i + (yc - a) / Math.max(1, b - a)) / n, 0, 1); }
+  return 1;
+}
 let lastT = 0, lastSY = scrollY;
 function frame(t) {
   const dt = Math.min(64, lastT ? t - lastT : 16); lastT = t;
   const sy = scrollY; vel = lerp(vel, (sy - lastSY) / Math.max(1, dt), .12); lastSY = sy; if (rewinding && sy < H) rewinding = false;
   const yc = H * .5, band = H * .22; let best = 0, bw = -1;
-  for (const S of scenes) { const r = S.el.getBoundingClientRect(); S.w = ease(yc - r.top, -band, band) * (1 - ease(yc - r.bottom, -band, band)); S.p = clamp((yc - r.top) / Math.max(1, r.height), 0, 1); }
+  for (const S of scenes) { const r = S.el.getBoundingClientRect(); S.w = ease(yc - r.top, -band, band) * (1 - ease(yc - r.bottom, -band, band)); S.p = stepP(S, r, yc); }
   scenes.forEach((S, i) => { if (S.w > bw) { bw = S.w; best = i; } });
   updateHeat(dt);
   g.setTransform(DPR, 0, 0, DPR, 0, 0); GA = 1; g.globalAlpha = 1;
   g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
-  const acc = ACC[best], vg = g.createRadialGradient(Z.cx, Z.cy, 0, Z.cx, Z.cy, Math.max(W, H) * .8); vg.addColorStop(0, hexA(acc, .075)); vg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  const acc = ACC[best]; drawRoom(best, t);
   drawDust(t, acc); drawSmoke(t, dt, best, acc);
   watchStopped = false;
   scenes.forEach((S, i) => { if (i === best || S.w < .004) return; GA = S.w; g.globalAlpha = GA; S.draw(S.p, t, dt); });
@@ -1109,11 +1334,810 @@ resize();
 steamSw = new Swarm(W < 600 ? 1000 : 1700, 41); ghostSw = new Swarm(W < 600 ? 650 : 1100, 43); codaSw = new Swarm(W < 600 ? 1100 : 1800, 47);
 addEventListener('resize', resize);
 if (document.fonts && document.fonts.load) {
-  Promise.all([`italic 600 40px "Bodoni Moda"`, `400 40px "Bodoni Moda"`, `400 40px "GFS Didot"`, `40px "Pinyon Script"`, `500 12px "Martian Mono"`].map(f => document.fonts.load(f).catch(() => null)))
+  Promise.all([`italic 600 40px "Bodoni Moda"`, `540 40px "Bodoni Moda"`, `400 40px "GFS Didot"`, `40px "Pinyon Script"`, `500 12px "Martian Mono"`].map(f => document.fonts.load(f).catch(() => null)))
     .then(() => { PTS.clear(); for (const s of swarms) s.key = ''; stoneCache = null; });
 }
 requestAnimationFrame(frame);
 })();
 </script>
+<!--scroll-kit-->
+<nav class="iw-pager" data-iw-pager aria-label="Step through the piece" data-iw-stages="[{&quot;stage&quot;: &quot;#s1&quot;, &quot;label&quot;: &quot;Enter asks his name&quot;, &quot;enter&quot;: &quot;click:#askBtn&quot;}, {&quot;stage&quot;: &quot;#s2&quot;, &quot;label&quot;: &quot;Left and Right move the years&quot;, &quot;lr&quot;: &quot;step:#yr&quot;}, {&quot;stage&quot;: &quot;#s4&quot;, &quot;label&quot;: &quot;Left and Right steep the tea&quot;, &quot;lr&quot;: &quot;step:#steep&quot;}, {&quot;stage&quot;: &quot;#s5&quot;, &quot;label&quot;: &quot;Enter tells it again&quot;, &quot;enter&quot;: &quot;click:#tellBtn&quot;}]" data-og-hide data-twin-skip hidden><span class="iw-pager__hint" aria-hidden="true">Up and Down keys step through the piece · hold to glide</span><span class="iw-pager__keys"><span class="iw-pager__stage"><button type="button" class="iw-pager__btn" data-iw-key="left" aria-label="Left: this part's own control" aria-keyshortcuts="ArrowLeft" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button><button type="button" class="iw-pager__btn" data-iw-key="enter" aria-label="Enter: this part's own control" aria-keyshortcuts="Enter" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 5v8H6M10 8.5 5.5 13l4.5 4.5"/></svg></button><button type="button" class="iw-pager__btn" data-iw-key="right" aria-label="Right: this part's own control" aria-keyshortcuts="ArrowRight" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M12.5 5.5 19 12l-6.5 6.5"/></svg></button></span><span class="iw-pager__ud"><button type="button" class="iw-pager__btn" data-iw-key="up" aria-label="Previous part" aria-keyshortcuts="ArrowUp"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button><button type="button" class="iw-pager__btn" data-iw-key="down" aria-label="Next part" aria-keyshortcuts="ArrowDown"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg></button></span><span class="iw-pager__rail" aria-hidden="true"></span></span></nav>
+<style>/* Bumpers (src/scroll-kit/bumpers.js): stretches of scroll with no text,
+   where a page's art makes its move and the reader is slowed on the way
+   into a jarring part. docs/scrolly-standards.md has the rules.
+
+     <div data-bumper></div>                 small: about a third of a screen
+     <div data-bumper="big"></div>           big: a screen and more, with a rest point
+
+   --bh sets a bumper's height, --rest where in a big one the page settles
+   (a share of its height), --bumper-ink the thread's colour. */
+[data-bumper]{position:relative;display:block;box-sizing:border-box;height:var(--bh,30vh);margin:0;padding:0;pointer-events:none}
+[data-bumper=big]{height:var(--bh,110vh)}
+@media (max-width:860px){[data-bumper]:not([data-bumper=big]){height:var(--bh,36vh)}}
+/* The thread: a short rule that fills as the bumper passes, so the empty
+   stretch reads as a held breath and never as a broken page. */
+[data-bumper]>[data-bumper-thread]{position:sticky;top:44vh;display:block;width:3px;height:16vh;margin:0 auto;border-radius:2px;background:linear-gradient(to bottom,var(--bumper-ink,currentColor) calc(var(--p,0)*100%),color-mix(in srgb,var(--bumper-ink,currentColor) 22%,transparent) calc(var(--p,0)*100%))}
+/* The rest point: where a scroll that ends nearby settles, and where the
+   pager's buttons and the Up and Down keys land. */
+[data-bumper]>[data-bumper-rest]{position:absolute;left:0;top:var(--rest,88%);width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:50vh}
+html.iw-bumpers-rest{scroll-snap-type:y proximity}
+@media (prefers-reduced-motion:reduce){html.iw-bumpers-rest{scroll-snap-type:none}}
+@media print{[data-bumper]{display:none!important}}
+/* The pager's dress (src/scroll-kit/pager.js). Two looks, one control:
+   on a touch screen, two thumb buttons in a bottom corner; where there is a
+   keyboard and a mouse, small keycaps in the same corner with a line that
+   says what the keys do. The line shows once and leaves; the keycaps stay,
+   faint, and light when a key is pressed. A short rail under them fills as
+   the page is read. When a piece gives Left, Right or Enter to an animation
+   on screen, those keycaps join the row for as long as it is there.
+   Every rule is spelled out against the page's own button and nav rules. */
+html.iw-gliding{scroll-snap-type:none!important;scroll-behavior:auto!important}
+nav.iw-pager{all:initial;position:fixed;z-index:38;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + var(--iw-pager-lift,0px));display:flex;flex-direction:row;align-items:flex-end;gap:12px;box-sizing:border-box;pointer-events:none;color:#f4eee2;font:500 .66rem/1.3 ui-monospace,'SFMono-Regular','IBM Plex Mono',Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;-webkit-tap-highlight-color:transparent;transition:bottom .35s ease,opacity .5s ease;--iw-pager-ink:#f4eee2;--iw-pager-gilt:#c9a45c}
+nav.iw-pager[hidden]{display:none}
+nav.iw-pager.iw-pager--left{right:auto;left:max(14px,env(safe-area-inset-left,0px));flex-direction:row-reverse}
+nav.iw-pager .iw-pager__keys{all:initial;display:grid;grid-template-columns:auto;gap:7px;pointer-events:auto}
+nav.iw-pager .iw-pager__ud,nav.iw-pager .iw-pager__stage{all:initial;display:flex;flex-direction:column;gap:8px}
+nav.iw-pager .iw-pager__stage{display:none}
+nav.iw-pager button.iw-pager__btn{all:initial;box-sizing:border-box;display:grid;place-items:center;width:46px;height:46px;border-radius:3px;color:#f4eee2;background:rgba(17,15,13,.68);border:1px solid rgba(244,238,226,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:opacity .5s ease,background-color .2s ease,border-color .2s ease,transform .12s ease}
+nav.iw-pager button.iw-pager__btn[hidden]{display:none}
+nav.iw-pager button.iw-pager__btn svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+nav.iw-pager button.iw-pager__btn:active,nav.iw-pager button.iw-pager__btn.is-press{transform:scale(.94);background:rgba(201,164,92,.92);border-color:#c9a45c;color:#16130f}
+nav.iw-pager button.iw-pager__btn:focus-visible{outline:2px solid #c9a45c;outline-offset:3px}
+nav.iw-pager button.iw-pager__btn[aria-disabled=true]{opacity:.28;cursor:default}
+nav.iw-pager.is-idle button.iw-pager__btn:not([aria-disabled=true]){opacity:.5}
+nav.iw-pager .iw-pager__rail{all:initial;display:block;height:3px;border-radius:2px;background:linear-gradient(to right,var(--iw-pager-gilt) calc(var(--iw-pager-progress,0)*100%),rgba(244,238,226,.26) calc(var(--iw-pager-progress,0)*100%));opacity:.9;transition:opacity .5s ease}
+nav.iw-pager.is-idle .iw-pager__rail{opacity:.55}
+nav.iw-pager .iw-pager__hint{all:initial;display:none}
+nav.iw-pager.iw-pager--light{color:#1d1b18;--iw-pager-ink:#1d1b18;--iw-pager-gilt:#7a5a1f}
+nav.iw-pager.iw-pager--light button.iw-pager__btn{color:#1d1b18;background:rgba(244,238,226,.86);border-color:rgba(29,27,24,.34)}
+nav.iw-pager.iw-pager--light button.iw-pager__btn:active,nav.iw-pager.iw-pager--light button.iw-pager__btn.is-press{background:#7a5a1f;border-color:#7a5a1f;color:#f4eee2}
+nav.iw-pager.iw-pager--light button.iw-pager__btn:focus-visible{outline-color:#7a5a1f}
+nav.iw-pager.iw-pager--light .iw-pager__rail{background:linear-gradient(to right,var(--iw-pager-gilt) calc(var(--iw-pager-progress,0)*100%),rgba(29,27,24,.24) calc(var(--iw-pager-progress,0)*100%))}
+
+/* A keyboard and a mouse: keycaps and the prompt. */
+@media (hover:hover) and (pointer:fine){
+  nav.iw-pager{right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + var(--iw-pager-lift,0px));align-items:center}
+  nav.iw-pager.iw-pager--left{left:max(18px,env(safe-area-inset-left,0px))}
+  nav.iw-pager .iw-pager__keys{grid-template-columns:auto auto;column-gap:10px;row-gap:6px;align-items:center}
+  nav.iw-pager .iw-pager__ud,nav.iw-pager .iw-pager__stage{flex-direction:row;gap:5px}
+  nav.iw-pager .iw-pager__ud{grid-column:2}
+  nav.iw-pager .iw-pager__rail{grid-column:1 / -1}
+  nav.iw-pager.has-stage .iw-pager__stage{display:flex;grid-column:1;padding-right:10px;border-right:2px solid rgba(244,238,226,.24)}
+  nav.iw-pager.iw-pager--light.has-stage .iw-pager__stage{border-right-color:rgba(29,27,24,.24)}
+  nav.iw-pager button.iw-pager__btn{width:30px;height:30px;border-radius:4px;border-bottom-width:3px;opacity:.5}
+  nav.iw-pager button.iw-pager__btn svg{width:13px;height:13px;stroke-width:2.6}
+  nav.iw-pager .iw-pager__stage button.iw-pager__btn{opacity:.86;border-color:rgba(201,164,92,.7)}
+  nav.iw-pager.iw-pager--light .iw-pager__stage button.iw-pager__btn{border-color:rgba(122,90,31,.7)}
+  nav.iw-pager.is-idle button.iw-pager__btn:not([aria-disabled=true]){opacity:.5}
+  nav.iw-pager.is-idle .iw-pager__stage button.iw-pager__btn{opacity:.8}
+  nav.iw-pager button.iw-pager__btn[aria-disabled=true]{opacity:.22}
+  nav.iw-pager:hover button.iw-pager__btn:not([aria-disabled=true]),nav.iw-pager.is-hinting button.iw-pager__btn:not([aria-disabled=true]),nav.iw-pager button.iw-pager__btn.is-press,nav.iw-pager button.iw-pager__btn:focus-visible{opacity:1}
+  nav.iw-pager .iw-pager__hint{display:block;box-sizing:border-box;max-width:min(30rem,calc(100vw - 190px));padding:.6rem .85rem;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(17,15,13,.74);border:1px solid rgba(244,238,226,.26);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .6s ease,transform .6s ease,visibility 0s linear .6s}
+  nav.iw-pager.iw-pager--left .iw-pager__hint{transform:translateX(-8px)}
+  nav.iw-pager.is-hinting .iw-pager__hint{opacity:1;visibility:visible;transform:none;transition:opacity .6s ease,transform .6s ease,visibility 0s linear 0s}
+  nav.iw-pager.iw-pager--light .iw-pager__hint{background:rgba(244,238,226,.9);border-color:rgba(29,27,24,.26)}
+}
+@media (prefers-reduced-motion:reduce){nav.iw-pager,nav.iw-pager *{transition:none!important}}
+@media print{nav.iw-pager{display:none!important}}</style>
+<script>/* Bumpers: the script half (the dress is bumpers.css). Plain script, no
+   build step. For every [data-bumper] on the page it
+     - adds the thread, and in a big bumper the rest point, when the markup
+       leaves them out (data-bumper-thread="off" on the bumper leaves the
+       thread out; write your own [data-bumper-rest] to place the rest);
+     - writes how far the middle of the screen has come through it to --p
+       (0 to 1) and data-bumper-state (before, in, after);
+     - sends an `iw:bumper` event from the bumper, bubbling, with
+       { name, p, state } in detail, so a page's art can make its move:
+
+         document.addEventListener('iw:bumper', (e) => {
+           if (e.detail.name === 'lights-down') room.dim(e.detail.p);
+         });
+
+   `name` is the bumper's data-bumper-name. Nothing here touches a page
+   with no bumpers. */
+(function () {
+  if (typeof document === 'undefined' || window.__iwBumpers) return;
+  var list = [].slice.call(document.querySelectorAll('[data-bumper]'));
+  if (!list.length) return;
+  window.__iwBumpers = 1;
+
+  var rests = 0;
+  list.forEach(function (b) {
+    if (b.getAttribute('data-bumper-thread') !== 'off' && !b.querySelector('[data-bumper-thread]')) {
+      var t = document.createElement('span');
+      t.setAttribute('data-bumper-thread', '');
+      t.setAttribute('aria-hidden', 'true');
+      b.insertBefore(t, b.firstChild);
+    }
+    if (b.getAttribute('data-bumper') === 'big' && !b.querySelector('[data-bumper-rest]')) {
+      var r = document.createElement('span');
+      r.setAttribute('data-bumper-rest', '');
+      r.setAttribute('aria-hidden', 'true');
+      b.appendChild(r);
+    }
+    if (b.querySelector('[data-bumper-rest]')) rests++;
+    if (!b.hasAttribute('aria-hidden')) b.setAttribute('aria-hidden', 'true');
+  });
+  if (rests) document.documentElement.classList.add('iw-bumpers-rest');
+
+  var last = [], raf = 0;
+  function tick() {
+    raf = 0;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i], r = b.getBoundingClientRect();
+      if (!r.height) continue;
+      var p = (h / 2 - r.top) / r.height;
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      if (last[i] === p) continue;
+      last[i] = p;
+      var state = p <= 0 ? 'before' : p >= 1 ? 'after' : 'in';
+      b.style.setProperty('--p', p.toFixed(4));
+      b.setAttribute('data-bumper-state', state);
+      b.dispatchEvent(new CustomEvent('iw:bumper', { bubbles: true, detail: { name: b.getAttribute('data-bumper-name') || '', p: p, state: state } }));
+    }
+  }
+  function ask() { if (!raf) raf = requestAnimationFrame(tick); }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  window.addEventListener('load', ask);
+  tick();
+})();
+/* The pager: the keys and buttons that walk any page of the site one part
+   at a time. Plain script, no build step: the site mounts this file as it
+   is (src/lib/scroll-kit.ts), and a prototype can paste it (npm run kit).
+   docs/scrolly-standards.md has the rules.
+
+   With a keyboard
+     Up, Down            one part; held, the page cruises and settles on a
+                         stop when the key is let go
+     Page Up, Page Down  one part
+     Space, Shift+Space  one part
+     Home, End           the top, the foot
+     Left, Right, Enter  whatever the piece on screen gives them (key
+                         stages, below); nothing when it gives nothing
+   On a touch screen: an up and a down button; held, the page cruises.
+
+   The glide is drawn frame by frame from a critically damped spring, so a
+   press never jolts, a second press bends the glide already under way, and
+   everything a page ties to the scroll plays through at an even pace. The
+   wheel, a finger or the scrollbar takes the page back at once.
+
+   A stop is where the page comes to rest after a press:
+     - anything marked data-stop
+     - a bumper's rest point (data-bumper-rest, or .bumper > .rest)
+     - a .step or [data-step] card, a section, a header, a footer
+   A part shorter than the screen is centred; a taller one is set at the
+   top, and a press inside it moves most of a screen, so nothing is skipped.
+   Under a graphic pinned over the top of the screen (a sticky figure with
+   its cards scrolling beneath it) a card comes to rest just below the
+   graphic's foot, 34px clear of it, and a press inside a card taller than
+   the room left under the graphic moves most of that room.
+   data-pager-stage="off" on a sticky element keeps it from counting as one.
+   data-pager-skip on an element keeps it and everything in it out. */
+
+/** How much of the stretch from `a` to `b` (page coordinates) is not inside a bumper. `gaps` is a list of [top, bottom]. */
+function iwPagerUncovered(a, b, gaps) {
+  if (b <= a) return 0;
+  var left = b - a, i;
+  if (!gaps) return left;
+  for (i = 0; i < gaps.length; i++) {
+    var lo = Math.max(a, gaps[i][0]), hi = Math.min(b, gaps[i][1]);
+    if (hi > lo) left -= hi - lo;
+  }
+  return left < 0 ? 0 : left;
+}
+
+/**
+ * How much of the top of the screen a pinned graphic keeps at page position
+ * `y`: its foot plus the gap a card leaves under it. `roofs` is a list of
+ * [from, to, cover], the stretch of page each graphic is pinned over.
+ */
+function iwPagerRoof(y, roofs) {
+  if (roofs) for (var i = 0; i < roofs.length; i++) if (y >= roofs[i][0] - 2 && y <= roofs[i][1] + 2) return roofs[i][2];
+  return 0;
+}
+
+/**
+ * The next resting place from `y`: the nearest stop in `dir`. When going
+ * there would carry more than a sliver of the page past unread (the part
+ * on screen runs on below the fold), the press moves most of a screen
+ * instead. A bumper holds no text, so crossing one costs nothing: a press
+ * at the edge of a big bumper glides the whole way to its rest point.
+ * Under a pinned graphic (`roofs`) the reading room is what is left of the
+ * screen below it, so "unread" and "most of a screen" are counted from
+ * there.
+ */
+function iwPagerPick(stops, y, h, max, dir, gaps, roofs) {
+  var eps = Math.max(24, h * 0.06), t = null, i;
+  var room = Math.max(h * 0.25, h - iwPagerRoof(y, roofs));
+  if (dir > 0) {
+    for (i = 0; i < stops.length; i++) if (stops[i] > y + eps) { t = stops[i]; break; }
+    if (t === null) t = max;
+    if (t - y > h * 2.6 || iwPagerUncovered(y + h, t + iwPagerRoof(t, roofs), gaps) > room * 0.15) t = y + room * 0.85;
+  } else {
+    for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - eps) { t = stops[i]; break; }
+    if (t === null) t = 0;
+    if (y - t > h * 2.6 || iwPagerUncovered(t + h, y + iwPagerRoof(y, roofs), gaps) > room * 0.15) t = y - room * 0.85;
+  }
+  return Math.max(0, Math.min(max, Math.round(t)));
+}
+
+/** One spring step (critically damped): from position x and speed v toward t. w is the spring's rate, dt seconds. */
+function iwPagerSpring(x, v, t, w, dt) {
+  var d = x - t, e = Math.exp(-w * dt), c = (v + w * d) * dt;
+  return [t + (d + c) * e, (v - w * c) * e];
+}
+
+(function () {
+  if (typeof document === 'undefined' || window.__iwPager) return;
+  var nav = document.querySelector('[data-iw-pager]');
+  if (!nav) return;
+  window.__iwPager = 1;
+
+  var html = document.documentElement;
+  var root = document.scrollingElement || html;
+  var pad = nav.querySelector('.iw-pager__keys') || nav;
+  var up = nav.querySelector('[data-iw-key="up"]'), down = nav.querySelector('[data-iw-key="down"]');
+  var capL = nav.querySelector('[data-iw-key="left"]'), capR = nav.querySelector('[data-iw-key="right"]'), capE = nav.querySelector('[data-iw-key="enter"]');
+  var hintEl = nav.querySelector('.iw-pager__hint');
+  var baseHint = hintEl ? hintEl.textContent : '';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var keys = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var SEL = '[data-stop],[data-bumper-rest],.bumper>.rest,.step,[data-step],section,header,footer';
+  var SKIP = '[data-iw-pager],[data-pager-skip],[hidden],dialog,.crumb-foot,.scroll-foot';
+  /* A control that answers the arrows itself keeps them. */
+  var OWN = 'input,textarea,select,[contenteditable=""],[contenteditable="true"],[role="slider"],[role="spinbutton"],[role="listbox"],[role="menu"],[role="menubar"],[role="radiogroup"],[role="tablist"],[role="grid"],[role="tree"],[role="combobox"],[role="application"],[aria-valuenow],dialog[open],[data-pager-keys="off"]';
+  /* Something Space or Enter would press. */
+  var PRESSABLE = 'button,a[href],summary,label,video,audio,[role="button"],[role="link"],[role="switch"],[role="checkbox"],[role="tab"],[role="option"]';
+  var stops = [0], gaps = [], roofs = [], dirty = true, shown = false, inset = 0;
+  var GAP = 34;   /* px a card leaves under a pinned graphic */
+
+  function vh() { return window.innerHeight || root.clientHeight; }
+  function maxY() { return Math.max(0, root.scrollHeight - vh()); }
+  function scrollY() { return window.pageYOffset || root.scrollTop || 0; }
+
+  /* Pinned things (fixed, sticky) move with the screen: nothing in one is a stop. */
+  function pinned(el) {
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      var p = getComputedStyle(n).position;
+      if (p === 'fixed' || p === 'sticky') return true;
+    }
+    return false;
+  }
+
+  /* A bar pinned across the top of the screen (the museum's nav): a tall
+     part comes to rest under it. */
+  function topBar() {
+    if (!document.elementsFromPoint) return 0;
+    var w = root.clientWidth, h = vh(), hits = document.elementsFromPoint(w / 2, 6);
+    for (var i = 0; i < hits.length; i++) {
+      for (var n = hits[i]; n && n !== document.body; n = n.parentElement) {
+        var p = getComputedStyle(n).position;
+        if (p !== 'fixed' && p !== 'sticky') continue;
+        var r = n.getBoundingClientRect();
+        if (r.top <= 1 && r.width >= w * 0.6 && r.height < h * 0.25 && r.height > 0) return Math.round(r.bottom);
+      }
+    }
+    return 0;
+  }
+
+  /* The graphic pinned over a part while it is read: a sticky child of one
+     of the part's ancestors that comes before it, spans most of the
+     screen's width (so it sits above the text, not beside it) and keeps
+     between a fifth and four fifths of the screen's height. `seen` holds
+     what each ancestor has already been found to pin. */
+  function stageFor(el, r, y0, h, w, seen) {
+    for (var n = el.parentElement; n && n !== html; n = n.parentElement) {
+      var list = null, k;
+      for (k = 0; k < seen.length; k++) if (seen[k][0] === n) { list = seen[k][1]; break; }
+      if (!list) {
+        list = [];
+        for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
+          if (c.getAttribute('data-pager-stage') === 'off' || c.matches(SKIP)) continue;
+          var cs = getComputedStyle(c);
+          if (cs.position !== 'sticky') continue;
+          var st = parseFloat(cs.top);
+          if (isNaN(st) || st < 0 || st > h * 0.2) continue;
+          var cr = c.getBoundingClientRect();
+          if (cr.width < w * 0.6 || cr.height < h * 0.2 || cr.height > h * 0.8) continue;
+          var pr = n.getBoundingClientRect();
+          /* The stretch of page it is pinned over: from where it catches to where its parent lets it go. */
+          var from = (cr.top <= st + 1 ? pr.top : cr.top) + y0 - st, to = pr.bottom + y0 - st - cr.height;
+          if (to - from < h * 0.25) continue;
+          list.push({ el: c, foot: st + cr.height, from: from, to: to, left: cr.left, right: cr.right });
+        }
+        seen.push([n, list]);
+      }
+      for (k = 0; k < list.length; k++) {
+        var s = list[k];
+        if (s.el.contains(el) || !(s.el.compareDocumentPosition(el) & 4)) continue;
+        if (Math.min(r.right, s.right) - Math.max(r.left, s.left) < r.width * 0.5) continue;
+        return s;
+      }
+    }
+    return null;
+  }
+
+  function measure() {
+    dirty = false;
+    var h = vh(), w = root.clientWidth, y0 = scrollY(), m = maxY(), out = [0, m], seen = [], cards = [], stage;
+    inset = topBar();
+    roofs = [];
+    var els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest(SKIP)) continue;
+      var r = el.getBoundingClientRect();
+      var rest = el.matches('[data-bumper-rest],.bumper>.rest');
+      if (!rest && (r.height < 32 || r.width < 32)) continue;
+      if (pinned(el)) continue;
+      var top = r.top + y0, y;
+      stage = rest ? null : stageFor(el, r, y0, h, w, seen);
+      if (rest) y = top - (parseFloat(getComputedStyle(el).scrollMarginTop) || h * 0.5);
+      /* Under a pinned graphic: the card's top edge just below the graphic's foot. */
+      else if (stage && Math.max(stage.from, top - stage.foot - GAP) <= stage.to + 1) { y = Math.max(stage.from, top - stage.foot - GAP); cards.push([top, top + r.height, stage]); }
+      else if (r.height >= (h - inset) * 0.8) y = top - inset;
+      else y = top - inset - (h - inset - r.height) / 2;
+      out.push(Math.max(0, Math.min(m, Math.round(y))));
+    }
+    out.sort(function (a, b) { return a - b; });
+    for (i = 0; i < seen.length; i++) for (var j = 0; j < seen[i][1].length; j++) roofs.push([seen[i][1][j].from, seen[i][1][j].to, seen[i][1][j].foot + GAP]);
+    gaps = [];
+    /* Under a pinned graphic the cards are the text: the stretch between one card and the next holds none. */
+    cards.sort(function (a, b) { return a[0] - b[0]; });
+    for (i = 0; i < cards.length; i++) {
+      /* Nor does the stretch the graphic itself stands in, down to its first card. */
+      if (i === 0 || cards[i][2] !== cards[i - 1][2]) gaps.push([cards[i][2].from, cards[i][0]]);
+      else if (cards[i][0] > cards[i - 1][1]) gaps.push([cards[i - 1][1], cards[i][0]]);
+    }
+    var bs = document.querySelectorAll('[data-bumper],.bumper');
+    for (i = 0; i < bs.length; i++) { var g = bs[i].getBoundingClientRect(); if (g.height) gaps.push([g.top + y0, g.bottom + y0]); }
+    stops = [];
+    for (i = 0; i < out.length; i++) if (!stops.length || out[i] - stops[stops.length - 1] > h * 0.45) stops.push(out[i]);
+    if (stops[stops.length - 1] !== m) stops.push(m);
+  }
+
+  /* ---- The glide --------------------------------------------------------
+     One loop moves the page. `glide` runs a spring to a resting place;
+     `cruise` holds an even speed while a key or a button is held, then
+     hands its speed to the spring, which settles on a stop. The loop owns
+     the scroll only while it runs: any scroll it did not make ends it. */
+  var mode = '', pos = 0, vel = 0, target = 0, rate = 6.5, cruiseDir = 0, lastT = 0, frame = 0, wrote = -1;
+  var CRUISE = 0.92;   /* screens a second, held */
+
+  function write(y) {
+    wrote = y;
+    try { window.scrollTo({ top: y, left: window.pageXOffset || 0, behavior: 'instant' }); } catch (e) { window.scrollTo(window.pageXOffset || 0, y); }
+  }
+  function begin() {
+    if (!mode) { pos = scrollY(); vel = 0; wrote = -1; }
+    if (!frame) {
+      /* While the loop runs, the page neither snaps nor smooths under it. */
+      html.classList.add('iw-gliding');
+      lastT = 0;
+      frame = requestAnimationFrame(step);
+    }
+  }
+  function halt() {
+    mode = ''; vel = 0; cruiseDir = 0;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    html.classList.remove('iw-gliding');
+  }
+  function step(now) {
+    frame = 0;
+    if (!mode) return halt();
+    /* Someone else moved the page (wheel, finger, scrollbar, a link): theirs now. */
+    if (wrote >= 0 && Math.abs(scrollY() - wrote) > 3) return halt();
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
+    lastT = now;
+    var m = maxY();
+    if (mode === 'cruise') {
+      var want = cruiseDir * CRUISE * vh();
+      vel += (want - vel) * (1 - Math.exp(-dt / 0.22));
+      pos += vel * dt;
+      if (pos <= 0 || pos >= m) { pos = Math.max(0, Math.min(m, pos)); write(pos); return halt(); }
+    } else {
+      if (target > m) target = m;
+      var n = iwPagerSpring(pos, vel, target, rate, dt);
+      pos = n[0]; vel = n[1];
+      if (Math.abs(pos - target) < 0.5 && Math.abs(vel) < 6) { write(target); return halt(); }
+    }
+    write(pos);
+    frame = requestAnimationFrame(step);
+  }
+  /* A long way takes a little longer, never a blur. */
+  function rateFor(dist) {
+    var s = Math.abs(dist) / vh();
+    return s <= 1.2 ? 6.5 : Math.max(3.6, 6.5 - 1.1 * Math.log(s / 1.2) / Math.LN2);
+  }
+  function glideTo(t) {
+    t = Math.max(0, Math.min(maxY(), t));
+    if (reduce) { halt(); write(t); return; }
+    begin();
+    target = t; rate = rateFor(t - pos); mode = 'glide';
+  }
+
+  /* One part on: a press while the page is still gliding counts from where the glide is headed. */
+  function go(dir) {
+    if (dirty) measure();
+    var from = mode === 'glide' ? target : scrollY();
+    glideTo(iwPagerPick(stops, from, vh(), maxY(), dir, gaps, roofs));
+  }
+  function cruise(dir) {
+    if (reduce) return go(dir);
+    begin();
+    mode = 'cruise'; cruiseDir = dir;
+  }
+  /* Let go: carry on to the stop just ahead when there is one near, else ease to a halt. */
+  function settle() {
+    if (mode !== 'cruise') return;
+    if (dirty) measure();
+    var h = vh(), dir = cruiseDir, ahead = pos + vel * 0.28, t = null, i;
+    if (dir > 0) { for (i = 0; i < stops.length; i++) if (stops[i] >= ahead) { t = stops[i]; break; } }
+    else { for (i = stops.length - 1; i >= 0; i--) if (stops[i] <= ahead) { t = stops[i]; break; } }
+    if (t === null || Math.abs(t - pos) > h * 0.6) t = ahead;
+    target = Math.max(0, Math.min(maxY(), t)); rate = 5; mode = 'glide'; cruiseDir = 0;
+  }
+  ['wheel', 'touchstart'].forEach(function (type) {
+    window.addEventListener(type, function (e) { if (mode && !nav.contains(e.target)) halt(); }, { passive: true });
+  });
+  window.addEventListener('pointerdown', function (e) { if (mode && !nav.contains(e.target)) halt(); }, { passive: true });
+
+  function flash(b) {
+    if (!b) return;
+    b.classList.add('is-press');
+    setTimeout(function () { b.classList.remove('is-press'); }, 220);
+  }
+
+  /* The ends, and how far through: the button with nowhere to go stands down. */
+  function ends() {
+    var y = scrollY(), m = maxY();
+    up.setAttribute('aria-disabled', y < 8 ? 'true' : 'false');
+    down.setAttribute('aria-disabled', y > m - 8 ? 'true' : 'false');
+    nav.style.setProperty('--iw-pager-progress', (m ? Math.max(0, Math.min(1, y / m)) : 0).toFixed(4));
+  }
+
+  /* A page already keeps something pinned in this corner (a sound switch, a
+     dock, a readout along the bottom): the pager stands above it. The
+     page's pinned things are listed once and again when the page changes
+     size; the check is made where the pager would sit unlifted. */
+  var lift = 0, pins = null, pinsAt = 0;
+  function listPins() {
+    pins = []; pinsAt = Date.now();
+    var all = document.body.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el === nav || nav.contains(el)) continue;
+      if (getComputedStyle(el).position === 'fixed') pins.push(el);
+    }
+  }
+  function clear() {
+    if (!shown) return;
+    if (!pins || Date.now() - pinsAt > 5000) listPins();
+    var r = pad.getBoundingClientRect(), h = vh(), w = root.clientWidth;
+    var box = { l: r.left - 6, r: r.right + 6, t: r.top + lift - 6, b: r.bottom + lift + 6 };
+    var base = box.b, want = 0;
+    for (var pass = 0; pass < 3; pass++) {
+      var top = null;
+      for (var i = 0; i < pins.length; i++) {
+        var el = pins[i], c = el.getBoundingClientRect();
+        if (!c.width || !c.height || c.height > h * 0.4 || (c.height > h * 0.2 && c.width > w * 0.6)) continue;
+        if (c.right <= box.l || c.left >= box.r || c.bottom <= box.t || c.top >= box.b) continue;
+        var cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity < 0.05) continue;
+        /* Something only painted behind the page (a glow, a grain) is no obstacle. */
+        if (cs.pointerEvents === 'none' && !el.textContent.trim() && !el.querySelector('svg,img,canvas')) continue;
+        top = top === null ? c.top : Math.min(top, c.top);
+      }
+      if (top === null) break;
+      want = Math.min(h * 0.45, Math.max(0, base - top + 4));
+      var d = (box.b - box.t);
+      box.b = base - want; box.t = box.b - d;
+    }
+    if (Math.abs(want - lift) > 1) { lift = want; nav.style.setProperty('--iw-pager-lift', lift.toFixed(0) + 'px'); }
+  }
+
+  /* The dress follows the ground under the pager: light on a light part
+     of the page, dark on a dark one. Read from whatever is painted behind
+     the corner; a ground only a canvas knows falls back to the page's. */
+  var light = null;
+  function lum(c) {
+    var m = c && c.match(/[\d.]+/g);
+    if (!m || m.length < 3 || (m.length > 3 && +m[3] < 0.5)) return null;
+    return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255;
+  }
+  function tone() {
+    var L = null, r = pad.getBoundingClientRect();
+    if (document.elementsFromPoint && r.width) {
+      var hits = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      for (var i = 0; i < hits.length && L === null; i++) {
+        if (nav.contains(hits[i])) continue;
+        if (hits[i].tagName === 'CANVAS' || hits[i].tagName === 'VIDEO' || hits[i].tagName === 'IMG') break;
+        L = lum(getComputedStyle(hits[i]).backgroundColor);
+      }
+    }
+    if (L === null) L = lum(getComputedStyle(document.body).backgroundColor);
+    if (L === null) L = lum(getComputedStyle(html).backgroundColor);
+    var want = L !== null && (light ? L > 0.5 : L > 0.62);
+    if (want !== light) { light = want; nav.classList.toggle('iw-pager--light', want); }
+  }
+
+  /* A dialog over the page, or a page that has locked its own scroll (an
+     overlay is up), has the keys and the floor: the pager waits. */
+  function modal() {
+    if (document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')) return true;
+    return getComputedStyle(html).overflowY === 'hidden' || getComputedStyle(document.body).overflowY === 'hidden';
+  }
+
+  /* ---- The prompt -------------------------------------------------------
+     Where there is a keyboard, one line beside the keycaps says what the
+     keys do. It is said once per page until the reader has used the keys,
+     then never again in this browser. A key stage's own line (below) is
+     said the first time that stage comes on screen. */
+  var KEY = 'iw:pager-keys', hintOff = 0;
+  function knows() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function learned() { try { localStorage.setItem(KEY, '1'); } catch (e) { /* private mode */ } }
+  function say(text, ms) {
+    if (!keys || !hintEl) return;
+    hintEl.textContent = text;
+    nav.classList.add('is-hinting');
+    clearTimeout(hintOff);
+    hintOff = setTimeout(function () { nav.classList.remove('is-hinting'); }, ms);
+  }
+  function hint() {
+    if (!keys || knows()) return;
+    (function wait() {
+      setTimeout(function () {
+        if (knows() || stage) return;
+        if (modal()) return wait();
+        say(baseHint, 12000);
+      }, 1400);
+    })();
+  }
+  function hintDone() {
+    if (knows()) return;
+    learned();
+    if (!stage) { clearTimeout(hintOff); hintOff = setTimeout(function () { nav.classList.remove('is-hinting'); }, 1100); }
+  }
+
+  /* ---- Key stages -------------------------------------------------------
+     A piece gives Left, Right and Enter to an animation of its own by
+     marking the part of the page it lives in:
+
+       <figure data-keys="Left and Right turn the wheel"
+               data-keys-lr="step:#wheel-range"        a range input, stepped
+               data-keys-enter="click:#wheel-play">     a button, pressed
+
+     Actions:  click:<selector>   press that control
+               step:<selector>    step a range input or a role="slider" down or up
+               cycle:<selector>   among those controls, press the one before or
+                                  after the one that is on (aria-pressed,
+                                  aria-selected, aria-current, .is-active,
+                                  .active, .on)
+               event              send `iw:key` from the stage ({ key }) for the
+                                  piece's own script to answer
+     data-keys-lr takes step:, cycle: or event; data-keys-left, -right and
+     -enter take click: or event. A selector is looked up inside the stage
+     first, then on the page. The stage in the middle of the screen has the
+     keys; its line is said once, and its keycaps stand beside Up and Down
+     while it is there. src/config/scroll-kit.ts lists stages for pages
+     mounted from a source file. */
+  var stages = [], stage = null, said = [];
+  function readStages() {
+    var cfg = nav.getAttribute('data-iw-stages');
+    if (cfg) {
+      try {
+        JSON.parse(cfg).forEach(function (c) {
+          var els;
+          try { els = c.all ? [].slice.call(document.querySelectorAll(c.stage)) : [document.querySelector(c.stage)]; } catch (e) { els = []; }
+          els.forEach(function (el) {
+            if (!el || el.hasAttribute('data-keys')) return;
+            el.setAttribute('data-keys', c.label || '');
+            if (c.lr) el.setAttribute('data-keys-lr', c.lr);
+            if (c.left) el.setAttribute('data-keys-left', c.left);
+            if (c.right) el.setAttribute('data-keys-right', c.right);
+            if (c.enter) el.setAttribute('data-keys-enter', c.enter);
+          });
+        });
+      } catch (e) { /* a bad list gives no stages */ }
+    }
+    stages = [].slice.call(document.querySelectorAll('[data-keys]'));
+  }
+  function find(el, sel, all) {
+    var inside = all ? [].slice.call(el.querySelectorAll(sel)) : el.querySelector(sel);
+    if (all ? inside.length : inside) return inside;
+    return all ? [].slice.call(document.querySelectorAll(sel)) : document.querySelector(sel);
+  }
+  function live(el) {
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function isOn(el) {
+    return el.getAttribute('aria-pressed') === 'true' || el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-checked') === 'true' || el.hasAttribute('aria-current') || /(^|\s)(is-active|active|on|is-on|sel|selected|current)(\s|$)/.test(typeof el.className === 'string' ? el.className : '');
+  }
+  /* What a key does on a stage: true when something answered. */
+  function act(el, key) {
+    var dir = key === 'left' ? -1 : key === 'right' ? 1 : 0;
+    var spec = el.getAttribute('data-keys-' + key) || (dir ? el.getAttribute('data-keys-lr') : null);
+    if (!spec) return false;
+    if (spec === 'event') {
+      el.dispatchEvent(new CustomEvent('iw:key', { bubbles: true, detail: { key: key, dir: dir } }));
+      return true;
+    }
+    var at = spec.indexOf(':'), kind = spec.slice(0, at), sel = spec.slice(at + 1), t;
+    if (kind === 'click') {
+      t = find(el, sel);
+      if (!live(t)) return false;
+      t.click();
+      return true;
+    }
+    if (kind === 'step' && dir) {
+      t = find(el, sel);
+      if (!live(t)) return false;
+      if (t.matches('input')) {
+        var min = t.min === '' ? 0 : +t.min, max = t.max === '' ? 100 : +t.max;
+        var st = +t.step > 0 ? +t.step : 1;
+        /* A fine-grained range still crosses in about forty presses. */
+        var jump = Math.max(st, Math.round((max - min) / 40 / st) * st);
+        var v = Math.max(min, Math.min(max, +t.value + dir * jump));
+        if (v === +t.value) return true;
+        t.value = String(v);
+        t.dispatchEvent(new Event('input', { bubbles: true }));
+        t.dispatchEvent(new Event('change', { bubbles: true }));
+      } else {
+        /* A drawn slider answers the arrow keys itself: hand it the key. */
+        var name = dir > 0 ? 'ArrowRight' : 'ArrowLeft';
+        t.dispatchEvent(new KeyboardEvent('keydown', { key: name, code: name, bubbles: true, cancelable: true }));
+      }
+      return true;
+    }
+    if (kind === 'cycle' && dir) {
+      var list = find(el, sel, true).filter(live);
+      if (list.length < 2) return false;
+      var cur = -1;
+      for (var i = 0; i < list.length; i++) if (isOn(list[i])) { cur = i; break; }
+      var next = cur < 0 ? (dir > 0 ? 0 : list.length - 1) : (cur + dir + list.length) % list.length;
+      list[next].click();
+      return true;
+    }
+    return false;
+  }
+  function has(el, key) {
+    return !!(el.getAttribute('data-keys-' + key) || ((key === 'left' || key === 'right') && el.getAttribute('data-keys-lr')));
+  }
+  /* The stage on screen: the one nearest the middle with a fair share in view. */
+  function pickStage() {
+    if (!keys || !stages.length) return;
+    var h = vh(), best = null, bestD = Infinity;
+    for (var i = 0; i < stages.length; i++) {
+      var r = stages[i].getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      var seen = Math.min(r.bottom, h) - Math.max(r.top, 0);
+      if (seen < Math.min(r.height, h) * 0.5) continue;
+      var d = r.top <= h / 2 && r.bottom >= h / 2 ? 0 : Math.min(Math.abs(r.top - h / 2), Math.abs(r.bottom - h / 2));
+      if (d < bestD) { bestD = d; best = stages[i]; }
+    }
+    if (best === stage) return;
+    stage = best;
+    nav.classList.toggle('has-stage', !!stage);
+    if (capL) capL.hidden = !(stage && has(stage, 'left'));
+    if (capR) capR.hidden = !(stage && has(stage, 'right'));
+    if (capE) capE.hidden = !(stage && has(stage, 'enter'));
+    if (stage) {
+      var line = stage.getAttribute('data-keys');
+      if (line && said.indexOf(stage) < 0) { said.push(stage); say(line, 6500); }
+    } else if (nav.classList.contains('is-hinting') && hintEl.textContent !== baseHint) {
+      nav.classList.remove('is-hinting');
+    }
+    setTimeout(clear, 50);
+  }
+  function stageKey(key, cap) {
+    if (!stage || !has(stage, key)) return false;
+    if (!act(stage, key)) return false;
+    flash(cap);
+    return true;
+  }
+
+  /* Only a page with somewhere to go gets the pager. */
+  function show() {
+    var want = root.scrollHeight >= vh() * 1.6;
+    if (want === shown) return;
+    shown = want;
+    nav.hidden = !want;
+    if (want) { tone(); ends(); hint(); pickStage(); setTimeout(clear, 600); }
+  }
+
+  var idle = 0, raf = 0, tonedAt = 0;
+  function onScroll() {
+    if (!raf) raf = requestAnimationFrame(function () { raf = 0; ends(); pickStage(); if (Date.now() - tonedAt > 240) { tonedAt = Date.now(); tone(); } });
+    nav.classList.remove('is-idle');
+    clearTimeout(idle);
+    idle = setTimeout(function () { nav.classList.add('is-idle'); clear(); tone(); }, 2600);
+  }
+
+  /* The buttons: a press is one part; held, the page cruises until let go. */
+  var holdT = 0, held = false;
+  nav.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (b !== up && b !== down) return;
+    held = false;
+    clearTimeout(holdT);
+    holdT = setTimeout(function () { held = true; cruise(b === up ? -1 : 1); }, 380);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (type) {
+    nav.addEventListener(type, function () { clearTimeout(holdT); if (held) settle(); });
+  });
+  nav.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('button')) e.preventDefault(); });
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (!b || !nav.contains(b)) return;
+    nav.classList.remove('is-idle');
+    if (held) { held = false; return; }
+    if (b === up) go(-1);
+    else if (b === down) go(1);
+    else if (b === capL) stageKey('left', capL);
+    else if (b === capR) stageKey('right', capR);
+    else if (b === capE) stageKey('enter', capE);
+  });
+
+  /* A key the page answered when it went down stays the page's until it
+     comes up, however long it is held. */
+  var keyHeld = '', claimed = {};
+  window.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented) { claimed[e.key] = 1; return; }
+    if (claimed[e.key]) { if (e.repeat) return; delete claimed[e.key]; }
+    if (!shown || e.altKey || e.ctrlKey || e.metaKey) return;
+    var k = e.key, t = e.target, own = t && t.closest && t.closest(OWN);
+    if (own || modal()) return;
+    var pressable = t && t.closest && t.closest(PRESSABLE) && !nav.contains(t);
+
+    if ((k === 'ArrowLeft' || k === 'ArrowRight') && !e.shiftKey) {
+      if (stageKey(k === 'ArrowLeft' ? 'left' : 'right', k === 'ArrowLeft' ? capL : capR)) e.preventDefault();
+      return;
+    }
+    if (k === 'Enter' && !e.shiftKey) {
+      if (!pressable && !e.repeat && stageKey('enter', capE)) e.preventDefault();
+      return;
+    }
+
+    var dir = 0, far = 0;
+    if (k === 'ArrowDown' || k === 'PageDown') dir = 1;
+    else if (k === 'ArrowUp' || k === 'PageUp') dir = -1;
+    else if (k === ' ' || k === 'Spacebar') { if (pressable) return; dir = e.shiftKey ? -1 : 1; }
+    else if (k === 'Home') far = -1;
+    else if (k === 'End') far = 1;
+    else return;
+    if (e.shiftKey && k !== ' ' && k !== 'Spacebar') return;
+    e.preventDefault();
+    hintDone();
+    if (far) { if (!e.repeat) { flash(far > 0 ? down : up); glideTo(far > 0 ? maxY() : 0); } return; }
+    if (e.repeat) {
+      /* Held: the arrows cruise; the bigger keys step again once the last step has landed. */
+      if (k === 'ArrowDown' || k === 'ArrowUp') { if (mode !== 'cruise' || cruiseDir !== dir) { keyHeld = k; cruise(dir); } }
+      else if (!mode && (k === 'PageDown' || k === 'PageUp')) go(dir);
+      return;
+    }
+    flash(dir > 0 ? down : up);
+    go(dir);
+  });
+  window.addEventListener('keyup', function (e) {
+    delete claimed[e.key];
+    if (e.key === keyHeld) { keyHeld = ''; settle(); }
+  });
+  window.addEventListener('blur', function () { if (mode === 'cruise') settle(); keyHeld = ''; });
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () { dirty = true; pins = null; show(); ends(); pickStage(); clear(); });
+  window.addEventListener('load', function () { dirty = true; readStages(); show(); pickStage(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { dirty = true; });
+  if (window.ResizeObserver) new ResizeObserver(function () { dirty = true; show(); }).observe(document.body);
+  readStages();
+  show();
+  idle = setTimeout(function () { nav.classList.add('is-idle'); }, 4200);
+})();</script>
+<!--/scroll-kit-->
 </body>
 </html>

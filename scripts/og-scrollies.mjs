@@ -42,8 +42,10 @@ mkdirSync(out, { recursive: true });
 /* Pages shot under prefers-reduced-motion, where the page draws its own
    held frame. Depth Chart's meteor is in flight for 2.6s of each 7.4s
    loop, so a timed shot catches it anywhere or not at all; the held frame
-   is the page's own, with the meteor mid-fall. */
-const STILL = new Set(['depth-chart']);
+   is the page's own, with the meteor mid-fall. The So-Called Count's alias
+   line scrambles through glyphs into a new name every 3.2s, and a timed
+   shot lands mid-scramble; held, it reads "Comte de Saint-Germain". */
+const STILL = new Set(['depth-chart', 'the-so-called-count']);
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let routes = [];
 const descent = (slug) => {
