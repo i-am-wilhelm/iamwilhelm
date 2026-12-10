@@ -126,6 +126,116 @@ function face(ctx, id, key, unit, u0, v0, uw, vh, paint) {
   return F;
 }
 
+/* ================= the lamp ================= */
+/* An Argand oil lamp, the lamp of the mirror lighthouses before 1823: a
+   brass foot and font, the burner's gallery and wick wheel, a glass
+   chimney with its shoulder at the flame, the hollow flame of a round
+   wick. Its flame is at x, y; s is the flame's height. */
+function lamp(ctx, x, y, s, t, a = 1) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.lineJoin = 'round';
+  const fl = reduce ? 0 : .06 * Math.sin(t * .013) + .04 * Math.sin(t * .031 + 1.3), lw = Math.max(.8, s * .075);
+  glow(ctx, x, y - s * .2, s * 6.5, LAMPC, .4);
+  ctx.fillStyle = brassH(ctx, x - s * .64, x + s * .64); ctx.strokeStyle = rgb(BRASS_HI, .5); ctx.lineWidth = lw;
+  ctx.beginPath();
+  ctx.moveTo(x - s * .64, y + s * 3.3); ctx.lineTo(x + s * .64, y + s * 3.3);
+  ctx.quadraticCurveTo(x + s * .62, y + s * 3.0, x + s * .2, y + s * 2.9);
+  ctx.lineTo(x + s * .14, y + s * 2.58);
+  ctx.bezierCurveTo(x + s * .66, y + s * 2.52, x + s * .66, y + s * 1.62, x + s * .17, y + s * 1.44);
+  ctx.lineTo(x + s * .09, y + s * .98); ctx.lineTo(x + s * .27, y + s * .84); ctx.lineTo(x + s * .27, y + s * .5);
+  ctx.lineTo(x - s * .27, y + s * .5); ctx.lineTo(x - s * .27, y + s * .84); ctx.lineTo(x - s * .09, y + s * .98); ctx.lineTo(x - s * .17, y + s * 1.44);
+  ctx.bezierCurveTo(x - s * .66, y + s * 1.62, x - s * .66, y + s * 2.52, x - s * .14, y + s * 2.58);
+  ctx.lineTo(x - s * .2, y + s * 2.9); ctx.quadraticCurveTo(x - s * .62, y + s * 3.0, x - s * .64, y + s * 3.3);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = rgb(BRASS_LO, .9); ctx.lineWidth = lw * .9; ctx.beginPath();
+  ctx.moveTo(x - s * .5, y + s * 1.86); ctx.quadraticCurveTo(x, y + s * 1.98, x + s * .5, y + s * 1.86);
+  ctx.moveTo(x - s * .44, y + s * 2.3); ctx.quadraticCurveTo(x, y + s * 2.4, x + s * .44, y + s * 2.3);
+  ctx.moveTo(x - s * .27, y + s * .62); ctx.lineTo(x + s * .27, y + s * .62); ctx.stroke();
+  ctx.fillStyle = rgb(BRASS, .95); ctx.beginPath(); ctx.arc(x + s * .42, y + s * .7, s * .1, 0, TAU); ctx.fill(); // the wick wheel
+  ctx.strokeStyle = rgb(BRASS, .95); ctx.beginPath(); ctx.moveTo(x + s * .27, y + s * .7); ctx.lineTo(x + s * .34, y + s * .7); ctx.stroke();
+  // the flame of a round wick: hollow, so brightest at its two edges
+  const fh = s * (1.25 + fl), fy = y + s * .42;
+  ctx.fillStyle = 'rgba(255,186,96,.9)'; ctx.beginPath(); ctx.moveTo(x, fy - fh * 1.0); ctx.bezierCurveTo(x + s * .2, fy - fh * .55, x + s * .2, fy - fh * .1, x + s * .13, fy); ctx.lineTo(x - s * .13, fy); ctx.bezierCurveTo(x - s * .2, fy - fh * .1, x - s * .2, fy - fh * .55, x, fy - fh * 1.0); ctx.fill();
+  ctx.fillStyle = 'rgba(255,246,214,.95)'; ctx.beginPath(); ctx.moveTo(x, fy - fh * .82); ctx.bezierCurveTo(x + s * .11, fy - fh * .45, x + s * .11, fy - fh * .12, x + s * .07, fy - s * .04); ctx.lineTo(x - s * .07, fy - s * .04); ctx.bezierCurveTo(x - s * .11, fy - fh * .12, x - s * .11, fy - fh * .45, x, fy - fh * .82); ctx.fill();
+  // the chimney
+  ctx.beginPath();
+  ctx.moveTo(x - s * .21, y + s * .5); ctx.lineTo(x - s * .21, y + s * .1); ctx.quadraticCurveTo(x - s * .36, y - s * .35, x - s * .18, y - s * 1.0); ctx.lineTo(x - s * .16, y - s * 2.45);
+  ctx.lineTo(x + s * .16, y - s * 2.45); ctx.lineTo(x + s * .18, y - s * 1.0); ctx.quadraticCurveTo(x + s * .36, y - s * .35, x + s * .21, y + s * .1); ctx.lineTo(x + s * .21, y + s * .5);
+  ctx.fillStyle = rgb(GL, .08); ctx.fill(); ctx.strokeStyle = rgb(GL, .72); ctx.lineWidth = lw * .8; ctx.stroke();
+  ctx.strokeStyle = rgb(LINE, .38); ctx.beginPath(); ctx.moveTo(x - s * .1, y - s * .95); ctx.lineTo(x - s * .09, y - s * 2.3); ctx.stroke();
+  ctx.restore();
+}
+
+/* ================= the ship ================= */
+/* A two-masted schooner, as on the Columbia bar in the lighthouses' first
+   decades: a hull with its sheer and copper at the waterline, a deckhouse
+   with two lit windows, gaff sails and a jib, the port light. Bow to the
+   right. x: its middle, y: the waterline, s: half its length. lit: how much
+   of the lighthouse's light reaches it (the page's own reading). */
+function ship(ctx, x, y, s, lit = 0, col = WHITE, noGlow = false) {
+  const L = clamp(lit, 0, 1.3), C = colOf(col), small = s < 11, lw = Math.max(.7, s * .045);
+  if (L > 0 && !noGlow) glow(ctx, x - s * .2, y - s * .6, s * 2.6, C, .5 * Math.min(1, L));
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const S = (v) => v * s;
+  if (!small) { // the sea under her and her reflection
+    ctx.strokeStyle = rgb(GL, .28); ctx.lineWidth = lw; ctx.beginPath();
+    for (let i = 0; i < 3; i++) { const yy = S(.08 + i * .1), x0 = S(-1.5 + i * .25), x1 = S(1.7 - i * .3); ctx.moveTo(x0, yy); for (let xx = x0; xx <= x1; xx += S(.25)) ctx.quadraticCurveTo(xx + S(.06), yy - S(.035), xx + S(.125), yy); }
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,214,130,.38)'; ctx.fillRect(S(-.5), S(.07), S(.07), S(.2)); ctx.fillRect(S(-.32), S(.1), S(.06), S(.14));
+  }
+  // sails first: the hull and the masts stand in front of them
+  const sail = (pts, curve) => {
+    ctx.beginPath(); ctx.moveTo(S(pts[0][0]), S(pts[0][1]));
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(S(pts[i][0]), S(pts[i][1]));
+    if (curve) ctx.quadraticCurveTo(S(curve[0]), S(curve[1]), S(pts[0][0]), S(pts[0][1])); else ctx.closePath();
+    ctx.fillStyle = rgb(LINE, .2 + .32 * Math.min(1, L)); ctx.fill(); ctx.strokeStyle = rgb(LINE, .6); ctx.lineWidth = lw * .8; ctx.stroke();
+  };
+  sail([[-.3, -.46], [-.3, -1.46], [-.96, -1.68], [-1.04, -.44]], [-.66, -.36]); // mainsail
+  sail([[.3, -.46], [.3, -1.3], [-.16, -1.5], [-.2, -.48]], [.05, -.4]); // foresail
+  sail([[1.44, -.48], [.36, -1.36], [.56, -.44]]); // jib
+  if (!small) { // seams
+    ctx.strokeStyle = rgb(LINE, .22); ctx.lineWidth = lw * .6; ctx.beginPath();
+    for (const f of [.3, .55, .8]) { ctx.moveTo(S(-.3), S(-.46 - f)); ctx.lineTo(S(-.3 - .7 * f), S(-.46 - f * 1.18)); ctx.moveTo(S(.3), S(-.46 - f * .82)); ctx.lineTo(S(.3 - .48 * f), S(-.46 - f)); }
+    ctx.stroke();
+  }
+  // the hull
+  ctx.beginPath(); ctx.moveTo(S(-1.0), S(-.3)); ctx.quadraticCurveTo(S(.1), S(-.2), S(1.04), S(-.37)); ctx.quadraticCurveTo(S(.98), S(-.1), S(.8), 0); ctx.lineTo(S(-.8), 0); ctx.closePath();
+  const hg = ctx.createLinearGradient(0, S(-.36), 0, 0); hg.addColorStop(0, '#2c3d57'); hg.addColorStop(1, '#0e1828');
+  ctx.fillStyle = hg; ctx.fill(); ctx.strokeStyle = rgb(LINE, .75); ctx.lineWidth = lw; ctx.stroke();
+  if (L > 0) { ctx.save(); ctx.clip(); const lg = ctx.createLinearGradient(S(-1), 0, S(.4), 0); lg.addColorStop(0, rgb(C, .4 * Math.min(1, L))); lg.addColorStop(1, rgb(C, 0)); ctx.fillStyle = lg; ctx.fillRect(S(-1.1), S(-.5), S(2.2), S(.6)); ctx.restore(); }
+  ctx.strokeStyle = 'rgba(196,122,66,.7)'; ctx.lineWidth = lw * .9; ctx.beginPath(); ctx.moveTo(S(-.84), S(-.05)); ctx.lineTo(S(.86), S(-.05)); ctx.stroke(); // copper at the waterline
+  if (!small) { ctx.strokeStyle = rgb(LINE, .35); ctx.lineWidth = lw * .7; ctx.beginPath(); ctx.moveTo(S(-.96), S(-.2)); ctx.quadraticCurveTo(S(.1), S(-.11), S(.97), S(-.26)); ctx.stroke(); }
+  // the deckhouse and its windows
+  ctx.fillStyle = '#1b293f'; ctx.strokeStyle = rgb(LINE, .65); ctx.lineWidth = lw * .8; ctx.beginPath(); ctx.rect(S(-.58), S(-.42), S(.44), S(.16)); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffd47e'; ctx.fillRect(S(-.5), S(-.375), S(.075), S(.065)); ctx.fillRect(S(-.32), S(-.375), S(.075), S(.065));
+  if (!small) { glow(ctx, S(-.46), S(-.34), S(.18), LAMPC, .55); glow(ctx, S(-.28), S(-.34), S(.18), LAMPC, .55); }
+  // masts, bowsprit, stays
+  ctx.strokeStyle = rgb(LINE, .85); ctx.lineWidth = lw * 1.1; ctx.beginPath();
+  ctx.moveTo(S(-.3), S(-.24)); ctx.lineTo(S(-.3), S(-1.78)); ctx.moveTo(S(.3), S(-.26)); ctx.lineTo(S(.3), S(-1.62)); ctx.moveTo(S(.98), S(-.36)); ctx.lineTo(S(1.5), S(-.5));
+  ctx.stroke();
+  if (!small) { ctx.strokeStyle = rgb(LINE, .3); ctx.lineWidth = lw * .55; ctx.beginPath(); ctx.moveTo(S(-.3), S(-1.78)); ctx.lineTo(S(-1.0), S(-.3)); ctx.moveTo(S(.3), S(-1.62)); ctx.lineTo(S(1.5), S(-.5)); ctx.moveTo(S(-.3), S(-1.7)); ctx.lineTo(S(.3), S(-1.56)); ctx.stroke(); }
+  ctx.fillStyle = '#e2584a'; ctx.beginPath(); ctx.arc(S(.56), S(-.4), Math.max(1, S(.035)), 0, TAU); ctx.fill(); // the port light
+  ctx.restore();
+}
+/* The ship as the page draws her every frame, in the light that changes
+   with each flash: her unlit picture is kept, and only the light is laid on
+   it, her glow behind, her sails brightened and her side lit. */
+function shipLit(ctx, x, y, s, lit = 0, col = WHITE) {
+  const L = Math.min(1, clamp(lit, 0, 1.3)), C = colOf(col), S = (v) => v * s;
+  if (L > 0) glow(ctx, x - s * .2, y - s * .6, s * 2.6, C, .5 * L);
+  layer(ctx, `ship-${s.toFixed(1)}`, `${x.toFixed(1)},${y.toFixed(1)}`, x - s * 1.62 - 2, y - s * 1.86 - 2, s * 3.4 + 4, s * 2.3 + 4, (c) => ship(c, x, y, s, 0, col, true));
+  if (!(L > 0)) return;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = rgb(LINE, .32 * L); ctx.beginPath();
+  for (const [pts, cv] of [[[[-.3, -.46], [-.3, -1.46], [-.96, -1.68], [-1.04, -.44]], [-.66, -.36]], [[[.3, -.46], [.3, -1.3], [-.16, -1.5], [-.2, -.48]], [.05, -.4]], [[[1.44, -.48], [.36, -1.36], [.56, -.44]], null]]) {
+    ctx.moveTo(S(pts[0][0]), S(pts[0][1])); for (let i = 1; i < pts.length; i++) ctx.lineTo(S(pts[i][0]), S(pts[i][1]));
+    if (cv) ctx.quadraticCurveTo(S(cv[0]), S(cv[1]), S(pts[0][0]), S(pts[0][1])); ctx.closePath();
+  }
+  ctx.fill();
+  ctx.beginPath(); ctx.moveTo(S(-1.0), S(-.3)); ctx.quadraticCurveTo(S(.1), S(-.2), S(1.04), S(-.37)); ctx.quadraticCurveTo(S(.98), S(-.1), S(.8), 0); ctx.lineTo(S(-.8), 0); ctx.closePath(); ctx.clip();
+  const lg = ctx.createLinearGradient(S(-1), 0, S(.4), 0); lg.addColorStop(0, rgb(C, .4 * L)); lg.addColorStop(1, rgb(C, 0)); ctx.fillStyle = lg; ctx.fillRect(S(-1.1), S(-.5), S(2.2), S(.6));
+  ctx.restore();
+}
+
 /* ================= the Cape Mendocino lens ================= */
 /* A first-order lens of sixteen panels, as built by L. Sautter in Paris in
    1867: on the drum, sixteen narrow bull's-eye panels, each a centre lens
@@ -367,5 +477,15 @@ function hero(ctx, w, h, a, fade, t) {
 }
 const veilAt = { k: '', n: 0, boxes: [] };
 
-return { hero };
+/* I. The bare lamp as a lamp, at the point the rays leave from, and the
+   ship as a ship, moved by the ship slider; the light reaching her is the
+   page's own 1 ÷ distance². */
+function s1(ctx, o) {
+  const { Z, fs, lx, cy, xs, b, t } = o, s = clamp(Z.zw * .045, 14, 38);
+  lamp(ctx, lx, cy, clamp(fs * .95, 7.5, 17), t);
+  const sx = xs + fs * .4 + s, sy = cy + s * .3, sl = Math.round(b * 1.2 * 200) / 200;
+  layer(ctx, 's1-ship', `${sx.toFixed(1)},${sy.toFixed(1)},${s.toFixed(1)},${sl}`, sx - s * 2.9, sy - s * 3.3, s * 5.6, s * 5.5, (c) => ship(c, sx, sy, s, sl));
+}
+
+return { hero, lamp, ship: shipLit, s1 };
 })();

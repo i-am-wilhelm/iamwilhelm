@@ -300,6 +300,10 @@ const art = (file: string): string => readFileSync(resolve(process.cwd(), 'src/s
    (bumpers.js there). A big one is 140vh with its rest point at 80%. */
 const loudSkyBumper = (name: string, big = false): string =>
   `<div class="lsb" data-bumper${big ? '="big"' : ''} data-bumper-name="${name}"${big ? ' style="--bh:140vh;--rest:80%"' : ''}><div class="lsb-a"><canvas></canvas></div></div>\n`;
+/* How to Throw a Flame Twenty Miles: the sentence a drawing adds to its
+   scene's own, for the twin. */
+const flameTwin = (label: string, more: string): string =>
+  `aria-label="${label}" data-twin="${label} ${more}"`;
 /* The Myrtle and the Vine: the art its bumpers draw, set into the page's
    own script (FIXES below), and the three sets of words its script holds,
    for the plain-text twin. */
@@ -714,7 +718,8 @@ const FIXES: Record<string, [string, string, string][]> = {
      the page's script just before its loop, so it draws with the page's
      own paper, zones and colours:
        the hero     the Cape Mendocino lens, lit and turning, its lamp where
-                    the page's beam starts, so the beam comes out of it */
+                    the page's beam starts, so the beam comes out of it
+       I            an oil lamp with its chimney; a schooner for the ship */
   'how-to-throw-a-flame-twenty-miles': [
     [
       'the hero\'s picture',
@@ -723,9 +728,32 @@ const FIXES: Record<string, [string, string, string][]> = {
     ],
     ['the hero\'s beam', '\'rgba(255,236,190,.5)\', fade * .55);\n}', '\'rgba(255,236,190,.5)\', fade * .55);\n  ART.hero(ctx, w, h, a, fade, t);\n}'],
     [
+      'Part I\'s lamp and ship',
+      'ctx.restore(); lampAt(ctx, lx, cy, 6); boat(ctx, xs + fs * 1.5, cy + fs * .4, fs * .95, b * 1.2);',
+      'ctx.restore(); ART.s1(ctx, { Z, fs, lx, cy, xs, b, t });',
+    ],
+    [
+      'the page\'s boat (Parts IV and V)',
+      "function boat(ctx, x, y, s, lit, col = WHITE) { // hull, mast and one sail; lit is how much light reaches it\n" +
+        "  if (lit > 0) { const g = ctx.createRadialGradient(x, y - s * .5, 0, x, y - s * .5, s * 2.2); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,244,214,0)'); ctx.save(); ctx.globalAlpha *= clamp(lit, 0, 1) * .8; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - s * .5, s * 2.2, 0, TAU); ctx.fill(); ctx.restore(); }\n" +
+        "  ctx.fillStyle = BONE; ctx.beginPath(); ctx.moveTo(x - s, y - s * .28); ctx.lineTo(x + s, y - s * .28); ctx.lineTo(x + s * .62, y); ctx.lineTo(x - s * .72, y); ctx.closePath(); ctx.fill();\n" +
+        "  ctx.strokeStyle = BONE; ctx.lineWidth = Math.max(1, s * .1); ctx.beginPath(); ctx.moveTo(x, y - s * .28); ctx.lineTo(x, y - s * 1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + s * .12, y - s * 1.45); ctx.lineTo(x + s * .8, y - s * .45); ctx.lineTo(x + s * .12, y - s * .45); ctx.closePath(); ctx.fill();\n}\n",
+      'function boat(ctx, x, y, s, lit, col = WHITE) { ART.ship(ctx, x, y, s, lit, col); } // the drawn schooner (draw.js); lit is how much light reaches her\n',
+    ],
+    ['Part II\'s lamp', 'lampAt(ctx, lx, cy, 5);', 'ART.lamp(ctx, lx, cy, clamp(fs * .7, 6, 10), t);'],
+    ['Part III\'s lamps', 'lampAt(ctx, lx, cy, 4);', 'ART.lamp(ctx, lx, cy, clamp(fs * .55, 5, 8), t);'],
+    [
       'the drawing pass itself',
       "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
       `'center', fs - 1);\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
+    ],
+    [
+      'Part I\'s picture, for the twin',
+      'aria-label="A lamp on graph paper sends rays in every direction. A small ship moves away from it and the light reaching the ship fades."',
+      flameTwin(
+        'A lamp on graph paper sends rays in every direction. A small ship moves away from it and the light reaching the ship fades.',
+        'The lamp is drawn as an oil lamp in its glass chimney, and the ship as a two-masted schooner with two lit cabin windows.',
+      ),
     ],
   ],
 };
