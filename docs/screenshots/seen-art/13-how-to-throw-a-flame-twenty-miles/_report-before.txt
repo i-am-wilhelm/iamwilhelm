@@ -1,0 +1,54 @@
+1440 hero: how-to-throw-a-flame-twenty-miles-1440x900-01-hero-before.jpg
+1440 s1-flame: how-to-throw-a-flame-twenty-miles-1440x900-02-s1-flame-before.jpg
+1440 s1-slide-the-ship: how-to-throw-a-flame-twenty-miles-1440x900-03-s1-slide-the-ship-before.jpg
+1440 s1-mirrors: how-to-throw-a-flame-twenty-miles-1440x900-04-s1-mirrors-before.jpg
+1440 bumper-into-the-lens: no such place (skipped)
+1440 s2-bend: how-to-throw-a-flame-twenty-miles-1440x900-06-s2-bend-before.jpg
+1440 s2-focus: how-to-throw-a-flame-twenty-miles-1440x900-07-s2-focus-before.jpg
+1440 s2-boulder: how-to-throw-a-flame-twenty-miles-1440x900-08-s2-boulder-before.jpg
+1440 bumper-solid-to-rings: no such place (skipped)
+1440 s3-rings: how-to-throw-a-flame-twenty-miles-1440x900-10-s3-rings-before.jpg
+1440 s3-slide-the-rings: how-to-throw-a-flame-twenty-miles-1440x900-11-s3-slide-the-rings-before.jpg
+1440 s3-prisms: how-to-throw-a-flame-twenty-miles-1440x900-12-s3-prisms-before.jpg
+1440 s3-cordouan: how-to-throw-a-flame-twenty-miles-1440x900-13-s3-cordouan-before.jpg
+1440 bumper-up-the-tower: no such place (skipped)
+1440 s4-reach: how-to-throw-a-flame-twenty-miles-1440x900-15-s4-reach-before.jpg
+1440 s4-cape-disappointment: how-to-throw-a-flame-twenty-miles-1440x900-16-s4-cape-disappointment-before.jpg
+1440 s4-slide-the-height: how-to-throw-a-flame-twenty-miles-1440x900-17-s4-slide-the-height-before.jpg
+1440 s4-headland: how-to-throw-a-flame-twenty-miles-1440x900-18-s4-headland-before.jpg
+1440 bumper-nightfall: no such place (skipped)
+1440 s5-signature: how-to-throw-a-flame-twenty-miles-1440x900-20-s5-signature-before.jpg
+1440 s5-panels: how-to-throw-a-flame-twenty-miles-1440x900-21-s5-panels-before.jpg
+1440 s5-count: how-to-throw-a-flame-twenty-miles-1440x900-22-s5-count-before.jpg
+1440 s5-cordouan: how-to-throw-a-flame-twenty-miles-1440x900-23-s5-cordouan-before.jpg
+1440 s5-astoria: how-to-throw-a-flame-twenty-miles-1440x900-24-s5-astoria-before.jpg
+1440 end-close: how-to-throw-a-flame-twenty-miles-1440x900-25-end-close-before.jpg
+1440 end-see-the-real-thing: how-to-throw-a-flame-twenty-miles-1440x900-26-end-see-the-real-thing-before.jpg
+1440: innerWidth 1440; console errors: none
+390 hero: how-to-throw-a-flame-twenty-miles-390x844-01-hero-before.jpg
+390 s1-flame: how-to-throw-a-flame-twenty-miles-390x844-02-s1-flame-before.jpg
+390 s1-slide-the-ship: how-to-throw-a-flame-twenty-miles-390x844-03-s1-slide-the-ship-before.jpg
+390 s1-mirrors: how-to-throw-a-flame-twenty-miles-390x844-04-s1-mirrors-before.jpg
+390 bumper-into-the-lens: no such place (skipped)
+390 s2-bend: how-to-throw-a-flame-twenty-miles-390x844-06-s2-bend-before.jpg
+390 s2-focus: how-to-throw-a-flame-twenty-miles-390x844-07-s2-focus-before.jpg
+390 s2-boulder: how-to-throw-a-flame-twenty-miles-390x844-08-s2-boulder-before.jpg
+390 bumper-solid-to-rings: no such place (skipped)
+390 s3-rings: how-to-throw-a-flame-twenty-miles-390x844-10-s3-rings-before.jpg
+390 s3-slide-the-rings: how-to-throw-a-flame-twenty-miles-390x844-11-s3-slide-the-rings-before.jpg
+390 s3-prisms: how-to-throw-a-flame-twenty-miles-390x844-12-s3-prisms-before.jpg
+390 s3-cordouan: how-to-throw-a-flame-twenty-miles-390x844-13-s3-cordouan-before.jpg
+390 bumper-up-the-tower: no such place (skipped)
+390 s4-reach: how-to-throw-a-flame-twenty-miles-390x844-15-s4-reach-before.jpg
+390 s4-cape-disappointment: how-to-throw-a-flame-twenty-miles-390x844-16-s4-cape-disappointment-before.jpg
+390 s4-slide-the-height: how-to-throw-a-flame-twenty-miles-390x844-17-s4-slide-the-height-before.jpg
+390 s4-headland: how-to-throw-a-flame-twenty-miles-390x844-18-s4-headland-before.jpg
+390 bumper-nightfall: no such place (skipped)
+390 s5-signature: how-to-throw-a-flame-twenty-miles-390x844-20-s5-signature-before.jpg
+390 s5-panels: how-to-throw-a-flame-twenty-miles-390x844-21-s5-panels-before.jpg
+390 s5-count: how-to-throw-a-flame-twenty-miles-390x844-22-s5-count-before.jpg
+390 s5-cordouan: how-to-throw-a-flame-twenty-miles-390x844-23-s5-cordouan-before.jpg
+390 s5-astoria: how-to-throw-a-flame-twenty-miles-390x844-24-s5-astoria-before.jpg
+390 end-close: how-to-throw-a-flame-twenty-miles-390x844-25-end-close-before.jpg
+390 end-see-the-real-thing: how-to-throw-a-flame-twenty-miles-390x844-26-end-see-the-real-thing-before.jpg
+390: innerWidth 390; console errors: none
