@@ -19,6 +19,8 @@
  *   - each scene's control bar is lifted out of the stage into a layer above
  *     the text cards (liftControls), so a card scrolling past on a phone
  *     passes under the bar instead of covering it;
+ *   - on a phone, the text cards (.step .card) keep clear of the pager's
+ *     bottom-right corner (CARD_CSS);
  *   - FIXES holds the few per-page repairs made since the files were
  *     approved, and the in-page links to other pieces moved onto the
  *     site's own routes, each one a named, exact replacement;
@@ -292,6 +294,30 @@ function liftControls(html: string, slug: string): string {
   if (!scenes) return html;
   return swap(out.join('') + rest, '</style>\n</head>', `${CTL_CSS}</style>\n</head>`, 'the end of the stylesheet', slug);
 }
+
+/**
+ * The pager's corner (docs/scrolly-standards.md, section 2). Under 600px
+ * the text cards ran the width of the screen, less the steps' 18px gutter,
+ * and the pager's up and down buttons (46px wide, 14px in from the right
+ * edge: the corner's 60px) sat on their last lines. A card keeps 48px clear
+ * on its right, so with the gutter it ends 66px from the edge: the corner
+ * and 6px of air. The card is a flex item in its step: with no room to
+ * spare it narrows rather than overflows, and with room a centred card
+ * shifts left by half the margin. Every page the mount serves takes the
+ * rule; only the .step .card markup answers it. The Seen pages built in
+ * Astro (No. 1 to 3, and No. 7, Blake Wrote It Backwards) carry the same
+ * rule in their own styles.
+ * One exception, on the pages with control bars: there a card fades as it
+ * climbs under the bars (CTL_CSS), so it must rest with its top below
+ * 262px, and the narrower cards are taller. On a screen under 620px tall
+ * the tallest would not (The Mask Is the Method's, 307px at 320 x 568,
+ * against 261px of room) and would sit at its stop already faded, so
+ * there those cards keep their full width, as before.
+ */
+const CARD_CSS =
+  '/* site: the cards keep clear of the pager\'s corner (src/lib/seen.ts) */\n' +
+  '@media (max-width:599px){.step .card{margin-right:48px}}\n' +
+  '@media (max-width:599px) and (max-height:619px){.ctl~.step .card{margin-right:0}}\n';
 
 /* A page's bumper drawings, kept as plain files beside the mount
    (src/seen-art/<slug>/) and set into the page by its FIXES. */
@@ -851,6 +877,7 @@ export async function seenDocument(slug: string): Promise<string> {
   }
 
   html = liftControls(html, slug);
+  html = swap(html, /<\/head>/, (m) => `<style>${CARD_CSS}</style>\n${m}`, 'the </head> tag', slug);
   html = await mountCrumbs(html, slug, piece);
   html = mountScrollKit(html, slug);
 

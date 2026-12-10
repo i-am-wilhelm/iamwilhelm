@@ -254,6 +254,8 @@ body.blake{
 .blake .card blockquote{margin:0 0 .5em;font-family:var(--bl-display);font-size:29px;line-height:1.12;font-style:italic;color:#fff3dc}
 .blake .card cite{display:block;font-family:var(--bl-mono);font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 .9em}
 .blake .card .verse{font-family:var(--bl-display);font-style:italic;font-size:21px;line-height:1.25;color:#fff3dc}
+/* on a phone the cards keep clear of the pager's corner, as on every page src/lib/seen.ts mounts (CARD_CSS there) */
+@media (max-width:599px){ .blake .step .card{margin-right:48px} }
 /* the corner labels: set at the right, since Poem.astro pins the Gallery exit to the left corner */
 .blake .tag,.blake .strata{position:absolute;right:12px;top:12px;font-family:var(--bl-mono);font-weight:500;font-size:10px;line-height:1.6;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);background:rgba(12,14,25,.72);border:1px solid rgba(214,171,82,.25);padding:5px 9px;max-width:calc(100% - 172px);text-align:right;pointer-events:none}
 .blake .strata span{display:inline-block;opacity:.38;margin-left:.9em;transition:opacity .4s;white-space:nowrap}
