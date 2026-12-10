@@ -188,4 +188,13 @@ export const KEYS: Record<string, KeyStage[]> = {
     { stage: '#room-2', label: 'Left and Right ask the two questions', left: 'click:.ask.chew', right: 'click:.ask.seek' },
     { stage: '#room-3', label: 'Left and Right ask the two questions', left: 'click:.ask.chew', right: 'click:.ask.seek' },
   ],
+  /* The So-Called Count: one stage a room where the room has one control
+     to lead with. Cannot Be Uninstalled takes none: its switch and board
+     button live in the top bar, and its terminal asks for Y or N itself. */
+  'the-so-called-count': [
+    { stage: '#s1', label: 'Enter asks his name', enter: 'click:#askBtn' },
+    slide('#s2', '#yr', 'move the years'),
+    slide('#s4', '#steep', 'steep the tea'),
+    { stage: '#s5', label: 'Enter tells it again', enter: 'click:#tellBtn' },
+  ],
 };

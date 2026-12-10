@@ -23,12 +23,17 @@ title and the description are the file's own <title> and meta description.
 The third Mythmaking piece, after Questions Wearing Teeth: the Comte de
 Saint-Germain, who arrived in the record with no birthday and left it under
 a burial entry that hedged his name, and everyone who finished his story
-for him. One fixed canvas behind nine rooms: an empty gilt frame circled by
-his aliases, candles for the people he outlived on paper, the king's flawed
-diamond and Casanova's coin in the coals, a tea that spells senna, his age
-as each teller gave it, the Eckernförde register, the sightings after 1784,
-and a touchstone that sorts nine claims into gold, brass and lead. Sound
-stays off until the HUD turns it on.
+for him. One fixed canvas behind nine rooms, a candlelit salon with the
+light following each room: an empty frame in carved gilt circled by his
+aliases; a Versailles dinner table with candles for the people he outlived
+on paper and his own plate left clean; the king's flawed diamond on a
+velvet cushion under a loupe, and Casanova's coin in the coals; a tea that
+spells senna; Rumor's wing, one eyed feather for each telling of his age;
+the Eckernförde register by one candle; the sightings after 1784, each with
+a small drawing; and a touchstone that sorts nine claims into gold, brass
+and lead. It ends on the empty frame with a green cursor blinking in it,
+and a line into Cannot Be Uninstalled. Sound stays off until the HUD turns
+it on.
 
 Gemini for Mercury: the trickster with many names, and the alchemists'
 quicksilver. The plate is the empty frame's dark.

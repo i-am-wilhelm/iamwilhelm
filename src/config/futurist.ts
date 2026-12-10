@@ -49,13 +49,13 @@ export const FUTURIST_SOURCES = {
   },
   'the-so-called-count': {
     dir: 'mythmaking',
-    sha256: '6ae27f7c5943d1d36e8b5da698c9ce82d988f7209474d557888e4f32ceca136f',
+    sha256: '45aa1ede1d63b9c6d02d7f34fca3e3734ab49e3123a34cf16983fcc7173d8123',
     night: '#0b0908',
     preload: ['/fonts/bodoni-moda-sturdy-latin-wght-normal.woff2', '/fonts/pinyon-script-latin-400-normal.woff2', '/fonts/martian-mono-latin-wght-normal.woff2'],
   },
   'cannot-be-uninstalled': {
     dir: 'mythmaking',
-    sha256: '6f601eaf01cdcbb56e9f537f156e06c1663a58a716193071d029930d5732458f',
+    sha256: '010f7f2e3a910ca98a1e8f8318fad9b3539e07eaef221828361d6e0788b00e24',
     night: '#0d0c0b',
     preload: ['/fonts/im-fell-english-latin-400-normal.woff2', '/fonts/vt323-latin-400-normal.woff2'],
   },
