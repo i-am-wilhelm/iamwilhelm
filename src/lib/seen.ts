@@ -721,7 +721,9 @@ const FIXES: Record<string, [string, string, string][]> = {
                     the page's beam starts, so the beam comes out of it
        I            an oil lamp with its chimney; a schooner for the ship
        II           the solid lens as an object, cut on the diagram's plane;
-                    a keeper beside it at "a boulder of glass" */
+                    a keeper beside it at "a boulder of glass"
+       III          Fresnel's 1823 lens for Cordouan, at its line, with the
+                    rings the slider sets */
   'how-to-throw-a-flame-twenty-miles': [
     [
       'the hero\'s picture',
@@ -749,6 +751,7 @@ const FIXES: Record<string, [string, string, string][]> = {
     ],
     ['Part II\'s lamp', 'lampAt(ctx, lx, cy, 5);', 'ART.lamp(ctx, lx, cy, clamp(fs * .7, 6, 10), t);'],
     ['Part III\'s lamps', 'lampAt(ctx, lx, cy, 4);', 'ART.lamp(ctx, lx, cy, clamp(fs * .55, 5, 8), t);'],
+    ['Part III\'s Cordouan lens', '  });\n  ctx.restore();\n}\n\n/* ---------- IV', '  });\n  ctx.restore();\n  ART.s3(ctx, { Z, D, fs, n, t });\n}\n\n/* ---------- IV'],
     [
       'the drawing pass itself',
       "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
@@ -768,6 +771,14 @@ const FIXES: Record<string, [string, string, string][]> = {
       flameTwin(
         'A lamp sits behind a thick glass lens. Its rays bend as they pass through and leave the lens side by side when the lamp is in the right place.',
         'Behind the diagram the solid lens is drawn as an object, cut in half on the diagram\'s plane: a thick disc of glass in an iron ring on a cast stand. At the line about a boulder of glass the glass darkens, and a lighthouse keeper stands beside it for scale, shorter than the lens.',
+      ),
+    ],
+    [
+      'Part III\'s picture, for the twin',
+      'aria-label="Two lenses in cross-section. One is a thick solid dome. The other keeps the same curved face cut into rings on a thin plate. Both send out the same parallel beam."',
+      flameTwin(
+        'Two lenses in cross-section. One is a thick solid dome. The other keeps the same curved face cut into rings on a thin plate. Both send out the same parallel beam.',
+        'At the line about Cordouan, the solid lens steps back and Fresnel\'s 1823 lens takes its place: eight square panels of rings around the lamp, small lenses and mirrors above them, rings of mirrors below, in an iron frame, turning. Each panel carries as many rings as the slider sets.',
       ),
     ],
   ],

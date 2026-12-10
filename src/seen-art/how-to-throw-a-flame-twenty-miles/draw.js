@@ -450,6 +450,79 @@ function turning(ctx, name, key, box, rot, step, paint) {
   }
 }
 
+/* ================= Fresnel's lens at Cordouan, 1823 ================= */
+/* An octagonal drum of eight square panels of stepped rings round the lamp;
+   above them, eight small lenses leaning in, each throwing the upper light
+   onto a mirror above it that turns it to the horizon; below, four rings of
+   small mirrors set like the slats of a blind; an iron frame; the whole on
+   a turning table. cx, cy: the lamp. r: the drum's apothem. n: the rings on
+   each panel. */
+function cordouanLens(ctx, cx, cy, r, n, rot, lit) {
+  const hw = r * Math.tan(Math.PI / 8), top = cy - hw, bot = cy + hw, lw = Math.max(.7, r * .008), PV = r / Math.cos(Math.PI / 8);
+  const P = (ph, y, rr) => [cx + rr * Math.sin(ph), y + rr * Math.cos(ph) * KT];
+  const ring = (y, rr, a0, a1) => { for (let i = 0; i <= 26; i++) { const q = P(a0 + (a1 - a0) * i / 26, y, rr); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } };
+  // the turning table and its column
+  ctx.fillStyle = roundH(ctx, cx - r * .5, cx + r * .5, [40, 52, 72], .97, .45); ctx.strokeStyle = rgb(LINE, .3); ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(cx - r * .22, bot + r * .62); ctx.lineTo(cx + r * .22, bot + r * .62); ctx.lineTo(cx + r * .4, bot + r * 1.1); ctx.lineTo(cx - r * .4, bot + r * 1.1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = rgb([54, 66, 86], .97); ctx.beginPath(); ctx.ellipse(cx, bot + r * .62, r * .62, r * .62 * KT, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  // what is behind: the far posts and rings
+  ctx.strokeStyle = rgb(LINE, .14); ctx.beginPath();
+  for (let k = 0; k < 8; k++) { const ph = rot + (k + .5) * TAU / 8; if (Math.cos(ph) >= 0) continue; const a = P(ph, top - r * .86, r * .95), b = P(ph, bot + r * .56, PV * .9); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+  ring(top, PV, Math.PI / 2, Math.PI * 1.5); ring(bot, PV, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+  // the lamp: Fresnel's own, of four round wicks
+  ctx.fillStyle = rgb(BRASS, .5); ctx.fillRect(cx - r * .025, cy + r * .1, r * .05, bot + r * .6 - cy - r * .1);
+  ctx.fillStyle = rgb(BRASS, .7); ctx.fillRect(cx - r * .09, cy + r * .08, r * .18, r * .04);
+  if (lit > 0) { glow(ctx, cx, cy, r * .9, LAMPC, .5 * lit); ctx.fillStyle = `rgba(255,200,120,${(.8 * lit).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(cx, cy - r * .01, r * .085, r * .1, 0, 0, TAU); ctx.fill(); ctx.fillStyle = `rgba(255,246,222,${(.95 * lit).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(cx, cy, r * .05, r * .065, 0, 0, TAU); ctx.fill(); }
+  // the lower mirrors: four rings of slats
+  for (let m = 0; m < 4; m++) {
+    const y0 = bot + r * (.07 + m * .12), rr = PV * (.96 - m * .06);
+    ctx.strokeStyle = rgb(LINE, .3); ctx.lineWidth = lw; ctx.beginPath(); ring(y0, rr, -Math.PI / 2, Math.PI / 2); ring(y0 + r * .09, rr * .97, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.strokeStyle = rgb([200, 214, 230], .55); ctx.beginPath();
+    for (let k = 0; k < 24; k++) { const ph = rot * .0 + (k + (m % 2) * .5) * TAU / 24 + rot; if (Math.cos(ph) < .05) continue; const a = P(ph, y0 + r * .015, rr), b = P(ph + .05, y0 + r * .08, rr * .97); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
+    ctx.stroke();
+  }
+  // the drum's eight panels, back to front
+  const order = [];
+  for (let k = 0; k < 8; k++) { const ph = rot + k * TAU / 8; if (Math.cos(ph) > -.05) order.push(ph); }
+  order.sort((a, b) => Math.cos(a) - Math.cos(b));
+  let glint = [];
+  const cface = (gold) => face(ctx, 'cord-' + (gold ? 'gold' : 'glass'), `${r.toFixed(1)},${n}`, 1, -hw, -hw, 2 * hw, 2 * hw, (c) => {
+    const col = gold ? LAMPC : GL;
+    c.fillStyle = rgb(col, gold ? .1 : .15); c.fillRect(-hw, -hw, 2 * hw, 2 * hw);
+    c.beginPath(); c.rect(-hw, -hw, 2 * hw, 2 * hw); c.clip(); c.beginPath();
+    for (let j = 1; j <= n; j++) { const rho = hw * 1.4 * (j - .3) / n; c.moveTo(rho, 0); c.arc(0, 0, rho, 0, TAU); }
+    c.lineWidth = lw * .9; c.strokeStyle = rgb(col, gold ? .35 : .75); c.stroke();
+  });
+  const Fg = cface(false), Fl = lit > 0 ? cface(true) : null, ga = ctx.globalAlpha;
+  for (const ph of order) {
+    const c = Math.cos(ph), s = Math.sin(ph), f = Math.max(0, c);
+    const px = (u) => cx + r * s + u * c, py = (u, v) => cy + v + (r * c - u * s) * KT;
+    ctx.save(); ctx.imageSmoothingQuality = 'high'; ctx.transform(c, -s * KT, 0, 1, cx + r * s, cy + r * c * KT);
+    if (Fg) { ctx.globalAlpha = ga * (.33 + .67 * f); ctx.drawImage(Fg.cv, Fg.x, Fg.y, Fg.w, Fg.h); }
+    if (Fl && lit * f > .005) { ctx.globalAlpha = ga * lit * f; ctx.drawImage(Fl.cv, Fl.x, Fl.y, Fl.w, Fl.h); }
+    ctx.restore();
+    const gl = Math.exp(-((wrapA(ph) / (16 * D2R)) ** 2)) * lit;
+    if (gl > .02) glint.push([px(0), py(0, 0), gl]);
+  }
+  // the upper lenses, leaning in, and the mirrors over them
+  for (let k = 0; k < 8; k++) {
+    const ph = rot + k * TAU / 8, c = Math.cos(ph); if (c < -.05) continue;
+    const f = Math.max(0, c), half = TAU / 16 * .62;
+    const l = [P(ph - half, top - r * .08, r * .8), P(ph + half, top - r * .08, r * .8), P(ph + half * .8, top - r * .44, r * .62), P(ph - half * .8, top - r * .44, r * .62)];
+    ctx.beginPath(); ctx.moveTo(...l[0]); for (const q of l.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fillStyle = rgb(GL, .06 + .1 * f); ctx.fill(); ctx.strokeStyle = rgb(GL, .3 + .4 * f); ctx.lineWidth = lw * .9; ctx.stroke();
+    const m = P(ph, top - r * .26, r * .72); ctx.beginPath(); ctx.ellipse(m[0], m[1], r * .07 * Math.max(.2, f), r * .07, 0, 0, TAU); ctx.stroke(); if (lit > 0) { ctx.fillStyle = rgb(LAMPC, .3 * lit * f); ctx.fill(); }
+    const mh = TAU / 16 * .9, mm = [P(ph - mh, top - r * .52, r * .58), P(ph + mh, top - r * .52, r * .58), P(ph + mh, top - r * .86, r * .95), P(ph - mh, top - r * .86, r * .95)];
+    const mg = ctx.createLinearGradient(mm[0][0], mm[0][1], mm[2][0], mm[2][1]); mg.addColorStop(0, `rgba(150,168,190,${(.25 + .35 * f).toFixed(3)})`); mg.addColorStop(1, `rgba(220,230,240,${(.2 + .45 * f).toFixed(3)})`);
+    ctx.beginPath(); ctx.moveTo(...mm[0]); for (const q of mm.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fillStyle = mg; ctx.fill(); ctx.strokeStyle = rgb(LINE, .45); ctx.stroke();
+  }
+  // the iron frame: eight posts at the drum's corners, the rings that tie them
+  ctx.strokeStyle = rgb([150, 164, 184], .85); ctx.lineWidth = lw * 1.6; ctx.beginPath();
+  for (let k = 0; k < 8; k++) { const ph = rot + (k + .5) * TAU / 8; if (Math.cos(ph) < -.02) continue; const a = P(ph, top, PV), b = P(ph, bot, PV); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); const c1 = P(ph, top - r * .5, r * .64), c2 = P(ph, top - r * .88, r * .97); ctx.moveTo(a[0], a[1]); ctx.lineTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); const d1 = P(ph, bot + r * .55, PV * .9); ctx.moveTo(b[0], b[1]); ctx.lineTo(d1[0], d1[1]); }
+  ring(top, PV, -Math.PI / 2, Math.PI / 2); ring(bot, PV, -Math.PI / 2, Math.PI / 2); ring(top - r * .5, r * .6, -Math.PI / 2, Math.PI / 2); ring(top - r * .88, r * .97, -Math.PI / 2, Math.PI / 2); ring(bot + r * .55, PV * .9, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  for (const [gx, gy, g] of glint) { glow(ctx, gx, gy, r * .6, FLASHC, .65 * g); glow(ctx, gx, gy, r * .1, [255, 255, 255], .85 * g); }
+}
+
 /* ================= the scenes ================= */
 /* The hero: the lens itself, lit and turning, its lamp where the page's
    own beam has always started (the middle of the screen), so that beam,
@@ -572,5 +645,26 @@ function keeper(ctx, x, yb, h, a) {
   ctx.restore();
 }
 
-return { hero, lamp, ship: shipLit, s1, s2 };
+/* III. At "at Cordouan in France", Fresnel's first lighthouse lens comes in
+   beside the ring diagram, where the solid lens stood: the solid lens's
+   work is done, and it steps back behind a veil. The front panel carries as
+   many rings as the slider sets. */
+let cordT0 = -1;
+function s3(ctx, o) {
+  const { Z, D, fs, n, t } = o, k = reach('s3', 'at Cordouan in France');
+  if (k <= .005) return;
+  const half = Z.zw * .5, x0 = Z.x0 - 8;
+  // the solid lens steps back: the graph paper is laid over its half again
+  const pr = [x0, Z.y0 - 10, half + 10, D.y1 - Z.y0 + fs * 5], cvw = ctx.canvas.clientWidth, cvh = ctx.canvas.clientHeight;
+  ctx.save(); ctx.globalAlpha = k; layer(ctx, 's3-paper', `${cvw}x${cvh}`, ...pr, (c) => { c.beginPath(); c.rect(...pr); c.clip(); paper(c, cvw, cvh); }); ctx.restore();
+  const r = Math.min(half * .9 / 2.2, (D.h + fs * 2) * .96 / 2.8), cx = Z.x0 + half * .5, cy = D.cy - r * .12 + fs * .6;
+  if (cordT0 < 0) cordT0 = t;
+  const rot = reduce ? -.3 : -.3 + (t - cordT0) / 1000 * TAU / 60;
+  ctx.save(); ctx.globalAlpha *= k;
+  turning(ctx, 'cord', `${cx.toFixed(1)},${cy.toFixed(1)},${r.toFixed(1)},${n}`, [cx - r * 1.25, cy - r * 1.62, r * 2.5, r * 3.24], rot, D2R, (c, rr) => cordouanLens(c, cx, cy, r, n, rr, 1));
+  mono(ctx, 'Cordouan, 1823', cx, D.a, BONE, 'center', fs); mono(ctx, 'eight panels round one lamp', cx, D.b, MUTE, 'center', fs);
+  ctx.restore();
+}
+
+return { hero, lamp, ship: shipLit, s1, s2, s3 };
 })();
