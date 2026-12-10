@@ -432,36 +432,52 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   return { GENRES, FIGURES, PAIRS, SRC };
 });
 
-/* Horoskopos drawing: glyphs, orbs, beams and the four canvas views.
-   Pure Canvas 2D. Reads charts from NatalCore; knows nothing about the DOM
+/* Horoskopos drawing: the rooms, glyphs, orbs, plasma beams and the four canvas views.
+   Pure Canvas 2D, and only the parts of it the share system's SVG recorder keeps too
+   (no Path2D builders, no clip, no partial ellipses), so a card or a Worker preview
+   draws what the page draws. Reads charts from NatalCore; knows nothing about the DOM
    beyond the context it is handed. */
 (function (root, factory) { root.NatalDraw = factory(root.NatalCore); })(self, function (C) {
   'use strict';
   const RAD = Math.PI / 180, TAU = Math.PI * 2;
-  const COL = { night: '#0b0a10', slab: '#15131c', ink: '#efe8d8', mute: '#aaa49b', rule: '#2d2935', ichor: '#f2c56b', flow: '#7fd8c4', grind: '#f0786a', fuse: '#f2c56b' };
-  const PCOL = { sun: '#ffcf6e', moon: '#eef2fb', mercury: '#cfe0ee', venus: '#ff8fb0', mars: '#ff5a4d', jupiter: '#8fa8ff', saturn: '#c9a05e', uranus: '#6fe3ff', neptune: '#9a8cff', pluto: '#c04a63', chiron: '#b8d48f', ceres: '#d9c08a', pallas: '#a9c7d9', juno: '#e3a6c8', vesta: '#ffb27a', asc: '#efe8d8', mc: '#efe8d8' };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const MONO = "'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace";
+  const COL = { night: '#0b0a10', slab: '#15131c', ink: '#efe8d8', mute: '#bdb6aa', rule: '#2d2935', ichor: '#f2c56b', flow: '#7fd8c4', grind: '#f0786a', fuse: '#f2c56b' };
+  const PCOL = { sun: '#ffcf6e', moon: '#eef2fb', mercury: '#cfe0ee', venus: '#ff8fb0', mars: '#ff5a4d', jupiter: '#8fa8ff', saturn: '#c9a05e', uranus: '#6fe3ff', neptune: '#9a8cff', pluto: '#d05a73', chiron: '#b8d48f', ceres: '#d9c08a', pallas: '#a9c7d9', juno: '#e3a6c8', vesta: '#ffb27a', asc: '#efe8d8', mc: '#efe8d8', nn: '#efe8d8', sn: '#efe8d8', lilith: '#c9b3ff', vertex: '#f2c56b', fortune: '#f2c56b', spirit: '#f2c56b', eros: '#f2c56b' };
+  /* The same points on marble: darker, so they hold against the day room's light ground. */
+  const DCOL = { sun: '#a26c08', moon: '#55607a', mercury: '#41657e', venus: '#b83a63', mars: '#b02f27', jupiter: '#3650b8', saturn: '#7f5b1c', uranus: '#0f7891', neptune: '#5143b8', pluto: '#8a213e', chiron: '#516d26', ceres: '#7c6427', pallas: '#406a85', juno: '#944574', vesta: '#a65421', asc: '#1d1a16', mc: '#1d1a16', nn: '#3b342b', sn: '#3b342b', lilith: '#5a4790', vertex: '#875c0c', fortune: '#875c0c', spirit: '#875c0c', eros: '#875c0c' };
   const SLOTCOL = ['#f2c56b', '#ff8fb0', '#6fe3ff', '#b79bff', '#efe8d8'];
+  const SLOTDAY = ['#875c0c', '#b83a63', '#0f7891', '#5a4790', '#1d1a16'];
   const ELCOL = { fire: '#ff8a5c', earth: '#b9c26a', air: '#8fd0ff', water: '#8f9bff' };
+  /* The two rooms. Night composites light additively; day lays colour on marble. */
+  const PAL = {
+    night: { name: 'night', bg: '#0b0a10', ink: '#efe8d8', mute: '#bdb6aa', rule: 'rgba(239,232,216,.16)', rule2: 'rgba(239,232,216,.44)', gold: '#f2c56b', flow: '#7fd8c4', grind: '#f0786a', fuse: '#f2c56b', tipC: '#b79bff', comp: 'lighter', glow: 0.42, el: ELCOL, shade: 'rgba(6,5,10,.84)', lip: '#2e2619', lipHi: 'rgba(242,197,107,.62)', halo: 'rgba(11,10,16,.78)', hot: '#ffffff', slot: SLOTCOL },
+    day: { name: 'day', bg: '#efe9df', ink: '#1d1a16', mute: '#574f44', rule: 'rgba(29,26,22,.16)', rule2: 'rgba(29,26,22,.5)', gold: '#875c0c', flow: '#0e705d', grind: '#ad3428', fuse: '#93650b', tipC: '#2b6c9c', comp: 'source-over', glow: 0.3, el: { fire: '#c4532c', earth: '#6a7420', air: '#2c7ab0', water: '#4c58c2' }, shade: 'rgba(40,31,21,.62)', lip: '#b3a38a', lipHi: 'rgba(255,251,242,.95)', halo: 'rgba(239,233,223,.82)', hot: '#1d1a16', slot: SLOTDAY },
+  };
+  const palOf = (F) => PAL[F && F.room === 'day' ? 'day' : 'night'];
+  const col = (id, pal) => ((pal || PAL.night).name === 'day' ? DCOL[id] : PCOL[id]) || (pal || PAL.night).ink;
   /* Each point: name, the god's Greek name, what it stands for, orb size, and how its signal moves. */
   const PT = {
     sun: { n: 'Sun', g: 'Ἥλιος', k: 'identity and will', size: 1.3, gram: 'pulse', speed: 0.2 },
     moon: { n: 'Moon', g: 'Σελήνη', k: 'need and feeling', size: 1.15, gram: 'wave', speed: 0.16 },
-    mercury: { n: 'Mercury', g: 'Ἑρμῆς', k: 'mind and speech', size: 0.8, gram: 'dash', speed: 0.42 },
+    mercury: { n: 'Mercury', g: 'Ἑρμῆς', k: 'mind and speech', size: 0.82, gram: 'dash', speed: 0.42 },
     venus: { n: 'Venus', g: 'Ἀφροδίτη', k: 'love and taste', size: 0.95, gram: 'heart', speed: 0.2 },
     mars: { n: 'Mars', g: 'Ἄρης', k: 'drive and desire', size: 0.9, gram: 'spark', speed: 0.36 },
     jupiter: { n: 'Jupiter', g: 'Ζεύς', k: 'growth and faith', size: 1.1, gram: 'glide', speed: 0.13 },
     saturn: { n: 'Saturn', g: 'Κρόνος', k: 'structure and limits', size: 1.0, gram: 'tick', speed: 0.085 },
     uranus: { n: 'Uranus', g: 'Οὐρανός', k: 'rupture and freedom', size: 0.85, gram: 'zap', speed: 0.3 },
     neptune: { n: 'Neptune', g: 'Ποσειδῶν', k: 'dream and dissolving', size: 0.85, gram: 'mist', speed: 0.07 },
-    pluto: { n: 'Pluto', g: 'Ἅιδης', k: 'depth and power', size: 0.75, gram: 'deep', speed: 0.055 },
-    chiron: { n: 'Chiron', g: '\u03a7\u03b5\u03af\u03c1\u03c9\u03bd', k: 'the wound and the teaching', size: 0.62, gram: 'deep', speed: 0.07 },
-    ceres: { n: 'Ceres', g: '\u0394\u03b7\u03bc\u03ae\u03c4\u03b7\u03c1', k: 'nurture and loss', size: 0.6, gram: 'mist', speed: 0.1 },
-    pallas: { n: 'Pallas', g: '\u03a0\u03b1\u03bb\u03bb\u03ac\u03c2', k: 'strategy and pattern', size: 0.58, gram: 'dash', speed: 0.2 },
-    juno: { n: 'Juno', g: '\u1f2d\u03c1\u03b1', k: 'bond and loyalty', size: 0.58, gram: 'heart', speed: 0.12 },
-    vesta: { n: 'Vesta', g: '\u1f19\u03c3\u03c4\u03af\u03b1', k: 'devotion and focus', size: 0.6, gram: 'pulse', speed: 0.14 },
+    pluto: { n: 'Pluto', g: 'Ἅιδης', k: 'depth and power', size: 0.78, gram: 'deep', speed: 0.055 },
+    chiron: { n: 'Chiron', g: 'Χείρων', k: 'the wound and the teaching', size: 0.62, gram: 'deep', speed: 0.07 },
+    ceres: { n: 'Ceres', g: 'Δημήτηρ', k: 'nurture and loss', size: 0.6, gram: 'mist', speed: 0.1 },
+    pallas: { n: 'Pallas', g: 'Παλλάς', k: 'strategy and pattern', size: 0.58, gram: 'dash', speed: 0.2 },
+    juno: { n: 'Juno', g: 'Ἥρα', k: 'bond and loyalty', size: 0.58, gram: 'heart', speed: 0.12 },
+    vesta: { n: 'Vesta', g: 'Ἑστία', k: 'devotion and focus', size: 0.6, gram: 'pulse', speed: 0.14 },
     asc: { n: 'Ascendant', g: 'ὡροσκόπος', k: 'the approach, the first impression', size: 0.6, gram: 'tick', speed: 0.1 },
     mc: { n: 'Midheaven', g: 'μεσουράνημα', k: 'the calling, the public face', size: 0.6, gram: 'tick', speed: 0.1 },
   };
+  /* The quiet ring: points with no orb of their own. */
+  const QT = { nn: { n: 'North Node', g: 'Ἀναβιβάζων' }, sn: { n: 'South Node', g: 'Καταβιβάζων' }, lilith: { n: 'Black Moon Lilith', g: '' }, vertex: { n: 'Vertex', g: '' }, fortune: { n: 'Lot of Fortune', g: 'Τύχη' }, spirit: { n: 'Lot of Spirit', g: 'Δαίμων' }, eros: { n: 'Lot of Eros', g: 'Ἔρως' } };
   const ORDER = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'chiron', 'ceres', 'pallas', 'juno', 'vesta', 'asc', 'mc'];
   const TXT = { asc: 'AS', mc: 'MC', vertex: 'Vx', spirit: 'Sp', eros: 'Er' };
 
@@ -499,210 +515,476 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     juno: 'M12 2.5V13.5M7.2 5.2L16.8 10.8M16.8 5.2L7.2 10.8M12 13.5V22M8.5 17.8H15.5',
     vesta: 'M5 21.5H19M7.5 21.5L9.8 15H14.2L16.5 21.5M12 15C9 12 10.5 8.5 12 3.5C13.5 8.5 15 12 12 15Z',
     fortune: 'M19 12A7 7 0 1 0 5 12A7 7 0 1 0 19 12M7.1 7.1L16.9 16.9M16.9 7.1L7.1 16.9',
+    vertex: 'M4.5 4.5L12 19.5L19.5 4.5M7.8 10.5H16.2',
+    spirit: 'M17 14.5A5 5 0 1 0 7 14.5A5 5 0 1 0 17 14.5M12 9.5V2.5M9 5.5L12 2.5L15 5.5',
+    eros: 'M12 20.5C7.2 16.6 3.5 13.6 3.5 9.4A4.2 4.2 0 0 1 12 7.7A4.2 4.2 0 0 1 20.5 9.4C20.5 13.6 16.8 16.6 12 20.5ZM2.5 21.5L8 16M2.5 21.5H6M2.5 21.5V18',
   };
+  PG.sn = PG.nn;
+  const FLIP = { sn: true }; /* the South Node is the North Node turned over */
   const pathCache = {};
   const P2 = (d) => pathCache[d] || (pathCache[d] = new Path2D(d));
-  function glyph(ctx, d, x, y, size, color, alpha, lw) {
+  function glyph(ctx, d, x, y, size, color, alpha, lw, flip) {
     const s = size / 24;
-    ctx.save(); ctx.translate(x - size / 2, y - size / 2); ctx.scale(s, s);
-    ctx.lineWidth = (lw || 1.7) / s; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.globalAlpha *= alpha == null ? 1 : alpha;
+    ctx.save(); ctx.translate(x, y); if (flip) ctx.rotate(Math.PI); ctx.translate(-size / 2, -size / 2); ctx.scale(s, s);
+    ctx.lineWidth = (lw || 1.9) / s; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color; ctx.globalAlpha *= alpha == null ? 1 : alpha;
     ctx.stroke(P2(d)); ctx.restore();
   }
   function pointGlyph(ctx, id, x, y, size, color, alpha, mono) {
-    if (PG[id]) return glyph(ctx, PG[id], x, y, size, color, alpha);
-    ctx.save(); ctx.globalAlpha *= alpha == null ? 1 : alpha; ctx.fillStyle = color; ctx.font = '600 ' + Math.round(size * 0.62) + 'px ' + mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (PG[id]) return glyph(ctx, PG[id], x, y, size, color, alpha, null, FLIP[id]);
+    ctx.save(); ctx.globalAlpha *= alpha == null ? 1 : alpha; ctx.fillStyle = color; ctx.font = '600 ' + Math.max(12, Math.round(size * 0.62)) + 'px ' + (mono || MONO); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(TXT[id] || id.slice(0, 2), x, y + 0.5); ctx.restore();
   }
-  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+  const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + clamp(a, 0, 1).toFixed(3) + ')'; };
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng = (seed) => { let s = (seed % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-  /* Focus: what the pointer or a selection has lit. inFoc: is this point lit; linkFoc: null when nothing is lit, else whether this line is. */
-  const inFoc = (S, slot, id) => !!(S.foc && S.foc.pts.has(slot + ':' + id));
-  const linkFoc = (S, L, sa, sb) => { const f = S.foc; if (!f) return null; if (f.links) return f.links.has(L.key); return f.link ? f.link === L.key : f.pts.has(sa + ':' + L.a) || f.pts.has(sb + ':' + L.b); };
+  /* ---------------- condition: dignity, cazimi, combustion, motion ---------------- */
+  const RULER = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
+  /* Traditional rulers, exaltations and their opposites, with the modern homes of the three outer planets. */
+  const DIG = {
+    sun: { home: [4], exalt: [0], exile: [10], fall: [6] },
+    moon: { home: [3], exalt: [1], exile: [9], fall: [7] },
+    mercury: { home: [2, 5], exalt: [5], exile: [8, 11], fall: [11] },
+    venus: { home: [1, 6], exalt: [11], exile: [7, 0], fall: [5] },
+    mars: { home: [0, 7], exalt: [9], exile: [6, 1], fall: [3] },
+    jupiter: { home: [8, 11], exalt: [3], exile: [2, 5], fall: [9] },
+    saturn: { home: [9, 10], exalt: [6], exile: [3, 4], fall: [0] },
+    uranus: { home: [10], exalt: [], exile: [4], fall: [] },
+    neptune: { home: [11], exalt: [], exile: [5], fall: [] },
+    pluto: { home: [7], exalt: [], exile: [1], fall: [] },
+  };
+  const CHIP = { home: 'At home', exalt: 'Exalted', exile: 'In exile', fall: 'In fall', both: 'Exile and fall', peregrine: 'Peregrine' };
+  const BEAM = { conjunction: 'Z-pinch', opposition: 'Field lines', square: 'Forked bolt', trine: 'Aurora curtain', sextile: 'Standing wave' };
+  const fmtArc = (x) => { let d = Math.floor(x), m = Math.round((x - d) * 60); if (m === 60) { d++; m = 0; } return d + '°' + String(m).padStart(2, '0') + '′'; };
+  /** How a planet stands: { k, chip, lines, retro, cazimi, combust }. Cazimi reads the wide 1° bound and says so outside the strict 17′. */
+  function cond(ch, id) {
+    const b = ch.bodies[id]; if (!b || !DIG[id] || ch.signOnly) return null;
+    const s = Math.floor(C.norm(b.lon) / 30), D = DIG[id], nm = PT[id].n, sg = C.SIGNS[s], op = C.SIGNS[(s + 6) % 12];
+    const home = D.home.includes(s), ex = D.exalt.includes(s), exile = D.exile.includes(s), fall = D.fall.includes(s);
+    const r = { k: 'peregrine', chip: 'peregrine', lines: [], retro: !!b.retro && id !== 'sun' && id !== 'moon', cazimi: false, combust: false };
+    if (home && ex) { r.k = 'exalt'; r.chip = 'exalt'; r.lines.push(nm + ' is at home and exalted in ' + sg + '.'); }
+    else if (home) { r.k = 'home'; r.chip = 'home'; r.lines.push(nm + ' is at home in ' + sg + ', a sign it rules.'); }
+    else if (ex) { r.k = 'exalt'; r.chip = 'exalt'; r.lines.push(nm + ' is exalted in ' + sg + ', an honored guest there.'); }
+    else if (exile && fall) { r.k = 'fall'; r.chip = 'both'; r.lines.push(nm + ' is in exile and in its fall in ' + sg + ', opposite ' + op + ', where it is both at home and exalted.'); }
+    else if (exile) { r.k = 'exile'; r.chip = 'exile'; r.lines.push(nm + ' is in exile in ' + sg + ', opposite ' + op + ', its home.'); }
+    else if (fall) { r.k = 'fall'; r.chip = 'fall'; r.lines.push(nm + ' is in its fall in ' + sg + ', opposite ' + op + ', where it is exalted.'); }
+    else r.lines.push(nm + ' holds no dignity in ' + sg + '. It answers to ' + (RULER[s] === 'sun' || RULER[s] === 'moon' ? 'the ' : '') + PT[RULER[s]].n + ', who rules ' + sg + '.');
+    if (id !== 'sun') {
+      const sep = C.sep(b.lon, ch.bodies.sun.lon);
+      if (sep <= 1) { r.cazimi = true; r.lines.push(fmtArc(sep) + ' from the Sun’s center: cazimi, in the heart of the Sun, where a planet is strengthened. ' + (sep <= 17 / 60 ? 'Inside the strict 17′ bound too.' : 'This reads the wide 1° bound; the strict medieval bound is 17′.')); }
+      else if (sep <= 8.5) { r.combust = true; r.lines.push(fmtArc(sep) + ' from the Sun: combust, hazed by its glare.'); }
+    }
+    if (r.retro) r.lines.push('Retrograde: from Earth it seems to move backward, so its ring turns the other way.');
+    return r;
+  }
+  function conds(ch) { const o = {}; for (const id of C.PLANETS) o[id] = cond(ch, id); return o; }
 
-  /* Screen position for an ecliptic longitude: the rotation longitude sits at
-     nine o'clock and the zodiac runs counterclockwise, as on a printed chart. */
-  function at(cx, cy, r, lon, rot) { const a = (180 + lon - rot) * RAD; return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a), a }; }
-
+  /* ---------------- geometry ---------------- */
+  /** The wheel's radii, from its rim R: the bronze lip, the label band, the zodiac band, the glyph rings and the aspect ring. */
+  function geom(R) {
+    const lipW = Math.max(6, R * 0.024), rLip = R - lipW / 2, band = Math.max(20, R * 0.066), z1 = rLip - lipW / 2 - band;
+    return { Rm: R, lipW, rLip, band, z1, z0: z1 * 0.858, hn: z1 * 0.79, rp: z1 * 0.7, rq: z1 * 0.592, ra: z1 * 0.485, gp: clamp(z1 * 0.086, 16, 28), gq: clamp(z1 * 0.062, 13, 19), gz: clamp(z1 * 0.08, 14, 28), K: clamp(z1 / 260, 0.7, 1.4) };
+  }
+  const lonOf = (ch, id) => {
+    if (!ch) return null;
+    if (ch.bodies[id]) return ch.bodies[id].lon;
+    if (id === 'nn') return ch.nn; if (id === 'sn') return ch.nn == null ? null : C.norm(ch.nn + 180); if (id === 'lilith') return ch.lilith == null ? null : ch.lilith;
+    if (id === 'asc' || id === 'mc' || id === 'vertex') return ch[id] == null ? null : ch[id];
+    return ch.lots && ch.lots[id] != null ? ch.lots[id] : null;
+  };
   /** Push crowded longitudes apart so glyphs do not stack. Returns display longitudes. */
   function spread(items, minSep) {
-    const arr = items.map((it, i) => ({ i, lon: it.lon, d: it.lon })).sort((a, b) => a.lon - b.lon), n = arr.length;
+    const arr = items.map((it, i) => ({ i, d: it.lon })).sort((a, b) => a.d - b.d), n = arr.length;
     if (n < 2) return items.map((it) => it.lon);
-    for (let pass = 0; pass < 60; pass++) {
+    for (let pass = 0; pass < 80; pass++) {
       let moved = false;
-      for (let k = 0; k < n; k++) {
-        const a = arr[k], b = arr[(k + 1) % n];
-        const gap = C.norm(b.d - a.d);
-        if (gap < minSep && gap < 180) { const push = (minSep - gap) / 2 + 0.01; a.d = C.norm(a.d - push); b.d = C.norm(b.d + push); moved = true; }
-      }
+      for (let k = 0; k < n; k++) { const a = arr[k], b = arr[(k + 1) % n], gap = C.norm(b.d - a.d); if (gap < minSep && gap < 180) { const push = (minSep - gap) / 2 + 0.01; a.d = C.norm(a.d - push); b.d = C.norm(b.d + push); moved = true; } }
       if (!moved) break;
     }
     const out = new Array(n); for (const a of arr) out[a.i] = a.d; return out;
   }
 
-  function orb(ctx, x, y, r, color, t, id, hot) {
-    let beat = 1;
-    if (id === 'venus') { const p = (t * 1.07) % 1; beat = 1 + 0.22 * Math.exp(-((p - 0.08) ** 2) / 0.003) + 0.14 * Math.exp(-((p - 0.3) ** 2) / 0.004); }
-    else beat = 1 + 0.05 * Math.sin(t * (0.6 + (PT[id] ? PT[id].speed : 0.1) * 3) + r);
-    const R = r * beat * (hot ? 1.18 : 1);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(x, y, 0, x, y, R * 3.4);
-    g.addColorStop(0, rgba(color, hot ? 0.55 : 0.4)); g.addColorStop(0.35, rgba(color, 0.14)); g.addColorStop(1, rgba(color, 0));
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 3.4, 0, TAU); ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(x - R * 0.22, y - R * 0.22, R * 0.42, 0, TAU); ctx.fill();
-    if (id === 'saturn' || id === 'pluto') { ctx.strokeStyle = rgba(color, 0.8); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(x, y, R * 2, R * 0.62, -0.42, 0, TAU); ctx.stroke(); }
-    if (hot) { ctx.strokeStyle = rgba('#ffffff', 0.85); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, R + 5, 0, TAU); ctx.stroke(); }
-  }
-
-  /* One signal travelling a beam, drawn in the sender's own grammar. */
-  function signal(ctx, gram, color, px, py, nx, ny, tx, ty, t, k, scale) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const s = scale || 1;
-    switch (gram) {
-      case 'pulse': { const r = (2.2 + 1.3 * Math.sin(t * 5 + k)) * s; ctx.fillStyle = rgba(color, 0.9); ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill(); break; }
-      case 'heart': { for (const o of [0, 7]) { ctx.fillStyle = rgba(color, o ? 0.6 : 0.95); ctx.beginPath(); ctx.arc(px - tx * o * s, py - ty * o * s, (o ? 1.7 : 2.6) * s, 0, TAU); ctx.fill(); } break; }
-      case 'wave': { const w = Math.sin(t * 4 + k * 3) * 5 * s; ctx.fillStyle = rgba(color, 0.85); ctx.beginPath(); ctx.arc(px + nx * w, py + ny * w, 2.1 * s, 0, TAU); ctx.fill(); ctx.fillStyle = rgba(color, 0.35); ctx.beginPath(); ctx.arc(px - tx * 6 * s - nx * w * 0.4, py - ty * 6 * s - ny * w * 0.4, 1.5 * s, 0, TAU); ctx.fill(); break; }
-      case 'dash': { ctx.strokeStyle = rgba(color, 0.9); ctx.lineWidth = 1.6 * s; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++) { const o = i * 6 * s; ctx.beginPath(); ctx.moveTo(px - tx * o, py - ty * o); ctx.lineTo(px - tx * (o + 2.6 * s), py - ty * (o + 2.6 * s)); ctx.stroke(); } break; }
-      case 'spark': { const j = Math.sin(t * 31 + k * 7) * 3 * s; ctx.strokeStyle = rgba(color, 0.95); ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.moveTo(px - tx * 7 * s, py - ty * 7 * s); ctx.lineTo(px - tx * 3 * s + nx * j, py - ty * 3 * s + ny * j); ctx.lineTo(px + nx * -j * 0.6, py + ny * -j * 0.6); ctx.lineTo(px + tx * 4 * s, py + ty * 4 * s); ctx.stroke(); break; }
-      case 'glide': { const L = 22 * s, g = ctx.createLinearGradient(px - tx * L, py - ty * L, px, py); g.addColorStop(0, rgba(color, 0)); g.addColorStop(1, rgba(color, 0.9)); ctx.strokeStyle = g; ctx.lineWidth = 2.6 * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - tx * L, py - ty * L); ctx.lineTo(px, py); ctx.stroke(); break; }
-      case 'tick': { ctx.fillStyle = rgba(color, 0.9); const q = 2.3 * s; ctx.fillRect(px - q, py - q, q * 2, q * 2); break; }
-      case 'zap': { ctx.strokeStyle = rgba(color, 0.55 + 0.45 * (Math.sin(t * 17 + k) > 0)); ctx.lineWidth = 1.5 * s; ctx.beginPath(); for (let i = -2; i <= 2; i++) { const zx = px + tx * i * 3.4 * s + nx * (i % 2 ? 3.4 : -3.4) * s, zy = py + ty * i * 3.4 * s + ny * (i % 2 ? 3.4 : -3.4) * s; i === -2 ? ctx.moveTo(zx, zy) : ctx.lineTo(zx, zy); } ctx.stroke(); break; }
-      case 'mist': { const g = ctx.createRadialGradient(px, py, 0, px, py, 11 * s); g.addColorStop(0, rgba(color, 0.42)); g.addColorStop(1, rgba(color, 0)); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, 11 * s, 0, TAU); ctx.fill(); break; }
-      default: { ctx.strokeStyle = rgba(color, 0.95); ctx.lineWidth = 1.5 * s; ctx.beginPath(); ctx.arc(px, py, 3.4 * s, 0, TAU); ctx.stroke(); }
-    }
-    ctx.restore();
-  }
-
-  /* A beam between two points. curve: control point for a quadratic, or null for a chord. */
-  function beam(ctx, A, B, link, t, o) {
-    const tone = COL[link.tone], w = link.w, dim = o.dim ? 0.1 : 1, hot = o.hot;
-    const qx = o.ctrl ? o.ctrl.x : (A.x + B.x) / 2, qy = o.ctrl ? o.ctrl.y : (A.y + B.y) / 2;
-    if (o.reg) o.reg.push({ ax: A.x, ay: A.y, bx: B.x, by: B.y, qx: o.ctrl ? qx : null, qy: o.ctrl ? qy : null, link });
-    ctx.save();
-    const q = o.quiet && !hot ? 0.55 : 1;
-    ctx.strokeStyle = rgba(tone, (0.12 + 0.5 * w) * dim * (hot ? 1.5 : 1) * q); ctx.lineWidth = (0.9 + 1.7 * w) * (hot ? 1.4 : 1) * (q < 1 ? 0.8 : 1);
-    if (link.kind === 'sextile') ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(A.x, A.y); if (o.ctrl) ctx.quadraticCurveTo(qx, qy, B.x, B.y); else ctx.lineTo(B.x, B.y); ctx.stroke(); ctx.setLineDash([]);
-    if (link.kind === 'opposition' && !o.dim) { // the two beams meet mid-way and split
-      const mx = o.ctrl ? 0.25 * A.x + 0.5 * qx + 0.25 * B.x : qx, my = o.ctrl ? 0.25 * A.y + 0.5 * qy + 0.25 * B.y : qy;
-      const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, f = (5 + 9 * w) * (0.8 + 0.2 * Math.sin(t * 2.2));
-      ctx.strokeStyle = rgba(tone, 0.75); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(mx - (dy / len) * f, my + (dx / len) * f); ctx.lineTo(mx + (dy / len) * f, my - (dx / len) * f); ctx.stroke();
-    }
-    ctx.restore();
-    if (o.dim || o.still || (o.quiet && !hot && w < 0.35)) return;
-    const run = (from, to, id, seed) => {
-      const P = PT[id]; if (!P) return;
-      const n = hot ? 2 : 1;
-      for (let i = 0; i < n; i++) {
-        const u = (t * P.speed * (o.fast || 1) + seed + i / n) % 1, v = 1 - u;
-        let px, py, tx, ty;
-        if (o.ctrl) { px = v * v * from.x + 2 * v * u * qx + u * u * to.x; py = v * v * from.y + 2 * v * u * qy + u * u * to.y; tx = 2 * v * (qx - from.x) + 2 * u * (to.x - qx); ty = 2 * v * (qy - from.y) + 2 * u * (to.y - qy); }
-        else { px = from.x + (to.x - from.x) * u; py = from.y + (to.y - from.y) * u; tx = to.x - from.x; ty = to.y - from.y; }
-        const len = Math.hypot(tx, ty) || 1; tx /= len; ty /= len;
-        const fade = Math.min(1, u * 6, (1 - u) * 6);
-        ctx.save(); ctx.globalAlpha = fade * (0.45 + 0.55 * w); signal(ctx, P.gram, PCOL[id], px, py, -ty, tx, tx, ty, t, seed * 40, o.scale); ctx.restore();
+  /* ---------------- the rooms (live page only: cached offscreen, never on a card) ---------------- */
+  function bg(g, W, H, room) {
+    if (room === 'day') {
+      g.fillStyle = '#efe9df'; g.fillRect(0, 0, W, H);
+      const r = rng(11);
+      for (let i = 0; i < 10; i++) { const x = r() * W, y = r() * H, rr = 80 + r() * 260, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,253,248,.5)'); gr.addColorStop(1, 'rgba(255,253,248,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+      for (let v = 0; v < 11; v++) {
+        let x = r() * W, y = r() * H, ang = r() * TAU; const major = v < 4;
+        g.beginPath(); g.moveTo(x, y);
+        for (let i = 0; i < 46; i++) { ang += (r() - 0.5) * 0.55; x += Math.cos(ang) * 13; y += Math.sin(ang) * 13; g.lineTo(x, y); }
+        g.strokeStyle = 'rgba(122,106,84,' + (major ? 0.1 + r() * 0.06 : 0.05 + r() * 0.04).toFixed(3) + ')'; g.lineWidth = major ? 1.4 + r() * 1.6 : 0.9 + r(); g.lineJoin = 'round'; g.stroke();
       }
-    };
-    run(A, B, link.a, link.seed); run(B, A, link.b, link.seed + 0.47);
+      return;
+    }
+    const gr = g.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
+    gr.addColorStop(0, '#18141f'); gr.addColorStop(1, '#0b0a10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const r = rng(7); for (let i = 0; i < 150; i++) { g.fillStyle = 'rgba(239,232,216,' + (0.08 + r() * 0.32).toFixed(2) + ')'; const s = r() < 0.1 ? 1.8 : 1.15; g.fillRect(r() * W, r() * H, s, s); }
+  }
+  /** Tonight's sky as seen through the oculus: an indigo disk of stars. */
+  function skyDisk(g, W, H, cx, cy, r0) {
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r0);
+    gr.addColorStop(0, '#1b1835'); gr.addColorStop(0.72, '#100e20'); gr.addColorStop(1, '#09080f'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    const r = rng(23); for (let i = 0; i < 170; i++) { g.fillStyle = 'rgba(232,236,255,' + (0.1 + r() * 0.4).toFixed(2) + ')'; const s = r() < 0.08 ? 1.9 : 1.15; g.fillRect(cx + (r() - 0.5) * 2 * r0, cy + (r() - 0.5) * 2 * r0, s, s); }
+  }
+  /** The dome: rings of 28 coffers around the oculus, lit from the opening, each with a bronze rosette, darkening toward the corners. */
+  function coffers(g, W, H, cx, cy, rO, room) {
+    const day = room === 'day';
+    const c = day ? { base: '#ddd4c3', lit: '#ece4d6', dark: '#c2b5a0', s1: '#d6cbb7', s2: '#e3dacb', rec: '#d0c4b0', ros: '#a37419' } : { base: '#16131c', lit: '#2c2632', dark: '#060509', s1: '#100e15', s2: '#201c26', rec: '#0e0c13', ros: '#c99a45' };
+    const diag = Math.hypot(W, H) / 2 + 30, N = 28;
+    g.fillStyle = c.base; g.beginPath(); g.rect(0, 0, W, H); g.arc(cx, cy, rO, 0, TAU, true); g.fill('evenodd');
+    const pt = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const quad = (p) => { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); };
+    let r0 = rO * 1.03;
+    for (let k = 0; k < 9 && r0 < diag; k++) {
+      const r1 = r0 * 1.29, gap = (r1 - r0) * 0.08, ra = r0 + gap, rb = r1 - gap, hw = (Math.PI / N) * 0.84, rra = ra + (rb - ra) * 0.26, rrb = rb - (rb - ra) * 0.2, hw2 = hw * 0.6;
+      for (let i = 0; i < N; i++) {
+        const th = (i * TAU) / N + (k % 2 ? Math.PI / N : 0);
+        g.fillStyle = c.s1; quad([pt(ra, th - hw), pt(rb, th - hw), pt(rrb, th - hw2), pt(rra, th - hw2)]); g.fill();
+        g.fillStyle = c.s2; quad([pt(ra, th + hw), pt(rb, th + hw), pt(rrb, th + hw2), pt(rra, th + hw2)]); g.fill();
+        g.fillStyle = c.lit; g.beginPath(); g.arc(cx, cy, rb, th - hw, th + hw); g.arc(cx, cy, rrb, th + hw2, th - hw2, true); g.closePath(); g.fill();
+        g.fillStyle = c.dark; g.beginPath(); g.arc(cx, cy, ra, th - hw, th + hw); g.arc(cx, cy, rra, th + hw2, th - hw2, true); g.closePath(); g.fill();
+        g.fillStyle = c.rec; g.beginPath(); g.arc(cx, cy, rrb, th - hw2, th + hw2); g.arc(cx, cy, rra, th + hw2, th - hw2, true); g.closePath(); g.fill();
+        const m = pt((rra + rrb) / 2, th); g.fillStyle = c.ros; g.beginPath(); g.arc(m[0], m[1], Math.max(1.6, (rb - ra) * 0.07), 0, TAU); g.fill();
+      }
+      r0 = r1;
+    }
+    const ao = g.createRadialGradient(cx, cy, rO, cx, cy, diag);
+    ao.addColorStop(0, day ? 'rgba(255,250,236,.45)' : 'rgba(242,197,107,.12)'); ao.addColorStop(0.28, 'rgba(0,0,0,0)'); ao.addColorStop(1, day ? 'rgba(80,64,42,.26)' : 'rgba(0,0,0,.62)');
+    g.fillStyle = ao; g.beginPath(); g.rect(0, 0, W, H); g.arc(cx, cy, rO, 0, TAU, true); g.fill('evenodd');
+  }
+  /** The bronze lip of the opening, with its lit inner edge. */
+  function lip(ctx, cx, cy, r, w, pal) {
+    ctx.save(); ctx.lineWidth = w; ctx.strokeStyle = pal.lip; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+    ctx.lineWidth = Math.max(1.6, w * 0.26); ctx.strokeStyle = pal.lipHi; ctx.beginPath(); ctx.arc(cx, cy, r - w * 0.28, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  /* The Mysteries: fumigation smoke and embers, seeded once per stage size. */
+  function particles(W, H, K) {
+    const r = rng(99), smoke = [], ember = [];
+    for (let i = 0; i < 24; i++) smoke.push({ x: r() * W, y: r() * H * 1.2, rr: (50 + r() * 110) * K, vy: 7 + r() * 12, ph: r() * TAU, a: 0.05 + r() * 0.05 });
+    for (let i = 0; i < 46; i++) ember.push({ x: r() * W, y: r() * H, vy: 16 + r() * 34, ph: r() * TAU, s: 1.3 + r() * 1.6 });
+    return { smoke, ember, W, H, K, r: rng(5) };
+  }
+  function smoke(ctx, P, t, dt, pal) {
+    const day = pal.name === 'day';
+    for (const p of P.smoke) {
+      p.y -= p.vy * dt; if (p.y < -p.rr) { p.y = P.H + p.rr; p.x = P.r() * P.W; }
+      const x = p.x + Math.sin(t * 0.35 + p.ph) * 36 * P.K, g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.rr);
+      g.addColorStop(0, day ? 'rgba(128,112,86,' + (p.a * 1.1).toFixed(3) + ')' : 'rgba(196,186,172,' + p.a.toFixed(3) + ')'); g.addColorStop(0.55, day ? 'rgba(170,140,80,' + (p.a * 0.45).toFixed(3) + ')' : 'rgba(150,140,130,' + (p.a * 0.4).toFixed(3) + ')'); g.addColorStop(1, 'rgba(150,140,130,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, p.y, p.rr, 0, TAU); ctx.fill();
+    }
+  }
+  function embers(ctx, P, t, dt, pal) {
+    const day = pal.name === 'day';
+    ctx.save(); ctx.globalCompositeOperation = day ? 'source-over' : 'lighter';
+    for (const p of P.ember) {
+      p.y -= p.vy * dt; if (p.y < -6) { p.y = P.H + 6; p.x = P.r() * P.W; }
+      const x = p.x + Math.sin(t * 1.3 + p.ph) * 9, fl = 0.55 + 0.45 * Math.sin(t * 7 + p.ph * 3);
+      ctx.fillStyle = day ? 'rgba(176,112,22,' + (0.55 * fl).toFixed(3) + ')' : 'rgba(255,184,96,' + (0.85 * fl).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, p.y, p.s * P.K, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
   }
 
-  /* A faint field of Greek letters for the middle of the wheel, the site's own texture. */
-  let fieldCv = null, fieldKey = '';
-  function letterField(d, dpr, mono) {
-    if (typeof document === 'undefined') return null; // share system: headless drawing skips the texture
-    const key = Math.round(d) + '|' + dpr; if (key === fieldKey) return fieldCv;
-    const c = document.createElement('canvas'); c.width = c.height = Math.ceil(d * dpr); const x = c.getContext('2d'); x.scale(dpr, dpr);
-    const ramp = '\u03a8\u03a6\u0398\u039e\u03a9\u0394\u039b\u03a0\u03a3\u0393\u03b1\u03b2\u03b3\u03b4\u03b5\u03b6\u03b7\u03b8\u03b9\u03ba\u03bb\u03bc\u03bd\u03be\u03bf\u03c0\u03c1\u03c3\u03c4\u03c5\u03c6\u03c7\u03c8\u03c9', step = 12;
-    x.font = '500 10px ' + mono; x.fillStyle = '#efe8d8'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    for (let yy = step / 2; yy < d; yy += step) for (let xx = step / 2; xx < d; xx += step) { const h = Math.sin(xx * 12.9898 + yy * 78.233) * 43758.5453, r = h - Math.floor(h); x.globalAlpha = 0.2 + 0.8 * r; x.fillText(ramp[Math.floor(r * ramp.length)], xx, yy); }
-    fieldCv = c; fieldKey = key; return c;
+  /* ---------------- orbs: glow by dignity, shadow by debility, rings for motion ---------------- */
+  /** The Moon's dark part: the limb on one side, the terminator (half an ellipse, drawn as a polyline) on the other. */
+  function moonShade(ctx, x, y, r, elong, pal) {
+    const k = Math.cos(elong * RAD), s = elong < 180 ? -1 : 1, bulge = k > 0 ? -s : s, rx = Math.max(0.01, r * Math.abs(k));
+    ctx.save(); ctx.fillStyle = pal.shade; ctx.beginPath(); ctx.moveTo(x, y - r);
+    ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, s < 0);
+    for (let i = 1; i <= 16; i++) { const ph = Math.PI / 2 - (i / 16) * Math.PI; ctx.lineTo(x + (bulge > 0 ? 1 : -1) * rx * Math.cos(ph), y + r * Math.sin(ph)); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  /** The shadow of exile or fall: where the orb overlaps its own disc moved down and right (a lens of two arcs, no clip). */
+  function lens(ctx, x, y, r, d) {
+    const th = Math.PI / 4, al = Math.acos(Math.min(1, d / 2 / r)), x2 = x + d * Math.cos(th), y2 = y + d * Math.sin(th);
+    ctx.beginPath(); ctx.arc(x, y, r, th - al, th + al); ctx.arc(x2, y2, r, th + Math.PI - al, th + Math.PI + al); ctx.closePath();
+  }
+  const NOC = { k: 'none' };
+  /** o: { id, x, y, r, cd, elong, hot, fl } */
+  function orb(ctx, o, t, al, pal, K, mys) {
+    const id = o.id, c = col(id, pal), cd = o.cd || NOC, day = pal.name === 'day';
+    let r = o.r;
+    if (id === 'venus') { const p = (((t * 1.07) % 1) + 1) % 1; r *= 1 + 0.22 * Math.exp(-((p - 0.08) ** 2) / 0.003) + 0.14 * Math.exp(-((p - 0.3) ** 2) / 0.004); }
+    else r *= 1 + 0.045 * Math.sin(t * (0.6 + ((PT[id] && PT[id].speed) || 0.1) * 3) + o.r);
+    const fl = o.fl || 0; if (fl > 0) r *= 1 + 0.45 * fl;
+    const strong = cd.k === 'home' || cd.k === 'exalt' || cd.cazimi, weak = !cd.cazimi && (cd.k === 'exile' || cd.k === 'fall');
+    const dim = (weak ? (cd.k === 'fall' ? 0.6 : 0.7) : 1) * (cd.combust ? 0.72 : 1);
+    const boost = (mys ? 1.3 : 1) * (1 + 1.6 * fl), gR = r * (strong ? 4.4 : 3.3) * (1 + 0.5 * fl);
+    ctx.save(); ctx.globalAlpha *= al; ctx.globalCompositeOperation = pal.comp;
+    const gr = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, gR);
+    gr.addColorStop(0, rgba(c, pal.glow * (strong ? 1.35 : 1) * dim * boost)); gr.addColorStop(0.4, rgba(c, 0.13 * dim * boost)); gr.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(o.x, o.y, gR, 0, TAU); ctx.fill();
+    if (strong && !cd.cazimi) { // rays for a planet at home or exalted; a crown ring for exaltation
+      ctx.strokeStyle = rgba(c, 0.88); ctx.lineWidth = 1.8 * K; ctx.lineCap = 'round'; ctx.beginPath();
+      const rot = t * 0.35;
+      for (let i = 0; i < 12; i++) { const an = rot + (i * TAU) / 12, l2 = r * (2 + 0.2 * Math.sin(t * 2 + i)); ctx.moveTo(o.x + Math.cos(an) * r * 1.45, o.y + Math.sin(an) * r * 1.45); ctx.lineTo(o.x + Math.cos(an) * l2, o.y + Math.sin(an) * l2); }
+      ctx.stroke();
+      if (cd.k === 'exalt') { ctx.lineWidth = 1.7 * K; ctx.beginPath(); ctx.arc(o.x, o.y, r * 2.45, 0, TAU); ctx.stroke(); }
+    }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha *= al * dim;
+    if (cd.combust) { const hz = ctx.createRadialGradient(o.x, o.y, r, o.x, o.y, r * 2.8); hz.addColorStop(0, day ? 'rgba(110,100,88,.35)' : 'rgba(170,160,150,.32)'); hz.addColorStop(1, 'rgba(150,140,130,0)'); ctx.fillStyle = hz; ctx.beginPath(); ctx.arc(o.x, o.y, r * 2.8, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = day ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.72)'; ctx.beginPath(); ctx.arc(o.x - r * 0.26, o.y - r * 0.26, r * 0.4, 0, TAU); ctx.fill();
+    if (id === 'moon' && o.elong != null) moonShade(ctx, o.x, o.y, r, o.elong, pal);
+    if (weak) {
+      ctx.fillStyle = pal.shade; lens(ctx, o.x, o.y, r, (cd.k === 'fall' ? r * 0.42 : r * 0.64) * 0.72 * Math.SQRT2); ctx.fill();
+      ctx.strokeStyle = rgba(c, 0.85); ctx.lineWidth = 1.5 * K; ctx.beginPath(); ctx.arc(o.x, o.y, r + 1.2, 0, TAU); ctx.stroke();
+    }
+    if (id === 'saturn' || id === 'pluto') { ctx.strokeStyle = rgba(c, 0.88); ctx.lineWidth = 1.6 * K; ctx.beginPath(); ctx.ellipse(o.x, o.y, r * 2, r * 0.62, -0.42, 0, TAU); ctx.stroke(); }
+    ctx.restore();
+    if (cd.retro) { // a dashed ring turning the other way, with its arrowhead
+      const ar = r * 2.1 + 3 * K;
+      ctx.save(); ctx.globalAlpha *= al; ctx.strokeStyle = rgba(c, 0.92); ctx.lineWidth = 1.9 * K; ctx.setLineDash([3.4 * K, 3.8 * K]); ctx.lineDashOffset = t * 10;
+      ctx.beginPath(); ctx.arc(o.x, o.y, ar, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      const an = -t * 1.15, hx = o.x + Math.cos(an) * ar, hy = o.y + Math.sin(an) * ar, tx = Math.sin(an), ty = -Math.cos(an), s = 4.2 * K;
+      ctx.fillStyle = rgba(c, 0.95); ctx.beginPath(); ctx.moveTo(hx + tx * s, hy + ty * s); ctx.lineTo(hx - tx * s * 0.4 + Math.cos(an) * s * 0.8, hy - ty * s * 0.4 + Math.sin(an) * s * 0.8); ctx.lineTo(hx - tx * s * 0.4 - Math.cos(an) * s * 0.8, hy - ty * s * 0.4 - Math.sin(an) * s * 0.8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    if (o.hot) { ctx.save(); ctx.globalAlpha *= al; ctx.strokeStyle = pal.hot; ctx.lineWidth = 2 * K; ctx.beginPath(); ctx.arc(o.x, o.y, r + 7 * K, 0, TAU); ctx.stroke(); ctx.restore(); }
   }
 
-  /* ---------------- the wheel (one chart, or two as inner and outer rings) ---------------- */
-  function wheel(ctx, cx, cy, R, charts, links, S, t, hits, F) {
-    const main = charts[0], two = charts.length > 1, rot = main.timeKnown ? main.asc : 0;
-    const rIn = R * 0.86, rA = two ? R * 0.585 : R * 0.7, rB = R * 0.765, rAsp = two ? R * 0.47 : R * 0.56;
-    hits.geom = { cx, cy, R, rIn, rAsp, rot, ch: main, slot: S.slotOf(main) };
+  /* ---------------- beams: each aspect family as its own plasma ---------------- */
+  /** Lk: { kind, tone, w, a, key, seed }; a, b: screen points; (cx, cy): the side the beam bows away from. */
+  function beam(ctx, Lk, a, b, t, al, flare, pal, K, cx, cy, mys) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy), w = Lk.w == null ? 0.6 : Lk.w, sd = (Lk.seed || 0) * 6.25;
+    const c = pal[Lk.tone] || pal.gold, lw = (1.8 + 2.6 * w) * K * flare, A0 = al * (0.45 + 0.55 * w) * (mys ? 1.15 : 1);
+    if (A0 <= 0.005) return;
+    ctx.save(); ctx.globalCompositeOperation = pal.comp; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const st = (lw2, alpha, color) => { ctx.lineWidth = lw2; ctx.strokeStyle = rgba(color || c, alpha); ctx.stroke(); };
+    if (len < 12 * K) { ctx.beginPath(); ctx.arc((a.x + b.x) / 2, (a.y + b.y) / 2, 11 * K + len / 2, 0, TAU); st(lw * 0.8, A0 * 0.85); ctx.restore(); return; }
+    const ux = dx / len, uy = dy / len, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; let nx = -uy, ny = ux;
+    if ((cx - mx) * nx + (cy - my) * ny < 0) { nx = -nx; ny = -ny; }
+    if (Lk.kind === 'conjunction') { // Z-pinch: two currents squeezed into one bright waist
+      const amp = Math.max(5 * K, len * 0.26) * (0.8 + 0.2 * Math.sin(t * 3.2 + sd));
+      const lobe = (p, q) => { const lx = (p.x + q.x) / 2, ly = (p.y + q.y) / 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(lx + nx * amp, ly + ny * amp, q.x, q.y); ctx.quadraticCurveTo(lx - nx * amp, ly - ny * amp, p.x, p.y); ctx.closePath(); };
+      const m = { x: mx, y: my };
+      for (const [p, q] of [[a, m], [m, b]]) { lobe(p, q); ctx.fillStyle = rgba(c, A0 * 0.22); ctx.fill(); st(lw * 0.6, A0 * 0.85); }
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); st(lw * 0.45, A0);
+      const pr = 7 * K * flare, pg = ctx.createRadialGradient(mx, my, 0, mx, my, pr * 2.2); pg.addColorStop(0, rgba(pal.name === 'day' ? c : '#fff6dc', A0)); pg.addColorStop(1, rgba(c, 0));
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(mx, my, pr * 2.2, 0, TAU); ctx.fill();
+    } else if (Lk.kind === 'opposition') { // field lines: two poles with flux running between
+      for (const k of [-2, -1, 1, 2]) {
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(mx + nx * k * len * 0.085, my + ny * k * len * 0.085, b.x, b.y);
+        ctx.setLineDash([7 * K, 8 * K]); ctx.lineDashOffset = -(t * 26 * K + sd * 10);
+        st(lw * (Math.abs(k) === 1 ? 0.62 : 0.44), A0 * (Math.abs(k) === 1 ? 0.6 : 0.32));
+      }
+      ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); st(lw * 3, A0 * 0.12); st(lw, A0);
+    } else if (Lk.kind === 'square') { // forked bolt: a discharge that keeps re-forking
+      const tick = Math.floor(t * 8 + sd * 3), r = rng(hash(Lk.key || Lk.a + Lk.b) + tick * 7919), N = 10, pts = [a];
+      for (let i = 1; i < N; i++) { const f = i / N, j = (r() - 0.5) * len * 0.1 * Math.sin(Math.PI * f) * 1.8; pts.push({ x: a.x + dx * f + nx * j, y: a.y + dy * f + ny * j }); }
+      pts.push(b);
+      const fl = 0.75 + 0.25 * r();
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      st(lw * 3.2, A0 * 0.13); st(lw, A0 * fl); if (pal.name === 'night') st(lw * 0.35, A0 * 0.85, '#fff4ea');
+      const s0 = pts[3 + Math.floor(r() * 4)], side = r() < 0.5 ? -1 : 1, ang = Math.atan2(uy, ux) + side * (0.45 + r() * 0.35), bl = len * (0.13 + r() * 0.1);
+      ctx.beginPath(); ctx.moveTo(s0.x, s0.y);
+      for (let i = 1; i <= 3; i++) { const jj = (r() - 0.5) * bl * 0.3; ctx.lineTo(s0.x + Math.cos(ang) * bl * (i / 3) - Math.sin(ang) * jj, s0.y + Math.sin(ang) * bl * (i / 3) + Math.cos(ang) * jj); }
+      st(lw * 0.62, A0 * 0.55 * fl);
+    } else if (Lk.kind === 'trine') { // aurora curtain: a hanging curtain of light that ripples
+      const n = Math.max(8, Math.floor(len / (5.5 * K))), base = [], lo = [];
+      for (let i = 0; i <= n; i++) {
+        const f = i / n, bow = Math.sin(Math.PI * f) * len * 0.025, x0 = a.x + dx * f + nx * bow, y0 = a.y + dy * f + ny * bow; base.push([x0, y0]);
+        if (i === 0 || i === n) continue;
+        const h = (len * 0.06 + 7 * K) * (0.5 + 0.5 * Math.sin(f * 11 - t * 1.7 + sd)) * Math.sqrt(Math.sin(Math.PI * f)); lo.push([x0, y0, h]);
+      }
+      ctx.beginPath(); for (const [x0, y0, h] of lo) { ctx.moveTo(x0, y0); ctx.lineTo(x0 + nx * h * 0.55, y0 + ny * h * 0.55); } ctx.lineWidth = 1.7 * K; ctx.strokeStyle = rgba(c, A0 * 0.5); ctx.stroke();
+      ctx.beginPath(); for (const [x0, y0, h] of lo) { ctx.moveTo(x0 + nx * h * 0.55, y0 + ny * h * 0.55); ctx.lineTo(x0 + nx * h, y0 + ny * h); } ctx.strokeStyle = rgba(pal.tipC, A0 * 0.28); ctx.stroke();
+      ctx.beginPath(); base.forEach(([x0, y0], i) => (i ? ctx.lineTo(x0, y0) : ctx.moveTo(x0, y0))); st(lw * 2.6, A0 * 0.1); st(lw * 0.8, A0 * 0.9);
+    } else { // standing wave: a string held at its nodes, breathing
+      const k = 3, amp = (len * 0.032 + 3 * K) * Math.sin(t * 2.3 + sd);
+      for (const [sg, w2, al2] of [[1, 0.9, 1], [-1, 0.5, 0.42]]) {
+        ctx.beginPath(); for (let i = 0; i <= 48; i++) { const f = i / 48, off = sg * amp * Math.sin(Math.PI * k * f), x = a.x + dx * f + nx * off, y = a.y + dy * f + ny * off; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+        st(lw * w2, A0 * al2);
+      }
+      ctx.fillStyle = rgba(c, A0); for (let j = 1; j < k; j++) { ctx.beginPath(); ctx.arc(a.x + (dx * j) / k, a.y + (dy * j) / k, 2.2 * K, 0, TAU); ctx.fill(); }
+    }
+    // the signal packet, in the sender's colour, at the sender's pace
+    const sp = (PT[Lk.a] && PT[Lk.a].speed) || 0.12, f = (((t * sp * 1.4 + sd * 0.13) % 1) + 1) % 1, fade = Math.min(1, f * 6, (1 - f) * 6);
+    const px = a.x + dx * f, py = a.y + dy * f, sr = 6 * K, sg = ctx.createRadialGradient(px, py, 0, px, py, sr), pc = col(Lk.a, pal);
+    sg.addColorStop(0, rgba(pc, A0 * fade)); sg.addColorStop(1, rgba(pc, 0)); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(px, py, sr, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  /* Focus: what the pointer or a selection has lit. inFoc: is this point lit; linkFoc: null when nothing is lit, else whether this line is. */
+  const inFoc = (S, slot, id) => !!(S.foc && S.foc.pts.has(slot + ':' + id));
+  const linkFoc = (S, L, sa, sb) => { const f = S.foc; if (!f) return null; if (f.links) return f.links.has(L.key); return f.link ? f.link === L.key : f.pts.has(sa + ':' + L.a) || f.pts.has(sb + ':' + L.b); };
+  const flashOf = (S, id) => { const v = S.flash && S.flash[id]; if (!v || typeof performance === 'undefined') return 0; return Math.max(0, 1 - (performance.now() - v) / 480); };
+
+  /* ---------------- the wheel: one chart, or two as inner and outer rings ----------------
+     R is the rim. V (optional) is the cast: { f, rot, lon(id), zodA, glyphA, quietA, houseP, horA, flare, orbA, beamA(L), lipW, lipPal, pal, mul, live }. */
+  function wheel(ctx, cx, cy, R, charts, links, S, t, hits, F, V) {
+    F = F || {}; V = V || {};
+    const main = charts[0], two = charts.length > 1, pal = V.pal || palOf(F), mono = F.mono || MONO, G = geom(R), K = G.K;
+    const f = V.f == null ? 1 : V.f, mul = V.mul == null ? 1 : V.mul, vA = (k, d) => (V[k] == null ? d : V[k]);
+    const zodA = vA('zodA', 1), glyphA = vA('glyphA', 1), quietA = vA('quietA', 1), houseP = vA('houseP', 1), horA = vA('horA', 1), flare = vA('flare', 0), orbA = vA('orbA', 1);
+    const z1 = G.z1 * f, z0 = G.z0 * f, sm = Math.max(0.62, f), live = V.live !== false && mul > 0.99, mys = !!S.mys;
+    const rot = V.rot != null ? V.rot : main.timeKnown && main.asc != null ? main.asc : 0;
+    const at = (r, lon) => { const a = (180 + lon - rot) * RAD; return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a), a }; };
+    const L0 = (ch, id) => (V.lon && ch === main ? V.lon(id) : lonOf(ch, id));
+    const slotA = S.slotOf(main), slotB = two ? S.slotOf(charts[1]) : -1;
+    /* the rings: one chart uses the full layout; two charts share it, A inside and B outside */
+    const ring = two ? [{ ch: main, slot: slotA, rp: z1 * 0.615, ro: z1 * 0.44 }, { ch: charts[1], slot: slotB, rp: z1 * 0.765, ro: z1 * 0.5 }] : [{ ch: main, slot: slotA, rp: G.rp * f, ro: G.ra * f }];
+    const ra = two ? z1 * 0.5 : G.ra * f, hnR = two ? z1 * 0.545 : G.hn * f;
+    if (live) hits.geom = { cx, cy, R: z1, rIn: z0, rAsp: ra, rot, ch: main, slot: slotA };
     const hs = S.hov && S.hov.kind === 'sign' ? S.hov.sign : S.foc && S.foc.sign != null ? S.foc.sign : -1, hh = S.hov && S.hov.kind === 'house' ? S.hov.house : S.foc && S.foc.house ? S.foc.house : 0;
-    // zodiac band
+    const txt = (s, x, y, px, color, a) => { ctx.globalAlpha = a; ctx.fillStyle = color; ctx.font = '600 ' + px + 'px ' + mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y + 0.5); };
+    const lab = Math.round(clamp(13 * K, 12, 15));
+    ctx.save(); ctx.globalAlpha = mul;
+    if (V.lipW !== 0) lip(ctx, cx, cy, G.rLip * f, V.lipW || G.lipW, V.lipPal || pal);
+
+    /* zodiac band, tinted by element, with 1°, 5° and 10° ticks */
+    ctx.save(); ctx.globalAlpha = mul * zodA;
     for (let s = 0; s < 12; s++) {
-      const a0 = (180 + s * 30 - rot) * RAD, a1 = (180 + s * 30 + 30 - rot) * RAD;
-      ctx.beginPath(); ctx.arc(cx, cy, R, -a0, -a1, true); ctx.arc(cx, cy, rIn, -a1, -a0, false); ctx.closePath();
-      ctx.fillStyle = rgba(ELCOL[C.ELEMENT[s % 4]], hs === s ? 0.3 : s % 2 ? 0.085 : 0.05); ctx.fill();
-      ctx.strokeStyle = rgba(ELCOL[C.ELEMENT[s % 4]], 0.6); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(cx, cy, R + 2.5, -a0 - 0.012, -a1 + 0.012, true); ctx.stroke();
-      const p = at(cx, cy, (R + rIn) / 2, s * 30 + 15, rot);
-      glyph(ctx, ZG[s], p.x, p.y, Math.max(13, R * 0.085), ELCOL[C.ELEMENT[s % 4]], 0.95, 1.6);
-      const q0 = at(cx, cy, rIn, s * 30, rot), q1 = at(cx, cy, R, s * 30, rot);
-      ctx.strokeStyle = rgba(COL.ink, 0.28); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+      const a0 = (180 + s * 30 - rot) * RAD, a1 = (180 + (s + 1) * 30 - rot) * RAD;
+      ctx.fillStyle = rgba(pal.el[C.ELEMENT[s % 4]], hs === s ? 0.34 : pal.name === 'day' ? 0.16 : 0.12); ctx.beginPath(); ctx.arc(cx, cy, z1, -a0, -a1, true); ctx.arc(cx, cy, z0, -a1, -a0, false); ctx.closePath(); ctx.fill();
     }
-    ctx.strokeStyle = rgba(COL.ink, 0.42); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, TAU); ctx.stroke();
-    for (let d = 0; d < 360; d += 5) { const len = d % 10 ? R * 0.014 : R * 0.026, a = at(cx, cy, rIn, d, rot), b = at(cx, cy, rIn - len, d, rot); ctx.strokeStyle = rgba(COL.ink, d % 10 ? 0.2 : 0.36); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rAsp, 0, TAU); ctx.clip(); ctx.globalAlpha = 0.075; { const lf = letterField(rAsp * 2, F.dpr || 1, F.mono); if (lf) ctx.drawImage(lf, cx - rAsp, cy - rAsp, rAsp * 2, rAsp * 2); } ctx.restore();
-    ctx.strokeStyle = rgba(COL.ink, 0.22); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, rAsp, 0, TAU); ctx.stroke();
-    // houses and angles
-    if (main.timeKnown) {
-      for (let i = 0; i < 12; i++) {
-        const lon = main.cusps[i], ang = i % 3 === 0, a = at(cx, cy, rAsp, lon, rot), b = at(cx, cy, rIn, lon, rot);
-        if (hh === i + 1) { const a0 = (180 + lon - rot) * RAD, a1 = (180 + lon + C.norm(main.cusps[(i + 1) % 12] - lon) - rot) * RAD; ctx.beginPath(); ctx.arc(cx, cy, rIn, -a0, -a1, true); ctx.arc(cx, cy, rAsp, -a1, -a0, false); ctx.closePath(); ctx.fillStyle = rgba(COL.ichor, 0.11); ctx.fill(); }
-        ctx.strokeStyle = rgba(ang ? COL.ichor : COL.ink, ang ? 0.8 : 0.2); ctx.lineWidth = ang ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-        const mid = lon + C.norm(main.cusps[(i + 1) % 12] - lon) / 2, hp = at(cx, cy, rAsp + (two ? R * 0.04 : R * 0.045), mid, rot);
-        ctx.fillStyle = rgba(COL.mute, 0.75); ctx.font = '500 ' + Math.max(9, R * 0.045) + 'px ' + F.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), hp.x, hp.y);
+    ctx.strokeStyle = pal.rule2; ctx.lineWidth = 1.6 * sm; ctx.beginPath(); ctx.arc(cx, cy, z1, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, z0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); for (let s = 0; s < 12; s++) { const p = at(z0, s * 30), q = at(z1, s * 30); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); } ctx.stroke();
+    ctx.beginPath(); for (let d = 0; d < 360; d++) { if (d % 5 === 0) continue; const p = at(z0, d), q = at(z0 - z1 * 0.016, d); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); } ctx.lineWidth = 1.2 * sm; ctx.strokeStyle = pal.rule; ctx.stroke();
+    ctx.beginPath(); for (let d = 0; d < 360; d += 5) { const p = at(z0, d), q = at(z0 - z1 * (d % 10 === 0 ? 0.05 : 0.032), d); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); } ctx.lineWidth = 1.6 * sm; ctx.strokeStyle = pal.rule2; ctx.stroke();
+    for (let s = 0; s < 12; s++) { const p = at((z0 + z1) / 2, s * 30 + 15); glyph(ctx, ZG[s], p.x, p.y, G.gz * sm, pal.el[C.ELEMENT[s % 4]], 1, 2.2 * sm); }
+    if (two) { ctx.strokeStyle = pal.rule; ctx.lineWidth = 1.2 * K; ctx.beginPath(); ctx.arc(cx, cy, z1 * 0.69, 0, TAU); ctx.stroke(); }
+    ctx.restore();
+
+    /* houses and the angles */
+    if (main.timeKnown && main.cusps) {
+      const cs = main.cusps;
+      if (hh) { const i = hh - 1, a0 = (180 + cs[i] - rot) * RAD, a1 = (180 + cs[i] + C.norm(cs[(i + 1) % 12] - cs[i]) - rot) * RAD; ctx.save(); ctx.fillStyle = rgba(pal.gold, 0.12); ctx.beginPath(); ctx.arc(cx, cy, z0, -a0, -a1, true); ctx.arc(cx, cy, ra, -a1, -a0, false); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      if (houseP > 0) {
+        ctx.save(); ctx.lineWidth = 1.4 * K; ctx.strokeStyle = pal.rule2;
+        for (let i = 0; i < 12; i++) {
+          if (i % 3 === 0) continue;
+          const p = clamp(houseP * 13 - i, 0, 1); if (!p) continue;
+          const A1 = at(ra, cs[i]), A2 = at(ra + (z0 - ra) * p, cs[i]); ctx.globalAlpha = mul * 0.85; ctx.beginPath(); ctx.moveTo(A1.x, A1.y); ctx.lineTo(A2.x, A2.y); ctx.stroke();
+        }
+        for (let i = 0; i < 12; i++) { const a = clamp(houseP * 13 - i - 0.6, 0, 1); if (!a) continue; const mid = cs[i] + C.norm(cs[(i + 1) % 12] - cs[i]) / 2, p = at(hnR, mid); txt(String(i + 1), p.x, p.y, two ? 12 : lab, pal.mute, mul * a); }
+        ctx.restore();
       }
-      const lab = [['AS', main.asc], ['MC', main.mc], ['DS', main.asc + 180], ['IC', main.mc + 180]];
-      for (const [tx, lon] of lab) { const p = at(cx, cy, R + Math.max(11, R * 0.06), lon, rot); ctx.fillStyle = COL.ichor; ctx.font = '600 ' + Math.max(10, R * 0.05) + 'px ' + F.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tx, p.x, p.y); hits.push({ x: p.x, y: p.y, r: 15, kind: 'angle', id: tx, slot: S.slotOf(main) }); }
-    }
-    // lay out the planets of each ring
-    const place = (ch, slot, r, minSep) => {
-      const ids = C.PLANETS.concat(C.opts.minor && ch.minorOk ? C.MINOR : []), items = ids.map((id) => ({ id, lon: ch.bodies[id].lon })), disp = spread(items, minSep), out = {};
-      ids.forEach((id, i) => { const p = at(cx, cy, r, disp[i], rot), tick = at(cx, cy, rAsp, ch.bodies[id].lon, rot); out[id] = { x: p.x, y: p.y, ax: tick.x, ay: tick.y, lon: ch.bodies[id].lon, slot, a: p.a }; });
-      if (ch.timeKnown) for (const id of ['asc', 'mc']) { const tick = at(cx, cy, rAsp, ch[id], rot), p = slot === 0 && !two ? at(cx, cy, rIn, ch[id], rot) : at(cx, cy, r, ch[id], rot); out[id] = { x: p.x, y: p.y, ax: tick.x, ay: tick.y, lon: ch[id], slot, angle: true, a: p.a }; }
-      return out;
-    };
-    const sep = Math.max(7.5, 2600 / R / (two ? 1.25 : 1));
-    const pos = [place(main, S.slotOf(main), rA, sep)]; if (two) pos.push(place(charts[1], S.slotOf(charts[1]), rB, sep * 0.8));
-    // beams
-    for (const L of links) {
-      const A = pos[L.ia][L.a], B = pos[L.ib][L.b]; if (!A || !B) continue;
-      const involved = linkFoc(S, L, A.slot, B.slot);
-      beam(ctx, { x: A.ax, y: A.ay }, { x: B.ax, y: B.ay }, L, t, { dim: involved === false, hot: involved === true, reg: hits.lines, still: S.still, scale: Math.min(1.15, R / 190) });
-    }
-    // stems, orbs, glyphs
-    pos.forEach((ring, k) => {
-      const ch = charts[k], gs = Math.max(13, R * (two ? 0.075 : 0.085)), slot = S.slotOf(ch), outer = k === 1;
-      for (const id of ORDER) {
-        const p = ring[id]; if (!p) continue;
-        if (p.angle && !(two && outer)) continue; // the main chart's angles are already the gold cusp lines
-        const sel = inFoc(S, slot, id);
-        ctx.strokeStyle = rgba(PCOL[id], 0.4); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.ax, p.ay); ctx.lineTo(p.x, p.y); ctx.stroke();
-        if (!p.angle) { const k0 = at(cx, cy, rIn, p.lon, rot), k1 = at(cx, cy, rIn - R * (outer ? 0.03 : 0.045), p.lon, rot); ctx.strokeStyle = rgba(two ? SLOTCOL[slot] : PCOL[id], 0.95); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(k0.x, k0.y); ctx.lineTo(k1.x, k1.y); ctx.stroke(); }
-        const base = Math.max(3.2, R * 0.018) * PT[id].size;
-        if (!p.angle) orb(ctx, p.x, p.y, base, PCOL[id], t, id, sel);
-        else { ctx.fillStyle = SLOTCOL[slot]; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, TAU); ctx.fill(); }
-        const off = gs * 0.95 + base;
-        // glyph sits inward of the orb, toward the centre
-        const ix = p.x - Math.cos(p.a) * off, iy = p.y + Math.sin(p.a) * off;
-        pointGlyph(ctx, id, ix, iy, gs, two ? SLOTCOL[slot] : COL.ink, 1, F.mono);
-        if (ch.bodies[id] && ch.bodies[id].retro) { ctx.fillStyle = rgba(COL.mute, 0.95); ctx.font = '500 ' + Math.max(8, gs * 0.5) + 'px ' + F.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('R', ix + gs * 0.58, iy + gs * 0.5); }
-        hits.push({ x: p.x, y: p.y, r: 20, slot, id }, { x: ix, y: iy, r: 15, slot, id });
+      if (horA > 0) {
+        const mcA = clamp(houseP * 2 - 0.4, 0, 1);
+        ctx.save(); ctx.globalAlpha = mul * horA; ctx.lineWidth = 2.2 * K;
+        const L1 = at(z1 + 4 * K, main.asc), L2 = at(z1 + 4 * K, main.asc + 180), gr = ctx.createLinearGradient(L1.x, L1.y, L2.x, L2.y);
+        gr.addColorStop(0, rgba(pal.ink, 0.95)); gr.addColorStop(0.5, rgba(pal.ink, 0.3)); gr.addColorStop(1, rgba(pal.ink, 0.95)); ctx.strokeStyle = gr;
+        ctx.beginPath(); ctx.moveTo(L1.x, L1.y); ctx.lineTo(L2.x, L2.y); ctx.stroke();
+        if (mcA > 0) { const m1 = at(z1 + 4 * K, main.mc), m2 = at(z1 + 4 * K, main.mc + 180); ctx.globalAlpha = mul * mcA; ctx.strokeStyle = rgba(pal.ink, 0.6); ctx.beginPath(); ctx.moveTo(m1.x, m1.y); ctx.lineTo(m2.x, m2.y); ctx.stroke(); }
+        for (const [tx, lon, a] of [['AS', main.asc, horA], ['DS', main.asc + 180, horA], ['MC', main.mc, mcA], ['IC', main.mc + 180, mcA]]) {
+          if (!a) continue; const p = at(z1 + G.band * f * 0.52, lon); txt(tx, p.x, p.y, lab, pal.ink, mul * a);
+          if (live) hits.push({ x: p.x, y: p.y, r: 15, kind: 'angle', id: tx, slot: slotA });
+        }
+        ctx.restore();
       }
-      if (!two) { // the quiet marks: node, Black Moon, the small bodies when they are out of the lines, the Vertex and the lots
-        const q = [['nn', ch.nn], ['lilith', ch.lilith]];
-        if (ch.minorOk && !C.opts.minor) for (const id of C.MINOR) q.push([id, ch.bodies[id].lon]);
-        if (ch.timeKnown) q.push(['vertex', ch.vertex], ['fortune', ch.lots.fortune], ['spirit', ch.lots.spirit], ['eros', ch.lots.eros]);
-        const disp = spread(q.map((x) => ({ lon: x[1] })), Math.max(7, 1500 / R)), qs = Math.max(11, R * 0.056);
-        q.forEach(([gid, lon], i) => {
-          const p = at(cx, cy, rIn - R * 0.075, disp[i], rot), k0 = at(cx, cy, rIn, lon, rot), k1 = at(cx, cy, rIn - R * 0.02, lon, rot);
-          ctx.strokeStyle = rgba(COL.mute, 0.7); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(k0.x, k0.y); ctx.lineTo(k1.x, k1.y); ctx.stroke();
-          if (PG[gid]) glyph(ctx, PG[gid], p.x, p.y, qs, PCOL[gid] || COL.mute, PCOL[gid] ? 0.8 : 0.9, 1.4); else pointGlyph(ctx, gid, p.x, p.y, qs * 1.25, COL.mute, 0.95, F.mono);
-          hits.push({ x: p.x, y: p.y, r: 11, kind: 'mark', id: gid, slot, lon });
+      if (flare > 0) { // the hour-marker locks in
+        const p = at((z0 + z1) / 2, main.asc), fr = (16 + 26 * flare) * K, gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, fr);
+        gr.addColorStop(0, rgba(pal.name === 'day' ? '#ffffff' : '#fff6dc', 0.95 * flare)); gr.addColorStop(0.35, rgba(pal.gold, 0.6 * flare)); gr.addColorStop(1, rgba(pal.gold, 0));
+        ctx.save(); ctx.globalCompositeOperation = pal.comp; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, fr, 0, TAU); ctx.fill(); ctx.restore();
+      }
+    }
+
+    /* the Seasons and no-birth-time overlays: the profected sign, the current sub-chapter, the Moon's day */
+    const mk = live && !two && S.marks ? S.marks : null;
+    if (mk) {
+      const sector = (s, r0, r1) => { const a0 = (180 + s * 30 - rot) * RAD, a1 = (180 + s * 30 + 30 - rot) * RAD; ctx.beginPath(); ctx.arc(cx, cy, r1, -a0, -a1, true); ctx.arc(cx, cy, r0, -a1, -a0, false); ctx.closePath(); };
+      ctx.save();
+      if (mk.wedge != null) { ctx.fillStyle = rgba(pal.gold, 0.1); ctx.strokeStyle = rgba(pal.gold, 0.55); ctx.lineWidth = 1.6 * K; sector(mk.wedge, ra, z0); ctx.fill(); ctx.stroke(); }
+      if (mk.zrSign != null) { ctx.strokeStyle = pal.gold; ctx.lineWidth = 3 * K; sector(mk.zrSign, z0, z1); ctx.stroke(); }
+      if (mk.moonArc) { const [l0, l1] = mk.moonArc; ctx.globalAlpha = mul * 0.8; ctx.strokeStyle = col('moon', pal); ctx.lineWidth = 9 * K; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, ra, -(180 + l0 - rot) * RAD, -(180 + l0 + C.norm(l1 - l0) - rot) * RAD, true); ctx.stroke(); }
+      ctx.restore();
+    }
+
+    /* where everything sits this frame */
+    const minorOn = !!(C.opts && C.opts.minor);
+    const rings = ring.map((rg) => {
+      const ch = rg.ch, cds = rg.ch === main && V.cds ? V.cds : conds(ch);
+      const ids = C.PLANETS.concat(minorOn && ch.minorOk ? C.MINOR : []);
+      const planets = ids.map((id) => ({ id, lon: L0(ch, id) })).filter((p) => p.lon != null);
+      const qids = two ? [] : (ch.minorOk && !minorOn ? C.MINOR : []).concat(['nn', 'sn', 'lilith'], ch.timeKnown ? ['vertex', 'fortune', 'spirit', 'eros'] : []);
+      const quiet = ch.signOnly ? [] : qids.map((id) => ({ id, lon: L0(ch, id) })).filter((p) => p.lon != null);
+      const cazId = C.PLANETS.find((id) => cds[id] && cds[id].cazimi), opos = {};
+      for (const p of planets) opos[p.id] = at(rg.ro, p.lon);
+      if (cazId && opos.sun) opos[cazId] = { x: opos.sun.x, y: opos.sun.y };
+      if (ch.timeKnown && ch.asc != null) { opos.asc = at(rg.ro, ch.asc); opos.mc = at(rg.ro, ch.mc); }
+      return Object.assign({}, rg, { cds, planets, quiet, cazId, opos });
+    });
+    const posOf = (ia, id) => { const rg = rings[two ? ia : 0]; return rg && rg.opos[id]; };
+    const lit = new Set(); let anyLit = false;
+    if (S.foc) for (const L of links) { const lf = linkFoc(S, L, rings[two ? L.ia : 0].slot, rings[two ? L.ib : 0].slot); if (lf) { anyLit = true; lit.add(rings[two ? L.ia : 0].slot + ':' + L.a); lit.add(rings[two ? L.ib : 0].slot + ':' + L.b); } }
+    const isLit = (slot, id) => inFoc(S, slot, id) || lit.has(slot + ':' + id);
+
+    /* beams */
+    links.forEach((L, i) => {
+      const a = posOf(L.ia, L.a), b = posOf(L.ib, L.b); if (!a || !b) return;
+      const ig = V.beamA ? V.beamA(L, i) : { a: 1, flare: 1 }; if (ig.a <= 0) return;
+      const lf = linkFoc(S, L, rings[two ? L.ia : 0].slot, rings[two ? L.ib : 0].slot);
+      const al = ig.a * (lf === false ? 0.12 : 1) * (mk && S.transit ? 0.14 : 1);
+      if (live && hits.lines) hits.lines.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, qx: null, qy: null, link: L });
+      beam(ctx, L, a, b, t, al, ig.flare * (lf === true ? 1.25 : 1), pal, K, cx, cy, mys);
+    });
+
+    /* a transit chosen in the Seasons pane: the moving planet in the label band, beaming to its natal point */
+    if (mk && S.transit && rings[0].opos[S.transit.n]) {
+      const T = S.transit, rim = at(z1, T.lon), gp2 = at(z1 + G.band * f * 0.5, T.lon), zi = at(z0, T.lon);
+      beam(ctx, { kind: T.kind, tone: T.tone, w: 0.9, a: T.p, b: T.n, key: 'tr-' + T.p + T.n, seed: 0.27 }, rim, rings[0].opos[T.n], t, 1, 1.15, pal, K, cx, cy, mys);
+      ctx.save(); ctx.strokeStyle = col(T.p, pal); ctx.lineWidth = 2.4 * K; ctx.setLineDash([3 * K, 3 * K]); ctx.beginPath(); ctx.moveTo(zi.x, zi.y); ctx.lineTo(rim.x, rim.y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = pal.halo; ctx.beginPath(); ctx.arc(gp2.x, gp2.y, G.gq * 0.75, 0, TAU); ctx.fill(); glyph(ctx, PG[T.p], gp2.x, gp2.y, G.gq * 1.1, col(T.p, pal), 1, 2.1 * K); ctx.restore();
+    }
+
+    /* planet ticks, leaders, glyphs, then the quiet ring */
+    const gp = G.gp * sm * (two ? 0.86 : 1), gq = G.gq * sm;
+    if (glyphA > 0 || quietA > 0) {
+      ctx.save();
+      for (const rg of rings) {
+        const disp = spread(rg.planets, ((gp + 4) / rg.rp) / RAD), dispQ = spread(rg.quiet, ((gq + 4) / (G.rq * f)) / RAD), outer = two && rg === rings[1];
+        rg.planets.forEach((p, i) => {
+          const a = glyphA * (anyLit || S.foc ? (isLit(rg.slot, p.id) ? 1 : 0.4) : 1); if (a <= 0) return;
+          const c = col(p.id, pal), t0 = at(two && !outer ? z1 * 0.69 : z0, p.lon), t1 = at((two && !outer ? z1 * 0.69 : z0) - z1 * 0.05, p.lon), g0 = at(rg.rp + gp * 0.6, disp[i]), g = at(rg.rp, disp[i]), g1 = at(rg.rp - gp * 0.62, disp[i]), o = rg.opos[p.id];
+          ctx.globalAlpha = mul * a; ctx.lineCap = 'round';
+          ctx.strokeStyle = two ? pal.slot[rg.slot] : c; ctx.lineWidth = 2.4 * K; ctx.beginPath(); ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.stroke();
+          ctx.strokeStyle = pal.rule2; ctx.lineWidth = 1.2 * K; ctx.beginPath(); ctx.moveTo(t1.x, t1.y); ctx.lineTo(g0.x, g0.y); ctx.stroke();
+          if (o) { ctx.setLineDash([2 * K, 3.2 * K]); ctx.strokeStyle = rgba(c, 0.55); ctx.beginPath(); ctx.moveTo(g1.x, g1.y); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.setLineDash([]); }
+          ctx.fillStyle = pal.halo; ctx.beginPath(); ctx.arc(g.x, g.y, gp * 0.62, 0, TAU); ctx.fill();
+          if (two) { ctx.strokeStyle = rgba(pal.slot[rg.slot], 0.9); ctx.lineWidth = 1.4 * K; ctx.stroke(); }
+          glyph(ctx, PG[p.id], g.x, g.y, gp, c, 1, 2.3 * K);
+          const cd = rg.cds[p.id], retro = cd ? cd.retro : C.MINOR.includes(p.id) && rg.ch.bodies[p.id].retro;
+          if (retro) { ctx.font = '600 ' + Math.round(clamp(12 * K, 12, 14)) + 'px ' + mono; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = c; ctx.fillText('℞', g.x + gp * 0.42, g.y + gp * 0.42); }
+          if (live) hits.push({ x: g.x, y: g.y, r: gp * 0.7, slot: rg.slot, id: p.id });
+        });
+        rg.quiet.forEach((p, i) => {
+          const fresh = p.id === 'vertex' || p.id === 'fortune' || p.id === 'spirit' || p.id === 'eros';
+          const a = (fresh ? quietA : glyphA) * (S.foc ? 0.35 : 0.92); if (a <= 0) return;
+          const c = col(p.id, pal), t0 = at(z0, p.lon), t1 = at(z0 - z1 * 0.03, p.lon), g0 = at(G.rq * f + gq * 0.62, dispQ[i]), g = at(G.rq * f, dispQ[i]);
+          ctx.globalAlpha = mul * a; ctx.strokeStyle = rgba(c, 0.85); ctx.lineWidth = 1.8 * K; ctx.beginPath(); ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y); ctx.stroke();
+          ctx.strokeStyle = pal.rule; ctx.lineWidth = 1.1 * K; ctx.beginPath(); ctx.moveTo(t1.x, t1.y); ctx.lineTo(g0.x, g0.y); ctx.stroke();
+          ctx.fillStyle = pal.halo; ctx.beginPath(); ctx.arc(g.x, g.y, gq * 0.6, 0, TAU); ctx.fill(); glyph(ctx, PG[p.id], g.x, g.y, gq, c, 1, 1.95 * K, FLIP[p.id]);
+          if (live) hits.push({ x: g.x, y: g.y, r: Math.max(11, gq * 0.75), kind: 'mark', id: p.id, slot: rg.slot, lon: p.lon });
         });
       }
-    });
+      ctx.restore();
+    }
+
+    /* orbs, the Sun first so a cazimi planet sits in its heart */
+    const elongOf = (rg) => C.norm((L0(rg.ch, 'moon') || 0) - (L0(rg.ch, 'sun') || 0));
+    for (const rg of rings) {
+      const base = clamp(G.z1 * 0.021, 4.6, 8.6) * Math.max(0.7, f) * (two ? 0.85 : 1), elong = elongOf(rg);
+      const ord = rg.planets.slice().sort((x, y) => (x.id === 'sun' ? -1 : y.id === 'sun' ? 1 : 0));
+      for (const p of ord) {
+        const o = rg.opos[p.id], cd = rg.cds[p.id] || null, caz = p.id === rg.cazId;
+        let r = base * ((PT[p.id] && PT[p.id].size) || 0.6); if (p.id === 'sun' && rg.cazId) r *= 1.4; if (caz) r *= 0.58;
+        const on = isLit(rg.slot, p.id), al = orbA * (S.foc && !on ? 0.45 : 1);
+        orb(ctx, { id: p.id, x: o.x, y: o.y, r, cd: cd ? Object.assign({}, cd, caz ? { k: 'none' } : {}) : null, elong: p.id === 'moon' ? elong : null, hot: inFoc(S, rg.slot, p.id), fl: flashOf(S, p.id) }, t, al, pal, K, mys);
+        if (caz) { ctx.save(); ctx.globalAlpha = al * mul; ctx.strokeStyle = pal.name === 'day' ? '#1d1a16' : '#fff8e6'; ctx.lineWidth = 1.7 * K; ctx.beginPath(); ctx.arc(o.x, o.y, r + 2.2 * K, 0, TAU); ctx.stroke(); ctx.restore(); }
+        if (two) { ctx.save(); ctx.globalAlpha = al * mul * 0.9; ctx.strokeStyle = pal.slot[rg.slot]; ctx.lineWidth = 1.3 * K; ctx.beginPath(); ctx.arc(o.x, o.y, r + 3 * K, 0, TAU); ctx.stroke(); ctx.restore(); }
+        if (live) hits.push({ x: o.x, y: o.y, r: Math.max(12, r * 1.8), slot: rg.slot, id: p.id });
+      }
+    }
+    ctx.restore();
   }
 
   /* ---------------- the web: every chart a small wheel, wired to the others ---------------- */
   function web(ctx, W, H, charts, links, S, t, hits, F) {
+    F = F || {}; const pal = palOf(F), mono = F.mono || MONO, mys = !!S.mys;
     const cx = W / 2, cy = H / 2, tall = H > W * 1.15, pad = 24;
     const dav = charts.find((c) => c.meta && c.meta.davison), main = charts.filter((c) => c !== dav), m = main.length;
     let centers, rc;
@@ -713,77 +995,100 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     } else if (m === 3) { rc = Math.min(W * 0.2, H * 0.17); const dx = W / 2 - rc - pad * 0.8, top = rc + pad * 1.5, bot = H - rc - pad * 1.5; centers = [[cx, top], [cx - dx, bot], [cx + dx, bot]]; }
     else { rc = Math.min(W * 0.2, H * 0.17); const dx = W / 2 - rc - pad * 0.8, dy = H / 2 - rc - pad * 1.5; centers = [[cx - dx, cy - dy], [cx + dx, cy - dy], [cx - dx, cy + dy], [cx + dx, cy + dy]]; }
     const where = new Map(); main.forEach((c, i) => where.set(c, centers[i])); if (dav) where.set(dav, [cx, m === 3 ? cy + rc * 0.35 : cy]);
-    const radius = (ch) => (ch === dav ? rc * 0.6 : rc), pos = new Map(), gs = Math.max(12, Math.min(18, rc * 0.185));
+    const K = clamp(rc / 200, 0.6, 1.1), radius = (ch) => (ch === dav ? rc * 0.6 : rc), pos = new Map(), gs = Math.max(13, Math.min(18, rc * 0.185));
     for (const ch of charts) {
-      const [ox, oy] = where.get(ch), r = radius(ch), slot = S.slotOf(ch);
+      const [ox, oy] = where.get(ch), r = radius(ch), slot = S.slotOf(ch), cds = conds(ch);
       const pts = C.points(ch), disp = spread(pts.map((p) => ({ lon: p.lon })), Math.max(22, 2000 / r)), map = {};
-      pts.forEach((p, i) => { const q = at(ox, oy, r, disp[i], 0); map[p.id] = { x: q.x, y: q.y, a: q.a, slot, ox, oy, n: 0 }; });
+      pts.forEach((p, i) => { const a = (180 + disp[i]) * RAD; map[p.id] = { x: ox + r * Math.cos(a), y: oy - r * Math.sin(a), a, slot, ox, oy, n: 0, cd: cds[p.id] }; });
       pos.set(ch, map);
     }
     for (const L of links) { const A = pos.get(charts[L.ia])[L.a], B = pos.get(charts[L.ib])[L.b]; if (A && B) { A.n += L.w; B.n += L.w; } }
+    const lit = new Set(); if (S.foc) for (const L of links) { const A = pos.get(charts[L.ia])[L.a], B = pos.get(charts[L.ib])[L.b]; if (A && B && linkFoc(S, L, A.slot, B.slot)) { lit.add(A.slot + ':' + L.a); lit.add(B.slot + ':' + L.b); } }
     const draw = (L, inner) => {
       const A = pos.get(charts[L.ia])[L.a], B = pos.get(charts[L.ib])[L.b]; if (!A || !B) return;
-      const involved = linkFoc(S, L, A.slot, B.slot);
-      let ctrl = null;
-      if (!inner) { const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1, bend = (L.seed - 0.5) * Math.min(26, len * 0.16); ctrl = { x: (A.x + B.x) / 2 - (dy / len) * bend, y: (A.y + B.y) / 2 + (dx / len) * bend }; }
-      beam(ctx, A, B, L, t, { ctrl, dim: involved === false, hot: involved === true, reg: hits.lines, still: S.still, scale: Math.min(1, rc / 95), fast: inner ? 1.6 : 1, quiet: true });
+      const lf = linkFoc(S, L, A.slot, B.slot);
+      if (hits.lines) hits.lines.push({ ax: A.x, ay: A.y, bx: B.x, by: B.y, qx: null, qy: null, link: L });
+      beam(ctx, L, A, B, t * (inner ? 1.6 : 1), (lf === false ? 0.12 : 1) * (inner ? 0.8 : 1), lf === true ? 1.2 : 0.85, pal, K, inner ? A.ox : cx, inner ? A.oy : cy, mys);
     };
     for (const L of links) if (L.ia !== L.ib) draw(L, false);
     for (const ch of charts) { // each chart's own disc sits over the long lines, so its inside stays readable
       const [ox, oy] = where.get(ch), r = radius(ch), slot = S.slotOf(ch), isDav = ch === dav;
-      ctx.fillStyle = 'rgba(11,10,16,.78)'; ctx.beginPath(); ctx.arc(ox, oy, r - 1, 0, TAU); ctx.fill();
-      ctx.strokeStyle = rgba(SLOTCOL[slot], 0.8); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ox, oy, r, 0, TAU); ctx.stroke();
-      for (let s = 0; s < 12; s++) { const a = at(ox, oy, r, s * 30, 0), b = at(ox, oy, r * 0.93, s * 30, 0); ctx.strokeStyle = rgba(ELCOL[C.ELEMENT[s % 4]], 0.75); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-      ctx.fillStyle = SLOTCOL[slot]; ctx.font = '600 ' + Math.max(10, Math.min(13, rc * 0.14)) + 'px ' + F.mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const nm = isDav ? 'DAVISON' : (ch.name || '').toUpperCase(), label = nm.length > 20 ? nm.slice(0, 19) + '\u2026' : nm, half = ctx.measureText(label).width / 2 + 5;
-      if (isDav) ctx.fillText(label, ox, oy); else ctx.fillText(label, Math.max(half, Math.min(W - half, ox)), oy <= cy ? oy - r - 12 : oy + r + 13);
+      ctx.fillStyle = pal.halo; ctx.beginPath(); ctx.arc(ox, oy, r - 1, 0, TAU); ctx.fill();
+      ctx.strokeStyle = rgba(pal.slot[slot], 0.85); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(ox, oy, r, 0, TAU); ctx.stroke();
+      for (let s = 0; s < 12; s++) { const a = (180 + s * 30) * RAD; ctx.strokeStyle = rgba(pal.el[C.ELEMENT[s % 4]], 0.8); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(ox + r * Math.cos(a), oy - r * Math.sin(a)); ctx.lineTo(ox + r * 0.93 * Math.cos(a), oy - r * 0.93 * Math.sin(a)); ctx.stroke(); }
+      ctx.fillStyle = pal.slot[slot]; ctx.font = '600 ' + Math.round(Math.max(12, Math.min(14, rc * 0.14))) + 'px ' + mono; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const nm = isDav ? 'DAVISON' : (ch.name || '').toUpperCase(), label = nm.length > 20 ? nm.slice(0, 19) + '…' : nm, half = ctx.measureText(label).width / 2 + 5;
+      if (isDav) ctx.fillText(label, ox, oy); else ctx.fillText(label, Math.max(half, Math.min(W - half, ox)), oy <= cy ? oy - r - 13 : oy + r + 14);
     }
     for (const L of links) if (L.ia === L.ib) draw(L, true);
     for (const ch of charts) {
       const map = pos.get(ch), slot = S.slotOf(ch), small = ch === dav;
       for (const id of ORDER) {
         const p = map[id]; if (!p) continue;
-        const sel = inFoc(S, slot, id), base = Math.max(3, rc * 0.045) * PT[id].size * (small ? 0.8 : 1) * (1 + Math.min(0.45, p.n * 0.1));
-        if (id === 'asc' || id === 'mc') { ctx.fillStyle = SLOTCOL[slot]; ctx.beginPath(); ctx.arc(p.x, p.y, sel ? 4.5 : 3, 0, TAU); ctx.fill(); if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, TAU); ctx.stroke(); } }
-        else orb(ctx, p.x, p.y, base, PCOL[id], t, id, sel);
-        const g = small ? gs * 0.72 : gs, off = g * 0.8 + base + 2, gx = p.x - Math.cos(p.a) * off, gy = p.y + Math.sin(p.a) * off; // glyph inside the ring
-        pointGlyph(ctx, id, gx, gy, g, COL.ink, sel || !S.foc ? 1 : 0.55, F.mono);
+        const on = inFoc(S, slot, id) || lit.has(slot + ':' + id), base = Math.max(3.4, rc * 0.045) * PT[id].size * (small ? 0.8 : 1) * (1 + Math.min(0.45, p.n * 0.1));
+        if (id === 'asc' || id === 'mc') { ctx.fillStyle = pal.slot[slot]; ctx.beginPath(); ctx.arc(p.x, p.y, on ? 4.5 : 3, 0, TAU); ctx.fill(); if (inFoc(S, slot, id)) { ctx.strokeStyle = pal.hot; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, TAU); ctx.stroke(); } }
+        else orb(ctx, { id, x: p.x, y: p.y, r: base, cd: p.cd, hot: inFoc(S, slot, id), fl: flashOf(S, id) }, t, S.foc && !on ? 0.5 : 1, pal, K, mys);
+        const g = small ? gs * 0.78 : gs, off = g * 0.8 + base + 3, gx = p.x - Math.cos(p.a) * off, gy = p.y + Math.sin(p.a) * off; // glyph inside the ring
+        pointGlyph(ctx, id, gx, gy, g, pal.ink, on || !S.foc ? 1 : 0.55, mono);
         hits.push({ x: p.x, y: p.y, r: 19, slot, id }, { x: gx, y: gy, r: 14, slot, id });
       }
     }
   }
 
   /* ---------------- the grid: A down the side, B across the top ---------------- */
+  /** Each aspect's beam in miniature, for a grid square. */
+  function icon(ctx, kind, mx, my, q, c, lw) {
+    ctx.beginPath();
+    if (kind === 'conjunction') { ctx.moveTo(mx - q, my); ctx.quadraticCurveTo(mx - q / 2, my - q * 0.8, mx, my); ctx.quadraticCurveTo(mx - q / 2, my + q * 0.8, mx - q, my); ctx.moveTo(mx, my); ctx.quadraticCurveTo(mx + q / 2, my - q * 0.8, mx + q, my); ctx.quadraticCurveTo(mx + q / 2, my + q * 0.8, mx, my); ctx.stroke(); ctx.beginPath(); ctx.arc(mx, my, lw * 1.1, 0, TAU); ctx.fill(); return; }
+    if (kind === 'opposition') { ctx.moveTo(mx - q, my); ctx.lineTo(mx + q, my); ctx.stroke(); ctx.save(); ctx.setLineDash([lw * 1.6, lw * 1.4]); ctx.lineWidth = lw * 0.7; ctx.beginPath(); ctx.moveTo(mx - q, my); ctx.quadraticCurveTo(mx, my - q * 1.1, mx + q, my); ctx.moveTo(mx - q, my); ctx.quadraticCurveTo(mx, my + q * 1.1, mx + q, my); ctx.stroke(); ctx.restore(); return; }
+    if (kind === 'square') { const p = [[-1, 0.15], [-0.55, -0.3], [-0.2, 0.35], [0.15, -0.35], [0.5, 0.3], [1, -0.1]]; p.forEach(([x, y], i) => (i ? ctx.lineTo(mx + x * q, my + y * q) : ctx.moveTo(mx + x * q, my + y * q))); ctx.moveTo(mx + 0.15 * q, my - 0.35 * q); ctx.lineTo(mx + 0.35 * q, my - 0.85 * q); ctx.stroke(); return; }
+    if (kind === 'trine') { for (let i = -3; i <= 3; i++) { const x = mx + (i / 3) * q * 0.85, h = q * (0.55 + 0.25 * Math.cos(i * 1.3)); ctx.moveTo(x, my + q * 0.55); ctx.lineTo(x, my + q * 0.55 - h); } ctx.save(); ctx.globalAlpha *= 0.6; ctx.stroke(); ctx.restore(); ctx.beginPath(); ctx.moveTo(mx - q, my + q * 0.55); ctx.quadraticCurveTo(mx, my + q * 0.8, mx + q, my + q * 0.55); ctx.stroke(); return; }
+    for (let i = 0; i <= 24; i++) { const f = i / 24, x = mx - q + 2 * q * f, y = my + Math.sin(f * Math.PI * 3) * q * 0.45; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
   function grid(ctx, W, H, A, B, links, S, t, hits, F) {
+    F = F || {}; const pal = palOf(F), mono = F.mono || MONO;
     const pa = C.points(A), pb = C.points(B), cols = pb.length, rows = pa.length;
     const cell = Math.min((W - 16) / (cols + 1.25), (H - 34) / (rows + 1.9)), x0 = (W - cell * (cols + 1)) / 2 + cell, y0 = (H - cell * (rows + 1.2)) / 2 + cell * 1.2;
     const sa = S.slotOf(A), sb = S.slotOf(B), by = {}; for (const L of links) by[L.a + '|' + L.b] = L;
-    ctx.font = '600 ' + Math.max(9, cell * 0.3) + 'px ' + F.mono; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    ctx.fillStyle = SLOTCOL[sb]; ctx.fillText((B.name || 'B').toUpperCase().slice(0, 28) + '  →', x0 + (cell * cols) / 2, y0 - cell * 1.55);
-    ctx.save(); ctx.translate(x0 - cell * 1.5, y0 + (cell * rows) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = SLOTCOL[sa]; ctx.fillText((A.name || 'A').toUpperCase().slice(0, 28) + '  →', 0, 0); ctx.restore();
-    pb.forEach((p, j) => { const sel = inFoc(S, sb, p.id); pointGlyph(ctx, p.id, x0 + cell * (j + 0.5), y0 - cell * 0.55, cell * 0.62, sel ? '#fff' : PCOL[p.id], 1, F.mono); hits.push({ x: x0 + cell * (j + 0.5), y: y0 - cell * 0.55, r: cell * 0.5, slot: sb, id: p.id }); });
-    pa.forEach((p, i) => { const sel = inFoc(S, sa, p.id); pointGlyph(ctx, p.id, x0 - cell * 0.55, y0 + cell * (i + 0.5), cell * 0.62, sel ? '#fff' : PCOL[p.id], 1, F.mono); hits.push({ x: x0 - cell * 0.55, y: y0 + cell * (i + 0.5), r: cell * 0.5, slot: sa, id: p.id }); });
+    ctx.font = '600 ' + Math.round(Math.max(12, cell * 0.3)) + 'px ' + mono; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillStyle = pal.slot[sb]; ctx.fillText((B.name || 'B').toUpperCase().slice(0, 28) + '  →', x0 + (cell * cols) / 2, y0 - cell * 1.55);
+    ctx.save(); ctx.translate(x0 - cell * 1.5, y0 + (cell * rows) / 2); ctx.rotate(-Math.PI / 2); ctx.fillStyle = pal.slot[sa]; ctx.fillText((A.name || 'A').toUpperCase().slice(0, 28) + '  →', 0, 0); ctx.restore();
+    pb.forEach((p, j) => { const sel = inFoc(S, sb, p.id); pointGlyph(ctx, p.id, x0 + cell * (j + 0.5), y0 - cell * 0.55, cell * 0.62, sel ? pal.hot : col(p.id, pal), 1, mono); hits.push({ x: x0 + cell * (j + 0.5), y: y0 - cell * 0.55, r: cell * 0.5, slot: sb, id: p.id }); });
+    pa.forEach((p, i) => { const sel = inFoc(S, sa, p.id); pointGlyph(ctx, p.id, x0 - cell * 0.55, y0 + cell * (i + 0.5), cell * 0.62, sel ? pal.hot : col(p.id, pal), 1, mono); hits.push({ x: x0 - cell * 0.55, y: y0 + cell * (i + 0.5), r: cell * 0.5, slot: sa, id: p.id }); });
     for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
       const x = x0 + cell * j, y = y0 + cell * i, L = by[pa[i].id + '|' + pb[j].id];
       const f = S.foc, on = !!f && (f.links ? !!L && f.links.has(L.key) : f.link ? !!L && f.link === L.key : f.pts.has(sa + ':' + pa[i].id) || f.pts.has(sb + ':' + pb[j].id));
       hits.push({ x: x + cell / 2, y: y + cell / 2, r: cell / 2, sq: true, kind: 'cell', a: pa[i].id, b: pb[j].id, link: L || null });
-      ctx.fillStyle = rgba(COL.ink, on ? 0.09 : 0.028); ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+      ctx.fillStyle = rgba(pal.ink, on ? 0.1 : 0.035); ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
       if (!L) continue;
-      const c = COL[L.tone], dim = S.foc && !on ? 0.25 : 1, breathe = S.still ? 1 : 0.85 + 0.15 * Math.sin(t * 1.6 + L.seed * 9);
-      ctx.fillStyle = rgba(c, (0.1 + 0.34 * L.w) * dim * breathe); ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
-      ctx.save(); ctx.globalAlpha = (0.55 + 0.45 * L.w) * dim; ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = Math.max(1.5, cell * 0.07); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-      const mx = x + cell / 2, my = y + cell / 2, q = cell * 0.2;
-      ctx.beginPath();
-      if (L.kind === 'conjunction') { ctx.arc(mx - q * 0.25, my + q * 0.25, q * 0.65, 0, TAU); ctx.moveTo(mx + q * 0.2, my - q * 0.2); ctx.lineTo(mx + q, my - q); }
-      else if (L.kind === 'opposition') { ctx.arc(mx - q * 0.75, my + q * 0.75, q * 0.5, 0, TAU); ctx.moveTo(mx + q * 1.25, my - q * 0.75); ctx.arc(mx + q * 0.75, my - q * 0.75, q * 0.5, 0, TAU); ctx.moveTo(mx - q * 0.4, my + q * 0.4); ctx.lineTo(mx + q * 0.4, my - q * 0.4); }
-      else if (L.kind === 'trine') { ctx.moveTo(mx, my - q); ctx.lineTo(mx + q, my + q * 0.8); ctx.lineTo(mx - q, my + q * 0.8); ctx.closePath(); }
-      else if (L.kind === 'square') ctx.rect(mx - q * 0.85, my - q * 0.85, q * 1.7, q * 1.7);
-      else { for (let k = 0; k < 3; k++) { const a = (k * Math.PI) / 3; ctx.moveTo(mx - Math.cos(a) * q, my - Math.sin(a) * q); ctx.lineTo(mx + Math.cos(a) * q, my + Math.sin(a) * q); } }
-      ctx.stroke(); ctx.restore();
+      const c = pal[L.tone], dim = S.foc && !on ? 0.25 : 1, breathe = S.still ? 1 : 0.85 + 0.15 * Math.sin(t * 1.6 + L.seed * 9);
+      ctx.fillStyle = rgba(c, (0.08 + 0.26 * L.w) * dim * breathe); ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+      ctx.save(); ctx.globalAlpha = (0.6 + 0.4 * L.w) * dim; ctx.strokeStyle = c; ctx.fillStyle = c; const lw = Math.max(1.6, cell * 0.065); ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      icon(ctx, L.kind, x + cell / 2, y + cell / 2, cell * 0.3, c, lw); ctx.restore();
     }
   }
 
-  return { COL, PCOL, SLOTCOL, ELCOL, PT, ORDER, TXT, ZG, PG, glyph, pointGlyph, rgba, wheel, web, grid };
+  /* ---------------- emblems: each god drawn by its own motion across our sky ---------------- */
+  const EMB = {};
+  const ORBIT = { mercury: [0.387, 0.2408, 3], venus: [0.723, 0.6152, 8], mars: [1.524, 1.8808, 15], jupiter: [5.203, 11.862, 11.862], saturn: [9.537, 29.457, 29.457], uranus: [19.19, 84.01, 12], neptune: [30.07, 164.8, 12], pluto: [39.48, 247.9, 12] };
+  /** An SVG path on a 24 grid: the Sun's analemma, the Moon's latitude against her phase, the others' geocentric loops. */
+  function emblemPath(id) {
+    if (EMB[id]) return EMB[id];
+    const pts = [];
+    if (id === 'sun') { for (let n = 0; n <= 366; n++) { const B = (TAU * (n - 81)) / 365, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), dec = 23.44 * Math.sin(B); pts.push([eot, -dec]); } }
+    else if (id === 'moon') { for (let i = 0; i <= 1400; i++) { const d = (i / 1400) * 365.25; pts.push([Math.sin((TAU * d) / 29.5306), Math.sin((TAU * d) / 27.2122)]); } }
+    else if (ORBIT[id]) {
+      const [a, P, T] = ORBIT[id], n = Math.round(clamp(T * 140, 900, 4200)), raw = []; let dmin = 1e9, dmax = 0;
+      for (let i = 0; i <= n; i++) { const t = (i / n) * T, x = a * Math.cos((TAU * t) / P) - Math.cos(TAU * t), y = a * Math.sin((TAU * t) / P) - Math.sin(TAU * t), d = Math.hypot(x, y); raw.push([Math.atan2(y, x), d]); dmin = Math.min(dmin, d); dmax = Math.max(dmax, d); }
+      for (const [l, d] of raw) { const r = 0.45 + (0.55 * (d - dmin)) / (dmax - dmin || 1); pts.push([r * Math.cos(l), -r * Math.sin(l)]); }
+    } else return '';
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const s = 21 / Math.max(x1 - x0, y1 - y0), ox = 12 - ((x0 + x1) / 2) * s, oy = 12 - ((y0 + y1) / 2) * s;
+    return (EMB[id] = 'M' + pts.map(([x, y]) => (ox + x * s).toFixed(2) + ' ' + (oy + y * s).toFixed(2)).join('L'));
+  }
+
+  return { COL, PCOL, DCOL, SLOTCOL, SLOTDAY, ELCOL, PAL, PT, QT, ORDER, TXT, ZG, PG, FLIP, DIG, CHIP, BEAM, RULER, glyph, pointGlyph, rgba, col, cond, conds, fmtArc, geom, lonOf, spread, bg, skyDisk, coffers, lip, particles, smoke, embers, orb, beam, wheel, web, grid, emblemPath };
 });
 
 /* Horoskopos: state, the page around the canvas, and the reading panel. */
@@ -811,6 +1116,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   const S = {
     specs: [], charts: [], view: 'wheel', focus: 0, sel: null, hov: null, foc: null, hsys: 'P', tight: 1, tones: { flow: true, grind: true, fuse: true },
     inner: false, webDav: false, greek: false, minor: false, still: LIVE ? matchMedia('(prefers-reduced-motion: reduce)').matches : true, tab: 'placements', pickSlot: 0, selfN: 0, trail: [], at: -1,
+    room: 'device', mys: false, marks: null, transit: null, trPin: false, trRows: null, flash: {}, zrFrom: 'spirit', zrSign: null,
     slotOf(ch) { const i = S.charts.indexOf(ch); return i < 0 ? 4 : i; },
   };
   let dav = null, cities = null;
@@ -823,12 +1129,13 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   const fixed = (ch) => !!(ch && ch.fixed), signOnly = (ch) => !!(ch && ch.signOnly);
   let SO = false;
   function recast() {
+    if (typeof stopMusic === 'function') stopMusic();
     S.charts = S.specs.map((sp) => (sp.chart ? sp.chart : C.cast(Object.assign({}, sp, { hsys: S.hsys }))));
     SO = S.charts.some(signOnly);
     dav = S.charts.length > 1 && !S.charts.slice(0, 2).some(fixed) ? C.davison(S.charts[0], S.charts[1], S.hsys) : null;
     if (dav) dav.name = 'Davison';
   }
-  function setSlot(i, spec) { S.specs[i] = spec; S.specs = S.specs.filter(Boolean).slice(0, 4); S.sel = null; S.trail = []; S.at = -1; if (S.focus >= S.specs.length) S.focus = 0; recast(); fixView(); renderAll(); }
+  function setSlot(i, spec) { S.specs[i] = spec; S.specs = S.specs.filter(Boolean).slice(0, 4); S.sel = null; S.trail = []; S.at = -1; if (S.focus >= S.specs.length) S.focus = 0; recast(); fixView(); renderAll(); const at = S.specs.indexOf(spec); if (S.view === 'wheel' && at === S.focus) startCast(S.charts[at]); }
   function dropSlot(i) { S.specs.splice(i, 1); S.sel = null; S.trail = []; S.at = -1; S.focus = 0; recast(); fixView(); renderAll(); }
   function nowSpec() { return { name: 'The sky right now', jd: Date.now() / 86400000 + 2440587.5, lat: 0, lon: 0, timeKnown: false, meta: { id: 'now', name: 'The sky right now', src: 'now', now: true } }; }
   function fixView() { if (S.charts.length < 2 && S.view !== 'wheel' && S.view !== 'web') S.view = 'wheel'; if (S.view === 'davison' && !dav) S.view = 'wheel'; }
@@ -857,26 +1164,133 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     return out;
   }
 
-  /* ---------------- canvas ---------------- */
-  const cv = $('#sky'), ctx = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1, hits = [], t0 = performance.now(), curCharts = [], curLinks = [];
-  function size() { const r = cv.parentElement.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; FONT.dpr = dpr; }
-  function stars() { ctx.save(); for (let i = 0; i < 70; i++) { const x = (Math.sin(i * 12.9898) * 43758.5453) % 1, y = (Math.sin(i * 78.233) * 12345.678) % 1; ctx.fillStyle = 'rgba(239,232,216,' + (0.1 + 0.25 * Math.abs(Math.sin(i * 3.3))) + ')'; ctx.fillRect(Math.abs(x) * W, Math.abs(y) * H, 1.2, 1.2); } ctx.restore(); }
-  function draw(now) {
-    if (!LIVE || !S.charts.length) return;
-    const t = S.still ? 2.4 : (now - t0) / 1000;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); stars(); hits = []; hits.lines = []; hits.geom = null;
-    const vc = curCharts, links = curLinks; if (!vc.length || !vc[0]) return;
-    if (S.view === 'web') D.web(ctx, W, H, vc, links, S, t, hits, FONT);
-    else if (S.view === 'grid') D.grid(ctx, W, H, vc[0], vc[1], links, S, t, hits, FONT);
-    else { const R = Math.min(W, H) / 2 - Math.max(22, Math.min(W, H) * 0.075); D.wheel(ctx, W / 2, H / 2, R, vc, links, S, t, hits, FONT); }
+  /* ---------------- canvas: the room, the oculus and the cast ---------------- */
+  const cv = $('#sky'), ctx = cv.getContext('2d'), hintEl = $('#hint');
+  let W = 0, H = 0, dpr = 1, hits = [], curCharts = [], curLinks = [], caches = {}, parts = null, dirty = true, last = 0, tt = 0, looping = false, cast = null, skyRot = 30, nowCh = null, nowLinks = [], viewHint = '';
+  const F0 = 0.5, TOTAL = 6.9, TL = { open: [0, 1.15], rew: [0.75, 2.95], rise: [2.9, 4.1], hou: [4.0, 4.9], beam: [4.75, 6.4] }, TURNS = { moon: 3, sun: 1, mercury: 1, venus: 1, mars: 1 };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, u) => a + (b - a) * u;
+  const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), eout = (u) => 1 - Math.pow(1 - u, 3), seg = (e, r) => clamp((e - r[0]) / (r[1] - r[0]), 0, 1);
+  const nowJD = () => Date.now() / 86400000 + 2440587.5;
+  const START_HINT = 'Tonight’s sky through the oculus, turning. Choose whose sky to cast.';
+  /* The room. "Your setting" follows the site's own Mysteries mode (night) or its absence (day); "Chart's sect" lights
+     the room as the chart was lit, the Sun above the horizon or below; Day and Night hold one room whatever the chart. */
+  function wantsNight() { try { const s = localStorage.getItem('iw:mode'); if (s === 'mysteries') return true; if (s === 'day') return false; } catch (e) { /* no storage: follow the device */ } return LIVE && matchMedia('(prefers-color-scheme: dark)').matches; }
+  function roomNow() {
+    if (S.room === 'day' || S.room === 'night') return S.room;
+    const ch = curCharts[0];
+    if (S.room === 'sect' && S.charts.length && ch && ch.timeKnown && S.view !== 'web' && S.view !== 'grid' && S.view !== 'biwheel') return ch.day ? 'day' : 'night';
+    return S.mys ? 'night' : 'day';
   }
-  function loop(now) { draw(now); if (!S.still) requestAnimationFrame(loop); }
+  function applyRoom() {
+    const r = LIVE && document.documentElement.classList.contains('og') ? 'night' : roomNow();
+    FONT.room = r; dirty = true; if (!LIVE) return;
+    document.body.dataset.room = r; document.body.classList.toggle('mys', !!S.mys);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', D.PAL[r].bg);
+    $$('button[data-room]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.room === S.room)));
+  }
+  function size() { const r = cv.parentElement.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = Math.max(200, Math.round(r.width)); H = Math.max(200, Math.round(r.height)); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); FONT.dpr = dpr; caches = {}; parts = null; dirty = true; }
+  const geo = () => D.geom(Math.min(W, H) / 2 - 6);
+  /* The room's ground, the dome and the sky disk are painted once per size into canvases of their own and copied in. */
+  function cached(key, fn) { if (caches[key]) return caches[key]; const c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); fn(g); return (caches[key] = c); }
+  function blit(c, alpha, scale) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = alpha; if (scale && scale !== 1) { ctx.translate((W / 2) * dpr, (H / 2) * dpr); ctx.scale(scale, scale); ctx.translate((-W / 2) * dpr, (-H / 2) * dpr); } ctx.drawImage(c, 0, 0); ctx.restore(); }
+  const bgOf = (room) => cached('bg-' + room, (g) => D.bg(g, W, H, room));
+  const domeOf = (room) => cached('dome-' + room, (g) => { const G = geo(); D.coffers(g, W, H, W / 2, H / 2, G.rLip * F0 + G.lipW * 0.9, room); });
+  const skyOf = () => cached('sky', (g) => D.skyDisk(g, W, H, W / 2, H / 2, geo().rLip));
+  const partsOf = () => parts || (parts = D.particles(W, H, geo().K));
+  function setHint(text, big) { if (!LIVE) return; const k = (big ? 'B' : 'n') + text; if (hintEl.dataset.k === k) return; hintEl.dataset.k = k; hintEl.className = big ? 'hint loud' : 'hint'; hintEl.innerHTML = text; }
+  function skyNow() {
+    if (nowCh && Math.abs(nowCh.jd - nowJD()) < 0.02) return nowCh;
+    nowCh = C.cast(nowSpec()); nowLinks = C.aspects(nowCh, 1).map((x, i) => Object.assign(x, { ia: 0, ib: 0, i, seed: seed(x.a + x.b), key: 'now:' + x.a + '|' + x.b })); return nowCh;
+  }
+  /* The cast: the dome opens, the sky rewinds from tonight to the birth (the Moon three times round, the inner planets
+     once), the hour-marker rises to nine o'clock, the houses are drawn, and the aspects strike one by one. */
+  function startCast(ch) {
+    if (!LIVE || !ch || S.still || fixed(ch) || document.documentElement.classList.contains('og')) { cast = null; return; }
+    skyNow(); cast = { ch, t0: performance.now(), rotAt: skyRot, room: roomNow() }; hideTip(); kick();
+  }
+  function skip() { if (cast) cast.t0 = performance.now() - TOTAL * 1000 - 10; }
+  function dateLine(ch) {
+    const f = ch.meta || {};
+    if (f.now) { const d = new Date(); return 'Now · ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+    if (f.y) return f.d + ' ' + MONTHS[f.m - 1] + ' ' + f.y + (f.cal === 'J' ? ' (Julian)' : '') + (f.t ? ' · ' + clock(f.t) : ' · time unknown') + (f.place ? ' · ' + esc(f.place) : '');
+    return esc(ch.name || '');
+  }
+  function kick() { dirty = true; if (LIVE && !looping) { looping = true; last = performance.now(); requestAnimationFrame(loop); } }
+  function loop(now) { requestAnimationFrame(loop); if (!S.still || cast || dirty) draw(now); }
+  function draw(now) {
+    if (!LIVE || !W) return;
+    now = now || performance.now();
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+    const moving = !S.still || !!cast; if (moving) tt += dt;
+    dirty = false; hits = []; hits.lines = []; hits.geom = null;
+    const room = FONT.room || roomNow(), pal = D.PAL[room], t = S.still ? 2.4 : tt, mdt = moving ? dt : 0;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+    if (!S.charts.length) return drawStart(t, mdt, room);
+    const vc = curCharts, links = curLinks; if (!vc.length || !vc[0]) return;
+    if (S.view === 'web' || S.view === 'grid') {
+      blit(bgOf(room), 1); if (S.mys) D.smoke(ctx, partsOf(), t, mdt, pal);
+      if (S.view === 'web') D.web(ctx, W, H, vc, links, S, t, hits, FONT); else D.grid(ctx, W, H, vc[0], vc[1], links, S, t, hits, FONT);
+      if (S.mys) D.embers(ctx, partsOf(), t, mdt, pal);
+      return;
+    }
+    drawWheel(now, t, mdt, room);
+  }
+  function drawStart(t, dt, room) {
+    const G = geo(), cx = W / 2, cy = H / 2, ch = skyNow(), pal = D.PAL[room];
+    skyRot = (skyRot + dt * 2.4) % 360;
+    blit(bgOf(room), 1); if (S.mys) D.smoke(ctx, partsOf(), t, dt, pal);
+    blit(domeOf(room), 1);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, G.rLip * F0, 0, Math.PI * 2); ctx.clip(); blit(skyOf(), 1);
+    D.wheel(ctx, cx, cy, G.Rm, [ch], nowLinks, Object.assign({}, S, { foc: null, hov: null, flash: null }), t, hits, FONT, { f: F0, rot: skyRot, zodA: 0.75, glyphA: 0, quietA: 0, houseP: 0, horA: 0, flare: 0, orbA: 1, lipW: 0, pal: D.PAL.night, live: false, beamA: () => ({ a: 0.6, flare: 1 }) });
+    ctx.restore();
+    D.lip(ctx, cx, cy, G.rLip * F0, G.lipW * 1.8, pal);
+    if (S.mys) D.embers(ctx, partsOf(), t, dt, pal);
+  }
+  function drawWheel(now, t, dt, room) {
+    const vc = curCharts, links = curLinks, ch = vc[0], one = vc.length === 1, G = geo(), cx = W / 2, cy = H / 2, pal = D.PAL[room];
+    let c = cast && one && cast.ch === ch ? cast : null, e = c ? (now - c.t0) / 1000 : 99;
+    if (cast && (!c || e >= TOTAL)) { cast = null; c = null; e = 99; setHint(viewHint); dirty = true; }
+    const o = eout(seg(e, TL.open)), w = ease(seg(e, TL.rew)), ri = eout(seg(e, TL.rise)), ho = seg(e, TL.hou), f = lerp(F0, 1, o);
+    const known = !!(ch.timeKnown && ch.asc != null), rotAt = c ? c.rotAt : 0;
+    let rot = known ? ch.asc : 0;
+    if (c) rot = known ? (e < TL.rise[0] ? rotAt + C.arc(rotAt, ch.asc - 38) * w : ch.asc - 38 + 38 * ri) : rotAt + C.arc(rotAt, 0) * w;
+    const lon = (id) => {
+      const nat = D.lonOf(ch, id); if (nat == null || !c || w >= 1) return nat;
+      const nw = D.lonOf(nowCh, id); if (nw == null) return nat;
+      return C.norm(nw - (C.norm(nw - nat) + 360 * (TURNS[id] || 0)) * w);
+    };
+    const skyA = c && room === 'day' ? 1 - seg(e, [1.0, 2.4]) : c ? 1 : 0;
+    blit(bgOf(room), 1);
+    if (one && known && w >= 1 && S.view !== 'biwheel') { // the Sun's pool of light by day, a faint silver of the Moon at night
+      const day = room === 'day', b = ch.bodies[day ? 'sun' : 'moon'], a = (180 + b.lon - rot) * Math.PI / 180, px = cx + G.ra * Math.cos(a), py = cy - G.ra * Math.sin(a), rr = G.z1 * (day ? 1.35 : 1.1), g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+      g.addColorStop(0, day ? 'rgba(255,238,196,' + (0.7 * (1 - (c ? skyA : 0))).toFixed(3) + ')' : 'rgba(214,224,255,.09)'); g.addColorStop(1, 'rgba(255,238,196,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    if (S.mys) D.smoke(ctx, partsOf(), t, dt, pal);
+    if (c && o < 1) blit(domeOf(c.room), Math.pow(1 - o, 1.4), f / F0);
+    if (c && skyA > 0) { ctx.save(); ctx.globalAlpha = skyA; ctx.beginPath(); ctx.arc(cx, cy, G.rLip * f, 0, Math.PI * 2); ctx.clip(); blit(skyOf(), skyA); ctx.restore(); }
+    if (c) D.lip(ctx, cx, cy, G.rLip * f, lerp(G.lipW * 1.8, G.lipW, o), o < 0.6 ? D.PAL[c.room] : pal);
+    const V = !c ? { pal, live: true } : {
+      f, rot, lon, pal, lipW: 0, live: false, zodA: lerp(0.75, 1, o), glyphA: seg(e, [1.4, 2.3]), quietA: known ? seg(e, [3.7, 4.5]) : seg(e, [2.4, 3.0]), houseP: known ? ho : 0,
+      horA: known ? seg(e, [TL.rise[0], TL.rise[0] + 0.45]) : 0, flare: known ? Math.exp(-((e - TL.rise[1] + 0.08) ** 2) / 0.05) : 0, orbA: 1,
+      beamA: (L, i) => { const d = e - ((known ? TL.beam[0] : 3.1) + i * 0.08); return { a: clamp(d / 0.3, 0, 1), flare: 1 + 0.9 * Math.max(0, 1 - d / 0.55) }; },
+    };
+    if (c && room === 'day' && skyA > 0) { D.wheel(ctx, cx, cy, G.Rm, vc, links, S, t, hits, FONT, Object.assign({}, V, { pal: D.PAL.night, mul: skyA })); D.wheel(ctx, cx, cy, G.Rm, vc, links, S, t, hits, FONT, Object.assign({}, V, { pal, mul: 1 - skyA })); }
+    else D.wheel(ctx, cx, cy, G.Rm, vc, links, S, t, hits, FONT, V);
+    if (S.mys) D.embers(ctx, partsOf(), t, dt, pal);
+    if (c) {
+      if (e < TL.rew[1]) { const d = C.fromJulianDay(lerp(nowCh.jd, ch.jd, w), false); setHint('Rewinding the sky · <em>' + d.d + ' ' + MONTHS[d.m - 1] + ' ' + d.y + '</em>', true); }
+      else if (known && e < TL.hou[1]) { const s = C.signOf(ch.asc); setHint('The hour-marker rises · <em>' + s.deg + '°' + String(s.min).padStart(2, '0') + '′ ' + s.name + '</em>', true); }
+      else setHint(dateLine(ch), true);
+    }
+  }
   function redraw() {
-    if (!S.charts.length) return;
-    curCharts = viewCharts(); curLinks = curCharts[0] ? viewLinks(curCharts) : [];
-    for (const L of curLinks) L.key = S.slotOf(curCharts[L.ia]) + ':' + L.a + '|' + S.slotOf(curCharts[L.ib]) + ':' + L.b;
-    setFoc(); if (S.still) draw(performance.now());
+    if (S.charts.length) {
+      curCharts = viewCharts(); curLinks = curCharts[0] ? viewLinks(curCharts) : [];
+      for (const L of curLinks) L.key = S.slotOf(curCharts[L.ia]) + ':' + L.a + '|' + S.slotOf(curCharts[L.ib]) + ':' + L.b;
+      setFoc();
+    } else { curCharts = []; curLinks = []; }
+    applyRoom(); kick();
   }
   let down = null;
   cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
@@ -890,11 +1304,11 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     juno: 'What you ask of a partner, and what you will put up with.', vesta: 'The flame you tend alone: focus, devotion, what you keep sacred.',
     asc: 'The sign rising in the east at birth. The front door of the chart: body, manner, first impression.', mc: 'The top of the sky at birth: calling, reputation, what you are seen doing.',
     dsc: 'The setting point, across from the Ascendant: the other person, partners and open rivals.', ic: 'The bottom of the sky: home, roots, family, the private floor.',
-    nn: 'The Moon’s north node: the direction of growth, where the chart leans forward. Mean position.', lilith: 'The Black Moon, the far point of the Moon’s orbit: what will not be tamed or made polite. Mean position.',
+    nn: 'The Moon’s north node: the direction of growth, where the chart leans forward. Mean position.', sn: 'The Moon’s south node, opposite the north: the gift you were born holding, the habit you can do in your sleep. Mean position.', lilith: 'The Black Moon, the far point of the Moon’s orbit: what will not be tamed or made polite. Mean position.',
     vertex: 'A point on the western side of the chart that astrologers read for fated meetings.', fortune: 'The body, luck, and what comes to you. Cast from the Ascendant by the arc between Sun and Moon.',
     spirit: 'Will and vocation: what you go and do. Fortune’s mirror image.', eros: 'Desire, and what you reach for. Cast from the arc between Spirit and Venus.',
   };
-  const MARKNAME = { asc: 'Ascendant', mc: 'Midheaven', dsc: 'Descendant', ic: 'Imum Coeli', nn: 'North Node', lilith: 'Black Moon Lilith', vertex: 'Vertex', fortune: 'Lot of Fortune', spirit: 'Lot of Spirit', eros: 'Lot of Eros' };
+  const MARKNAME = { asc: 'Ascendant', mc: 'Midheaven', dsc: 'Descendant', ic: 'Imum Coeli', nn: 'North Node', sn: 'South Node', lilith: 'Black Moon Lilith', vertex: 'Vertex', fortune: 'Lot of Fortune', spirit: 'Lot of Spirit', eros: 'Lot of Eros' };
   const SIGNCOPY = [
     ['Cardinal fire · ruled by Mars', 'Starts things. Direct, quick, first through the door.'], ['Fixed earth · ruled by Venus', 'Holds things. Patient, sensual, slow to move and hard to shift.'],
     ['Mutable air · ruled by Mercury', 'Connects things. Curious, verbal, two of everything.'], ['Cardinal water · ruled by the Moon', 'Shelters things. Protective, moody, loyal to its own.'],
@@ -916,15 +1330,16 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   function tipHtml(h) {
     const ch = h.slot != null ? chartOfSlot(h.slot) : null;
     if (h.kind === 'point' && ch) {
-      const P = D.PT[h.id], b = ch.bodies[h.id], k = h.slot + ':' + h.id, n = curLinks.filter((L) => L.key.split('|').includes(k)).length;
-      return tipHead(pg(h.id), P.n + ' <i lang="grc">' + P.g + '</i>', who(ch) + pos(lonOf(ch, h.id)) + (b && b.house ? ' · house ' + b.house : '') + (b && b.retro ? ' · retrograde' : '')) + '<p>' + COPY[h.id] + '</p><p class="tip-n">' + (n ? 'Touches ' + n + (n === 1 ? ' aspect' : ' aspects') + ' here, lit in the list.' : 'No aspects at this tightness.') + '</p>';
+      const id = h.id, P = D.PT[id], b = ch.bodies[id], k = h.slot + ':' + id, n = curLinks.filter((L) => L.key.split('|').includes(k)).length, god = C.PLANETS.includes(id), c = cdOf(ch)[id];
+      const hn = id === 'asc' ? 1 : id === 'mc' ? 10 : b ? b.house : 0;
+      return tipHead(god ? emb(id, 40) : pg(id), (god ? GOD[id] : P.n) + ' <i lang="grc">' + P.g + '</i>', who(ch) + (god ? P.n + ' · ' : '') + pos(lonOf(ch, id)) + (hn ? ' · ' + ORDN[hn - 1] + ' house' : '')) + (c ? c.lines.map((x) => '<p>' + x + '</p>').join('') : '<p>' + COPY[id] + '</p>' + (b && b.retro ? '<p>Retrograde.</p>' : '')) + '<p class="tip-n">' + (n ? n + (n === 1 ? ' aspect, lit on the wheel.' : ' aspects, lit on the wheel.') : 'No aspects at this tightness.') + '</p>';
     }
     if ((h.kind === 'line' || h.kind === 'cell') && h.link) { const L = h.link; return tipHead('<span class="gl tx tone-' + L.tone + '">' + ASYM[L.kind] + '</span>', D.PT[L.a].n + ' ' + L.kind + ' ' + D.PT[L.b].n, L.off.toFixed(1) + '° from exact' + (L.applying === true ? ' · closing' : '')) + '<p>' + sentence(L, curCharts) + '</p>' + tipGloss(L.kind) + '<p class="tip-n">' + ASPX[L.kind].keys + '</p>'; }
     if (h.kind === 'cell') return tipHead('<span class="gl tx">·</span>', D.PT[h.a].n + ' and ' + D.PT[h.b].n, '') + '<p>No aspect between these two within the orb.</p>' + tipGloss('aspect');
     if (h.kind === 'sign' && ch) return tipHead(svg(D.ZG[h.sign], 'zs'), C.SIGNS[h.sign], SIGNCOPY[h.sign][0]) + '<p>' + SIGNCOPY[h.sign][1] + '</p><p class="tip-n">' + inList(ch, (l) => Math.floor(l / 30) === h.sign) + '</p>';
     if (h.kind === 'house' && ch) return tipHead('<span class="gl tx">' + h.house + '</span>', 'House ' + h.house, 'cusp at ' + pos(ch.cusps[h.house - 1])) + '<p>' + HOUSECOPY[h.house - 1] + '</p><p class="tip-n">' + inList(ch, (l) => C.houseOf(l, ch.cusps) === h.house) + '</p>';
     if (h.kind === 'angle' && ch) { const id = { AS: 'asc', MC: 'mc', DS: 'dsc', IC: 'ic' }[h.id]; return tipHead('<span class="gl tx">' + h.id + '</span>', MARKNAME[id], pos(lonOf(ch, id))) + '<p>' + COPY[id] + '</p>'; }
-    if (h.kind === 'mark' && ch) { const P = D.PT[h.id]; return tipHead(pg(h.id), P ? P.n + ' <i lang="grc">' + P.g + '</i>' : MARKNAME[h.id], pos(h.lon)) + '<p>' + COPY[h.id] + '</p>' + (P ? '<p class="tip-n">Switch it into the aspects under Tuning.</p>' : ''); }
+    if (h.kind === 'mark' && ch) { const P = D.PT[h.id], Q = D.QT[h.id], hn = ch.cusps ? C.houseOf(h.lon, ch.cusps) : 0; return tipHead(h.id === 'sn' ? svg(D.PG.sn, 'pl sn') : pg(h.id), P ? P.n + ' <i lang="grc">' + P.g + '</i>' : MARKNAME[h.id] + (Q && Q.g ? ' <i lang="grc">' + Q.g + '</i>' : ''), pos(h.lon) + (hn ? ' · ' + ORDN[hn - 1] + ' house' : '')) + '<p>' + COPY[h.id] + '</p>' + (P ? '<p class="tip-n">Switch it into the aspects under Tuning.</p>' : ''); }
     return '';
   }
   function distLine(ln, x, y) {
@@ -963,7 +1378,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   /* Light the list rows the lit thing touches. From the canvas they also rise to the top of the list. */
   function markRows() {
     const f = S.foc, body = $('#body'); let any = false;
-    $$('.lk[data-k]', body).forEach((li) => { const k = li.dataset.k; let on = false; if (f) { if (f.links) on = f.links.has(k); else if (f.link) on = f.link === k; else { const ab = k.split('|'); on = f.pts.has(ab[0]) || f.pts.has(ab[1]); } } li.classList.toggle('hot', on); any = any || on; });
+    $$('li[data-k]', body).forEach((li) => { const k = li.dataset.k; let on = false; if (f) { if (f.links) on = f.links.has(k); else if (f.link) on = f.link === k; else { const ab = k.split('|'); on = f.pts.has(ab[0]) || f.pts.has(ab[1]); } } li.classList.toggle('hot', on); any = any || on; });
     $$('tr[data-sel]', body).forEach((tr) => tr.classList.toggle('hot', !!f && !f.link && f.pts.has(tr.dataset.sel)));
     body.classList.toggle('has-hot', any && !(S.hov && S.hov.src === 'list')); body.classList.toggle('lift', any && !!S.hov && S.hov.src !== 'list');
   }
@@ -971,19 +1386,20 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     if (!h) { tip.hidden = true; tip.dataset.k = ''; return; }
     const k = hovKey(h); if (tip.dataset.k !== k) { tip.innerHTML = tipHtml(h) + (lastPT === 'mouse' && stopOf(h) ? '<p class="tip-go">Click to follow \u2192</p>' : ''); tip.dataset.k = k; }
     if (!tip.innerHTML) { tip.hidden = true; return; }
-    tip.hidden = false; const tw = tip.offsetWidth, th = tip.offsetHeight; let lx = x + 16, ly = y + 18;
-    if (lx + tw > W - 6) lx = x - tw - 14; if (lx < 6) lx = Math.max(6, Math.min(W - tw - 6, x - tw / 2));
-    if (ly + th > H - 6) ly = y - th - 14; if (ly < 6) ly = 6;
+    /* the note sits in the quadrant opposite the point, so the point and its beams stay in view */
+    tip.hidden = false; const tw = tip.offsetWidth, th = tip.offsetHeight; let lx = x < W / 2 ? W - tw - 10 : 10; const ly = y < H / 2 ? H - th - 10 : 10;
+    if (W - tw < 20) lx = (W - tw) / 2;
     tip.style.transform = 'translate(' + Math.round(lx) + 'px,' + Math.round(ly) + 'px)';
   }
   function hideTip() { tip.hidden = true; tip.dataset.k = ''; }
   function setHov(h, x, y, src) {
-    if (hovKey(h) !== hovKey(S.hov)) { S.hov = h; if (h) h.src = src || 'canvas'; setFoc(); if (S.still) draw(performance.now()); markRows(); }
+    if (hovKey(h) !== hovKey(S.hov)) { S.hov = h; if (h) h.src = src || 'canvas'; setFoc(); kick(); markRows(); }
     if (src === 'list' || !h) hideTip(); else showTip(h, x, y);
   }
-  cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; setHov(probe(x, y), x, y); });
+  cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || cast || !S.charts.length) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; setHov(probe(x, y), x, y); });
   cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setHov(null); });
   cv.addEventListener('pointerup', (e) => {
+    if (cast) { down = null; return skip(); }
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return; down = null;
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, h = probe(x, y);
     const st = h && stopOf(h); if (st) pushStop(st[0], st[1]);
@@ -1131,7 +1547,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     $('#views').innerHTML = VIEWS.map(([id, label]) => { const off = (!two && id !== 'wheel' && id !== 'web') || (id === 'davison' && !dav); return '<button role="tab" data-view="' + id + '" aria-selected="' + (S.view === id) + '"' + (off ? ' disabled' : '') + '>' + label + '</button>'; }).join('');
     const v = VIEWS.find((x) => x[0] === S.view); let hint = v[2];
     if (!two) hint += ' Add a second chart to open Biwheel, Grid and Davison.'; else if (S.charts.length > 2 && S.view !== 'web' && S.view !== 'wheel') hint += ' This view reads A with B; the Web takes every chart on the table.';
-    $('#hint').textContent = hint;
+    viewHint = esc(hint); if (!cast) setHint(viewHint);
     let f = '';
     if (S.view === 'wheel' && two) f = '<span class="lab">Showing</span>' + S.charts.map((ch, i) => '<button class="chip" data-focus="' + i + '" aria-pressed="' + (S.focus === i) + '" style="--c:' + D.SLOTCOL[i] + '">' + LET[i] + ' · ' + esc(shortName(ch)) + '</button>').join('');
     if (S.view === 'web') f = (two ? '<button class="chip" data-tog="inner" aria-pressed="' + S.inner + '">Inner aspects</button><button class="chip" data-tog="webDav" aria-pressed="' + S.webDav + '">Davison in the middle</button>' : '');
@@ -1158,14 +1574,14 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   const rB = '<button class="sb" data-go="term:retrograde"><abbr title="retrograde">R</abbr></button>';
   function placements(ch) {
     const sl = S.slotOf(ch);
-    let h = '<table class="pl-t"><tbody>';
-    for (const id of C.PLANETS) { const b = ch.bodies[id]; h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + posB(b.lon, sl) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td></tr>'; }
-    if (ch.minorOk) for (const id of C.MINOR) { const b = ch.bodies[id]; h += '<tr class="minor" data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + posB(b.lon, sl) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td></tr>'; }
-    if (ch.timeKnown) for (const [id, n] of [['asc', 'Ascendant'], ['mc', 'Midheaven']]) h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + n + '</th><td>' + posB(ch[id], sl) + '</td><td class="hs"></td></tr>';
-    if (ch.timeKnown) for (const [id, n, lon] of [['vertex', 'Vertex', ch.vertex], ['fortune', 'Lot of Fortune', ch.lots.fortune], ['spirit', 'Lot of Spirit', ch.lots.spirit], ['eros', 'Lot of Eros', ch.lots.eros]]) h += '<tr class="quiet" data-go="term:' + (id === 'vertex' ? 'vertex' : 'lot') + '"><th>' + pg(id) + n + '</th><td>' + pos(lon) + '</td><td class="hs">house ' + C.houseOf(lon, ch.cusps) + '</td></tr>';
-    if (ch.signOnly) for (const [id, n, sgn] of [['asc', 'Ascendant', ch.rising], ['mc', 'Midheaven', ch.culm]]) if (sgn != null) h += '<tr><th>' + pg(id) + n + '</th><td>' + pos(sgn * 30 + 15) + '</td><td class="hs"></td></tr>';
-    h += '<tr class="quiet" data-go="term:node"><th>' + svg(D.PG.nn, 'pl') + 'North Node</th><td>' + pos(ch.nn) + '</td><td class="hs">mean</td></tr><tr class="quiet" data-go="term:lilith"><th>' + svg(D.PG.lilith, 'pl') + 'Black Moon</th><td>' + pos(ch.lilith) + '</td><td class="hs">mean</td></tr>';
-    return h + '</tbody></table>' + (ch.timeKnown ? '<p class="fine">' + (ch.day ? 'A day chart: the Sun is above the horizon.' : 'A night chart: the Sun is below the horizon.') + ' Houses: ' + ({ P: 'Placidus', W: 'whole sign', E: 'equal' }[ch.hsys]) + '.' + (ch.minorOk ? '' : ' Chiron and the asteroids are only worked out for 1440 to 2110.') + '</p>' : ch.signOnly ? '<p class="fine">Shared at sign level: signs only, with no degrees, houses or lots.</p>' : '<p class="fine">No birth time, so no Ascendant, houses or lots. The Moon can sit up to six or seven degrees either side of where it is drawn.</p>');
+    let h = '<table class="pl-t pl-c"><thead><tr><th>Point</th><th>Position</th><th>House</th><th>Condition</th></tr></thead><tbody>';
+    for (const id of C.PLANETS) { const b = ch.bodies[id]; h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + posB(b.lon, sl) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td><td class="cd">' + chips(ch, id) + '</td></tr>'; }
+    if (ch.minorOk) for (const id of C.MINOR) { const b = ch.bodies[id]; h += '<tr class="minor" data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + posB(b.lon, sl) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td><td class="cd">' + chips(ch, id) + '</td></tr>'; }
+    if (ch.timeKnown) for (const [id, n] of [['asc', 'Ascendant'], ['mc', 'Midheaven']]) h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + n + '</th><td>' + posB(ch[id], sl) + '</td><td class="hs"></td><td></td></tr>';
+    if (ch.timeKnown) for (const [id, n, lon] of [['vertex', 'Vertex', ch.vertex], ['fortune', 'Lot of Fortune', ch.lots.fortune], ['spirit', 'Lot of Spirit', ch.lots.spirit], ['eros', 'Lot of Eros', ch.lots.eros]]) h += '<tr class="quiet" data-go="term:' + (id === 'vertex' ? 'vertex' : 'lot') + '"><th>' + pg(id) + n + '</th><td>' + pos(lon) + '</td><td class="hs">house ' + C.houseOf(lon, ch.cusps) + '</td><td></td></tr>';
+    if (ch.signOnly) for (const [id, n, sgn] of [['asc', 'Ascendant', ch.rising], ['mc', 'Midheaven', ch.culm]]) if (sgn != null) h += '<tr><th>' + pg(id) + n + '</th><td>' + pos(sgn * 30 + 15) + '</td><td class="hs"></td><td></td></tr>';
+    h += '<tr class="quiet" data-go="term:node"><th>' + svg(D.PG.nn, 'pl') + 'North Node</th><td>' + pos(ch.nn) + '</td><td class="hs">mean</td><td></td></tr><tr class="quiet" data-go="term:node"><th>' + svg(D.PG.sn, 'pl sn') + 'South Node</th><td>' + pos(C.norm(ch.nn + 180)) + '</td><td class="hs">mean</td><td></td></tr><tr class="quiet" data-go="term:lilith"><th>' + svg(D.PG.lilith, 'pl') + 'Black Moon</th><td>' + pos(ch.lilith) + '</td><td class="hs">mean</td><td></td></tr>';
+    return h + '</tbody></table>' + (LIVE ? dayHolds(ch) : '') + (ch.timeKnown ? '<p class="fine">' + (ch.day ? 'A day chart: the Sun is above the horizon.' : 'A night chart: the Sun is below the horizon.') + ' Houses: ' + ({ P: 'Placidus', W: 'whole sign', E: 'equal' }[ch.hsys]) + '.' + (ch.minorOk ? '' : ' Chiron and the asteroids are only worked out for 1440 to 2110.') + '</p>' : ch.signOnly ? '<p class="fine">Shared at sign level: signs only, with no degrees, houses or lots.</p>' : '<p class="fine">No birth time, so no Ascendant, houses or lots. The Moon can sit up to six or seven degrees either side of where it is drawn.</p>');
   }
   function bars(obj, colors, total, go) { return Object.keys(obj).map((k) => '<' + (go ? 'button data-go="' + go + k + '"' : 'div') + ' class="bar"><span>' + k + '</span><div><i style="width:' + (obj[k] / total) * 100 + '%;background:' + (colors[k] || '#efe8d8') + '"></i></div><b>' + obj[k] + '</b></' + (go ? 'button' : 'div') + '>').join(''); }
   function energies(vc, links) {
@@ -1183,14 +1599,23 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   const INTERVAL = ['unison', 'minor second', 'major second', 'minor third', 'major third', 'perfect fourth', 'tritone', 'perfect fifth', 'minor sixth', 'major sixth', 'minor seventh', 'major seventh'];
   const RULER = ['mars', 'venus', 'mercury', 'moon', 'sun', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'saturn', 'jupiter'];
   const sg = (lon) => Math.floor(C.norm(lon) / 30);
-  function keyOf(ch) { const t = ch.timeKnown ? sg(ch.asc) : sg(ch.bodies.sun.lon); return { t, name: NOTE[t] + (ch.timeKnown ? (ch.day ? ' major' : ' minor') : ''), from: ch.timeKnown ? 'Ascendant in ' + C.SIGNS[t] : 'Sun in ' + C.SIGNS[t] + ' (no birth time, so no Ascendant)' }; }
+  function keyOf(ch) { const t = ch.timeKnown ? sg(ch.asc) : sg(ch.bodies.sun.lon); return { t, major: ch.timeKnown ? !!ch.day : true, name: NOTE[t] + (ch.timeKnown ? (ch.day ? ' major' : ' minor') : ''), from: ch.timeKnown ? 'Ascendant in ' + C.SIGNS[t] : 'Sun in ' + C.SIGNS[t] + ' (no birth time, so no Ascendant)' }; }
   const stepsUp = (t, s) => (((s - t) * 7) % 12 + 12) % 12;
   function music(ch) {
-    const k = keyOf(ch), ids = C.PLANETS.concat(ch.minorOk ? C.MINOR : []);
-    let h = '<div class="key"><span>Key of the chart</span><b><button class="inl" data-go="term:tonic">' + k.name + '</button></b><small>' + k.from + (ch.timeKnown ? ' · ' + (ch.day ? 'a day chart sounds major' : 'a night chart sounds minor') : '') + '</small></div><table class="pl-t"><tbody>';
-    for (const id of ids) { const s = sg(ch.bodies[id].lon), st = stepsUp(k.t, s); h += '<tr data-sel="' + S.slotOf(ch) + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td><b class="nt">' + NOTE[s] + '</b> <span class="iv">' + (st ? INTERVAL[st] + ' above the tonic' : 'the tonic') + '</span></td><td class="hs">' + C.SIGNS[s] + '</td></tr>'; }
+    const k = keyOf(ch), sl = S.slotOf(ch), cds = cdOf(ch);
+    let h = '<div class="key keycard"><div><span>Key of the chart</span><b><button class="inl" data-go="term:tonic">' + k.name + '</button></b><small>' + k.from + (ch.timeKnown ? ' · ' + (ch.day ? 'a day chart sounds major' : 'a night chart sounds minor') : '') + '</small></div><button class="play" type="button" data-play="' + sl + '" aria-pressed="false">Play the chart</button></div>';
+    h += '<p class="lede">The drone holds the tonic. Each planet plays its note in its own rhythm over the 7/8 knock, and its orb flares when it sounds. Tap a row to hear one voice alone.</p><p class="because m-note" role="status"></p>';
+    h += '<div class="scroll"><table class="pl-t mt"><thead><tr><th>Voice</th><th>Note</th><th>How it sounds, and why</th></tr></thead><tbody>';
+    for (const id of C.PLANETS) {
+      const s = sg(ch.bodies[id].lon), st = stepsUp(k.t, s), c = cds[id];
+      const why = c ? (c.cazimi ? 'full, in the Sun’s chord: cazimi' : c.k === 'home' || c.k === 'exalt' ? 'full, with its fifth: ' + (c.k === 'home' ? 'at home' : 'exalted') : c.k === 'exile' || c.k === 'fall' ? 'wavering, a second voice a little off: ' + D.CHIP[c.chip].toLowerCase() : 'a plain voice: peregrine') + (c.retro ? '; plays backward, swelling up and cut off: retrograde' : '') : '';
+      h += '<tr data-sel="' + sl + ':' + id + '" data-voice="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '<i>' + GOD[id] + ' in ' + C.SIGNS[s] + '</i></th><td><b class="nt">' + NOTE[s] + '</b> <span class="iv">' + (st ? INTERVAL[st] + ' above the tonic' : 'the tonic') + '</span></td><td class="cd">' + cap(GRAMW[id]) + '.' + (why ? ' <span class="because">' + cap(why) + '</span>' : '') + '</td></tr>';
+    }
+    h += '</tbody></table></div>';
+    const dy = curLinks.filter((x) => x.ia === x.ib && curCharts[x.ia] === ch && C.PLANETS.includes(x.a) && C.PLANETS.includes(x.b)).sort((x, y) => x.off - y.off).slice(0, 10);
+    if (dy.length) h += '<h4 class="sub">Aspects as intervals</h4><ul class="dy">' + dy.map((x) => { const pa = pcOf(sg(ch.bodies[x.a].lon)), pb = pcOf(sg(ch.bodies[x.b].lon)), iv = (((pb - pa) % 12) + 12) % 12, ic = Math.min(iv, 12 - iv); return '<li class="tone-' + x.tone + '" data-k="' + x.key + '" data-dy="' + sl + ':' + x.a + ',' + x.b + '"><span class="pr">' + pg(x.a) + GOD[x.a] + ' <b>' + ASYM[x.kind] + '</b> ' + pg(x.b) + GOD[x.b] + '</span><span class="bm">' + NOTE[sg(ch.bodies[x.a].lon)] + ' and ' + NOTE[sg(ch.bodies[x.b].lon)] + ': ' + INTERVAL[ic] + '</span><span class="ob">play</span></li>'; }).join('') + '</ul>';
     const tri = [...new Set([sg(ch.bodies.sun.lon), sg(ch.bodies.moon.lon)].concat(ch.timeKnown ? [sg(ch.asc)] : []).map((s) => NOTE[s]))];
-    h += '</tbody></table><p class="fine">Sun, Moon' + (ch.timeKnown ? ' and Ascendant' : '') + ' together sound ' + tri.join(' · ') + '. The signs sit on the circle of fifths from Aries at C, so a trine sounds a major third, a square a minor third or major sixth, a sextile a whole tone, an opposition a tritone, and a conjunction a unison. No sound yet: this is the score.</p>';
+    h += '<p class="fine">Sun, Moon' + (ch.timeKnown ? ' and Ascendant' : '') + ' together sound ' + tri.join(' · ') + '. The signs sit on the circle of fifths from Aries at C, so a trine sounds a major third, a square a minor third or major sixth, a sextile a whole tone, an opposition a tritone, and a conjunction a unison.</p>';
     return h;
   }
   /* The gods speak in the first person, and name each other by the aspects between them. */
@@ -1456,6 +1881,305 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     const x = links.filter((L) => L.ia !== L.ib).slice(0, 4);
     if (x.length) h += '<h4 class="sub">Between them</h4><ul class="rd-l">' + x.map((L) => '<li><b>' + D.PT[L.a].n + ' ' + L.kind + ' ' + D.PT[L.b].n + '</b> (' + L.off.toFixed(1) + '°). ' + sentence(L, vc) + '</li>').join('') + '</ul>';
     return h + '<p class="fine">The gods\u2019 speeches are assembled by rule from the placements and aspects. Everyone carries both inner figures. Read it as a mirror to argue with.</p>';
+  }
+
+  /* ---------------- condition, emblems and the reason under each line ---------------- */
+  const ORDN = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
+  const MSHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtD = (jd) => { const d = C.fromJulianDay(jd, false); return d.d + ' ' + MSHORT[d.m - 1] + ' ' + d.y; };
+  const fmtPos = (lon) => { const s = C.signOf(lon); return s.deg + '°' + String(s.min).padStart(2, '0') + '′ ' + s.name; };
+  const GODN = (id) => GOD[id] || GODX[id] || (D.PT[id] ? D.PT[id].n : MARKNAME[id] || id);
+  const CDS = new WeakMap();
+  /** Every planet's condition in a chart (dignity, cazimi or combustion, motion), worked out once per chart. */
+  const cdOf = (ch) => { let c = CDS.get(ch); if (!c) CDS.set(ch, (c = D.conds(ch))); return c; };
+  const HOW = { home: 'at home', exalt: 'exalted', exile: 'in exile', fall: 'in fall', both: 'in exile and fall', peregrine: 'peregrine' };
+  function condShort(ch, id) {
+    if (id === 'asc' || id === 'mc') return (id === 'asc' ? 'the Ascendant' : 'the Midheaven') + ' at ' + fmtPos(ch[id]);
+    const c = cdOf(ch)[id], s = C.SIGNS[sg(ch.bodies[id].lon)];
+    if (!c) return GODN(id) + ' in ' + s;
+    return GODN(id) + ' ' + HOW[c.chip] + ' in ' + s + (c.cazimi ? ', cazimi' : c.combust ? ', combust' : '') + (c.retro ? ', retrograde' : '');
+  }
+  const roomPal = () => D.PAL[FONT.room === 'day' ? 'day' : 'night'];
+  const pcol = (id) => D.col(id, roomPal());
+  /* The panel's inline colours are the night set; in the day room they are swapped for the darker marble set. */
+  const DAYMAP = {}; for (const id in D.PCOL) if (!DAYMAP[D.PCOL[id]]) DAYMAP[D.PCOL[id]] = D.DCOL[id]; D.SLOTCOL.forEach((c, i) => { DAYMAP[c] = D.SLOTDAY[i]; });
+  const inkFix = (html) => (FONT.room === 'day' ? html.replace(/#[0-9a-f]{6}\b/gi, (m) => DAYMAP[m.toLowerCase()] || m) : html);
+  const emb = (id, px, cls) => '<svg class="em ' + (cls || '') + '" viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true" style="color:' + pcol(id) + '"><path d="' + D.emblemPath(id) + '" stroke="currentColor" stroke-width="5" opacity=".16"/><path d="' + D.emblemPath(id) + '" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const EMBWHAT = { sun: 'the analemma: where the Sun stands at the same hour, every day for a year', moon: 'her latitude against her phase through one year; the weave pinches at the eclipse seasons', mercury: 'three years of loops as Earth and Mercury pass', venus: 'eight years, five loops: the rose Venus draws around us', mars: 'fifteen years, seven loops: every retrograde between returns', jupiter: 'one orbit, eleven loops', saturn: 'one orbit, twenty-eight loops', uranus: 'twelve years of loops along its slow arc', neptune: 'twelve years of loops along its slow arc', pluto: 'twelve years of loops along its slow arc' };
+  function chips(ch, id) {
+    const c = cdOf(ch)[id]; let h = '';
+    if (c) { h += '<span class="cc ' + (c.chip === 'both' ? 'fall' : c.chip) + '">' + D.CHIP[c.chip] + '</span>'; if (c.cazimi) h += '<span class="cc caz">Cazimi</span>'; else if (c.combust) h += '<span class="cc comb">Combust</span>'; if (c.retro) h += '<span class="cc">Retrograde</span>'; }
+    else if (ch.bodies[id] && ch.bodies[id].retro && C.MINOR.includes(id)) h += '<span class="cc">Retrograde</span>';
+    return h;
+  }
+  /* How the wheel reads: the conditions and the five beams, one picture each. */
+  const CONDLEGEND = '<h4 class="sub">How the wheel reads</h4><ul class="cond-l">' + [
+    ['lg-g', '<circle cx="22" cy="15" r="5" fill="currentColor"/><path d="M29.5 15H33M27.3 20.3L29.8 22.8M22 22.5V26M16.7 20.3L14.2 22.8M14.5 15H11M16.7 9.7L14.2 7.2M22 7.5V4M27.3 9.7L29.8 7.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', 'At home', 'In a sign it rules. Rays, and a stronger glow.'],
+    ['lg-g', '<circle cx="22" cy="15" r="5" fill="currentColor"/><path d="M29.5 15H33M27.3 20.3L29.8 22.8M22 22.5V26M16.7 20.3L14.2 22.8M14.5 15H11M16.7 9.7L14.2 7.2M22 7.5V4M27.3 9.7L29.8 7.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="15" r="13.5" fill="none" stroke="currentColor" stroke-width="1.8"/>', 'Exalted', 'An honored guest. Rays inside a crown ring.'],
+    ['lg-grind', '<defs><clipPath id="lgc1"><circle cx="22" cy="15" r="7"/></clipPath></defs><circle cx="22" cy="15" r="7" fill="currentColor"/><circle cx="25.2" cy="18.2" r="7" fill="var(--night)" opacity=".85" clip-path="url(#lgc1)"/><circle cx="22" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>', 'In exile', 'Opposite its home. Dimmed, a third in shadow.'],
+    ['lg-grind', '<defs><clipPath id="lgc2"><circle cx="22" cy="15" r="7"/></clipPath></defs><circle cx="22" cy="15" r="7" fill="currentColor"/><circle cx="24" cy="17" r="7" fill="var(--night)" opacity=".85" clip-path="url(#lgc2)"/><circle cx="22" cy="15" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/>', 'In fall', 'Opposite its exaltation. Dimmer, mostly in shadow.'],
+    ['lg-g', '<circle cx="22" cy="15" r="5" fill="currentColor"/><circle cx="22" cy="15" r="10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3.4"/><path d="M12.6 11.2L11.3 15.6L15.6 14.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>', 'Retrograde', 'A dashed ring turning the other way.'],
+    ['lg-g', '<circle cx="22" cy="15" r="10" fill="currentColor" opacity=".9"/><circle cx="22" cy="15" r="3.6" fill="var(--night)" stroke="var(--ink)" stroke-width="1.6"/>', 'Cazimi', 'Within a degree of the Sun\'s center: drawn in its heart.'],
+    ['', '<circle cx="22" cy="15" r="11" fill="var(--mute)" opacity=".28"/><circle cx="22" cy="15" r="5" fill="var(--mute)"/>', 'Combust', 'Within 8½° of the Sun: hazed by its glare.'],
+    ['lg-fuse', '<path d="M5 15Q13.5 6 22 15Q13.5 24 5 15ZM22 15Q30.5 6 39 15Q30.5 24 22 15Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8"/><circle cx="22" cy="15" r="2.6" fill="currentColor"/>', 'Z-pinch', 'Conjunction: two currents squeezed into one bright waist.'],
+    ['lg-grind', '<path d="M5 15H39" stroke="currentColor" stroke-width="2.4"/><path d="M5 15Q22 5 39 15M5 15Q22 25 39 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3.5" opacity=".7"/><path d="M5 15Q22 -2 39 15M5 15Q22 32 39 15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3.5" opacity=".4"/>', 'Field lines', 'Opposition: two poles with flux running between.'],
+    ['lg-grind', '<path d="M5 16L11 11L16 19L22 11L28 20L33 13L39 15M22 11L25 5L30 3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>', 'Forked bolt', 'Square: a crackling discharge that keeps re-forking.'],
+    ['lg-flow', '<path d="M9 21V13M13 21.6V9.5M17 22V12M21 22.2V8M25 22V10.5M29 21.6V9M33 21V12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M5 20.5Q22 24 39 20.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>', 'Aurora curtain', 'Trine: a hanging curtain of light that ripples.'],
+    ['lg-flow', '<path d="M5 15C9 6 13 6 16.5 15S24 24 27.5 15S35 6 39 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 15C9 24 13 24 16.5 15S24 6 27.5 15S35 24 39 15" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".4"/>', 'Standing wave', 'Sextile: a string held at its nodes, breathing.'],
+  ].map(([c, g, b, s]) => '<li><svg viewBox="0 0 44 30" class="' + c + '" aria-hidden="true">' + g + '</svg><div><b>' + b + '</b><span>' + s + '</span></div></li>').join('') + '</ul>';
+
+  /* The chart card: which light leads the chart, and who holds its keys. */
+  function sectLines(ch) {
+    const f = ch.meta || {}; if (ch.signOnly || f.davison || f.now || f.shared) return '';
+    if (!ch.timeKnown) return '<p class="sect"><b>No birth time.</b> Cast for noon, so there is no Ascendant, no houses and no sect.</p>';
+    const as = sg(ch.asc), ru = RULER[as], rc = cdOf(ch)[ru], rh = ch.bodies[ru].house, s = C.signOf(ch.asc), lit = S.room === 'sect';
+    return '<p class="sect">' + (ch.day ? '<b>Day chart.</b> The Sun stood above the horizon, so ' + (lit ? 'the room is daylight and ' : '') + 'the Sun leads the sect.' : '<b>Night chart.</b> The Sun was below the horizon, so ' + (lit ? 'the room is night and ' : '') + 'the Moon leads the sect.') + '</p>' +
+      '<p class="sect"><b>' + C.SIGNS[as] + ' rises</b> at ' + s.deg + '°' + String(s.min).padStart(2, '0') + '′, so ' + D.PT[ru].n + ' holds the keys: ' + D.CHIP[rc.chip].toLowerCase() + ' in ' + C.SIGNS[sg(ch.bodies[ru].lon)] + (rh ? ', the ' + ORDN[rh - 1] + ' house' : '') + '.' + (rc.cazimi ? ' Cazimi, in the Sun’s heart.' : '') + '</p>';
+  }
+  /* A birth with no time: what holds across the whole birth date, and the Moon's day drawn as an arc. */
+  const dayArc = (ch) => [geoLon('moon', ch.jd - 0.5), geoLon('moon', ch.jd + 0.5)];
+  function dayHolds(ch) {
+    const f = ch.meta || {}; if (ch.timeKnown || ch.signOnly || !f.y || f.now || f.shared || f.davison) return '';
+    const jd0 = ch.jd - 0.5, jd1 = ch.jd + 0.5; // cast for local noon, so local midnight to midnight
+    const rows = C.PLANETS.map((id) => {
+      const a = geoLon(id, jd0), b = geoLon(id, jd1), sa = sg(a), sb = sg(b);
+      let what = 'holds ' + C.SIGNS[sa] + ' all day';
+      if (sa !== sb) { const fw = C.arc(a, b) > 0, bound = fw ? sb * 30 : sa * 30, u = C.arc(a, bound) / C.arc(a, b), mins = Math.round(u * 1440); what = 'moves from ' + C.SIGNS[sa] + ' into ' + C.SIGNS[sb] + ' near ' + clock([Math.floor(mins / 60) % 24, mins % 60]); }
+      return '<tr><th>' + pg(id) + D.PT[id].n + '</th><td>' + fmtPos(a) + '</td><td>' + fmtPos(b) + '</td><td>' + what + '</td></tr>';
+    }).join('');
+    return '<h4 class="sub">What holds all day</h4><p class="fine2">Without a birth time the chart is cast for noon. Here is what stays put across the whole birth date, and what moves. The Moon’s day is drawn as an arc on the wheel. The Ascendant turns through all twelve signs in a day, so there are no houses, no sect and no lots.</p><div class="scroll"><table class="pl-t dh"><thead><tr><th>Point</th><th>Midnight</th><th>End of day</th><th>Across the day</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+
+  /* ---------------- the voices: the gods' speeches, each line tied to its beam ---------------- */
+  const VLEDE = 'Each god speaks in the first person and names the others by the aspects between them. Hover or tap a line to light its beam on the wheel. The small print under each line is the reason it was written.';
+  function godRich(ch, id, all, sl) {
+    const b = ch.bodies[id], s = sg(b.lon), mine = all.filter((x) => x.a === id || x.b === id).slice(0, 3), O = OPEN[id], c = cdOf(ch)[id];
+    const fl = mine.filter((x) => x.tone === 'flow').length, gr = mine.filter((x) => x.tone === 'grind').length, usedSay = {}, usedTell = {};
+    const lines = mine.map((x) => {
+      const us = usedSay[x.kind] || (usedSay[x.kind] = []), ut = usedTell[x.tone] || (usedTell[x.tone] = []);
+      let i = Math.floor(seed(x.a + x.b + id) * 3) % 3, n = 0; while (us.includes(i) && n++ < 3) i = (i + 1) % 3; us.push(i);
+      let j = Math.floor(seed(id + x.b + x.a + 't') * 3) % 3, m = 0; while (ut.includes(j) && m++ < 3) j = (j + 1) % 3; const said = ut.includes(j); ut.push(j);
+      const other = x.a === id ? x.b : x.a, text = SAY[x.kind][i](GOD[other], theme(x.a, x.b)) + (said ? '' : ' ' + TELL[id][x.tone][j]) + (x.off < 1 ? ' This is close to exact; it runs through everything.' : '');
+      return '<li class="tone-' + x.tone + '" data-k="' + sl + ':' + x.a + '|' + sl + ':' + x.b + '">' + text + '<span class="because">' + ASYM[x.kind] + ' ' + x.kind + ', ' + D.fmtArc(x.off) + (x.applying === true ? ' applying' : x.applying === false ? ' separating' : '') + ' · ' + condShort(ch, x.a) + ' · ' + condShort(ch, x.b) + '</span></li>';
+    }).join('');
+    return '<div class="god voice" id="god-' + sl + '-' + id + '" data-god="' + id + '" data-slot="' + sl + '">' + emb(id, 64, 'big') + '<div class="gv"><h5 style="color:' + D.PCOL[id] + '">' + pg(id) + GOD[id] + ' <em class="ep" lang="grc">' + O[0] + '</em> <span>“' + O[1] + '” · ' + O[2] + ' · ' + D.PT[id].n + ' in ' + C.SIGNS[s] + (b.house ? ', house ' + b.house : '') + '</span></h5>' +
+      '<p class="rd">' + O[3] + ' ' + O[4] + ' ' + O[5] + (fl > gr ? ' In you the first voice is the louder one.' : gr > fl ? ' In you the second voice is the louder one.' : ' In you the two take turns.') + '</p>' +
+      '<p class="rd">' + ELM[id][s % 4] + ' In you I am in ' + C.SIGNS[s] + ', so I work ' + MANNER[s] + (b.house ? ', and I keep to ' + hs(b.house) : '') + '.' + (b.retro && id !== 'sun' && id !== 'moon' ? ' I was walking backward when you were born, so I do my work twice.' : '') + (c ? '<span class="because">' + c.lines.join(' ') + '</span>' : '') + '</p>' +
+      (lines ? '<ul class="says">' + lines + '</ul>' : '<p class="because">No aspects reach ' + GOD[id] + ' at this tightness.</p>') +
+      '<p class="emw">Emblem: ' + EMBWHAT[id] + '.</p></div></div>';
+  }
+  /** The Reading tab on the page: the same speeches as reading(), each aspect a line that lights its beam. */
+  function readingLive(vc, links) {
+    let h = '';
+    for (const ch of vc) {
+      if (ch.signOnly) { h += reading(ch); continue; }
+      const sl = S.slotOf(ch), all = C.aspects(ch, S.tight).filter((x) => !C.MINOR.includes(x.a) && !C.MINOR.includes(x.b));
+      h += '<h4 class="sub" style="color:' + D.SLOTCOL[sl] + '">' + esc(ch.name) + '</h4>';
+      if (ch.timeKnown) { const r = RULER[sg(ch.asc)]; h += '<p class="rd"><b>' + C.SIGNS[sg(ch.asc)] + ' rises, so ' + GOD[r] + ' holds the keys.</b> The chart sounds in ' + keyOf(ch).name + '. Listen to ' + GOD[r] + ' first.</p>'; }
+      h += '<p class="lede">' + VLEDE + '</p><div class="pan" role="group" aria-label="The gods">' + C.PLANETS.map((id) => '<button type="button" data-jump="god-' + sl + '-' + id + '" title="' + cap(EMBWHAT[id]) + '">' + emb(id, 46) + '<span>' + GOD[id] + '</span></button>').join('') + '</div><p class="cap">Each emblem is the god’s own path across our sky, drawn from its orbit. Hover one for what it shows.</p>';
+      h += C.PLANETS.map((id) => godRich(ch, id, all, sl)).join('') + fate(ch) + patterns(ch) + extras(ch) + lotsSpeak(ch);
+      h += inner(ch, all, 'Anima', ['venus', 'moon'], 'Jung’s name for the soul’s feminine face, the one you fall for in other people before you meet her in yourself.');
+      h += inner(ch, all, 'Animus', ['mars', 'sun'], 'The soul’s masculine face: the will, the word, the one who acts.');
+    }
+    const x = links.filter((L) => L.ia !== L.ib).slice(0, 4);
+    if (x.length) h += '<h4 class="sub">Between them</h4><ul class="rd-l">' + x.map((L) => '<li><b>' + D.PT[L.a].n + ' ' + L.kind + ' ' + D.PT[L.b].n + '</b> (' + L.off.toFixed(1) + '°). ' + sentence(L, vc) + '</li>').join('') + '</ul>';
+    return h + '<p class="fine">The gods’ speeches are assembled by rule from the placements and aspects. Everyone carries both inner figures. Read it as a mirror to argue with.</p>';
+  }
+
+  /* ---------------- the music, played: Web Audio, made on the spot ----------------
+     The key comes from the Ascendant's sign on the circle of fifths, major by day and minor by night. A drone holds
+     the tonic and fifth; a knock keeps 7/8 time (2+2+3); each planet plays its sign's note in its own rhythm. A
+     planet at home or exalted sounds full, one in exile or fall wavers, a retrograde one swells up and is cut off. */
+  const pcOf = (s) => (7 * s) % 12, hz = (pc, oct) => 440 * Math.pow(2, (pc - 9) / 12 + (oct - 4));
+  const OCT = { sun: 4, moon: 5, mercury: 5, venus: 5, mars: 4, jupiter: 3, saturn: 3, uranus: 4, neptune: 3, pluto: 2 };
+  const RHY = { sun: [0, 7], moon: [0, 4, 7, 11], mercury: [1, 2, 5, 8, 9, 12], venus: [3, 4, 10, 11], mars: [6, 13], jupiter: [0], saturn: [2, 5, 9, 12], neptune: [7], pluto: [0] };
+  const DUR = { sun: 1.1, moon: 1.6, mercury: 0.24, venus: 0.42, mars: 0.32, jupiter: 2.6, saturn: 0.2, uranus: 0.36, neptune: 3.2, pluto: 2.4 };
+  const GRAMW = { sun: 'pulses on the downbeat', moon: 'rolls in long swells', mercury: 'chatters between beats', venus: 'beats twice, like a heart', mars: 'sparks on the last eighth', jupiter: 'glides, one long note', saturn: 'ticks, short and dry', uranus: 'jolts on a different beat each bar', neptune: 'drifts in slow swells', pluto: 'rings low, once every two bars' };
+  const STEP = 0.19, AU = { ctx: null, out: null, on: false, timer: 0, step: 0, t: 0, drone: null, ch: null };
+  function auInit() {
+    if (AU.ctx) return true; const AC = LIVE && (window.AudioContext || window.webkitAudioContext); if (!AC) return false;
+    try { AU.ctx = new AC(); AU.out = AU.ctx.createGain(); AU.out.gain.value = 0.8; const cp = AU.ctx.createDynamicsCompressor(); AU.out.connect(cp); cp.connect(AU.ctx.destination); return true; } catch (err) { AU.ctx = null; return false; }
+  }
+  function tone(f, at, dur, o) {
+    const c = AU.ctx, g = c.createGain(); g.connect(AU.out);
+    const add = (type, mul, lvl, det) => { const os = c.createOscillator(); os.type = type; os.frequency.value = f * mul; if (det) os.detune.value = det; const og = c.createGain(); og.gain.value = lvl; os.connect(og); og.connect(g); os.start(at); os.stop(at + dur + 0.12); };
+    add('sine', 1, 1); add('triangle', 2, 0.16); if (o.rich) add('sine', 1.5, 0.14); if (o.waver) add('sine', 1, 0.7, 16);
+    g.gain.setValueAtTime(0.0001, at);
+    if (o.retro) { g.gain.linearRampToValueAtTime(o.gain, at + dur * 0.86); g.gain.linearRampToValueAtTime(0.0001, at + dur); }
+    else { g.gain.linearRampToValueAtTime(o.gain, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); }
+  }
+  function knock(at, strong) {
+    const c = AU.ctx, o = c.createOscillator(), g = c.createGain(); o.type = 'sine';
+    o.frequency.setValueAtTime(strong ? 80 : 66, at); o.frequency.exponentialRampToValueAtTime(38, at + 0.14);
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(strong ? 0.55 : 0.26, at + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+    o.connect(g); g.connect(AU.out); o.start(at); o.stop(at + 0.3);
+  }
+  function droneOn(ch) {
+    const c = AU.ctx, k = keyOf(ch), pc = pcOf(k.t), g = c.createGain(), lp = c.createBiquadFilter();
+    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(0.15, c.currentTime + 1.6); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(g); g.connect(AU.out);
+    const parts = [[hz(pc, 2), 'sine', 1], [hz(pc, 2) * 1.5, 'sine', 0.5], [hz((pc + (k.major ? 4 : 3)) % 12, 3), 'triangle', 0.16]];
+    AU.drone = { g, oscs: parts.map(([f, ty, l]) => { const o = c.createOscillator(); o.type = ty; o.frequency.value = f; const og = c.createGain(); og.gain.value = l; o.connect(og); og.connect(lp); o.start(); return o; }) };
+  }
+  function droneOff() { if (!AU.drone) return; const c = AU.ctx, d = AU.drone; d.g.gain.cancelScheduledValues(c.currentTime); d.g.gain.setValueAtTime(Math.max(0.0001, d.g.gain.value), c.currentTime); d.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.6); d.oscs.forEach((o) => o.stop(c.currentTime + 0.7)); AU.drone = null; }
+  function voiceOpts(ch, id) {
+    const c = cdOf(ch)[id] || {}, gain = { home: 0.16, exalt: 0.16, peregrine: 0.12, exile: 0.1, fall: 0.09 }[c.k] || 0.12;
+    return { gain: gain * (id === 'uranus' || id === 'neptune' || id === 'pluto' ? 0.75 : 1), rich: c.k === 'home' || c.k === 'exalt' || !!c.cazimi, waver: !c.cazimi && (c.k === 'exile' || c.k === 'fall'), retro: !!c.retro };
+  }
+  /** One planet sounds, and its orb flares on the wheel as it does (a retrograde voice flares at the cut-off). */
+  function sound(ch, id, at) {
+    const o = voiceOpts(ch, id); tone(hz(pcOf(sg(ch.bodies[id].lon)), OCT[id]), at, DUR[id], o);
+    if (S.still) return;
+    const ms = Math.max(0, (at - AU.ctx.currentTime) * 1000 + (o.retro ? DUR[id] * 860 : 0));
+    setTimeout(() => { S.flash[id] = performance.now(); kick(); }, ms);
+  }
+  function tickMusic() {
+    const c = AU.ctx, ch = AU.ch;
+    while (AU.t < c.currentTime + 0.15) {
+      const st = AU.step % 14, at = AU.t, b = st % 7;
+      if (b === 0) knock(at, true); else if (b === 2 || b === 4) knock(at, false);
+      for (const id of C.PLANETS) {
+        if (id === 'uranus') { if (b === Math.floor(seed('u' + Math.floor(AU.step / 7)) * 7)) sound(ch, id, at); continue; }
+        if (RHY[id].includes(st)) sound(ch, id, at);
+      }
+      AU.step++; AU.t += STEP;
+    }
+  }
+  function playChart(ch) {
+    if (!ch || !auInit()) { $$('#body .m-note').forEach((m) => { m.textContent = 'This browser will not play sound here.'; }); return; }
+    AU.ctx.resume(); const same = AU.on && AU.ch === ch; stopMusic(); if (same) return;
+    AU.on = true; AU.ch = ch; AU.step = 0; AU.t = AU.ctx.currentTime + 0.12; droneOn(ch); AU.timer = setInterval(tickMusic, 25); syncPlay();
+  }
+  function stopMusic() { if (!AU.on) return; AU.on = false; clearInterval(AU.timer); droneOff(); AU.ch = null; syncPlay(); }
+  function syncPlay() { $$('#body [data-play]').forEach((b) => { const on = AU.on && AU.ch === chartOfSlot(+b.dataset.play); b.textContent = on ? 'Stop' : 'Play the chart'; b.setAttribute('aria-pressed', String(on)); }); }
+  function playIds(ch, ids) { if (!ch || !auInit()) return; AU.ctx.resume(); const t0 = AU.ctx.currentTime + 0.03; for (const id of ids) { if (ch.bodies[id]) sound(ch, id, t0); else if ((id === 'asc' || id === 'mc') && ch[id] != null) tone(hz(pcOf(sg(ch[id])), 4), t0, 1.2, { gain: 0.12 }); } }
+  if (LIVE) { document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); }); window.addEventListener('pagehide', stopMusic); }
+
+  /* ---------------- Seasons: the year you're in, the chapters of a life, the transits ---------------- */
+  const ZRY = [15, 8, 20, 25, 19, 20, 8, 15, 12, 27, 30, 12]; // each sign's ruler's minor years
+  /** A body's apparent geocentric longitude on the true ecliptic of date, straight from Astronomy Engine. */
+  const geoLon = (id, jd) => C.norm(self.Astronomy.Ecliptic(self.Astronomy.GeoVector(self.Astronomy.Body[cap(id)], C.timeOf(jd), true)).elon);
+  /** Annual profection, whole-sign: each birthday the year moves one sign on from the Ascendant. */
+  function profection(ch, now) {
+    if (!ch.timeKnown || ch.asc == null) return null;
+    const yrs = Math.floor((now - ch.jd) / 365.2422), ps = (sg(ch.asc) + yrs) % 12;
+    return { age: yrs, house: (yrs % 12) + 1, sign: ps, lord: RULER[ps] };
+  }
+  /** Zodiacal releasing, level one: from the lot's sign, each sign holds its minor years of 360 days. */
+  function zrL1(ch, from) { const out = []; let t = ch.jd, s = sg(ch.lots[from]); while (t < ch.jd + 110 * 365.25) { const len = ZRY[s] * 360; out.push({ s, a: t, b: t + len }); t += len; s = (s + 1) % 12; } return out; }
+  /** Level two: the same numbers in 30-day months. After twelve the bond is loosed: the run jumps to the sign opposite. */
+  function zrL2(p) { const out = []; let t = p.a, s = p.s, n = 0, lb = false; while (t < p.b - 1e-6) { const b = Math.min(t + ZRY[s] * 30, p.b); out.push({ s, a: t, b, lb }); lb = false; t = b; n++; s = (s + 1) % 12; if (n === 12) { s = (p.s + 6) % 12; lb = true; } } return out; }
+  /** Peaks: signs angular to Fortune (1); the 10th from Fortune is the high peak (2). */
+  function peakOf(s, fort) { const a = (s - fort + 12) % 12; return a === 9 ? 2 : a === 0 || a === 3 || a === 6 ? 1 : 0; }
+  function chapter(ch, from, now) {
+    if (!ch.lots) return null; const L1 = zrL1(ch, from), cur = L1.find((p) => now >= p.a && now < p.b); if (!cur) return { L1 };
+    const L2 = zrL2(cur); return { L1, cur, L2, sub: L2.find((p) => now >= p.a && now < p.b), next: L2.filter((p) => p.a > now), fort: sg(ch.lots.fortune) };
+  }
+  const TANG = [[0, 'conjunction', 'fuse'], [60, 'sextile', 'flow'], [90, 'square', 'grind'], [120, 'trine', 'flow'], [180, 'opposition', 'grind']];
+  /** The slow planets against the natal points for the next twelve months: sampled daily, each exact crossing
+      refined between the two days that bracket it. Rows in orb now come first, then by the next exact date. */
+  const SLOW = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], byNow = (x, y) => y.inNow - x.inNow || x.next - y.next;
+  function transits(ch, now, only) {
+    const start = Math.floor(now) - 20, days = 400, rows = new Map();
+    const targets = C.PLANETS.slice(0, 7).concat(ch.timeKnown ? ['asc', 'mc'] : []);
+    for (const p of only || SLOW) {
+      const Ls = []; for (let d = 0; d <= days; d++) Ls.push(geoLon(p, start + d));
+      for (const n of targets) {
+        const nl = D.lonOf(ch, n); if (nl == null) continue;
+        for (const [ang, kind, tone] of TANG) for (const sgn of ang === 0 || ang === 180 ? [1] : [1, -1]) {
+          const tg = C.norm(nl + sgn * ang), r = { p, n, kind, tone, hits: [], inNow: Math.abs(C.arc(tg, Ls[20])) < 1 }; let prev = C.arc(tg, Ls[0]);
+          for (let d = 1; d <= days; d++) { const cur = C.arc(tg, Ls[d]); if (Math.abs(cur) < 4 && Math.abs(prev) < 4 && (cur === 0 || Math.sign(cur) !== Math.sign(prev))) r.hits.push({ jd: start + d - 1 + prev / (prev - cur || 1), retro: C.arc(Ls[d - 1], Ls[d]) < 0 }); prev = cur; }
+          r.hits = r.hits.filter((x) => x.jd >= now - 20 && x.jd <= now + 365);
+          if (r.hits.length || r.inNow) { r.next = r.hits.length ? r.hits[0].jd : now; rows.set(p + '-' + n + '-' + kind + sgn, r); }
+        }
+      }
+    }
+    return [...rows.values()].sort(byNow);
+  }
+  const TRC = new WeakMap(); // transits, worked out once per chart per day
+  let trRun = null; // the search under way; a newer one stops it
+  const HORAI = '<p class="horai"><span lang="grc">Ὧραι</span> The Horai kept the seasons and the hours. Their name shares a root with hōroskopos, the hour-marker.</p>';
+  function seasonsHtml(ch) {
+    const now = nowJD(), age = (now - ch.jd) / 365.2422, f = ch.meta || {};
+    if (f.now) return HORAI + '<p class="lede">This is the sky right now. Timing reads a birth chart forward from the birth, so cast the house chart or your own to see it work.</p>';
+    if (f.davison || ch.signOnly || fixed(ch)) return HORAI + '<p class="lede">Timing reads a birth chart forward from the birth, so it needs the birth itself. Cast the house chart or your own to see it work.</p>';
+    if (age > 110 || age < 0) return HORAI + '<p class="lede">Timing reads a living chart forward to today, so it rests for historical charts. Cast the house chart or your own to see it work.</p>';
+    let h = HORAI;
+    const pf = profection(ch, now);
+    if (pf) {
+      const lc = cdOf(ch)[pf.lord], d0 = C.fromJulianDay(ch.jd), nb = C.julianDay(d0.y + pf.age + 1, f.m || d0.m, f.d || d0.d, 12);
+      h += '<section class="tsec"><h3>The year you’re in</h3><div class="prof"><div><span>Age ' + pf.age + '</span><b>' + ORDN[pf.house - 1] + ' house year</b><span>' + C.SIGNS[pf.sign] + ' · lord of the year ' + GOD[pf.lord] + '</span></div>' + emb(pf.lord, 56) + '</div>';
+      h += '<div class="pring" role="img" aria-label="The twelve-year cycle of profections">' + Array.from({ length: 12 }, (_, i) => '<span class="' + (i === pf.house - 1 ? 'on' : '') + '"><b>' + (i + 1) + '</b>' + svg(D.ZG[(sg(ch.asc) + i) % 12], 'zs') + '</span>').join('') + '</div>';
+      h += '<p>Each birthday the year moves one sign on from the Ascendant. This year lands on ' + C.SIGNS[pf.sign] + ', your ' + ORDN[pf.house - 1] + ' house, so ' + GOD[pf.lord] + ', who rules ' + C.SIGNS[pf.sign] + ', keeps the year. Watch what touches ' + GOD[pf.lord] + ' in the transits below.</p>';
+      h += '<p class="because">' + (lc ? lc.lines[0] + ' ' : '') + 'Natally in the ' + ORDN[(ch.bodies[pf.lord].house || 1) - 1] + ' house. Annual profection, whole-sign houses; the next year turns near ' + fmtD(nb) + '.</p></section>';
+      h += '<section class="tsec"><h3>Chapters</h3><div class="seg" role="group" aria-label="Release from"><button type="button" data-zr="spirit" aria-pressed="' + (S.zrFrom === 'spirit') + '">From Spirit: action, career</button><button type="button" data-zr="fortune" aria-pressed="' + (S.zrFrom === 'fortune') + '">From Fortune: body, circumstance</button></div><div id="zr"></div></section>';
+    } else h += '<section class="tsec"><h3>The year and the chapters</h3><p>Profections and zodiacal releasing count from the Ascendant and the lots, so they need a birth time.</p></section>';
+    h += '<section class="tsec"><h3>Transits, the next twelve months</h3><p class="lede">The slow planets as they cross your natal points. Hover or tap a row to see the transit on the wheel.</p><ul id="trl" class="trl"><li class="tone-fuse">Working out the next twelve months…</li></ul></section>';
+    return h;
+  }
+  function zrBar(segs, a, b, now, fort, label) {
+    const tot = b - a; let h = '<div class="zr" role="img" aria-label="' + esc(label) + '">';
+    for (const p of segs) {
+      const x0 = Math.max(p.a, a), x1 = Math.min(p.b, b); if (x1 <= x0) continue;
+      const w = ((x1 - x0) / tot) * 100, pk = fort == null ? 0 : peakOf(p.s, fort);
+      h += '<span class="el-' + C.ELEMENT[p.s % 4] + (pk === 2 ? ' top' : pk ? ' pk' : '') + (p.lb ? ' lb' : '') + (now >= p.a && now < p.b ? ' cur' : '') + '" style="flex:' + w.toFixed(3) + '" title="' + esc(C.SIGNS[p.s] + ', ' + fmtD(p.a) + ' to ' + fmtD(p.b)) + '">' + (w > 5.5 ? svg(D.ZG[p.s], 'zs') : '') + '</span>';
+    }
+    if (now > a && now < b) h += '<i class="now" style="left:' + (((now - a) / tot) * 100).toFixed(2) + '%"></i>';
+    return h + '</div>';
+  }
+  function renderZR(ch) {
+    const el = $('#zr'); if (!el || !ch.lots) return;
+    const now = nowJD(), from = S.zrFrom, z = chapter(ch, from, now);
+    let h = '<p class="zl">A life in chapters, birth to 90</p>' + zrBar(z.L1, ch.jd, ch.jd + 90 * 365.25, now, null, 'Level one chapters from birth to age ninety') + '<div class="zax"><span>Birth</span><span>30</span><span>60</span><span>90</span></div>';
+    S.zrSign = null;
+    if (z.cur) {
+      const { cur, L2, sub, fort } = z, nx = z.next.slice(0, 4); S.zrSign = sub ? sub.s : null;
+      h += '<p class="zl">This chapter, ' + C.SIGNS[cur.s] + ': ' + fmtD(cur.a) + ' to ' + fmtD(cur.b) + '</p>' + zrBar(L2, cur.a, cur.b, now, fort, 'Sub-chapters of the current chapter');
+      h += '<p class="zkey"><span class="k pk"></span>peak: a sign angular to Fortune <span class="k top"></span>the high peak, 10th from Fortune <span class="k lb"></span>loosing of the bond</p>';
+      if (sub) { const pk = peakOf(sub.s, fort); h += '<p>Now in ' + C.SIGNS[sub.s] + ' until ' + fmtD(sub.b) + (pk === 2 ? ', the high peak of the chapter: ' + C.SIGNS[sub.s] + ' is the 10th sign from Fortune.' : pk ? ', a peak: ' + C.SIGNS[sub.s] + ' is angular to Fortune.' : '.') + (sub.lb ? ' The bond is loosed here: the sequence jumped to the sign opposite the chapter’s own, which tends to mark a turn.' : '') + '</p>'; }
+      if (nx.length) h += '<ul class="nx2">' + nx.map((p) => { const pk = peakOf(p.s, fort); return '<li><b>' + C.SIGNS[p.s] + '</b> ' + fmtD(p.a) + (pk === 2 ? ' <em>high peak</em>' : pk ? ' <em>peak</em>' : '') + (p.lb ? ' <em>loosing of the bond</em>' : '') + '</li>'; }).join('') + '</ul>';
+    }
+    h += '<p class="because">Released from the Lot of ' + cap(from) + ' in ' + C.SIGNS[sg(ch.lots[from])] + '. Each sign holds its ruler’s minor years (Aries 15, Taurus 8, Gemini 20, Cancer 25, Leo 19, Virgo 20, Libra 8, Scorpio 15, Sagittarius 12, Capricorn 27, Aquarius 30, Pisces 12), counted in Valens’s 360-day year; sub-chapters run the same numbers in 30-day months. Peaks fall in the signs angular to Fortune in ' + C.SIGNS[sg(ch.lots.fortune)] + '.</p>';
+    el.innerHTML = inkFix(h); syncMarks();
+  }
+  function seasonsAfter(ch) {
+    if (!$('#trl')) return; renderZR(ch);
+    /* one slow planet per task, so the page keeps answering while the year is searched */
+    const day = Math.floor(nowJD()), c = TRC.get(ch);
+    if (c && c.day === day) return setTimeout(() => showTransits(ch, c.rows), 0);
+    const acc = [], todo = SLOW.slice(), run = (trRun = {}), step = () => {
+      if (run !== trRun || S.tab !== 'seasons' || curCharts[0] !== ch) return;
+      if (todo.length) { acc.push(...transits(ch, nowJD(), [todo.shift()])); return setTimeout(step, 0); }
+      const rows = acc.sort(byNow); TRC.set(ch, { day, rows }); showTransits(ch, rows);
+    };
+    setTimeout(step, 30);
+  }
+  function showTransits(ch, rows) {
+    {
+      const el = $('#trl'); if (!el || S.tab !== 'seasons' || curCharts[0] !== ch) return;
+      const c = { rows };
+      S.trRows = c.rows; const pf = profection(ch, nowJD()), lord = pf ? pf.lord : null;
+      el.innerHTML = inkFix(c.rows.slice(0, 16).map((r, i) => {
+        const dates = r.hits.length ? r.hits.map((x) => fmtD(x.jd) + (x.retro ? ' ℞' : '')).join(' · ') : 'in orb now';
+        return '<li class="tone-' + r.tone + '" data-tr="' + i + '"><span class="pr">' + pg(r.p) + GOD[r.p] + ' <b>' + ASYM[r.kind] + '</b> ' + pg(r.n) + 'natal ' + (r.n === 'asc' || r.n === 'mc' ? D.PT[r.n].n : GODN(r.n)) + (r.inNow ? ' <em>now</em>' : '') + '</span><span class="bm">' + dates + '</span><span class="because">' + D.PT[r.p].n + ' ' + r.kind + ' your ' + D.PT[r.n].n + ' at ' + fmtPos(D.lonOf(ch, r.n)) + ' · ' + D.BEAM[r.kind] + (r.hits.length > 1 ? ' · ' + r.hits.length + ' passes, the planet turns back over the point' : '') + (lord && (r.p === lord || r.n === lord) ? ' · touches the lord of the year' : '') + '</span></li>';
+      }).join('') || '<li class="tone-flow">No slow-planet transits to the natal points in the next twelve months.</li>');
+      markTransit();
+    }
+  }
+  function setTransit(i, pin) {
+    const r = i == null || !S.trRows ? null : S.trRows[i];
+    if (!r || (pin && S.transit && S.transit.i === i && S.trPin)) { S.transit = null; S.trPin = false; }
+    else { const jd = r.hits.length ? r.hits[0].jd : nowJD(); S.transit = { i, p: r.p, n: r.n, kind: r.kind, tone: r.tone, lon: geoLon(r.p, jd) }; S.trPin = !!pin; }
+    markTransit(); kick();
+  }
+  function markTransit() { $$('#trl li[data-tr]').forEach((li) => li.classList.toggle('hot', !!S.transit && +li.dataset.tr === S.transit.i)); }
+  /** What the wheel overlays for the panel: the profected sign and the current sub-chapter on Seasons, the Moon's day for a chart with no time. */
+  function syncMarks() {
+    const ch = curCharts.length === 1 && (S.view === 'wheel' || S.view === 'davison') ? curCharts[0] : null;
+    if (!ch) { S.marks = null; S.transit = null; return; }
+    const on = S.tab === 'seasons', pf = on ? profection(ch, nowJD()) : null, f = ch.meta || {};
+    S.marks = { wedge: pf ? pf.sign : null, zrSign: on ? S.zrSign : null, moonArc: !ch.timeKnown && !ch.signOnly && f.y && !f.now && !f.shared ? (S.moonArcFor === ch ? S.moonArc : ((S.moonArcFor = ch), (S.moonArc = dayArc(ch)))) : null };
+    if (!on) { S.transit = null; S.trPin = false; }
+    kick();
   }
 
   /* ---------------- the glossary: tap or hover a god's name or a term ---------------- */
@@ -1832,7 +2556,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     const cur = S.trail[S.at]; if (cur && cur.t === t && cur.k === k) return;
     S.trail = S.trail.slice(0, S.at + 1); S.trail.push({ t, k }); if (S.trail.length > 14) S.trail.shift(); S.at = S.trail.length - 1;
   }
-  function syncJourney() { setFoc(); if (S.still) draw(performance.now()); renderPanel(); }
+  function syncJourney() { setFoc(); kick(); renderPanel(); }
   function go(t, k, src) {
     pushStop(t, k); syncJourney();
     if (src !== 'canvas') { const c = $('#card'); if (c.getBoundingClientRect().top < 0 || c.getBoundingClientRect().top > innerHeight * 0.6) c.scrollIntoView({ block: 'start', behavior: S.still ? 'auto' : 'smooth' }); }
@@ -1847,7 +2571,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   function renderPanel() {
     const vc = curCharts, links = curLinks.slice().sort((a, b) => a.off - b.off); if (!vc[0]) return;
     // header: the charts in this view
-    $('#facts').innerHTML = vc.map((ch) => '<div class="fact" style="--c:' + D.SLOTCOL[S.slotOf(ch)] + '"><h3>' + esc(ch.name) + ' ' + (ch.meta && ch.meta.src ? badge(ch.meta) : '') + '</h3><p>' + facts(ch) + '</p></div>').join('');
+    $('#facts').innerHTML = inkFix(vc.map((ch) => '<div class="fact" style="--c:' + D.SLOTCOL[S.slotOf(ch)] + '"><h3>' + esc(ch.name) + ' ' + (ch.meta && ch.meta.src ? badge(ch.meta) : '') + '</h3><p>' + facts(ch) + '</p>' + (vc.length === 1 ? sectLines(ch) : '') + '</div>').join(''));
     // the journey: the trail, then the current stop or a way in
     const st = S.trail[S.at];
     $('#card').innerHTML = trailHtml() + (st ? stopCard(st, links) : startCard(links));
@@ -1856,17 +2580,20 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     let body = '';
     if (S.tab === 'aspects') body = aspGuide(SO ? [] : links) + (links.length ? '<ul class="lks">' + links.slice(0, 40).map((x) => linkRow(x, vc)).join('') + '</ul>' + (links.length > 40 ? '<p class="fine">Showing the 40 tightest of ' + links.length + '.</p>' : '') : SO ? '<p class="fine">This chart was shared at sign level. Aspects need degrees, so none are drawn.</p>' : '<p class="fine">No aspects at this tightness. Loosen the orbs under Tuning.</p>');
     else if (S.tab === 'placements') body = vc.map((ch) => (vc.length > 1 ? '<h4 class="sub" style="color:' + D.SLOTCOL[S.slotOf(ch)] + '">' + esc(ch.name) + '</h4>' : '') + placements(ch)).join('');
-    else if (S.tab === 'reading') body = readingAll(vc, links);
+    else if (S.tab === 'reading') body = readingLive(vc, links);
     else if (S.tab === 'houses') body = vc.filter((c) => !(c.meta && c.meta.now)).map((ch) => (vc.length > 1 ? '<h4 class="sub" style="color:' + D.SLOTCOL[S.slotOf(ch)] + '">' + esc(ch.name) + '</h4>' : '') + housesRead(ch)).join('') || '<p class="fine">Pick a birth chart to see its houses.</p>';
     else if (S.tab === 'today') body = vc.filter((c) => !(c.meta && (c.meta.now || c.meta.davison))).map(daily).join('') || '<p class="fine">Pick a birth chart to read today against.</p>';
     else if (S.tab === 'music') body = vc.map((ch) => (vc.length > 1 ? '<h4 class="sub" style="color:' + D.SLOTCOL[S.slotOf(ch)] + '">' + esc(ch.name) + '</h4>' : '') + music(ch)).join('');
+    else if (S.tab === 'seasons') body = (vc.length > 1 ? '<p class="fine">Seasons reads one chart at a time: ' + esc(vc[0].name) + '. Show another on the wheel to read it.</p>' : '') + seasonsHtml(vc[0]);
     else body = energies(vc, links);
     if (S.tab === 'reading' || S.tab === 'houses' || S.tab === 'today' || S.tab === 'music') body = gloss(body);
-    $('#body').innerHTML = body; markRows();
+    if (S.tab === 'placements') body += CONDLEGEND;
+    $('#body').innerHTML = inkFix(body); markRows(); syncMarks();
+    if (S.tab === 'seasons') seasonsAfter(vc[0]); if (S.tab === 'music') syncPlay();
     cv.setAttribute('aria-label', (VIEWS.find((x) => x[0] === S.view)[1]) + ' view of ' + vc.map((c) => c.name).join(' and ') + '. ' + links.length + ' aspects. Full positions are in the tables below.');
     if (LIVE) document.dispatchEvent(new CustomEvent('natal:render')); // share system: the panel was redrawn
   }
-  function renderAll() { if (!LIVE) return redraw(); S.hov = null; hideTip(); const empty = !S.charts.length; $('.ne-main').classList.toggle('is-empty', empty); if (empty) return; cv.parentElement.dataset.mode = S.view; renderSlots(); renderViews(); $('#hsys').disabled = S.charts.some(fixed); size(); redraw(); renderPanel(); }
+  function renderAll() { if (!LIVE) return redraw(); S.hov = null; hideTip(); const empty = !S.charts.length; $('.ne-main').classList.toggle('is-empty', empty); syncControls(); if (empty) { cast = null; cv.parentElement.dataset.mode = 'start'; viewHint = START_HINT; setHint(START_HINT); size(); return redraw(); } cv.parentElement.dataset.mode = S.view; renderSlots(); renderViews(); $('#hsys').disabled = S.charts.some(fixed); size(); redraw(); renderPanel(); }
 
   /* ---------------- the library ---------------- */
   const dlg = $('#library');
@@ -1940,7 +2667,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
 
   /* ---------------- wiring ---------------- */
   DOC.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-go],[data-crumb],[data-goto],[data-start],[data-pick],[data-drop],[data-view],[data-focus],[data-tog],[data-sel],[data-clear],[data-tab],[data-tone]'); if (!b || dlg.contains(b)) return;
+    const b = e.target.closest('[data-go],[data-crumb],[data-goto],[data-start],[data-pick],[data-drop],[data-view],[data-focus],[data-tog],[data-sel],[data-clear],[data-tab],[data-tone],button[data-room],[data-replay]'); if (!b || dlg.contains(b)) return;
     if (b.dataset.go) { const v = b.dataset.go, i = v.indexOf(':'); return go(v.slice(0, i), v.slice(i + 1), b.closest('#card') ? 'card' : 'list'); }
     if (b.dataset.crumb != null) { S.at = +b.dataset.crumb; return syncJourney(); }
     if (b.dataset.goto) return goTo(b.dataset.goto);
@@ -1949,19 +2676,42 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     if (b.dataset.drop != null) return dropSlot(+b.dataset.drop);
     if (b.dataset.view) { S.view = b.dataset.view; S.sel = null; return renderAll(); }
     if (b.dataset.focus != null) { S.focus = +b.dataset.focus; S.sel = null; return renderAll(); }
-    if (b.dataset.tog) { S[b.dataset.tog] = !S[b.dataset.tog]; C.opts.minor = !!S.minor; if (b.dataset.tog === 'minor') S.sel = null; if (b.dataset.tog === 'still' && !S.still) { t0 = performance.now(); requestAnimationFrame(loop); } syncTuning(); return renderAll(); }
+    if (b.dataset.tog) { S[b.dataset.tog] = !S[b.dataset.tog]; C.opts.minor = !!S.minor; if (b.dataset.tog === 'minor') S.sel = null; syncTuning(); return renderAll(); }
     if (b.dataset.tone) { S.tones[b.dataset.tone] = !S.tones[b.dataset.tone]; syncTuning(); return renderAll(); }
     if (b.dataset.sel) return go('pt', b.dataset.sel, b.closest('#card') ? 'card' : 'list');
     if (b.dataset.clear != null) { S.trail = []; S.at = -1; return syncJourney(); }
     if (b.dataset.tab) { S.tab = b.dataset.tab; return renderPanel(); }
+    if (b.dataset.room) { S.room = b.dataset.room; redraw(); if (S.charts.length) { renderPanel(); renderLegend(); } else renderLegend(); return; }
+    if (b.dataset.replay != null) { if (curCharts.length === 1 && S.view === 'wheel') startCast(curCharts[0]); return; }
   });
   function syncTuning() { $$('[data-tone]').forEach((b) => b.setAttribute('aria-pressed', S.tones[b.dataset.tone])); $$('#tuning [data-tog]').forEach((b) => b.setAttribute('aria-pressed', !!S[b.dataset.tog])); $('#tightv').textContent = Math.round(S.tight * 100) + '%'; }
   $('#tight').addEventListener('input', (e) => { S.tight = +e.target.value; syncTuning(); redraw(); renderPanel(); });
   $('#hsys').addEventListener('change', (e) => { S.hsys = e.target.value; recast(); renderAll(); });
   /* a list row under the mouse lights its line on the chart */
-  $('#body').addEventListener('click', (e) => { if (e.target.closest('button,a,.gt')) return; const li = e.target.closest('.lk[data-k]'); if (li) go('link', li.dataset.k, 'list'); });
-  $('#body').addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const li = e.target.closest('.lk[data-k]'), L = li && curLinks.find((x) => x.key === li.dataset.k); setHov(L ? { kind: 'line', link: L } : null, 0, 0, 'list'); });
-  $('#body').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setHov(null); });
+  $('#body').addEventListener('click', (e) => {
+    const pl = e.target.closest('[data-play]'); if (pl) return playChart(chartOfSlot(+pl.dataset.play));
+    const jb = e.target.closest('[data-jump]'); if (jb) { const el = document.getElementById(jb.dataset.jump); if (el) { el.scrollIntoView({ block: 'start', behavior: S.still ? 'auto' : 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); } return; }
+    const zb = e.target.closest('[data-zr]'); if (zb) { S.zrFrom = zb.dataset.zr; $$('#body [data-zr]').forEach((x) => x.setAttribute('aria-pressed', String(x === zb))); return renderZR(curCharts[0]); }
+    const vo = e.target.closest('tr[data-voice]'); if (vo) { const [s, id] = vo.dataset.voice.split(':'); playIds(chartOfSlot(+s), [id]); }
+    if (e.target.closest('button,a,.gt')) return;
+    const tr = e.target.closest('li[data-tr]'); if (tr) { setTransit(+tr.dataset.tr, true); if (innerWidth < 960 && S.transit) cv.scrollIntoView({ block: 'center', behavior: S.still ? 'auto' : 'smooth' }); return; }
+    const dy = e.target.closest('li[data-dy]'); if (dy) { const [s, ids] = dy.dataset.dy.split(':'); playIds(chartOfSlot(+s), ids.split(',')); }
+    const li = e.target.closest('li[data-k]'); if (li) go('link', li.dataset.k, 'list');
+  });
+  $('#body').addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const tr = e.target.closest('li[data-tr]'); if (tr || (S.transit && !S.trPin)) { if (!S.trPin) setTransit(tr ? +tr.dataset.tr : null, false); if (tr) return; }
+    const li = e.target.closest('li[data-k]'), L = li && curLinks.find((x) => x.key === li.dataset.k);
+    if (L) return setHov({ kind: 'line', link: L }, 0, 0, 'list');
+    const gv = !li && e.target.closest('.voice[data-god]');
+    setHov(gv ? { kind: 'point', slot: +gv.dataset.slot, id: gv.dataset.god } : null, 0, 0, 'list');
+  });
+  $('#body').addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; setHov(null); if (!S.trPin && S.transit) setTransit(null, false); });
+  /* the cast: a click on the chart, Esc or the space bar skips it */
+  DOC.addEventListener('keydown', (e) => { if (!cast) return; if (e.key === 'Escape' || (e.key === ' ' && !e.target.closest('input,textarea,select,button,[contenteditable]'))) { e.preventDefault(); skip(); } });
+  /* the site's Mysteries switch turns the room with it */
+  WIN.addEventListener('iw:mode', () => { S.mys = document.documentElement.dataset.mode === 'mysteries'; redraw(); renderLegend(); if (S.charts.length) renderPanel(); });
+  function syncControls() { const rp = $('[data-replay]'); if (rp) rp.disabled = !(S.charts.length && S.view === 'wheel' && !S.still && !fixed(S.charts[S.focus])); applyRoom(); }
   /* opening Tuning brings it into view with the chart: on a wide screen the chart shrinks to make room, on a phone the page scrolls */
   const tuning = $('#tuning'), bench = $('.bench');
   tuning.addEventListener('toggle', () => {
@@ -1988,7 +2738,7 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
     const f = F || FONT;
     if (S.view === 'web') D.web(c, w, h, vc, curLinks, S, t, hh, f);
     else if (S.view === 'grid') D.grid(c, w, h, vc[0], vc[1], curLinks, S, t, hh, f);
-    else { const R = Math.min(w, h) / 2 - Math.max(22, Math.min(w, h) * 0.075); D.wheel(c, w / 2, h / 2, R, vc, curLinks, S, t, hh, f); }
+    else D.wheel(c, w / 2, h / 2, Math.min(w, h) / 2 - 6, vc, curLinks, S, t, hh, f);
   }
   /** Put shared charts on the table. o: { view, tab, trail } */
   function loadShared(charts, o) {
@@ -2021,22 +2771,29 @@ self.NatalSmallTable={"gap":1826.25,"k0":-112,"ids":["chiron","ceres","pallas","
   const places = { key: placeKey, find: placeFind, label: placeLabel, use(j) { cities = j; towns = 0; placeAt = 0; PK.length = 0; PA.length = 0; PQ.clear(); }, addTowns, at: (i) => cities.c[i], zone: (i) => cities.tz[cities.c[i][5]] };
   self.__natal = { LIVE, places, S, C, D, M, L, FONT, setSlot, figById, redraw, renderAll, renderPanel, hits: () => hits, charts: () => curCharts, links: () => curLinks, dav: () => dav,
     loadShared, withShared, paint, stopFoc, go, goTo, pushStop, syncJourney, shortName, keyOf, sentence, theme, says, gname, termOf, termGo, crumb, keyCond, nowSpec,
+    roomNow, applyRoom, startCast, skip, cond: (ch, id) => cdOf(ch)[id] || null, condShort, dayInk: (hex) => DAYMAP[String(hex).toLowerCase()] || hex,
+    seasons: { ZRY, geoLon, profection, zrL1, zrL2, peakOf, chapter, transits, fmtD },
     GOD, GODX, OPEN, EXTRA, HNAME, HSAID, HASK, RULER, KVERD, NOTE, INTERVAL, ASYM, MARKNAME, COPY, GL, TERMX, CARDS,
     html: { placements, reading, housesRead, music, daily, energies } };
+  /* The footer's planet legend, in the room's colours. */
+  const GW = { pulse: 'pulses', wave: 'rolls', dash: 'chatters', heart: 'beats twice', spark: 'sparks', glide: 'glides', tick: 'ticks', zap: 'jolts', mist: 'drifts', deep: 'rings' };
+  function renderLegend() { const lg = $('#legend'); if (LIVE && lg) lg.innerHTML = C.PLANETS.map((id) => '<li style="color:' + pcol(id) + '">' + emb(id, 30) + '<span style="color:var(--ink)"><b>' + GOD[id] + '</b> <span lang="grc">' + D.PT[id].g + '</span> · ' + D.PT[id].n + '</span><small>' + GW[D.PT[id].gram] + ' · ' + D.PT[id].k + '. Emblem: ' + EMBWHAT[id] + '.</small></li>').join(''); }
 
   /* Nothing is cast until the visitor enters their own details, chooses a chart, or arrives on a share link. */
   S.specs = [];
   L.FIGURES[0].private = true;
   recast();
   if (LIVE) {
+    S.mys = document.documentElement.dataset.mode ? document.documentElement.dataset.mode === 'mysteries' : wantsNight();
+    /* The share-image shot adds html.og after load: the room turns to night for it. */
+    new MutationObserver(() => { applyRoom(); kick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     renderLibrary(); size(); syncTuning(); renderAll();
     /* The site's share-image script marks <html> with class "og" before it shoots; give it the house chart to photograph. */
     const ogShot = () => { if (document.documentElement.classList.contains('og') && !S.charts.length) { const sp = M.specOf(Object.assign({}, figById('wilhelm'), { private: true })); sp.meta = L.FIGURES[0]; setSlot(0, sp); } };
     ogShot(); if (window.MutationObserver) new MutationObserver(ogShot).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    if (S.still) draw(performance.now()); else requestAnimationFrame(loop);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (S.still) draw(performance.now()); });
-    const GW = { pulse: 'pulses', wave: 'rolls', dash: 'chatters', heart: 'beats twice', spark: 'sparks', glide: 'glides', tick: 'ticks', zap: 'jolts', mist: 'drifts', deep: 'rings' };
+    kick();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(kick);
     const al = $('#asplegend'); if (al) al.innerHTML = KORDER.map((k) => '<li class="tone-' + KINDS[k][1] + '"><span class="as">' + ASYM[k] + '</span><span><b>' + cap(k) + '</b> <small>' + KINDS[k][0] + '° · ' + TONES[KINDS[k][1]][0].split(' ')[0].toLowerCase() + '</small></span><span class="gi">' + ASPX[k].gist + ' <i>' + ASPX[k].keys + '</i></span></li>').join('');
-    $('#legend').innerHTML = C.PLANETS.map((id) => '<li style="color:' + D.PCOL[id] + '">' + pg(id) + '<span style="color:var(--ink)"><b>' + D.PT[id].n + '</b> <span lang="grc">' + D.PT[id].g + '</span></span><small>' + GW[D.PT[id].gram] + ' \u00b7 ' + D.PT[id].k + '</small></li>').join('');
+    renderLegend();
   }
 })();

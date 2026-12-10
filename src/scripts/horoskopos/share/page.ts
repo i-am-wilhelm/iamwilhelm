@@ -15,7 +15,7 @@
  * Nothing here stores or sends anything. A card is drawn on a canvas in
  * this tab; a link is text.
  */
-import { SIZES, layoutCard, sizeById } from './cards.ts';
+import { SIZES, cardRoom, layoutCard, sizeById, type Room } from './cards.ts';
 import { decodeChart, encodeChart, type ChartOutput, type Privacy } from './codec.ts';
 import { fromEngineChart, toEngineChart, type EngineChart, type Natal, type Stop } from './engine.ts';
 import { canvasMeasure, loadCardFonts, paintCanvas } from './paint-canvas.ts';
@@ -271,6 +271,14 @@ function iframeCode(): string {
   return P.auto && !z.w ? `${frame}\n<script async src="${ORIGIN}/machines/natal/embed.js"></script>` : frame;
 }
 
+/** The engine's night colours in a card's content, deepened for the day room. */
+function inkDeep<T>(v: T, fix: (hex: string) => string): T {
+  if (typeof v === 'string') return (/^#[0-9a-f]{6}$/i.test(v) ? fix(v) : v) as T;
+  if (Array.isArray(v)) return v.map((x) => inkDeep(x, fix)) as T;
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, inkDeep(x, fix)])) as T;
+  return v;
+}
+
 /** Build the share from the codec's output at the chosen level, and redraw whichever tab is open. */
 async function refresh() {
   const d0 = dlg();
@@ -289,7 +297,13 @@ async function refresh() {
     cv.width = size.w; cv.height = size.h;
     const ctx = cv.getContext('2d');
     if (!ctx) return;
-    paintCanvas(ctx, layoutCard(m.card(content, P.pick), size, canvasMeasure(ctx)), (c, w, h) => api.paint(c, w, h, 2.4, { ...api.FONT, dpr: 1 }));
+    /* The card takes the room the sharer is reading in: night, unless they are in the day room. */
+    const room: Room = api.FONT.room === 'day' ? 'day' : 'night', a = api;
+    cardRoom(room);
+    try {
+      const c0 = room === 'day' && a.dayInk ? inkDeep(content, a.dayInk) : content;
+      paintCanvas(ctx, layoutCard(m.card(c0, P.pick), size, canvasMeasure(ctx)), (c, w, h) => a.paint(c, w, h, 2.4, { ...a.FONT, dpr: 1, room }));
+    } finally { cardRoom('night'); }
   });
   d0.classList.toggle('shr-off', !d.content);
   if (!d.content) {

@@ -56,7 +56,8 @@ function chart(api: Natal, cv: HTMLCanvasElement) {
       if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      api.paint(ctx, w, h, still ? 2.4 : (now - t0) / 1000, { ...api.FONT, dpr });
+      /* The embed's theme picks the room: light is the day room, dark the night. */
+      api.paint(ctx, w, h, still ? 2.4 : (now - t0) / 1000, { ...api.FONT, dpr, room: document.documentElement.dataset.theme === 'light' ? 'day' : 'night' });
     }
     if (alive && !still && seen && !document.hidden) raf = requestAnimationFrame(frame);
   };
