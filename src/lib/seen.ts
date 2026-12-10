@@ -352,12 +352,28 @@ const FIXES: Record<string, [string, string, string][]> = {
      cut (the kicker's "A monthly column, No. 1", "a month", "This month",
      "No. 1 of a series", "Next month's object is yours to nominate", "That
      is where the month goes. Nominate an object and it gets the treatment",
-     and the promise of a No. 2), each with the fewest words changed. */
+     and the promise of a No. 2), each with the fewest words changed.
+     None of the three files styles a link, so the colophon's new links
+     printed in the browser's blue (on No. 4 and No. 6, dark blue on
+     near-black, about 2:1). Each page's stylesheet gains one rule: the
+     colophon's links in the page's accent, underlined, as the other Seen
+     colophons read. Panofsky's brass is 7.9:1 on its ground (#0e1014), and
+     the Paranoiac-Critical Method's gold 8.8:1 on its (#0f0c0a). Root
+     Rectangles' gold (#8a6a1f) is 4.4:1 on its paper (#f3efe4), just short,
+     so its links take that gold at 95%, #83651d, 4.75:1. The rule closes
+     the page's own stylesheet and leaves its "</style>\n</head>" in place,
+     so whatever the mount adds there after FIXES (liftControls, on a page
+     with control bars) still finds it and follows. */
   'panofsky-for-internet-people': [
     [
       'the colophon\'s next and previous pieces',
       'Next: <i>Root Rectangles in Desmos</i> &middot; Previous: <i>Monet Invented the Dither</i>',
       'Next: <a href="/gallery/root-rectangles-in-desmos/"><i>Root Rectangles in Desmos</i></a> &middot; Previous: <a href="/gallery/monet-invented-the-dither/"><i>Monet Invented the Dither</i></a> &middot; <a href="/gallery/">The Gallery</a>',
+    ],
+    [
+      'the end of the stylesheet',
+      '</style>\n</head>',
+      '/* site: the colophon\'s links in the page\'s brass (src/lib/seen.ts) */\n.end .colophon a{color:var(--brass);text-decoration:underline}\n</style>\n</head>',
     ],
   ],
   'root-rectangles-in-desmos': [
@@ -365,6 +381,11 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the colophon\'s previous and next pieces',
       'Previous: <i>Panofsky for Internet People</i> &middot; Next: <i>The Paranoiac-Critical Method, Applied</i>',
       'Previous: <a href="/gallery/panofsky-for-internet-people/"><i>Panofsky for Internet People</i></a> &middot; Next: <a href="/gallery/the-paranoiac-critical-method-applied/"><i>The Paranoiac-Critical Method, Applied</i></a> &middot; <a href="/gallery/">The Gallery</a>',
+    ],
+    [
+      'the end of the stylesheet',
+      '</style>\n</head>',
+      '/* site: the colophon\'s links in the page\'s gold, at 95% to clear 4.5:1 on the paper (src/lib/seen.ts) */\n.end .colophon a{color:#83651d;text-decoration:underline}\n</style>\n</head>',
     ],
   ],
   'the-paranoiac-critical-method-applied': [
@@ -407,6 +428,11 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the colophon\'s previous piece and series',
       'Previous: <i>Root Rectangles in Desmos</i> &middot; Series: <i>The Double Image</i>',
       'Previous: <a href="/gallery/root-rectangles-in-desmos/"><i>Root Rectangles in Desmos</i></a> &middot; Next: <a href="/gallery/blake-wrote-it-backwards/"><i>Blake Wrote It Backwards</i></a> &middot; Series: <a href="/gallery/the-double-image/"><i>The Double Image</i></a> &middot; <a href="/gallery/">The Gallery</a>',
+    ],
+    [
+      'the end of the stylesheet',
+      '</style>\n</head>',
+      '/* site: the colophon\'s links in the page\'s gold (src/lib/seen.ts) */\n.end .colophon a{color:var(--gold);text-decoration:underline}\n</style>\n</head>',
     ],
   ],
   'nobody-sees-the-same-sea': [
