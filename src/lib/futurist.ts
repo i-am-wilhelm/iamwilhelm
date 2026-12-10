@@ -103,12 +103,14 @@ const FACES: Record<string, string[]> = {
   'Exo+2:wght@500;700': [500, 700].map((w) => face('Exo 2', w, 'exo-2-latin-wght-normal')),
   'Oxanium:wght@700;800': [700, 800].map((w) => face('Oxanium', w, 'oxanium-latin-wght-normal')),
   'JetBrains+Mono:wght@500;700': [500, 700].map((w) => face('JetBrains Mono', w, 'jetbrains-mono-latin-wght-normal')),
-  /* The So-Called Count asks for its five families in one link: the
+  /* The So-Called Count asks for its six families in one link: the
      Mythmaking faces Questions Wearing Teeth declares (Bodoni Moda, Literata,
-     Martian Mono, GFS Didot; the same files, subsets and ranges), and Pinyon
-     Script for the clerk's hand, new here. Its canvas sets ctx.font by these
-     family names. The transliterations (xērion, phēmē, sēma) need the
-     latin-ext subsets, the Greek headwords GFS Didot's greek files.
+     Martian Mono, GFS Didot; the same files, subsets and ranges), Pinyon
+     Script for the clerk's hand, new here, and VT323 for the green cursor
+     in the empty frame at the end (the face Cannot Be Uninstalled's link
+     declares, below). Its canvas sets ctx.font by these family names. The
+     transliterations (xērion, phēmē, sēma) need the latin-ext subsets, the
+     Greek headwords GFS Didot's greek files.
      Bodoni Moda is the sturdy cut (public/fonts/README.md): the optical
      size is pinned low in the files themselves, so the title, the alias
      line and every date and word the canvas sets in it keep hairlines that
@@ -243,25 +245,25 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
       '',
     ],
   ],
-  /* The So-Called Count ships as delivered but for the weight of its
-     Bodoni: the title, the alias line under it and the closing heading
-     were set at 400, where the face's hairlines all but vanish on a
-     screen. They take a sturdier weight, on top of the sturdy cut the
-     page now loads (the font table above). Its file already carries the share-card
-     frame (data-og-frame on the cover, with the title's written insertion
-     shown whole under `og`) and the marks that keep its HUD out of the
-     card and its HUD and control docks out of the twin. */
-  'the-so-called-count': [
-    ['the title weight', 'h1{font-family:var(--disp);font-weight:400;', 'h1{font-family:var(--disp);font-weight:540;'],
-    ['the alias weight', '.alias{font-family:var(--disp);font-style:italic;', '.alias{font-family:var(--disp);font-style:italic;font-weight:520;'],
-    ['the closing heading weight', '.end h2{font-family:var(--disp);font-weight:400;', '.end h2{font-family:var(--disp);font-weight:540;'],
-  ],
+  /* The So-Called Count ships as delivered. The three weight repairs it
+     carried until the refresh of 9 December 2026 (the title, the alias
+     line under it and the closing heading, raised from 400 to 540, 520 and
+     540 so the Bodoni's hairlines read on a screen) are now set in the
+     source itself, on top of the sturdy cut the page loads (the font table
+     above). Its file already carries the share-card frame (data-og-frame
+     on the cover, with the title's written insertion shown whole under
+     `og`) and the marks that keep its HUD out of the card and its HUD and
+     control docks out of the twin. */
+  'the-so-called-count': [],
   /* Cannot Be Uninstalled ships as delivered: its file already carries the
      share-card frame (data-og-frame on the cold open, with the title's
-     strike shown finished under `og`), the twin's sentences (role="img"
-     labels on its plates, terminals and canvases) and the marks that keep
-     its top bar and case board out of both. Off Claude its reader tally
-     has no store, so the page keeps that line hidden. */
+     strike finished and the cursors still showing under `og`), the twin's
+     sentences (role="img" labels on the opening terminal and the closing
+     portrait; the case board is a canvas the twin leaves out, and every
+     exhibit on it is told in its card) and the mark that keeps its top bar
+     out of both. The reader tally is gone from the page since the refresh
+     of 9 December 2026 (it never ran off Claude), so there is nothing left
+     to hide. */
   'cannot-be-uninstalled': [],
   /* Quantum Banking: the hero rosette is drawn once, at load, into a canvas
      sized to the hero as it stands then, and the canvas is shown at the
@@ -353,9 +355,11 @@ const FIXES: Record<FuturistSlug, [string, string, string][]> = {
  * with its small type in the page's mono.
  *
  * Cannot Be Uninstalled: inside <main>, after the page's own footer (the
- * crisis line and the credits), in the main column, with its small type in
- * the Record's mono. In Believer mode the column already leaves room for
- * the case board on wide screens, so the foot never runs under it.
+ * sources, the crisis line and the credits), with its small type in the
+ * Record's mono. Since the refresh of 9 December 2026 <main> has no column
+ * of its own and the case board is a fixed canvas behind everything, so
+ * the foot takes the footer's ground (the night), its side margins and
+ * its rule, and reads as the footer's last band in either mode.
  */
 /* The source text the foot follows: [what, the exact text]. */
 const FOOT_AFTER: Record<FuturistSlug, [string, string]> = {
@@ -389,7 +393,8 @@ const FOOT_CSS: Record<FuturistSlug, string> = {
   'the-so-called-count':
     '.scroll-foot.site-foot{--log:var(--mono);max-width:760px;margin-top:6vh;padding-left:0;padding-right:0;color:var(--bone);border-top-color:rgba(217,181,90,.3)}',
   'cannot-be-uninstalled':
-    '.scroll-foot.site-foot{--log:var(--font-record);max-width:none;margin-top:0;padding-left:0;padding-right:0;color:var(--text);border-top-color:var(--line)}',
+    '.scroll-foot.site-foot{--log:var(--font-record);max-width:none;margin-top:0;padding-left:max(5vw,16px);padding-right:max(5vw,16px);' +
+    'background:var(--night);color:var(--text);border-top-color:var(--line)}',
 };
 const FOOT_MARK = '<!--futurist:foot-->';
 
