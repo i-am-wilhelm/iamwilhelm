@@ -326,6 +326,14 @@ const art = (file: string): string => readFileSync(resolve(process.cwd(), 'src/s
    (bumpers.js there). A big one is 140vh with its rest point at 80%. */
 const loudSkyBumper = (name: string, big = false): string =>
   `<div class="lsb" data-bumper${big ? '="big"' : ''} data-bumper-name="${name}"${big ? ' style="--bh:140vh;--rest:80%"' : ''}><div class="lsb-a"><canvas></canvas></div></div>\n`;
+/* How to Throw a Flame Twenty Miles: a bumper's markup, a canvas the
+   drawing pass paints (draw.js there) and its sentence for the twin. A big
+   one is 150vh with its rest point at 66%. */
+const flameBumper = (name: string, twin: string, big = false): string =>
+  `<div class="hlb" data-bumper${big ? '="big"' : ''} data-bumper-name="${name}" data-bumper-thread="off" data-twin="${twin}"${big ? ' style="--bh:150vh;--rest:66%"' : ''}><canvas class="hlb-cv"></canvas></div>\n\n`;
+/* ...and the sentence a drawing adds to its scene's own, for the twin. */
+const flameTwin = (label: string, more: string): string =>
+  `aria-label="${label}" data-twin="${label} ${more}"`;
 /* The Myrtle and the Vine: the art its bumpers draw, set into the page's
    own script (FIXES below), and the three sets of words its script holds,
    for the plain-text twin. */
@@ -757,6 +765,156 @@ const FIXES: Record<string, [string, string, string][]> = {
     ],
     ['"Nine waves on one ruler"', '<section class="plain" id="ruler">', `${loudSkyBumper('one-ruler', true)}<section class="plain" id="ruler">`],
     ['the end of the page\'s script', '})();\n</script>\n</body>', `})();\n</script>\n<script>\n${art('the-loud-sky/bumpers.js')}\n</script>\n<script>\n${art('the-loud-sky/kiosk-keys.js')}\n</script>\n</body>`],
+  ],
+  /* How to Throw a Flame Twenty Miles: the drawing pass (Mike's audit of
+     the Seen gallery; docs/seen-art-ledger.md). No word, control or key
+     changes. Each diagram stays; the real thing is drawn beside it or under
+     it, from inside the scene's own render, by draw.js
+     (src/seen-art/how-to-throw-a-flame-twenty-miles/), which is set into
+     the page's script just before its loop, so it draws with the page's
+     own paper, zones and colours:
+       the hero     the Cape Mendocino lens, lit and turning, its lamp where
+                    the page's beam starts, so the beam comes out of it
+       I            an oil lamp with its chimney; a schooner for the ship
+       II           the solid lens as an object, cut on the diagram's plane;
+                    a keeper beside it at "a boulder of glass"
+       III          Fresnel's 1823 lens for Cordouan, at its line, with the
+                    rings the slider sets
+       IV           the Columbia's mouth under the horizon: Cape
+                    Disappointment's headland and tower (raised by the
+                    slider), North Head, the bar; at the headland's line, a
+                    chart where a ship from the north loses the light
+       V            each light's own tower at the centre of its beams; at
+                    "It stands in Astoria now" the Mendocino lens again
+       the end      an engraved plate beside each thing to go and see
+     and four bumpers: into-the-lens before II, solid-to-rings between II
+     and III, up-the-tower before IV, nightfall before V. */
+  'how-to-throw-a-flame-twenty-miles': [
+    ['the end of the stylesheet', '</style>\n</head>', `${art('how-to-throw-a-flame-twenty-miles/art.css')}\n</style>\n</head>`],
+    [
+      'the hero\'s picture',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<div data-twin="The Cape Mendocino first-order lens stands behind the title, drawn as the object: a brass frame, sixteen bull\'s-eye panels around its drum, rings of prisms above and below, the lamp lit inside, all on a cast pedestal. The drum turns, each panel flaring as it comes round to face you, and the page\'s slow beam sweeps out from the lamp."><canvas id="heroCanvas" aria-hidden="true"></canvas></div>',
+    ],
+    ['the hero\'s beam', '\'rgba(255,236,190,.5)\', fade * .55);\n}', '\'rgba(255,236,190,.5)\', fade * .55);\n  ART.hero(ctx, w, h, a, fade, t);\n}'],
+    [
+      'Part I\'s lamp and ship',
+      'ctx.restore(); lampAt(ctx, lx, cy, 6); boat(ctx, xs + fs * 1.5, cy + fs * .4, fs * .95, b * 1.2);',
+      'ctx.restore(); ART.s1(ctx, { Z, fs, lx, cy, xs, b, t });',
+    ],
+    [
+      'the page\'s boat (Parts IV and V)',
+      "function boat(ctx, x, y, s, lit, col = WHITE) { // hull, mast and one sail; lit is how much light reaches it\n" +
+        "  if (lit > 0) { const g = ctx.createRadialGradient(x, y - s * .5, 0, x, y - s * .5, s * 2.2); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,244,214,0)'); ctx.save(); ctx.globalAlpha *= clamp(lit, 0, 1) * .8; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - s * .5, s * 2.2, 0, TAU); ctx.fill(); ctx.restore(); }\n" +
+        "  ctx.fillStyle = BONE; ctx.beginPath(); ctx.moveTo(x - s, y - s * .28); ctx.lineTo(x + s, y - s * .28); ctx.lineTo(x + s * .62, y); ctx.lineTo(x - s * .72, y); ctx.closePath(); ctx.fill();\n" +
+        "  ctx.strokeStyle = BONE; ctx.lineWidth = Math.max(1, s * .1); ctx.beginPath(); ctx.moveTo(x, y - s * .28); ctx.lineTo(x, y - s * 1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + s * .12, y - s * 1.45); ctx.lineTo(x + s * .8, y - s * .45); ctx.lineTo(x + s * .12, y - s * .45); ctx.closePath(); ctx.fill();\n}\n",
+      'function boat(ctx, x, y, s, lit, col = WHITE) { ART.ship(ctx, x, y, s, lit, col); } // the drawn schooner (draw.js); lit is how much light reaches her\n',
+    ],
+    [
+      'Part II\'s solid lens',
+      '  const D = area(Z, fs), xl = Z.x0 + Z.zw * .44, cy = D.cy, f = Z.zw * .2, H = D.h * .36, lx = xl - s * f;\n  ctx.save(); clipZone(ctx, Z);\n',
+      '  const D = area(Z, fs), xl = Z.x0 + Z.zw * .44, cy = D.cy, f = Z.zw * .2, H = D.h * .36, lx = xl - s * f;\n  ctx.save(); clipZone(ctx, Z);\n  ART.s2(ctx, { Z, D, fs, xl, cy, f, H });\n',
+    ],
+    ['Part II\'s lamp', 'lampAt(ctx, lx, cy, 5);', 'ART.lamp(ctx, lx, cy, clamp(fs * .7, 6, 10), t);'],
+    ['Part III\'s lamps', 'lampAt(ctx, lx, cy, 4);', 'ART.lamp(ctx, lx, cy, clamp(fs * .55, 5, 8), t);'],
+    ['Part III\'s Cordouan lens', '  });\n  ctx.restore();\n}\n\n/* ---------- IV', '  });\n  ctx.restore();\n  ART.s3(ctx, { Z, D, fs, n, t });\n}\n\n/* ---------- IV'],
+    [
+      'Part IV\'s cliff and tower',
+      "  if (cl > 0) { ctx.fillStyle = '#2a3648'; ctx.strokeStyle = 'rgba(150,180,220,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ex - bw * 5, by + 6); ctx.lineTo(ex - bw * 3.6, by - cl * .86); ctx.lineTo(ex - bw * 1.6, by - cl); ctx.lineTo(ex + bw * 1.9, by - cl); ctx.lineTo(ex + bw * 2.7, by - cl * .62); ctx.lineTo(ex + bw * 3.4, by - cl * .5); ctx.lineTo(ex + bw * 4.4, by + 6); ctx.closePath(); ctx.fill(); ctx.stroke(); }\n  ctx.fillStyle = BONE; ctx.beginPath(); ctx.moveTo(ex - bw, by - cl); ctx.lineTo(ex - bw * .6, by - hs + bw * .5); ctx.lineTo(ex + bw * .6, by - hs + bw * .5); ctx.lineTo(ex + bw, by - cl); ctx.closePath(); ctx.fill();\n",
+      '  ART.s4(ctx, { Z, fs, ex, by, ey, Rs, hs, cl, tw, k, t });\n',
+    ],
+    ['Part IV\'s lamp', 'lampAt(ctx, L[0], L[1], 4);', 'ART.beacon(ctx, L[0], L[1], fs);'],
+    ['Part IV\'s chart', 'fs + (F.wide ? 1 : 0));\n}\n\n/* ---------- V', 'fs + (F.wide ? 1 : 0));\n  ART.s4chart(ctx, { Z, D, fs, L, E, p, t });\n}\n\n/* ---------- V'],
+    [
+      'Part V\'s lens mark',
+      "  ctx.strokeStyle = GLASS; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, R * .09, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffe9b0'; ctx.beginPath(); ctx.arc(ox, oy, R * .035, 0, TAU); ctx.fill();\n",
+      '  ART.s5(ctx, { ox, oy, R, lit, litCol, light, t });\n',
+    ],
+    [
+      'the close, and the drawing pass itself',
+      "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
+      `'center', fs - 1);\n  ART.close(ctx, { Z, D, fs, sy, t });\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
+    ],
+    [
+      'Part I\'s picture, for the twin',
+      'aria-label="A lamp on graph paper sends rays in every direction. A small ship moves away from it and the light reaching the ship fades."',
+      flameTwin(
+        'A lamp on graph paper sends rays in every direction. A small ship moves away from it and the light reaching the ship fades.',
+        'The lamp is drawn as an oil lamp in its glass chimney, and the ship as a two-masted schooner with two lit cabin windows.',
+      ),
+    ],
+    [
+      'Part II\'s picture, for the twin',
+      'aria-label="A lamp sits behind a thick glass lens. Its rays bend as they pass through and leave the lens side by side when the lamp is in the right place."',
+      flameTwin(
+        'A lamp sits behind a thick glass lens. Its rays bend as they pass through and leave the lens side by side when the lamp is in the right place.',
+        'Behind the diagram the solid lens is drawn as an object, cut in half on the diagram\'s plane: a thick disc of glass in an iron ring on a cast stand. At the line about a boulder of glass the glass darkens, and a lighthouse keeper stands beside it for scale, shorter than the lens.',
+      ),
+    ],
+    [
+      'Part III\'s picture, for the twin',
+      'aria-label="Two lenses in cross-section. One is a thick solid dome. The other keeps the same curved face cut into rings on a thin plate. Both send out the same parallel beam."',
+      flameTwin(
+        'Two lenses in cross-section. One is a thick solid dome. The other keeps the same curved face cut into rings on a thin plate. Both send out the same parallel beam.',
+        'At the line about Cordouan, the solid lens steps back and Fresnel\'s 1823 lens takes its place: eight square panels of rings around the lamp, small lenses and mirrors above them, rings of mirrors below, in an iron frame, turning. Each panel carries as many rings as the slider sets.',
+      ),
+    ],
+    [
+      'Part IV\'s picture, for the twin',
+      'aria-label="A lighthouse on a cliff beside a curved sea. A straight line of light from the lamp grazes the water at the horizon and reaches a boat beyond it."',
+      flameTwin(
+        'A lighthouse on a cliff beside a curved sea. A straight line of light from the lamp grazes the water at the horizon and reaches a boat beyond it.',
+        'The diagram stands on the mouth of the Columbia: Cape Disappointment\'s white tower with its black band on a wooded basalt cliff, rising with the slider, North Head beyond it to the north, and the bar breaking between them. At the line about the headland, a small chart of the river mouth shows a ship coming down from the north in the shadow of North Head, where the Cape Disappointment light cannot reach her, and then North Head\'s light comes on.',
+      ),
+    ],
+    [
+      'Part V\'s picture, for the twin',
+      'aria-label="Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count."',
+      flameTwin(
+        'Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count.',
+        'Each light flashes from a drawing of its own tower at the centre: Cape Disappointment\'s white tower with its black band, North Head\'s white tower, Cordouan\'s tiered stone tower on its reef, and Cape Mendocino\'s sixteen-sided iron tower. At the line about Astoria, the Cape Mendocino lens returns large and lit, turning on its thirty-second flash.',
+      ),
+    ],
+    [
+      'the bumper into Part II',
+      '<!-- II · the bend -->',
+      `${flameBumper('into-the-lens', 'The lamp is lit, and the drum of a first-order lens closes around it and starts to turn, its beams reaching out across the paper.', true)}<!-- II · the bend -->`,
+    ],
+    [
+      'the bumper into Part III',
+      '<!-- III · the rings -->',
+      `${flameBumper('solid-to-rings', 'The solid lens loses its bulk ring by ring, until only the slopes of its face are left.')}<!-- III · the rings -->`,
+    ],
+    [
+      'the bumper into Part IV',
+      '<!-- IV · the reach -->',
+      `${flameBumper('up-the-tower', 'The view climbs from the surf up Cape Disappointment\'s cliff and tower to the lamp, 67 meters up, and the sea opens out below the horizon.', true)}<!-- IV · the reach -->`,
+    ],
+    [
+      'the bumper into Part V',
+      '<!-- V · the signature -->',
+      `${flameBumper('nightfall', 'Over the river mouth the last of the evening goes off the sea, the stars come out, and the Cape Disappointment light comes on, white, then red.', true)}<!-- V · the signature -->`,
+    ],
+    [
+      'the Cape Mendocino lens\'s plate',
+      'Columbia River Maritime Museum, Astoria, Oregon · Parts III and V</span></li>',
+      'Columbia River Maritime Museum, Astoria, Oregon · Parts III and V</span><canvas class="hl-plate" data-plate="mend" role="img" aria-label="A small engraved plate of the lens: a brass drum of sixteen bull\'s-eye panels between rings of prisms, on its pedestal."></canvas></li>',
+    ],
+    [
+      'the Cape Disappointment lens\'s plate',
+      'Ilwaco, Washington · Parts IV and V</span></li>',
+      'Ilwaco, Washington · Parts IV and V</span><canvas class="hl-plate" data-plate="fixed" role="img" aria-label="A small engraved plate of a first-order lens on its pedestal."></canvas></li>',
+    ],
+    [
+      'the two lighthouses\' plate',
+      'Cape Disappointment State Park · Parts IV and V</span></li>',
+      'Cape Disappointment State Park · Parts IV and V</span><canvas class="hl-plate" data-plate="lights" role="img" aria-label="A small engraved plate of the two towers on their headlands: North Head\'s white tower, and Cape Disappointment\'s with its black band."></canvas></li>',
+    ],
+    [
+      'the lightship\'s plate',
+      'Columbia River Maritime Museum, Astoria, Oregon</span></li>',
+      'Columbia River Maritime Museum, Astoria, Oregon</span><canvas class="hl-plate" data-plate="lightship" role="img" aria-label="A small engraved plate of the lightship: a red hull lettered COLUMBIA, a buff deckhouse and masts, and the lantern at the head of the foremast."></canvas></li>',
+    ],
   ],
 };
 
