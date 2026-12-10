@@ -706,6 +706,28 @@ const FIXES: Record<string, [string, string, string][]> = {
     ['"Nine waves on one ruler"', '<section class="plain" id="ruler">', `${loudSkyBumper('one-ruler', true)}<section class="plain" id="ruler">`],
     ['the end of the page\'s script', '})();\n</script>\n</body>', `})();\n</script>\n<script>\n${art('the-loud-sky/bumpers.js')}\n</script>\n<script>\n${art('the-loud-sky/kiosk-keys.js')}\n</script>\n</body>`],
   ],
+  /* How to Throw a Flame Twenty Miles: the drawing pass (Mike's audit of
+     the Seen gallery; docs/seen-art-ledger.md). No word, control or key
+     changes. Each diagram stays; the real thing is drawn beside it or under
+     it, from inside the scene's own render, by draw.js
+     (src/seen-art/how-to-throw-a-flame-twenty-miles/), which is set into
+     the page's script just before its loop, so it draws with the page's
+     own paper, zones and colours:
+       the hero     the Cape Mendocino lens, lit and turning, its lamp where
+                    the page's beam starts, so the beam comes out of it */
+  'how-to-throw-a-flame-twenty-miles': [
+    [
+      'the hero\'s picture',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<div data-twin="The Cape Mendocino first-order lens stands behind the title, drawn as the object: a brass frame, sixteen bull\'s-eye panels around its drum, rings of prisms above and below, the lamp lit inside, all on a cast pedestal. The drum turns, each panel flaring as it comes round to face you, and the page\'s slow beam sweeps out from the lamp."><canvas id="heroCanvas" aria-hidden="true"></canvas></div>',
+    ],
+    ['the hero\'s beam', '\'rgba(255,236,190,.5)\', fade * .55);\n}', '\'rgba(255,236,190,.5)\', fade * .55);\n  ART.hero(ctx, w, h, a, fade, t);\n}'],
+    [
+      'the drawing pass itself',
+      "'center', fs - 1);\n}\n\n/* ---------- exhibit mode and the loop ---------- */",
+      `'center', fs - 1);\n}\n\n${art('how-to-throw-a-flame-twenty-miles/draw.js')}\n\n/* ---------- exhibit mode and the loop ---------- */`,
+    ],
+  ],
 };
 
 export function seenSource(slug: string): string {

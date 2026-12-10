@@ -1,0 +1,371 @@
+/* ---------- site: the drawing pass (src/seen-art/how-to-throw-a-flame-twenty-miles/draw.js) ----------
+   Set into the page's own script by src/lib/seen.ts (FIXES), just before
+   its loop, so the real objects are drawn with the page's own tools (the
+   graph paper, the zone each scene keeps clear of its labels and cards, the
+   lamp gold and the glass blue) and from inside each scene's render, under
+   or beside the diagram it belongs to. The source file ships as delivered.
+
+   Every object is drawn from what it really looks like; the references are
+   listed in docs/seen-art-ledger.md. A drawing comes in with the line of the
+   copy it belongs to (reach(), below) and stays. Nothing here keeps a loop
+   of its own: the scenes are drawn by the page's frame, the bumpers when
+   their scroll moves, the plates once. Under reduced motion nothing turns
+   or flickers. */
+const ART = (() => {
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${clamp(a, 0, 1).toFixed(3)})`;
+const BRASS = [204, 156, 92], BRASS_HI = [255, 226, 168], BRASS_LO = [96, 66, 34], LINE = [214, 226, 240], GL = [159, 216, 232], LAMPC = [255, 214, 130], FLASHC = [255, 244, 214], REDC = [226, 88, 74];
+const ROCK = [22, 31, 46], ROCK_HI = [52, 68, 92], PINE = [12, 30, 40], WHITEW = [226, 230, 236], BLACKL = [16, 21, 30], STONE = [188, 180, 166], IRONW = [214, 220, 228], SEA = [24, 70, 104];
+const KT = 0.2; // a level circle seen from a little above is drawn this flat
+const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const colOf = (c) => (Array.isArray(c) ? c : c === REDL || /226,\s*88/.test(String(c)) ? REDC : FLASHC);
+/* a soft round light: one small picture per colour, painted once and drawn
+   to size, so a frame full of lit lamps and flashing panels makes no
+   gradients of its own */
+const glows = new Map();
+function glow(ctx, x, y, r, c, a) {
+  if (!(a > 0) || !(r > 0)) return;
+  const id = c.join(',');
+  let g = glows.get(id);
+  if (!g) {
+    g = document.createElement('canvas'); g.width = g.height = 128;
+    const c2 = g.getContext('2d'), gr = c2 && c2.createRadialGradient(64, 64, 0, 64, 64, 64);
+    if (gr) { gr.addColorStop(0, rgb(c, 1)); gr.addColorStop(.3, rgb(c, .42)); gr.addColorStop(1, rgb(c, 0)); c2.fillStyle = gr; c2.fillRect(0, 0, 128, 128); }
+    glows.set(id, g);
+  }
+  const ga = ctx.globalAlpha; ctx.globalAlpha = ga * Math.min(1, a); ctx.drawImage(g, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = ga;
+}
+function brassH(ctx, x0, x1, a = .95) { // brass lit from the front: dark at the edges, a highlight left of centre
+  const g = ctx.createLinearGradient(x0, 0, x1, 0);
+  g.addColorStop(0, rgb(BRASS_LO, a)); g.addColorStop(.35, rgb(BRASS, a)); g.addColorStop(.5, rgb(BRASS_HI, a)); g.addColorStop(.72, rgb(BRASS, a)); g.addColorStop(1, rgb(BRASS_LO, a));
+  return g;
+}
+function roundH(ctx, x0, x1, c, a, dark = .5) { // a round body (a tower, a column) lit from the left
+  const g = ctx.createLinearGradient(x0, 0, x1, 0), d = c.map((v) => Math.round(v * dark));
+  g.addColorStop(0, rgb(d, a)); g.addColorStop(.3, rgb(c, a)); g.addColorStop(.62, rgb(c.map((v) => Math.round(v * .86)), a)); g.addColorStop(1, rgb(d, a));
+  return g;
+}
+
+/* ---------- the line a drawing belongs to ----------
+   How far the scroll has brought a phrase of the copy to where its card
+   stops: 0 while the line is still below the screen, 1 once its card is
+   parked (on a wide screen the card sits mid-screen, on a phone at the
+   foot, so the stop is read from the card's own step). */
+const spots = new Map();
+function spot(scene, words) {
+  const key = scene + '|' + words;
+  if (!spots.has(key)) {
+    let r = null, step = null;
+    const root = document.getElementById(scene);
+    if (root) {
+      const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = tw.nextNode())) {
+        const at = n.nodeValue.indexOf(words);
+        if (at >= 0) { r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + words.length); step = n.parentElement && n.parentElement.closest('.step'); break; }
+      }
+    }
+    spots.set(key, r ? { r, step } : null);
+  }
+  return spots.get(key);
+}
+const reached = new Map(); let reachedAt = '', reachedN = 0;
+function reach(scene, words) {
+  const s = spot(scene, words);
+  if (!s) return 0;
+  const at = `${Math.round(scrollY)}|${innerWidth}x${innerHeight}`;
+  if (at !== reachedAt || ++reachedN > 240) { reachedAt = at; reachedN = 0; reached.clear(); } // the page's own layout moves only with the scroll and the window
+  const id = scene + '|' + words;
+  if (reached.has(id)) return reached.get(id);
+  const v = reachNow(s); reached.set(id, v); return v;
+}
+function reachNow(s) {
+  const b = s.r.getBoundingClientRect(), vh = innerHeight || 1;
+  if (!b.width && !b.height) return 0;
+  const parked = s.step ? b.top - s.step.getBoundingClientRect().top : vh * .5;
+  return sstep(clamp((vh * .98 - b.top) / Math.max(40, vh * .98 - parked), 0, 1));
+}
+
+/* ---------- small caches: a drawing that only changes with its size is painted once ----------
+   A layer holds only the box (x, y, w, h) its drawing fills, at the
+   canvas's own resolution, and is painted again only when its key or its
+   size changes. */
+const scaleOf = (ctx) => { const m = ctx.getTransform(); return Math.hypot(m.a, m.b) || 1; }; // device pixels to the unit, whatever the rotation
+const layers = new Map();
+function layer(ctx, name, key, x, y, w, h, paint) {
+  const dpr = scaleOf(ctx), x0 = Math.floor(x), y0 = Math.floor(y), w0 = Math.ceil(x + w) - x0, h0 = Math.ceil(y + h) - y0;
+  const W = Math.max(1, Math.round(w0 * dpr)), Hh = Math.max(1, Math.round(h0 * dpr));
+  let L = layers.get(name);
+  if (!L) { L = { cv: document.createElement('canvas'), key: '' }; layers.set(name, L); }
+  const full = `${W}x${Hh}@${x0},${y0}:${key}`;
+  if (L.key !== full) {
+    if (L.cv.width !== W || L.cv.height !== Hh) { L.cv.width = W; L.cv.height = Hh; }
+    const c2 = L.cv.getContext('2d');
+    if (!c2) { paint(ctx); return; }
+    c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, W, Hh); c2.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+    paint(c2); L.key = full;
+  }
+  ctx.drawImage(L.cv, x0, y0, w0, h0);
+}
+/* A flat face drawn once and set in place each frame by an affine
+   transform: a lens panel is a flat square, so this is exact, and it spares
+   a phone the rings' thousands of points a frame. The face is drawn in its
+   own units (unit pixels across) by paint, over [u0, u0 + uw] x [v0, v0 + vh]. */
+const faces = new Map();
+function face(ctx, id, key, unit, u0, v0, uw, vh, paint) {
+  const dpr = scaleOf(ctx), sc = unit * dpr, pad = 2;
+  const W = Math.max(1, Math.ceil(uw * sc) + pad * 2), Hh = Math.max(1, Math.ceil(vh * sc) + pad * 2), full = `${W}x${Hh}:${key}`;
+  let F = faces.get(id);
+  if (!F) { F = { cv: document.createElement('canvas'), key: '' }; faces.set(id, F); }
+  if (F.key !== full) {
+    F.cv.width = W; F.cv.height = Hh;
+    const c2 = F.cv.getContext('2d');
+    if (!c2) return null;
+    c2.setTransform(sc, 0, 0, sc, pad - u0 * sc, pad - v0 * sc); paint(c2, 1 / sc);
+    F.key = full; F.x = u0 - pad / sc; F.y = v0 - pad / sc; F.w = W / sc; F.h = Hh / sc;
+  }
+  return F;
+}
+
+/* ================= the Cape Mendocino lens ================= */
+/* A first-order lens of sixteen panels, as built by L. Sautter in Paris in
+   1867: on the drum, sixteen narrow bull's-eye panels, each a centre lens
+   with its rings round it; above, the rings of prisms that fold the upper
+   light back level; below, the lower prisms; the brass astragals between
+   the panels and the brass rings that bind it; the lamp at the focus; the
+   whole on its pedestal, turning. cx, cy: the lamp (the drum's middle).
+   H: the optic's height, its top 0.62 H above the lamp and its foot 0.38 H
+   below; the pedestal adds 0.34 H. rot: the drum's turn. */
+const R0 = .36, D0 = -.19, D1 = .19, U1 = -.6, B1 = .38, PANEL = TAU / 16, RV = R0 / Math.cos(PANEL / 2);
+const rUp = (y) => R0 * (1 - .4 * Math.pow(clamp((D0 - y) / (D0 - U1), 0, 1), 1.5));
+const rLo = (y) => R0 * (1 - .3 * Math.pow(clamp((y - D1) / (B1 - D1), 0, 1), 1.3));
+const UPS = Array.from({ length: 13 }, (_, i) => D0 + (U1 - D0) * (i + 1) / 13.6);
+const LOS = Array.from({ length: 6 }, (_, i) => D1 + (B1 - D1) * (i + 1) / 6.6);
+function arcOf(ctx, cx, cy, H, y, r, a0, a1, steps = 30) {
+  for (let i = 0; i <= steps; i++) {
+    const ph = a0 + (a1 - a0) * i / steps, X = cx + H * r * Math.sin(ph), Y = cy + H * (y + r * Math.cos(ph) * KT);
+    i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+  }
+}
+function pedestal(ctx, cx, cy, H) {
+  const top = cy + H * (B1 + .015), mid = cy + H * .55, bot = cy + H * .72;
+  ctx.fillStyle = brassH(ctx, cx - H * .3, cx + H * .3, .9); ctx.strokeStyle = rgb(BRASS_HI, .35); ctx.lineWidth = Math.max(1, H * .004);
+  ctx.beginPath(); ctx.ellipse(cx, top + H * .02, H * .27, H * .27 * KT, 0, 0, TAU); ctx.fill(); ctx.stroke(); // the chariot's table
+  ctx.fillStyle = rgb(BRASS_LO, .95); for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.arc(cx + i * H * .07, top + H * .05, H * .012, 0, TAU); ctx.fill(); } // its rollers
+  ctx.fillStyle = roundH(ctx, cx - H * .2, cx + H * .2, [40, 52, 72], .97, .45); ctx.strokeStyle = rgb(LINE, .3);
+  ctx.beginPath(); ctx.moveTo(cx - H * .16, top + H * .07); ctx.lineTo(cx + H * .16, top + H * .07); ctx.quadraticCurveTo(cx + H * .1, mid, cx + H * .12, mid + H * .05); ctx.lineTo(cx + H * .25, bot - H * .02); ctx.lineTo(cx + H * .27, bot); ctx.lineTo(cx - H * .27, bot); ctx.lineTo(cx - H * .25, bot - H * .02); ctx.lineTo(cx - H * .12, mid + H * .05); ctx.quadraticCurveTo(cx - H * .1, mid, cx - H * .16, top + H * .07); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = rgb(LINE, .14); ctx.beginPath(); for (let i = -2; i <= 2; i++) { ctx.moveTo(cx + i * H * .025, top + H * .1); ctx.lineTo(cx + i * H * .045, bot - H * .04); } ctx.stroke(); // its fluting
+  ctx.strokeStyle = rgb(BRASS, .55); ctx.strokeRect(cx - H * .09, mid + H * .02, H * .18, H * .08); // the clockwork's door
+}
+function lensBack(ctx, cx, cy, H, ped) {
+  if (ped) pedestal(ctx, cx, cy, H);
+  ctx.lineWidth = Math.max(.6, H * .0018); ctx.strokeStyle = rgb(GL, .16); ctx.beginPath();
+  for (const y of UPS) arcOf(ctx, cx, cy, H, y, rUp(y), Math.PI / 2, Math.PI * 1.5, 22);
+  for (const y of LOS) arcOf(ctx, cx, cy, H, y, rLo(y), Math.PI / 2, Math.PI * 1.5, 22);
+  ctx.stroke();
+  // the glass's body: the barrel's silhouette, faintly filled
+  ctx.beginPath(); ctx.moveTo(cx - H * rUp(U1), cy + H * U1);
+  for (let y = U1; y <= D0; y += .02) ctx.lineTo(cx - H * rUp(y), cy + H * y);
+  ctx.lineTo(cx - H * RV, cy + H * D0); ctx.lineTo(cx - H * RV, cy + H * D1);
+  for (let y = D1; y <= B1; y += .02) ctx.lineTo(cx - H * rLo(y), cy + H * y);
+  arcOf(ctx, cx, cy, H, B1, rLo(B1), -Math.PI / 2, Math.PI / 2, 24);
+  for (let y = B1; y >= D1; y -= .02) ctx.lineTo(cx + H * rLo(y), cy + H * y);
+  ctx.lineTo(cx + H * RV, cy + H * D1); ctx.lineTo(cx + H * RV, cy + H * D0);
+  for (let y = D0; y >= U1; y -= .02) ctx.lineTo(cx + H * rUp(y), cy + H * y);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(cx - H * R0, 0, cx + H * R0, 0); g.addColorStop(0, rgb(GL, .1)); g.addColorStop(.4, rgb(GL, .05)); g.addColorStop(1, rgb(GL, .12));
+  ctx.fillStyle = g; ctx.fill();
+}
+function lensFront(ctx, cx, cy, H) {
+  const lw = Math.max(.7, H * .0022);
+  // the prism rings, upper and lower: glass edges, each with the lamp's gold along its lit face
+  ctx.lineWidth = lw; ctx.strokeStyle = rgb(GL, .55); ctx.beginPath();
+  for (const y of UPS) arcOf(ctx, cx, cy, H, y, rUp(y), -Math.PI / 2, Math.PI / 2);
+  for (const y of LOS) arcOf(ctx, cx, cy, H, y, rLo(y), -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  ctx.strokeStyle = rgb(LAMPC, .2); ctx.beginPath();
+  for (const y of UPS) arcOf(ctx, cx, cy, H, y + .012, rUp(y + .012), -Math.PI / 2.4, Math.PI / 2.4);
+  for (const y of LOS) arcOf(ctx, cx, cy, H, y - .012, rLo(y - .012), -Math.PI / 2.4, Math.PI / 2.4);
+  ctx.stroke();
+  // the brass that binds it: the drum's top and foot, the crown, the base ring
+  const band = (y, r, wdt) => { ctx.lineWidth = Math.max(1.2, H * wdt); ctx.strokeStyle = rgb(BRASS_LO, .95); ctx.beginPath(); arcOf(ctx, cx, cy, H, y, r, -Math.PI / 2, Math.PI / 2); ctx.stroke(); ctx.lineWidth = Math.max(.6, H * wdt * .45); ctx.strokeStyle = rgb(BRASS_HI, .75); ctx.beginPath(); arcOf(ctx, cx, cy, H, y - wdt * .2, r, -Math.PI / 2.6, Math.PI / 2.6); ctx.stroke(); };
+  band(D0, RV, .011); band(D1, RV, .011); band(U1, rUp(U1), .013); band(B1, rLo(B1), .016);
+  // the crown: a low brass cap with its vent
+  const cr = rUp(U1);
+  ctx.fillStyle = brassH(ctx, cx - H * cr, cx + H * cr, .92); ctx.strokeStyle = rgb(BRASS_HI, .4); ctx.lineWidth = lw;
+  ctx.beginPath(); arcOf(ctx, cx, cy, H, U1, cr, -Math.PI / 2, Math.PI / 2, 20); ctx.quadraticCurveTo(cx + H * cr * .9, cy + H * (U1 - .05), cx, cy + H * (U1 - .055)); ctx.quadraticCurveTo(cx - H * cr * .9, cy + H * (U1 - .05), cx - H * cr, cy + H * U1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = rgb(BRASS, .95); ctx.beginPath(); ctx.ellipse(cx, cy + H * (U1 - .06), H * .035, H * .012, 0, 0, TAU); ctx.fill(); ctx.fillRect(cx - H * .008, cy + H * (U1 - .09), H * .016, H * .03);
+  // the barrel's outline
+  ctx.strokeStyle = rgb(BRASS, .5); ctx.lineWidth = lw; ctx.beginPath();
+  for (const sg of [-1, 1]) { ctx.moveTo(cx + sg * H * rUp(U1), cy + H * U1); for (let y = U1; y <= D0; y += .02) ctx.lineTo(cx + sg * H * rUp(y), cy + H * y); ctx.moveTo(cx + sg * H * rLo(D1), cy + H * D1); for (let y = D1; y <= B1; y += .02) ctx.lineTo(cx + sg * H * rLo(y), cy + H * y); }
+  ctx.stroke();
+}
+/* the burner: Fresnel's lamp of several round wicks, one inside another, its flame at the focus */
+function burner(ctx, cx, cy, H, lit) {
+  const tw = Math.max(1, H * .014);
+  ctx.fillStyle = brassH(ctx, cx - tw, cx + tw, .6); ctx.fillRect(cx - tw, cy + H * .04, tw * 2, H * (B1 - .04)); // the oil tube
+  ctx.fillStyle = brassH(ctx, cx - H * .045, cx + H * .045, .8); ctx.fillRect(cx - H * .045, cy + H * .026, H * .09, H * .016); // the wick collar
+  if (lit > 0) {
+    glow(ctx, cx, cy, H * .42, LAMPC, .5 * lit);
+    const flame = (k, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx - H * .04 * k, cy + H * .027); ctx.bezierCurveTo(cx - H * .046 * k, cy - H * .018 * k, cx - H * .02 * k, cy - H * .045 * k, cx, cy - H * .068 * k); ctx.bezierCurveTo(cx + H * .02 * k, cy - H * .045 * k, cx + H * .046 * k, cy - H * .018 * k, cx + H * .04 * k, cy + H * .027); ctx.closePath(); ctx.fill(); };
+    flame(1, `rgba(255,196,110,${(.85 * lit).toFixed(3)})`); flame(.62, `rgba(255,246,222,${(.95 * lit).toFixed(3)})`); // the broad flame of Fresnel's nested wicks
+  }
+}
+function ribs(ctx, cx, cy, H, rot, front) {
+  ctx.beginPath();
+  for (let k = 0; k < 16; k++) {
+    const ph = rot + (k + .5) * PANEL, c = Math.cos(ph);
+    if (front ? c < -.02 : c >= -.02) continue;
+    const sp = Math.sin(ph);
+    let first = true;
+    for (let y = U1; y <= D0 + 1e-6; y += .04) { const r = rUp(y), X = cx + H * r * sp, Y = cy + H * (y + r * c * KT); first ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y); first = false; }
+    ctx.moveTo(cx + H * RV * sp, cy + H * (D0 + RV * c * KT)); ctx.lineTo(cx + H * RV * sp, cy + H * (D1 + RV * c * KT));
+    first = true;
+    for (let y = D1; y <= B1 + 1e-6; y += .038) { const r = rLo(y), X = cx + H * r * sp, Y = cy + H * (y + r * c * KT); first ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y); first = false; }
+  }
+}
+const RINGS = Array.from({ length: 8 }, (_, j) => .026 + .0235 * j);
+/* a panel's face: its glass and the rings round its bull's-eye, cut off by
+   its edges, in the lens's units with the bull's-eye at 0, 0; in the
+   panel's own glass blue, or in the lamp's gold that lies over it when lit */
+const PHW = R0 * Math.tan(PANEL / 2);
+function panelFace(ctx, name, H, gold) {
+  return face(ctx, name + (gold ? '-gold' : '-glass'), `${H.toFixed(1)}`, H, -PHW, D0, 2 * PHW, D1 - D0, (c, px1) => {
+    const col = gold ? LAMPC : GL;
+    c.fillStyle = rgb(col, gold ? .1 : .15); c.fillRect(-PHW, D0, 2 * PHW, D1 - D0);
+    c.beginPath(); c.rect(-PHW, D0, 2 * PHW, D1 - D0); c.clip();
+    c.beginPath(); for (const rho of RINGS) { c.moveTo(rho, 0); c.arc(0, 0, rho, 0, TAU); }
+    c.lineWidth = Math.max(.6, H * .0017) / H; c.strokeStyle = rgb(col, gold ? .32 : .67); c.stroke();
+  });
+}
+function panels(ctx, cx, cy, H, rot, lit, name = 'lens') {
+  const order = [];
+  for (let i = 0; i < 16; i++) { const ph = rot + i * PANEL; if (Math.cos(ph) > -.05) order.push(ph); }
+  order.sort((a, b) => Math.cos(a) - Math.cos(b));
+  const Fg = panelFace(ctx, name, H, false), Fl = lit > 0 ? panelFace(ctx, name, H, true) : null, ga = ctx.globalAlpha;
+  for (const ph of order) {
+    const c = Math.cos(ph), s = Math.sin(ph), f = Math.max(0, c);
+    const px = (u, v) => cx + H * (R0 * s + u * c), py = (u, v) => cy + H * (v + (R0 * c - u * s) * KT);
+    // the panel's glass and rings, set on the drum: (u, v) -> (px, py) is affine
+    ctx.save(); ctx.imageSmoothingQuality = 'high';
+    ctx.transform(H * c, -H * s * KT, 0, H, cx + H * R0 * s, cy + H * R0 * c * KT);
+    if (Fg) { ctx.globalAlpha = ga * (.33 + .67 * f); ctx.drawImage(Fg.cv, Fg.x, Fg.y, Fg.w, Fg.h); }
+    if (Fl && lit * f > .005) { ctx.globalAlpha = ga * lit * f; ctx.drawImage(Fl.cv, Fl.x, Fl.y, Fl.w, Fl.h); }
+    ctx.restore();
+    ctx.fillStyle = rgb(lit > 0 ? LAMPC : GL, (lit > 0 ? .35 + .55 * lit : .3) * (.35 + .65 * f)); ctx.beginPath(); ctx.ellipse(px(0, 0), py(0, 0), Math.max(.8, H * .013 * Math.max(.15, Math.abs(c))), H * .013, 0, 0, TAU); ctx.fill();
+  }
+}
+/* Each panel's beam: a narrow cone out of its bull's-eye, level, turning
+   with the drum. Seen from a little above, the beams that run away from us
+   rise on the page and pass behind the lens; those that run towards us
+   fall and pass in front. */
+function beams(ctx, cx, cy, H, rot, len, a, which, col = FLASHC, n = 16) {
+  if (!(a > 0)) return;
+  const spread = 2.4 * D2R;
+  for (let i = 0; i < n; i++) {
+    const ph = rot + i * TAU / n, c = Math.cos(ph), s = Math.sin(ph);
+    if (which === 'back' ? c >= 0 : c < 0) continue;
+    const ox = cx + H * R0 * s, oy = cy + H * R0 * c * KT, fx2 = ox + len * s, fy2 = oy + len * c * KT;
+    const dx = fx2 - ox, dy = fy2 - oy, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl;
+    const wF = len * Math.tan(spread) * Math.max(Math.abs(c * nx - s * KT * ny), Math.abs(ny)) + 1, w0 = H * .03;
+    const g = ctx.createLinearGradient(ox, oy, fx2, fy2);
+    const k = a * (which === 'back' ? .55 : .9) * (.55 + .45 * Math.abs(s));
+    g.addColorStop(0, rgb(col, .5 * k)); g.addColorStop(.25, rgb(col, .26 * k)); g.addColorStop(1, rgb(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ox + nx * w0, oy + ny * w0); ctx.lineTo(fx2 + nx * wF, fy2 + ny * wF); ctx.lineTo(fx2 - nx * wF, fy2 - ny * wF); ctx.lineTo(ox - nx * w0, oy - ny * w0); ctx.closePath(); ctx.fill();
+  }
+}
+/* The whole lens, in its layers: what is behind the drum, the lamp, the
+   drum's panels, the frame in front, each panel's flash as it faces us. */
+function lens16(ctx, w, h, cx, cy, H, rot, o = {}) {
+  const lit = o.lit ?? 1, a = o.a ?? 1, name = o.name || 'lens', key = `${cx.toFixed(1)},${cy.toFixed(1)},${H.toFixed(1)},${o.ped ? 1 : 0}`;
+  const box = [cx - H * (RV + .03) - 2, cy + H * (U1 - .1) - 2, H * (RV + .03) * 2 + 4, H * ((o.ped ? .74 : B1 + .04) - U1 + .1) + 4]; // the lens's box
+  ctx.save(); ctx.globalAlpha *= a;
+  if (o.beams) beams(ctx, cx, cy, H, rot, o.beams, o.beamA ?? 1, 'back');
+  if (o.step) turning(ctx, name, `${key},${lit.toFixed(2)}`, box, rot, o.step, (c, r) => lensBody(c, cx, cy, H, r, lit, name, o.ped, key, box));
+  else lensBody(ctx, cx, cy, H, rot, lit, name, o.ped, key, box);
+  if (o.beams) beams(ctx, cx, cy, H, rot, o.beams, o.beamA ?? 1, 'front');
+  for (const [gx, gy, g] of glaresOf(cx, cy, H, rot, lit, o.glareW || 5.5 * D2R)) { glow(ctx, gx, gy, H * .36 * (.5 + g), FLASHC, .8 * g); glow(ctx, gx, gy, H * .07, [255, 255, 255], .9 * g); }
+  ctx.restore();
+}
+/* The lens without its flashes: what is behind the drum, the lamp, the
+   panels, the frame in front. Given a key, the parts that never move come
+   from layers; without one, all is drawn straight. */
+function lensBody(ctx, cx, cy, H, rot, lit, name, ped, key, box) {
+  if (key) layer(ctx, name + '-back', key, ...box, (c) => lensBack(c, cx, cy, H, ped)); else lensBack(ctx, cx, cy, H, ped);
+  ctx.lineWidth = Math.max(.6, H * .002); ctx.strokeStyle = rgb(BRASS, .22); ribs(ctx, cx, cy, H, rot, false); ctx.stroke();
+  if (key) layer(ctx, name + '-lamp', `${key},${lit.toFixed(2)}`, cx - H * .43, cy - H * .43, H * .86, Math.max(H * .86, H * (B1 + .45)), (c) => burner(c, cx, cy, H, lit)); else burner(ctx, cx, cy, H, lit);
+  panels(ctx, cx, cy, H, rot, lit, name);
+  if (key) layer(ctx, name + '-front', key, ...box, (c) => lensFront(c, cx, cy, H)); else lensFront(ctx, cx, cy, H);
+  ctx.lineWidth = Math.max(.8, H * .0042); ctx.strokeStyle = brassH(ctx, cx - H * R0, cx + H * R0, .9); ribs(ctx, cx, cy, H, rot, true); ctx.stroke();
+}
+/* each panel's flash as it comes round to face you: where its bull's-eye is, and how bright */
+function glaresOf(cx, cy, H, rot, lit, glareW) {
+  const out = [];
+  if (!(lit > 0)) return out;
+  for (let i = 0; i < 16; i++) {
+    const ph = rot + i * PANEL, c = Math.cos(ph);
+    if (c <= -.05) continue;
+    const g = Math.exp(-((wrapA(ph) / glareW) ** 2)) * lit;
+    if (g > .01) out.push([cx + H * R0 * Math.sin(ph), cy + H * R0 * c * KT, g]);
+  }
+  return out;
+}
+/* A lens that turns slowly (the hero's, once in half a minute; the close's,
+   once in eight) is painted whole at small steps of its turn, the next step
+   ahead of time while the page is idle, so a frame sets down one picture
+   and lights the panel that faces you. A step is a fraction of a degree:
+   the drum's edge moves a pixel or two between them. */
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 150 }) : (f) => setTimeout(f, 30);
+const turns = new Map();
+function turning(ctx, name, key, box, rot, step, paint) {
+  const dpr = scaleOf(ctx), k = Math.round(rot / step), want = (kk) => `${key}@${dpr}|${kk}`;
+  const x0 = Math.floor(box[0]), y0 = Math.floor(box[1]), w0 = Math.ceil(box[0] + box[2]) - x0, h0 = Math.ceil(box[1] + box[3]) - y0;
+  let T = turns.get(name);
+  if (!T) { T = { now: { cv: document.createElement('canvas'), key: '' }, next: { cv: document.createElement('canvas'), key: '' }, ask: false, k, dir: 1 }; turns.set(name, T); }
+  const into = (L, kk) => {
+    const W = Math.max(1, Math.round(w0 * dpr)), Hh = Math.max(1, Math.round(h0 * dpr));
+    if (L.cv.width !== W || L.cv.height !== Hh) { L.cv.width = W; L.cv.height = Hh; }
+    const c2 = L.cv.getContext('2d'); if (!c2) return false;
+    c2.setTransform(1, 0, 0, 1, 0, 0); c2.clearRect(0, 0, W, Hh); c2.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+    paint(c2, kk * step); L.key = want(kk); return true;
+  };
+  if (k !== T.k) { T.dir = k > T.k ? 1 : -1; T.k = k; }
+  if (T.now.key !== want(k)) {
+    if (T.next.key === want(k)) { const sw = T.now; T.now = T.next; T.next = sw; }
+    else if (!into(T.now, k)) { paint(ctx, rot); return; }
+  }
+  ctx.drawImage(T.now.cv, x0, y0, w0, h0);
+  if (!reduce && !T.ask && T.next.key !== want(k + T.dir)) {
+    T.ask = true;
+    idle(() => { T.ask = false; const kk = T.k + T.dir; if (T.next.key !== want(kk) && T.now.key !== want(kk)) into(T.next, kk); });
+  }
+}
+
+/* ================= the scenes ================= */
+/* The hero: the lens itself, lit and turning, its lamp where the page's
+   own beam has always started (the middle of the screen), so that beam,
+   at its own pace, now comes out of the lens. The drum turns with it, and
+   each panel flares as it comes round to face you. */
+const heroEl = document.getElementById('hero');
+function hero(ctx, w, h, a, fade, t) {
+  const H = Math.min(h * .62, w * .76 / (2 * RV)), cx = w * .5, cy = h * .5;
+  lens16(ctx, w, h, cx, cy, H, a, { ped: true, lit: 1, a: (w < 600 ? .7 : .82) + .18 * fade, name: 'hero', step: D2R });
+  // a veil under the title's lines, so the type keeps its contrast over the glass
+  const vk = `${w}x${h}@${Math.round(scrollY)}`;
+  if (vk !== veilAt.k || ++veilAt.n > 30) {
+    const hr = heroC.getBoundingClientRect();
+    veilAt.k = vk; veilAt.n = 0; veilAt.boxes = [];
+    for (const el of heroEl.querySelectorAll('.eyebrow, h1, .sub')) { const r = el.getBoundingClientRect(); if (r.width) veilAt.boxes.push([r.left - hr.left, r.top - hr.top, r.width, r.height]); }
+  }
+  layer(ctx, 'hero-veil', veilAt.boxes.map((b) => b.map((v) => v.toFixed(0)).join(',')).join(';'), 0, 0, w, h, (c) => {
+    for (const [l, tp, bw, bh] of veilAt.boxes) {
+      const rx = bw * .62 + 40, ry = bh * .62 + 24;
+      c.save(); c.translate(l + bw / 2, tp + bh / 2); c.scale(rx / ry, 1);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, ry); g.addColorStop(0, 'rgba(10,18,32,.8)'); g.addColorStop(.62, 'rgba(10,18,32,.66)'); g.addColorStop(1, 'rgba(10,18,32,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, ry, 0, TAU); c.fill(); c.restore();
+    }
+  });
+}
+const veilAt = { k: '', n: 0, boxes: [] };
+
+return { hero };
+})();
