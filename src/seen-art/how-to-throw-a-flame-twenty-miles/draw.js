@@ -966,5 +966,53 @@ function close(ctx, o) {
   ctx.restore();
 }
 
+/* ================= the plates in "See the real thing" ================= */
+/* A small engraved plate beside each object the reader can go and see,
+   drawn once at its size. */
+const PLATE = {
+  mend(ctx, w, h) { const H = Math.min(h * .68, w * .9 / (2 * RV)); lens16(ctx, w, h, w / 2, h * .44, H, .1, { ped: true, lit: 1, name: 'plate-mend', glareW: 4 * D2R }); },
+  /* the first-order lens of Cape Disappointment and North Head, drawn as a
+     fixed lens: a belt of level rings round the lamp in place of
+     bull's-eyes (see the ledger: its pattern is not in the sources) */
+  fixed(ctx, w, h) {
+    const H = Math.min(h * .68, w * .9 / (2 * RV)), cx = w / 2, cy = h * .44;
+    lensBack(ctx, cx, cy, H, true); burner(ctx, cx, cy, H, 1);
+    ctx.strokeStyle = rgb(GL, .55); ctx.lineWidth = 1; ctx.beginPath(); for (let j = -6; j <= 6; j++) arcOf(ctx, cx, cy, H, j * .028, RV, -Math.PI / 2, Math.PI / 2, 20); ctx.stroke();
+    ctx.strokeStyle = rgb(LAMPC, .35); ctx.beginPath(); for (let j = -2; j <= 2; j++) arcOf(ctx, cx, cy, H, j * .028 + .01, RV, -Math.PI / 2.4, Math.PI / 2.4, 20); ctx.stroke();
+    lensFront(ctx, cx, cy, H); ctx.strokeStyle = brassH(ctx, cx - H * R0, cx + H * R0, .9); ctx.lineWidth = 1.2; ribs(ctx, cx, cy, H, .1, true); ctx.stroke();
+  },
+  lights(ctx, w, h) {
+    const hz = h * .78, s = h / 118, seaY = () => hz;
+    ctx.fillStyle = rgb(SEA, .6); ctx.fillRect(0, hz, w, h - hz); ctx.strokeStyle = rgb(GL, .6); ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(w, hz); ctx.stroke();
+    headland(ctx, { xw: -w * .3, xl: w * .08, xe: w * .34, top: hz - s * 42, seaY, far: true, tree: s * 14, clear: [w * .2, w * .32] });
+    towerNH(ctx, w * .26, hz - s * 42 + .5, hz - s * 59, .8);
+    headland(ctx, { xw: w * .3, xl: w * .5, xe: w * .76, top: hz - s * 51, seaY, tree: s * 15, clear: [w * .64, w * .74] });
+    towerCD(ctx, w * .69, hz - s * 51 + .5, hz - s * 67, .8);
+    surf(ctx, w * .9, w, seaY, 2.5, 0, .8);
+  },
+  /* Lightship Columbia (WLV-604): her red hull with the station's name in
+     white, buff superstructure and masts, the lantern at the foremast's head */
+  lightship(ctx, w, h) {
+    const wl = h * .7, L = w * .94, x0 = (w - L) / 2, u = L / 112;
+    ctx.fillStyle = rgb(SEA, .6); ctx.fillRect(0, wl, w, h - wl); ctx.strokeStyle = rgb(GL, .6); ctx.beginPath(); ctx.moveTo(0, wl); ctx.lineTo(w, wl); ctx.stroke();
+    ctx.fillStyle = '#b8352c'; ctx.strokeStyle = rgb(LINE, .6); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, wl - u * 14); ctx.quadraticCurveTo(x0 + L * .5, wl - u * 11, x0 + L, wl - u * 17); ctx.lineTo(x0 + L * .93, wl + u * 3); ctx.lineTo(x0 + u * 8, wl + u * 3); ctx.quadraticCurveTo(x0 + u * 2, wl, x0, wl - u * 14); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.max(5, u * 5.5)}px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('COLUMBIA', x0 + L * .5, wl - u * 6.5);
+    ctx.fillStyle = '#d8c79c'; ctx.fillRect(x0 + L * .34, wl - u * 22, L * .3, u * 9); ctx.fillRect(x0 + L * .42, wl - u * 28, L * .14, u * 6); // the deckhouse and the bridge
+    ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x0 + L * .6, wl - u * 30, u * 4, u * 10); // the stack
+    ctx.strokeStyle = '#d8c79c'; ctx.lineWidth = Math.max(1.2, u * 1.4); ctx.beginPath(); ctx.moveTo(x0 + L * .3, wl - u * 14); ctx.lineTo(x0 + L * .3, wl - u * 58); ctx.moveTo(x0 + L * .8, wl - u * 16); ctx.lineTo(x0 + L * .8, wl - u * 40); ctx.stroke();
+    ctx.fillStyle = '#20262e'; ctx.fillRect(x0 + L * .3 - u * 4, wl - u * 60, u * 8, u * 2); ctx.fillStyle = '#ffe9b0'; ctx.fillRect(x0 + L * .3 - u * 2.4, wl - u * 66, u * 4.8, u * 6); glow(ctx, x0 + L * .3, wl - u * 63, u * 14, LAMPC, .6); // the lantern
+  },
+};
+function plate(cv) {
+  const { ctx, w, h } = prep(cv), draw = PLATE[cv.getAttribute('data-plate')];
+  ctx.fillStyle = '#0b1424'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(150,180,220,.07)'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = .5; x < w; x += 8) { ctx.moveTo(x, 0); ctx.lineTo(x, h); } for (let y = .5; y < h; y += 8) { ctx.moveTo(0, y); ctx.lineTo(w, y); } ctx.stroke();
+  try { if (draw) draw(ctx, w, h); } catch (e) { /* a plate that fails stays blank */ }
+  ctx.strokeStyle = 'rgba(242,196,109,.45)'; ctx.strokeRect(.5, .5, w - 1, h - 1); ctx.strokeStyle = 'rgba(242,196,109,.2)'; ctx.strokeRect(3.5, 3.5, w - 7, h - 7);
+}
+for (const cv of document.querySelectorAll('canvas.hl-plate')) { if ('ResizeObserver' in window) new ResizeObserver(() => plate(cv)).observe(cv); else plate(cv); }
+document.fonts && document.fonts.ready.then(() => document.querySelectorAll('canvas.hl-plate').forEach(plate));
+
 return { hero, lamp, ship: shipLit, s1, s2, s3, s4, beacon, s4chart, s5, close };
 })();

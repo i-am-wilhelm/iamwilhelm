@@ -729,8 +729,10 @@ const FIXES: Record<string, [string, string, string][]> = {
                     slider), North Head, the bar; at the headland's line, a
                     chart where a ship from the north loses the light
        V            each light's own tower at the centre of its beams; at
-                    "It stands in Astoria now" the Mendocino lens again */
+                    "It stands in Astoria now" the Mendocino lens again
+       the end      an engraved plate beside each thing to go and see */
   'how-to-throw-a-flame-twenty-miles': [
+    ['the end of the stylesheet', '</style>\n</head>', `${art('how-to-throw-a-flame-twenty-miles/art.css')}\n</style>\n</head>`],
     [
       'the hero\'s picture',
       '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
@@ -814,6 +816,26 @@ const FIXES: Record<string, [string, string, string][]> = {
         'Seen from above, a lens turns and sweeps beams of light across dark water. A strip below shows the flashes a sailor would count.',
         'Each light flashes from a drawing of its own tower at the centre: Cape Disappointment\'s white tower with its black band, North Head\'s white tower, Cordouan\'s tiered stone tower on its reef, and Cape Mendocino\'s sixteen-sided iron tower. At the line about Astoria, the Cape Mendocino lens returns large and lit, turning on its thirty-second flash.',
       ),
+    ],
+    [
+      'the Cape Mendocino lens\'s plate',
+      'Columbia River Maritime Museum, Astoria, Oregon · Parts III and V</span></li>',
+      'Columbia River Maritime Museum, Astoria, Oregon · Parts III and V</span><canvas class="hl-plate" data-plate="mend" role="img" aria-label="A small engraved plate of the lens: a brass drum of sixteen bull\'s-eye panels between rings of prisms, on its pedestal."></canvas></li>',
+    ],
+    [
+      'the Cape Disappointment lens\'s plate',
+      'Ilwaco, Washington · Parts IV and V</span></li>',
+      'Ilwaco, Washington · Parts IV and V</span><canvas class="hl-plate" data-plate="fixed" role="img" aria-label="A small engraved plate of a first-order lens on its pedestal."></canvas></li>',
+    ],
+    [
+      'the two lighthouses\' plate',
+      'Cape Disappointment State Park · Parts IV and V</span></li>',
+      'Cape Disappointment State Park · Parts IV and V</span><canvas class="hl-plate" data-plate="lights" role="img" aria-label="A small engraved plate of the two towers on their headlands: North Head\'s white tower, and Cape Disappointment\'s with its black band."></canvas></li>',
+    ],
+    [
+      'the lightship\'s plate',
+      'Columbia River Maritime Museum, Astoria, Oregon</span></li>',
+      'Columbia River Maritime Museum, Astoria, Oregon</span><canvas class="hl-plate" data-plate="lightship" role="img" aria-label="A small engraved plate of the lightship: a red hull lettered COLUMBIA, a buff deckhouse and masts, and the lantern at the head of the foremast."></canvas></li>',
     ],
   ],
 };

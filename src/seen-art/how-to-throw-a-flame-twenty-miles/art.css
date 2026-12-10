@@ -1,0 +1,10 @@
+/* site: How to Throw a Flame Twenty Miles, the drawing pass (src/seen-art/how-to-throw-a-flame-twenty-miles/, set in by src/lib/seen.ts) */
+/* The plates in "See the real thing": a small engraved plate beside each
+   object, in a column of its own to the right of the words. The last row
+   takes what the plate adds, so the lines above keep their spacing. */
+.obj{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr;column-gap:18px}
+.obj>*{grid-column:1}
+.obj>.hl-plate{grid-column:2;grid-row:1 / span 4;align-self:start;display:block;width:104px;height:132px;margin-top:3px}
+@media (max-width:520px){.obj>.hl-plate{width:78px;height:100px}}
+.exhibit .obj>.hl-plate{width:132px;height:168px}
+@media (max-width:520px){.exhibit .obj>.hl-plate{width:96px;height:122px}}
