@@ -719,7 +719,9 @@ const FIXES: Record<string, [string, string, string][]> = {
      own paper, zones and colours:
        the hero     the Cape Mendocino lens, lit and turning, its lamp where
                     the page's beam starts, so the beam comes out of it
-       I            an oil lamp with its chimney; a schooner for the ship */
+       I            an oil lamp with its chimney; a schooner for the ship
+       II           the solid lens as an object, cut on the diagram's plane;
+                    a keeper beside it at "a boulder of glass" */
   'how-to-throw-a-flame-twenty-miles': [
     [
       'the hero\'s picture',
@@ -740,6 +742,11 @@ const FIXES: Record<string, [string, string, string][]> = {
         "  ctx.strokeStyle = BONE; ctx.lineWidth = Math.max(1, s * .1); ctx.beginPath(); ctx.moveTo(x, y - s * .28); ctx.lineTo(x, y - s * 1.5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + s * .12, y - s * 1.45); ctx.lineTo(x + s * .8, y - s * .45); ctx.lineTo(x + s * .12, y - s * .45); ctx.closePath(); ctx.fill();\n}\n",
       'function boat(ctx, x, y, s, lit, col = WHITE) { ART.ship(ctx, x, y, s, lit, col); } // the drawn schooner (draw.js); lit is how much light reaches her\n',
     ],
+    [
+      'Part II\'s solid lens',
+      '  const D = area(Z, fs), xl = Z.x0 + Z.zw * .44, cy = D.cy, f = Z.zw * .2, H = D.h * .36, lx = xl - s * f;\n  ctx.save(); clipZone(ctx, Z);\n',
+      '  const D = area(Z, fs), xl = Z.x0 + Z.zw * .44, cy = D.cy, f = Z.zw * .2, H = D.h * .36, lx = xl - s * f;\n  ctx.save(); clipZone(ctx, Z);\n  ART.s2(ctx, { Z, D, fs, xl, cy, f, H });\n',
+    ],
     ['Part II\'s lamp', 'lampAt(ctx, lx, cy, 5);', 'ART.lamp(ctx, lx, cy, clamp(fs * .7, 6, 10), t);'],
     ['Part III\'s lamps', 'lampAt(ctx, lx, cy, 4);', 'ART.lamp(ctx, lx, cy, clamp(fs * .55, 5, 8), t);'],
     [
@@ -753,6 +760,14 @@ const FIXES: Record<string, [string, string, string][]> = {
       flameTwin(
         'A lamp on graph paper sends rays in every direction. A small ship moves away from it and the light reaching the ship fades.',
         'The lamp is drawn as an oil lamp in its glass chimney, and the ship as a two-masted schooner with two lit cabin windows.',
+      ),
+    ],
+    [
+      'Part II\'s picture, for the twin',
+      'aria-label="A lamp sits behind a thick glass lens. Its rays bend as they pass through and leave the lens side by side when the lamp is in the right place."',
+      flameTwin(
+        'A lamp sits behind a thick glass lens. Its rays bend as they pass through and leave the lens side by side when the lamp is in the right place.',
+        'Behind the diagram the solid lens is drawn as an object, cut in half on the diagram\'s plane: a thick disc of glass in an iron ring on a cast stand. At the line about a boulder of glass the glass darkens, and a lighthouse keeper stands beside it for scale, shorter than the lens.',
       ),
     ],
   ],

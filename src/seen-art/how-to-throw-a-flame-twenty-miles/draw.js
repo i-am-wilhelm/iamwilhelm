@@ -487,5 +487,90 @@ function s1(ctx, o) {
   layer(ctx, 's1-ship', `${sx.toFixed(1)},${sy.toFixed(1)},${s.toFixed(1)},${sl}`, sx - s * 2.9, sy - s * 3.3, s * 5.6, s * 5.5, (c) => ship(c, sx, sy, s, sl));
 }
 
-return { hero, lamp, ship: shipLit, s1 };
+/* II. Under the diagram, the solid lens as an object, cut in half on the
+   diagram's own plane: its section is the diagram's lens, and the half
+   behind it is a disc of glass in its iron ring on a cast stand. At "a
+   boulder of glass" the bulk darkens with the light it swallows, and a
+   keeper stands beside it for scale (the first order's focus, 92 cm, is
+   the diagram's f). */
+function s2(ctx, o) { // still but for the scroll: kept as one picture
+  const { Z, D, fs, xl, cy, f, H } = o, k = reach('s2', 'a boulder of glass');
+  const key = [Z.x0, Z.y0, Z.zw, Z.zh, D.y0, D.y1, fs, xl, cy, f, H].map((v) => v.toFixed(1)).join(',') + '|' + k.toFixed(3);
+  layer(ctx, 's2', key, Z.x0 - 8, Z.y0 - 10, Z.zw + 16, Z.zh + 20, (c) => { c.beginPath(); c.rect(Z.x0 - 8, Z.y0 - 10, Z.zw + 16, Z.zh + 20); c.clip(); s2Paint(c, o, k); });
+}
+function s2Paint(ctx, o, k) {
+  const { Z, D, fs, xl, cy, f, H } = o;
+  const dx = .34, dy = -.28, bulge = Z.zw * .055, xb = xl - 7;
+  const front = (rho) => xl + bulge * (1 - (rho / H) ** 2); // the convex face, at a distance rho from the axis
+  const Pq = (x, yy, z) => [x + z * dx, cy + yy + z * dy];
+  // the iron ring: the half behind the cut
+  const ring = (rr, x) => { ctx.beginPath(); for (let i = 0; i <= 36; i++) { const a = i / 36 * Math.PI, q = Pq(x, -rr * Math.cos(a), rr * Math.sin(a)); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } };
+  ctx.save(); ctx.lineJoin = 'round';
+  // the stand, from the ring's foot to the floor
+  const floor = D.y1, rimB = cy + H * 1.07;
+  if (floor > rimB + 6) {
+    ctx.fillStyle = roundH(ctx, xb - H * .2, xb + H * .2, [36, 48, 66], .96, .5); ctx.strokeStyle = rgb(LINE, .35); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xb - H * .05, rimB); ctx.lineTo(xb + H * .05, rimB); ctx.lineTo(xb + H * .07, floor - H * .04); ctx.lineTo(xb + H * .2, floor - H * .02); ctx.lineTo(xb + H * .2, floor); ctx.lineTo(xb - H * .2, floor); ctx.lineTo(xb - H * .2, floor - H * .02); ctx.lineTo(xb - H * .07, floor - H * .04); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = rgb(LINE, .14); ctx.beginPath(); for (let x = xb - H * .19; x < xb + H * .2; x += 5) { ctx.moveTo(x, floor); ctx.lineTo(x + 4, floor - H * .02); } ctx.stroke();
+  }
+  // the glass behind the cut: meridians of the dome drawn back into depth
+  const hull = [];
+  for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI; for (let j = 0; j <= 10; j++) { const rho = H * j / 10; hull.push(Pq(front(rho), -rho * Math.cos(a), rho * Math.sin(a)), Pq(xb, -rho * Math.cos(a), rho * Math.sin(a))); } }
+  const hp = convexHull(hull);
+  ctx.beginPath(); hp.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath();
+  const mass = ctx.createRadialGradient(xl + bulge * .4, cy, 0, xl + bulge * .4, cy, H * 1.2);
+  mass.addColorStop(0, `rgba(70,120,120,${(.3 + .32 * k).toFixed(3)})`); mass.addColorStop(.6, `rgba(90,150,160,${(.2 + .18 * k).toFixed(3)})`); mass.addColorStop(1, 'rgba(159,216,232,.1)');
+  ctx.fillStyle = mass; ctx.fill(); ctx.strokeStyle = rgb(GL, .55); ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.strokeStyle = rgb(GL, .2); ctx.lineWidth = 1; ctx.beginPath();
+  for (const a of [.25, .5, .75].map((v) => v * Math.PI)) { for (let j = 0; j <= 16; j++) { const rho = H * j / 16, q = Pq(front(rho), -rho * Math.cos(a), rho * Math.sin(a)); j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } }
+  for (const fr of [.4, .7]) { const rho = H * fr; for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI, q = Pq(front(rho), -rho * Math.cos(a), rho * Math.sin(a)); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } }
+  ctx.stroke();
+  // the ring, and its section on the cut (hatched, as a cut is drawn)
+  ctx.strokeStyle = rgb([120, 136, 160], .9); ctx.lineWidth = Math.max(2, H * .045); ring(H * 1.035, xb + 2); ctx.stroke();
+  ctx.strokeStyle = rgb(LINE, .35); ctx.lineWidth = 1; ring(H * 1.07, xb + 2); ctx.stroke();
+  for (const sg of [-1, 1]) {
+    const y0 = cy + sg * H, y1 = cy + sg * H * 1.075;
+    ctx.fillStyle = 'rgba(70,84,104,.95)'; ctx.fillRect(xb - 4, Math.min(y0, y1), xl - xb + bulge * .15 + 8, Math.abs(y1 - y0));
+    ctx.save(); ctx.beginPath(); ctx.rect(xb - 4, Math.min(y0, y1), xl - xb + bulge * .15 + 8, Math.abs(y1 - y0)); ctx.clip(); ctx.strokeStyle = rgb(LINE, .4); ctx.beginPath(); for (let x = xb - 12; x < xl + 20; x += 4) { ctx.moveTo(x, y1 + 6); ctx.lineTo(x + 8, y0 - 6); } ctx.stroke(); ctx.restore();
+  }
+  // the half that was cut away, as a phantom line
+  ctx.setLineDash([3, 4]); ctx.strokeStyle = rgb(GL, .22); ctx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI, q = Pq(xb, -H * Math.cos(a), -H * Math.sin(a)); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke(); ctx.setLineDash([]);
+  // at "a boulder of glass": a keeper beside it, for scale
+  if (k > .01) keeper(ctx, Math.max(Z.x0 + Z.zw * .06, xl - f * 2.05), floor, Math.min(f * 1.9, (floor - D.y0) * .92), k);
+  ctx.restore();
+}
+function convexHull(pts) {
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+/* A keeper of the Lighthouse Service: peaked cap, double-breasted coat,
+   standing at ease. x: his middle; yb: his heels; h: his height. */
+function keeper(ctx, x, yb, h, a) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.lineJoin = 'round';
+  const u = h / 8, lw = Math.max(.8, u * .045); // a head
+  // drawn as the page draws: a dark figure in a fine line, turned three-quarters toward the lens
+  ctx.fillStyle = '#131c2b'; ctx.strokeStyle = rgb(LINE, .6); ctx.lineWidth = lw;
+  ctx.beginPath(); // the legs
+  ctx.moveTo(x - u * .52, yb); ctx.lineTo(x - u * .5, yb - u * 3.4); ctx.lineTo(x + u * .5, yb - u * 3.4); ctx.lineTo(x + u * .48, yb); ctx.lineTo(x + u * .08, yb); ctx.lineTo(x + u * .02, yb - u * 2.9); ctx.lineTo(x - u * .06, yb); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0e1522'; ctx.beginPath(); ctx.ellipse(x - u * .3, yb, u * .34, u * .1, 0, Math.PI, TAU); ctx.ellipse(x + u * .36, yb, u * .34, u * .1, 0, Math.PI, TAU); ctx.fill(); // boots
+  ctx.fillStyle = '#18233a'; ctx.beginPath(); // the coat, to the knee, double-breasted
+  ctx.moveTo(x - u * .78, yb - u * 2.75); ctx.lineTo(x - u * .98, yb - u * 5.85); ctx.quadraticCurveTo(x - u * .92, yb - u * 6.55, x - u * .36, yb - u * 6.68); ctx.lineTo(x + u * .36, yb - u * 6.68); ctx.quadraticCurveTo(x + u * .92, yb - u * 6.55, x + u * .98, yb - u * 5.85); ctx.lineTo(x + u * .8, yb - u * 2.75); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = rgb(LINE, .3); ctx.beginPath(); ctx.moveTo(x + u * .1, yb - u * 6.6); ctx.lineTo(x + u * .14, yb - u * 2.8); ctx.moveTo(x - u * .35, yb - u * 6.68); ctx.lineTo(x - u * .05, yb - u * 5.9); ctx.lineTo(x + u * .35, yb - u * 6.68); ctx.stroke(); // its opening and lapels
+  for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(x - u * .9 + i * u * .05, yb - u * (5.6 - i * .4)); ctx.lineTo(x - u * .72 + i * u * .02, yb - u * (5.2 - i * .4)); ctx.stroke(); } // shade on its far side
+  ctx.fillStyle = 'rgba(214,176,112,.85)'; for (const yy of [3.6, 4.3, 5.0, 5.7]) for (const sx of [-.24, .44]) { ctx.beginPath(); ctx.arc(x + sx * u, yb - yy * u, Math.max(.6, u * .05), 0, TAU); ctx.fill(); } // brass buttons
+  ctx.fillStyle = '#18233a'; ctx.strokeStyle = rgb(LINE, .6); ctx.beginPath(); ctx.moveTo(x + u * .9, yb - u * 6.1); ctx.quadraticCurveTo(x + u * 1.18, yb - u * 4.9, x + u * 1.02, yb - u * 3.7); ctx.lineTo(x + u * .8, yb - u * 3.75); ctx.quadraticCurveTo(x + u * .92, yb - u * 4.9, x + u * .72, yb - u * 5.8); ctx.fill(); ctx.stroke(); // the near arm
+  ctx.fillStyle = '#a58c74'; ctx.beginPath(); ctx.ellipse(x + u * .92, yb - u * 3.58, u * .14, u * .18, 0, 0, TAU); ctx.fill(); // the hand
+  ctx.fillStyle = '#a58c74'; ctx.beginPath(); ctx.moveTo(x - u * .22, yb - u * 6.7); ctx.lineTo(x + u * .22, yb - u * 6.7); ctx.lineTo(x + u * .2, yb - u * 6.95); ctx.lineTo(x - u * .2, yb - u * 6.95); ctx.fill(); // the neck
+  ctx.beginPath(); ctx.ellipse(x + u * .06, yb - u * 7.28, u * .38, u * .48, 0, 0, TAU); ctx.fill(); // the head
+  ctx.fillStyle = 'rgba(19,28,43,.55)'; ctx.beginPath(); ctx.ellipse(x - u * .12, yb - u * 7.22, u * .2, u * .42, 0, 0, TAU); ctx.fill(); // its shadowed side
+  ctx.fillStyle = '#0e1522'; ctx.beginPath(); ctx.moveTo(x - u * .38, yb - u * 7.5); ctx.lineTo(x - u * .34, yb - u * 7.98); ctx.lineTo(x + u * .44, yb - u * 7.98); ctx.lineTo(x + u * .46, yb - u * 7.5); ctx.closePath(); ctx.fill(); // the cap
+  ctx.beginPath(); ctx.moveTo(x + u * .1, yb - u * 7.5); ctx.lineTo(x + u * .78, yb - u * 7.44); ctx.lineTo(x + u * .46, yb - u * 7.58); ctx.closePath(); ctx.fill(); // its peak
+  ctx.strokeStyle = rgb(LINE, .55); ctx.beginPath(); ctx.moveTo(x - u * .38, yb - u * 7.5); ctx.lineTo(x - u * .34, yb - u * 7.98); ctx.lineTo(x + u * .44, yb - u * 7.98); ctx.lineTo(x + u * .46, yb - u * 7.5); ctx.stroke();
+  ctx.fillStyle = 'rgba(214,176,112,.9)'; ctx.fillRect(x + u * .12, yb - u * 7.84, u * .2, u * .12); // its badge
+  ctx.restore();
+}
+
+return { hero, lamp, ship: shipLit, s1, s2 };
 })();
