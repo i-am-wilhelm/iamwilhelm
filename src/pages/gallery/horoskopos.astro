@@ -2,7 +2,8 @@
 /**
  * Horoskopos ("hour-marker"), second of the Machines: a chart engine. It casts a
  * birth chart in the browser (Astronomy Engine for the planets; Chiron and
- * the four asteroids integrated from saved states; Placidus, whole-sign or
+ * the four asteroids integrated from saved states, and the four Fates as a
+ * layer above them; Placidus, whole-sign or
  * equal houses; the Vertex and the Hellenistic lots), and reads one chart as
  * a wheel or several together as a biwheel, a web of wired wheels, a grid
  * or a Davison chart. It opens empty until a chart is chosen; the library holds
@@ -55,6 +56,7 @@ import '../../styles/horoskopos-share.css';
     <p id="hint" class="hint" aria-live="polite"></p>
     <div class="ctl">
       <div class="seg" role="group" aria-label="Room"><span class="lab">Room</span><button type="button" data-room="device" aria-pressed="true" title="Day or night, as the site’s Mysteries switch is set">Your setting</button><button type="button" data-room="sect" aria-pressed="false" title="Daylight for a day chart, night for a night chart">Chart’s sect</button><button type="button" data-room="day" aria-pressed="false">Day</button><button type="button" data-room="night" aria-pressed="false">Night</button></div>
+      <button type="button" class="chip" data-tog="fates" aria-pressed="true" title="Klotho, Lachesis, Atropos and Moira, and their threads">Fates</button>
       <button type="button" class="chip mys-b" data-mysteries aria-pressed="false" hidden>The Mysteries</button>
     </div>
     <p class="shr-line"><button class="chip" type="button" data-share-main>Share this view</button><span class="shr-warn">Placements can reveal an approximate birth date. The privacy selector controls how much is shown.</span></p>
@@ -83,7 +85,7 @@ import '../../styles/horoskopos-share.css';
   <div class="panel" role="region" aria-label="The reading">
     <div id="facts"></div>
     <div id="card" aria-live="polite"></div>
-    <div id="tabs" role="tablist" aria-label="Reading"><button role="tab" data-tab="placements">Placements</button><button role="tab" data-tab="aspects">Aspects</button><button role="tab" data-tab="reading">Reading</button><button role="tab" data-tab="houses">Houses</button><button role="tab" data-tab="today">Today</button><button role="tab" data-tab="seasons">Seasons</button><button role="tab" data-tab="music">Music</button><button role="tab" data-tab="energies">Energies</button></div>
+    <div id="tabs" role="tablist" aria-label="Reading"><button role="tab" data-tab="placements">Placements</button><button role="tab" data-tab="aspects">Aspects</button><button role="tab" data-tab="reading">Reading</button><button role="tab" data-tab="houses">Houses</button><button role="tab" data-tab="today">Today</button><button role="tab" data-tab="seasons">Seasons</button><button role="tab" data-tab="fates">Fates</button><button role="tab" data-tab="music">Music</button><button role="tab" data-tab="energies">Energies</button></div>
     <div id="body"></div>
   </div>
 </div>
@@ -102,6 +104,7 @@ import '../../styles/horoskopos-share.css';
     <p>Positions are worked out in your browser by Astronomy Engine (Don Cross, MIT licence). Checked against Swiss Ephemeris values for the house chart, the ten planets agree to within a tenth of an arcminute, and the angles and Placidus cusps agree to three decimal places. Checked against the published positions of every chart in the library, back to 1452, the Sun and Moon land within about an arcminute of the printed values.</p>
     <p>Chiron, Ceres, Pallas, Juno and Vesta are integrated from JPL orbital elements with the same library’s gravity model. Against published positions they land within an arcminute in 1879, within four arcminutes in 1756, and within a quarter of a degree in 1452, where Chiron itself stays within an arcminute. They sit on the wheel as quiet marks until you switch them into the aspects under Tuning.</p>
     <p><b>The name.</b> <span lang="grc">Ὡροσκόπος</span>, hōroskopos, “hour-marker”, was the Greek astrologers’ word for the degree of the zodiac rising in the east at the moment of birth: the point the whole chart is counted from, and the word “horoscope” comes from.</p>
+    <p>The Fates layer adds 97 Klotho, 120 Lachesis, 273 Atropos and 638 Moira, integrated the same way from JPL Horizons elements (epoch JD 2461212.5) and saved as a table beside the asteroids’. They match Horizons to about 0.1°. Their orbs are tight: 2° for conjunctions and oppositions, 1.5° for squares and trines, 1° for sextiles.</p>
     <p>Dignities follow the traditional rulers, with Uranus, Neptune and Pluto given their modern homes. Cazimi uses the wide 1° bound and says so when a planet sits outside the strict 17′ one.</p>
     <p>Profections use whole-sign houses from the Ascendant. Zodiacal releasing counts Valens’s 360-day year, with peaks in the signs angular to Fortune. Transits sample the slow planets daily from Astronomy Engine and refine each exact hit between days.</p>
     <p>The music is played in your browser with Web Audio. The key comes from the rising sign on the circle of fifths, major for a day chart and minor for a night one. Each planet plays its sign’s note in its own rhythm over a drone and a knock in seven-eight.</p>
@@ -572,6 +575,13 @@ body.natal .trl li{grid-template-columns:minmax(0,1fr)}body.natal .trl .because{
 body.natal :is(.trl,.nx2) em{font-style:normal;font-family:var(--mono);font-weight:600;font-size:.75rem;color:var(--ichor);border:1.5px solid var(--ichor);border-radius:99px;padding:1px 7px;margin-left:4px}
 body.natal .tsec{display:block;min-height:0;padding:0;margin:0 0 26px}body.natal .tsec h3{font-size:1.25rem;line-height:1.2;margin:0 0 10px}body.natal .tsec>p{margin:10px 0 0}
 body.natal .horai{margin:0 0 18px;padding-left:4px;font-style:italic;color:var(--mute)}body.natal .horai span{font-style:normal;font-weight:650;font-size:1.35rem;color:var(--ichor);margin-right:8px}
+/* the Fates: each sister's glyph beside her lines, the chorus boxes, today's sky */
+body.natal .god.sis>.fg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.natal .chorus{margin:0 0 12px;padding:12px 14px;border:1.5px solid var(--ichor);border-radius:12px;background:var(--chip);cursor:pointer;font-size:1rem;line-height:1.5}
+body.natal .chorus b{display:block;font-family:var(--mono);font-weight:600;font-size:.8125rem;color:var(--ichor);margin-bottom:4px}
+body.natal .chorus.hot{box-shadow:inset 0 0 0 1.5px var(--ichor)}
+body.natal .ftd li>b{font-weight:650}
+body.natal #tabs button[hidden]{display:none}
 body.natal .prof{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1.5px solid var(--ichor);border-radius:14px;background:var(--chip)}
 body.natal .prof span{display:block;font-family:var(--mono);font-weight:600;font-size:.8125rem;line-height:1.5;color:var(--mute)}body.natal .prof b{display:block;font-size:1.75rem;line-height:1.1;color:var(--ichor)}
 body.natal .pring{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:10px 0 0}
@@ -602,7 +612,7 @@ body.natal[data-room=day] .day-tide{--a:#0e705d;background:linear-gradient(180de
 body.natal[data-room=day] dialog::backdrop{background:rgba(29,26,22,.45)}
 @media (max-width:600px){
   body.natal .ctl .seg button{font-size:.75rem;padding:0 9px}body.natal .ctl{gap:8px}
-  body.natal .god.voice{grid-template-columns:44px minmax(0,1fr);gap:4px 10px}body.natal .god.voice>.em{width:44px;height:44px}
+  body.natal .god.voice{grid-template-columns:44px minmax(0,1fr);gap:4px 10px}body.natal .god.voice>.em,body.natal .god.sis>.fg{width:44px;height:44px}
   body.natal .pan .em{width:36px;height:36px}body.natal .prof b{font-size:1.5rem}body.natal .pring .gl{width:13px;height:13px}
   body.natal .pl-c thead{display:none}body.natal .pl-c tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;align-items:center;padding:6px 0}
   body.natal .pl-c th,body.natal .pl-c td{padding:2px 0}body.natal .pl-c td.cd{grid-column:1/-1}body.natal .pl-c td.cd:empty{display:none}
