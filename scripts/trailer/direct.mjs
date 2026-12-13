@@ -116,7 +116,7 @@ if (stills) {
   for (const t of stills) { const n = id(t); await pg.evaluate(([S, n]) => window.frame(S, n), [state(n / FPS), n]); await pg.screenshot({ path: join(OUT, 'stills', `still-${t}.jpg`), type: 'jpeg', quality: 90, clip }); }
 } else {
   const ff = spawn('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-i', join(OUT, 'score.wav'),
-    '-af', 'volume=1.1dB,alimiter=limit=0.89:attack=3:release=60:level=disabled', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    '-af', 'volume=1.1dB,alimiter=limit=0.84:attack=3:release=60:level=disabled', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-profile:v', 'high', '-level', '4.2', '-g', '60', '-bf', '2',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
     '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-shortest', join(OUT, 'horoskopos-v2-trailer.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
