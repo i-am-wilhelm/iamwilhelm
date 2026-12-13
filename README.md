@@ -272,6 +272,10 @@ No WebGL, no dithering, no audio on these pages.
   without ffmpeg it writes the stills and poster and skips the loop. A page
   that waits for a hand gets one in `ACTS` (The Snowflake Machine is drawn
   on before each shot).
+- The Horoskopos v.2 trailer (`npm run trailer`, `scripts/trailer/`): a 45-second
+  vertical film shot frame by frame from the built page, with its score rendered
+  from the same shot list. `scripts/trailer/README.md` has the parts and the
+  standards it is cut to. The film itself is not kept in the repo.
 - The Gallery page (`/gallery/`, `GalleryGrid.astro`): small tiles, four or
   five across (two on a phone), hung by series with a row of links to each
   wall. A tile shows the piece's poster and plays its loop while the pointer
