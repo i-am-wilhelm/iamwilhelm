@@ -5,3 +5,4 @@ dist/
 .env
 worker/worker-configuration.d.ts
 worker/gen/
+scripts/trailer/out/
