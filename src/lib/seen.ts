@@ -47,9 +47,11 @@ import {
   SEEN_CHAIN,
   SEEN_CRUMB_EXIT,
   SEEN_CRUMB_INLINE,
+  SEEN_FACE,
   SEEN_NO_FOOT,
   SEEN_SERIES_EYEBROW,
   SEEN_SOURCES,
+  SEEN_STURDY,
 } from '../config/seen';
 import { series as registry } from '../config/series';
 import { SITE_NAME, SITE_URL } from '../config/site';
@@ -259,6 +261,39 @@ const FACES: Record<string, string[]> = {
   ],
 };
 
+/**
+ * The sturdy display face (SEEN_FACE and SEEN_STURDY in src/config/seen.ts).
+ * A listed page's 'Cormorant Garamond' is declared from the sturdy files
+ * under that same family name, so the stylesheet and every ctx.font in the
+ * source follow without a byte of the source changing. 'Seen Text' is the
+ * cut for type under 32px; STURDY_CSS points the page's small display type
+ * at it (the pull quotes, the verses, the object names), and a canvas that
+ * letters small is pointed at it by the page's FIXES. Exported for the two
+ * Astro pages of the series that set the same face in place.
+ */
+const sturdyFile = (cut: 'sturdy' | 'text', w: '520' | '680', style: string) =>
+  SEEN_FACE === 'bodoni' ? `bodoni-moda-${cut}-latin-${w}-${style}` : `cormorant-garamond-latin-700-${style}`;
+const sturdyFaces = (display: string): string[] =>
+  [display, 'Seen Text'].flatMap((family) => {
+    const cut = family === 'Seen Text' ? 'text' : 'sturdy';
+    return ['normal', 'italic'].flatMap((style) => [
+      face(family, style, '400 500', sturdyFile(cut, '520', style)),
+      face(family, style, '600 700', sturdyFile(cut, '680', style)),
+    ]);
+  });
+export const STURDY_FACES: string[] = sturdyFaces('Cormorant Garamond');
+/* The Astro pages sit in Poem.astro, which declares Cormorant Garamond
+   itself, so there the display cut has a family name of its own. */
+export const STURDY_FACES_ASTRO: string[] = sturdyFaces('Seen Display');
+/** The file a page preloads for its title (the display cut, roman). */
+export const STURDY_PRELOAD = `/fonts/${sturdyFile('sturdy', '520', 'normal')}.woff2`;
+export const SEEN_TEXT = "'Seen Text','Cormorant Garamond',Georgia,'Times New Roman',serif";
+/* ...and the standard's overflow rule (section 3): the sources set
+   overflow-x:hidden on the body, which makes the body a scroll box. */
+const STURDY_CSS =
+  '/* site: the display type under 32px takes the text cut; nothing wider than the phone (src/lib/seen.ts, STURDY_FACES) */\n' +
+  `.card .big,.card blockquote,.card .verse,.obj b{font-family:${SEEN_TEXT}}\n` +
+  'html{overflow-x:clip}\nbody{overflow-x:clip}\n';
 /* SeriesMark's rule (src/components/scroll/SeriesMark.astro), for a label set into a mounted page's eyebrow. */
 const SERIES_MARK_CSS =
   '/* site: the series label (src/components/scroll/SeriesMark.astro) */\n' +
@@ -461,6 +496,29 @@ const MV_THEME =
   "if(m==='mysteries')r.setAttribute('data-theme','dark');else if(m==='day')r.setAttribute('data-theme','light');else r.removeAttribute('data-theme')}" +
   "s();addEventListener('storage',function(e){if(e.key==='iw:mode')s()})})();";
 
+/* The shell a Seen page of the current standard carries and No. 5 and
+   No. 6 were delivered without (src/seen-art/exhibit/): exhibit mode, as
+   No. 7 to No. 15 carry it in their own files, and the styling of the "On
+   the record" list (the list itself is src/seen-art/<slug>/record.html).
+   `ink`, `ground` and `soft` are the page's accent, ground and quiet text. */
+const exhibitShell = (slug: string, ink: string, ground: string, soft: string): [string, string, string][] => [
+  [
+    'the end of the stylesheet, for exhibit mode and the record',
+    '</style>\n</head>',
+    `:root{--ex-ink:${ink};--ex-ground:${ground};--ex-soft:${soft}}\n${art('exhibit/exhibit.css')}\n</style>\n</head>`,
+  ],
+  [
+    'the way back to the top',
+    '  <a class="next" href="#hero">Read it again &uarr;</a>\n',
+    `  ${art(`${slug}/record.html`)}\n  <a class="next" href="#hero">Read it again &uarr;</a><button class="next" type="button" id="exhibitBtn" aria-pressed="false">Exhibit mode</button>\n`,
+  ],
+  [
+    'the end of the page',
+    '</script>\n</body>',
+    `</script>\n<div class="ex-chip" id="chip" data-twin-skip><span>Exhibit mode &middot; touch to explore</span><button type="button" id="exitExhibit">Exit</button></div>\n<script>\n${art('exhibit/exhibit.js')}\n</script>\n</body>`,
+  ],
+];
+
 /** Repairs to single pages: [what, the exact source text, its replacement]. */
 const FIXES: Record<string, [string, string, string][]> = {
   /* Seen No. 4, 5 and 6, hung from their published artifacts. Each page
@@ -509,6 +567,42 @@ const FIXES: Record<string, [string, string, string][]> = {
       '</style>\n</head>',
       '/* site: the colophon\'s links in the page\'s gold, at 95% to clear 4.5:1 on the paper (src/lib/seen.ts) */\n.end .colophon a{color:#83651d;text-decoration:underline}\n</style>\n</head>',
     ],
+    /* The current shell (December 2026): the series number in the eyebrow
+       and the colophon, exhibit mode, and the sources the page's claims
+       rest on. */
+    [
+      'the eyebrow',
+      '<div class="eyebrow">A scrolly on the secret geometry that is not a secret</div>',
+      '<div class="eyebrow">Seen &middot; No. 5 &middot; A scrolly on the secret geometry that is not a secret</div>',
+    ],
+    ['the colophon\'s first line', '    Drawn in functions. Paper, grid,', '    Seen, No. 5. Drawn in functions. Paper, grid,'],
+    ...exhibitShell('root-rectangles-in-desmos', '#83651d', '#f3efe4', '#4a4660'),
+    /* Twin sentences: every canvas says what it shows (the scenes as role="img" figures, the hero by data-twin). */
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="A sheet of pale graph paper with numbered axes lies behind the title, and on it a square and its diagonal are being drawn."></canvas>',
+    ],
+    [
+      "scene I's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p1"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="On graph paper, a square of side one with its diagonal. The diagonal swings down to the baseline along a dashed arc and closes a rectangle one by root two; the swing is repeated to root three, root four and root five, each rectangle outlined in blue with its diagonal in violet, while the list of equations beside it grows a line at a time."></canvas><div class="panel" id="p1"></div></div>',
+    ],
+    [
+      "scene II's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p2"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="The root-two rectangle stands upright. Its diagonals and their reciprocals cross at four eyes, and six points pinned to them carry one smooth curve, mirrored: a terracotta vase with black bands at the shoulder and the foot, and two green handles that spring from the upper eyes and land on the lip. The list beside it holds the six coordinates."></canvas><div class="panel" id="p2"></div></div>',
+    ],
+    [
+      "scene III's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p3"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="The rectangle lies on its side with both diagonals and all four reciprocals drawn: the armature. Three plain dark figures, each a round head on a sloped body, take their places on its eyes; a bar of action runs up one diagonal and a wedge of pale light falls along the other."></canvas><div class="panel" id="p3"></div></div>',
+    ],
+    [
+      "scene IV's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p4"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="A golden rectangle sheds square after square and throws off a spiral, then gives way to a sunflower head of six hundred seeds, each turned 137.5 degrees from the last and set at the square root of its number, dark at the centre and gold at the rim. No spiral is drawn; the arms appear."></canvas><div class="panel" id="p4"></div></div>',
+    ],
   ],
   'the-paranoiac-critical-method-applied': [
     [
@@ -555,6 +649,67 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the end of the stylesheet',
       '</style>\n</head>',
       '/* site: the colophon\'s links in the page\'s gold (src/lib/seen.ts) */\n.end .colophon a{color:var(--gold);text-decoration:underline}\n</style>\n</head>',
+    ],
+    /* The current shell (December 2026), as on No. 5 above. The eyebrow is
+       the one the column fix already left ("The stapler"), with the series
+       number before it. */
+    ['the eyebrow, numbered', '<div class="eyebrow">The stapler</div>', '<div class="eyebrow">Seen &middot; No. 6 &middot; The stapler</div>'],
+    ['the colophon\'s first line', '    Drawn in code. One stapler,', '    Seen, No. 6. Drawn in code. One stapler,'],
+    ...exhibitShell('the-paranoiac-critical-method-applied', '#d4a84b', '#0f0c0a', '#cfc6b2'),
+    /* Twin sentences: every canvas says what it shows (the scenes as role="img" figures, the hero by data-twin). */
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="Under the title, in near darkness, a desk stapler lies open at a slant."></canvas>',
+    ],
+    [
+      "scene I's canvas, labelled",
+      '<div class="stage"><canvas></canvas></div>',
+      '<div class="stage"><canvas role="img" aria-label="A grey desk stapler on a brown desk, drawn in flat planes. Its arm lifts on the hinge pin until it stands open, the words a jaw appear above it, and the hinge and the two arms are labelled."></canvas></div>',
+    ],
+    [
+      "scene II's canvas, labelled",
+      '<div class="stage"><canvas></canvas>\n',
+      '<div class="stage"><canvas role="img" aria-label="The open stapler grows teeth, an eye and a long ridged tail: a crocodile, low on the desk. A single staple stands up in front of it as a doorway, two legs and a lintel; a row of staples becomes a colonnade, takes a roof and becomes a small white temple, and the word religare is lettered above it. A list at the side keeps the chain: stapler, hinge and jaw, crocodile, staple and doorway, colonnade and temple, religare, to bind."></canvas>\n',
+    ],
+    [
+      "scene III's canvas, labelled",
+      '<div class="stage"><canvas></canvas></div>',
+      '<div class="stage"><canvas role="img" aria-label="The finished double image at dusk. The stapler is a crocodile with its jaw open; the hinge pin is a small sun; the row of staples in its mouth is a temple of white columns, and small dark worshippers walk in along the anvil. Religare is lettered above."></canvas></div>',
+    ],
+    [
+      "scene IV's canvas, labelled",
+      '<div class="stage"><canvas></canvas></div>',
+      '<div class="stage"><canvas role="img" aria-label="On the desk, six everyday objects drawn in thin outline, each with its name: a paperclip, a mug, a key, scissors, a lamp and a roll of tape. Above them run the words mechanism, animal, building, word."></canvas></div>',
+    ],
+  ],
+  /* The Mask Is the Method letters two captions on its canvases in the
+     display face at 14 to 26px: they take the text cut (STURDY_FACES). */
+  'the-mask-is-the-method': [
+    [
+      'the canvases\' serif',
+      `const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";`,
+      `const SERIF = "'Seen Text', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";`,
+    ],
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="Along the foot of the title page a row of heads turns by steps from a pear into a face and back into a pear."></canvas>',
+    ],
+  ],
+  /* Twin sentences for the two heroes the sources leave silent. */
+  'living-vanitas': [
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="At the foot of the title page a small vanitas table stands in the dark: a skull on books with a bubble floating above it, an hourglass, a snuffed candle, a tipped glass, and a lemon whose peel hangs over the edge."></canvas>',
+    ],
+  ],
+  'redons-turn': [
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="Behind the title, black paper scattered with small pale specks, like charcoal dust or stars."></canvas>',
     ],
   ],
   'nobody-sees-the-same-sea': [
@@ -1200,6 +1355,15 @@ export async function seenDocument(slug: string): Promise<string> {
     if (!f) throw new Error(`seen: ${slug}: no self-hosted copy of ${spec.split(':')[0]}.`);
     return f;
   });
+  /* A page set in the sturdy display face: its Cormorant Garamond is
+     declared from the sturdy files, with the text cut beside it. */
+  const sturdy = SEEN_STURDY.includes(slug);
+  if (sturdy) {
+    const before = faces.length;
+    for (let i = faces.length - 1; i >= 0; i--) if (faces[i].includes("font-family:'Cormorant Garamond'")) faces.splice(i, 1);
+    if (faces.length === before) throw new Error(`seen: ${slug}: listed in SEEN_STURDY but asks for no Cormorant Garamond.`);
+    faces.push(...STURDY_FACES);
+  }
   /* A page carries one or both preconnects (BackGold Scrolly has only the
      second); whichever it has goes, and nothing may still point at Google. */
   html = html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
@@ -1316,7 +1480,7 @@ export async function seenDocument(slug: string): Promise<string> {
   }
 
   html = liftControls(html, slug);
-  html = swap(html, /<\/head>/, (m) => `<style>${CARD_CSS}</style>\n${m}`, 'the </head> tag', slug);
+  html = swap(html, /<\/head>/, (m) => `<style>${CARD_CSS}${sturdy ? STURDY_CSS : ''}</style>\n${m}`, 'the </head> tag', slug);
   html = await mountCrumbs(html, slug, piece);
   html = mountScrollKit(html, slug);
 

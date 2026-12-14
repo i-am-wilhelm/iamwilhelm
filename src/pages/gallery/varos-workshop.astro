@@ -30,6 +30,12 @@ import SeriesMark from '../../components/scroll/SeriesMark.astro';
 import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import { getPiece } from '../../lib/pieces';
+import { STURDY_FACES_ASTRO, STURDY_PRELOAD } from '../../lib/seen';
+/* The current Seen shell (December 2026): exhibit mode and the "On the
+   record" list, from the files No. 5 and No. 6 take them from. */
+import exhibitCss from '../../seen-art/exhibit/exhibit.css?raw';
+import exhibitJs from '../../seen-art/exhibit/exhibit.js?raw';
+import record from '../../seen-art/varos-workshop/record.html?raw';
 
 const piece = await getPiece('varos-workshop');
 const { title, description, date } = piece;
@@ -46,12 +52,14 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
   genre="Essay"
   bodyClass="varo"
   preload={[
-    '/fonts/cormorant-garamond-latin-400-normal.woff2',
+    STURDY_PRELOAD,
     '/fonts/newsreader-latin-opsz-normal.woff2',
     '/fonts/ibm-plex-mono-latin-400-normal.woff2',
   ]}
 >
 <main class="varo-page">
+{/* Type that reads: the sturdy display face, as 'Seen Display' and 'Seen Text' (src/lib/seen.ts, STURDY_FACES_ASTRO). */}
+<style is:inline set:html={STURDY_FACES_ASTRO.join('\n')}></style>
 
 <header class="hero" id="hero">
   <canvas id="heroCanvas" aria-hidden="true" data-twin="A candle's glow breathes at the foot of the title page, and faint perspective lines converge on the title."></canvas>
@@ -110,7 +118,8 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
   <h2 style="margin-top:10vh">Every workshop<br>is a Varo.</h2>
   <p>One of the three <i>brujas</i> of Mexico City, with Carrington and Kati Horna. Alchemy and Gurdjieff and the literature of German Romanticism in the bookshelf; a hydraulic engineer's perspective grid under every floor. Her pictures are instructions for a posture: sit down, light the one light, and do the impossible thing with your whole technique.</p>
   <p>Anyone who builds alone at night has already been painted by her.</p>
-  <a class="next" href="#hero">Read it again &uarr;</a>
+  <Fragment set:html={record} />
+  <a class="next" href="#hero">Read it again &uarr;</a><button class="next" type="button" id="exhibitBtn" aria-pressed="false">Exhibit mode</button>
   <div class="colophon">
     Drawn in code. One vanishing point, one candle, no images loaded.<br>
     An essay &middot; <Byline /> &middot; {date.getUTCFullYear()}<br>
@@ -120,6 +129,9 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
 
 <ScrollFoot id="varos-workshop" class="varo-sf" />
 </main>
+<div class="ex-chip" id="chip" data-twin-skip><span>Exhibit mode &middot; touch to explore</span><button type="button" id="exitExhibit">Exit</button></div>
+<style is:inline set:html={`body.varo{--ex-ink:#c89b5a;--ex-ground:#120e0a;--ex-soft:#cfc4b0}\n${exhibitCss}`}></style>
+<script is:inline set:html={exhibitJs}></script>
 </Poem>
 
 <style is:global>
@@ -136,8 +148,11 @@ body.varo{
   --candle:#ffb347; --teal:#4f7f7a; --muted:#8e8372;
   --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
   background:var(--bg);color:var(--bone);
-  font-family:'Newsreader',Georgia,'Times New Roman',serif;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  font-family:'Newsreader',Georgia,'Times New Roman',serif;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;
 }
+/* nothing wider than the phone (docs/scrolly-standards.md, section 3) */
+html:has(body.varo){overflow-x:clip}
+body.varo{--display:'Seen Display','Cormorant Garamond',Garamond,'Times New Roman',serif} /* the shell's own display type (Poem.astro) follows */
 
 /* Mounted in Poem.astro: neutralise its column, section, heading and fixed-stage rules. */
 .varo main.varo-page{max-width:none;margin:0;padding:0;position:relative;z-index:1}
@@ -149,7 +164,7 @@ body.varo{
 .varo .hero canvas{position:absolute;inset:0;width:100%;height:100%}
 .varo .hero .inner{position:relative;max-width:720px}
 .varo .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ochre)}
-.varo h1{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(46px,13.5vw,124px);line-height:.92;letter-spacing:-.015em}
+.varo h1{font-family:'Seen Display','Cormorant Garamond',serif;font-weight:400;font-size:clamp(46px,13.5vw,124px);line-height:.92;letter-spacing:-.015em}
 .varo h1 em{font-style:italic;color:var(--ochre)}
 .varo .sub{max-width:34ch;margin:0 auto;font-size:19px;color:#cfc4b0;font-style:italic}
 .varo .kicker{margin:2.2em auto 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
@@ -166,14 +181,14 @@ body.varo{
 .varo .card p{margin:0 0 .7em}
 .varo .card p:last-child{margin:0}
 .varo .card .n{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--ochre);display:block;margin-bottom:9px;text-transform:uppercase}
-.varo .card .big{font-family:'Cormorant Garamond',serif;font-size:30px;line-height:1.1;font-weight:400}
+.varo .card .big{font-family:'Seen Text','Seen Display','Cormorant Garamond',serif;font-size:30px;line-height:1.1;font-weight:400}
 .varo .card .big i{color:var(--ochre)}
 /* on a phone the cards keep clear of the pager's corner, as on every page src/lib/seen.ts mounts (CARD_CSS there) */
 @media (max-width:599px){ .varo .step .card{margin-right:48px} }
 
 /* end */
 .varo .end{padding:16vh 22px 20vh;text-align:center;max-width:720px;margin:0 auto}
-.varo .end h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(34px,8vw,64px);line-height:1;margin:0 0 .5em}
+.varo .end h2{font-family:'Seen Display','Cormorant Garamond',serif;font-weight:400;font-size:clamp(34px,8vw,64px);line-height:1;margin:0 0 .5em}
 .varo .end p{color:#cfc4b0;max-width:46ch;margin:0 auto 1em}
 .varo .end .colophon{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.06em;color:var(--muted);margin-top:7vh;line-height:1.8}
 .varo .end .colophon a{color:inherit;text-underline-offset:.3em}

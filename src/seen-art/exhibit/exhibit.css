@@ -1,0 +1,17 @@
+/* site: exhibit mode for a Seen page whose source has none (src/seen-art/exhibit/):
+   gallery screens. Larger type, no outbound links, a slow self-running tour
+   when idle. The same behaviour as the mode No. 7 to No. 15 carry in their
+   own files. --ex-ink is the page's accent, --ex-ground its ground. */
+#exhibitBtn{cursor:pointer;background:transparent;margin-left:10px}
+.ex-chip{position:fixed;left:12px;bottom:12px;z-index:5;display:none;align-items:center;gap:10px;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ex-ground);background:var(--ex-ink);padding:8px 8px 8px 12px}
+.ex-chip button{font:inherit;letter-spacing:inherit;text-transform:inherit;background:var(--ex-ground);color:var(--ex-ink);border:0;padding:8px 10px;cursor:pointer}
+html.exhibit .ex-chip{display:flex}
+html.exhibit body .card{font-size:clamp(21px,calc(14px + 1.1vmin),34px);max-width:34ch}
+html.exhibit body .card .big{font-size:34px}
+html.exhibit body .card .n{font-size:13px}
+html.exhibit body .end a[href^="http"]{pointer-events:none;text-decoration:none;color:inherit}
+html.exhibit body .panel{font-size:15px}
+/* site: the "On the record" list, in the form the later Seen pages carry (--ex-soft is the page's quiet text colour) */
+.end h3{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:500;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ex-ink);margin:11vh 0 1.4em;text-align:left}
+.end .src{margin:0 0 2vh;padding-left:1.1em;font-size:15.5px;color:var(--ex-soft);display:grid;gap:8px;text-align:left}
+.end .src a{color:var(--ex-ink)}
