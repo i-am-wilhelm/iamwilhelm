@@ -15,7 +15,9 @@
  * the Foyer's, the doors page's bar. initMode() wires them all once.
  *
  * The scroll pages keep their own palettes and never carry the mode; the
- * choice waits for the visitor in the museum.
+ * choice waits for the visitor in the museum. One exception: The Middle
+ * Voice has a light and a dark palette of its own, and reads a choice made
+ * here (its data-theme follows 'iw:mode'; src/lib/seen.ts, MV_THEME).
  */
 export const MODE_KEY = 'iw:mode';
 const NIGHT_WALL = '#0c1016';

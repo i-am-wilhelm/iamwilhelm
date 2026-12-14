@@ -175,6 +175,11 @@ export const KEYS: Record<string, KeyStage[]> = {
     slide('.step:has(#daim)', '#daim', 'move the god'),
     pick('.step:has(.btn.god)', '.btn.god', 'choose a god'),
   ],
+  /* The Middle Voice: one stage for the whole essay, and one control on it,
+     the gold button in its caption, which acts on the scene in view (pluck,
+     tip the scale, change the mask, turn the pyramid, follow a point, flip
+     the bits). Every press can be pressed again to undo or redo. */
+  'the-middle-voice': [{ stage: 'main.col', label: 'Enter presses the gold button', enter: 'click:#poke' }],
   'where-it-was': [
     { stage: '#m4', label: 'Enter lifts the Latin', enter: 'click:#layerbtn' },
     { stage: '#m5', label: 'Enter strikes the strings', enter: 'click:#strike' },

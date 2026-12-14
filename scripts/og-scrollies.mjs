@@ -14,6 +14,7 @@
  *   npm run og:scrollies -- everyone-searchable
  * The foot (ScrollFoot) and every exit are hidden in the shot by data-og-hide.
  * A page named in STILL is shot under prefers-reduced-motion (its held frame).
+ * A page named in ACTS is given a hand (a press, a click) before the shot.
  *
  * Needs a local Chromium (Playwright's, or set CHROMIUM_PATH).
  */
@@ -46,6 +47,17 @@ mkdirSync(out, { recursive: true });
    line scrambles through glyphs into a new name every 3.2s, and a timed
    shot lands mid-scramble; held, it reads "Comte de Saint-Germain". */
 const STILL = new Set(['depth-chart', 'the-so-called-count']);
+/* Pages whose card is a moment a hand brings about: what to do once the
+   frame has settled, before the shot. The Middle Voice frames its stage on
+   the theater (data-og-frame on the actor's card in III); its mask opens
+   tragic and turns comic on its own only after some seconds, so one press
+   of the gold button ("Change the mask") turns it, and it eases over. */
+const ACTS = {
+  'the-middle-voice': async (page) => {
+    await page.evaluate(() => document.getElementById('poke')?.click());
+    await page.waitForTimeout(1800);
+  },
+};
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let routes = [];
 const descent = (slug) => {
@@ -104,6 +116,7 @@ for (const { slug, route, width, settle, target } of routes) {
     }, frame);
   }
   await page.waitForTimeout(settle);
+  if (ACTS[slug]) await ACTS[slug](page);
   /* Hide the fixed exits and rails so the card is the work alone; a page
      marks any other site chrome (a top bar's way back) with data-og-hide. */
   await page.addStyleTag({ content: '.poem-exit, .descent-exit, #rail, .orchestra-pit, .pit-toggle, [data-og-hide] { display: none !important }' });
