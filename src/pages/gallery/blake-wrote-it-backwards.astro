@@ -88,6 +88,8 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
   </div>
 </section>
 
+<div class="blb" data-bumper="big" data-bumper-name="the-bite" data-bumper-thread="off" data-twin="The bath, seen in section. Walls of wax go up at either end of the copper, a jug tips and the acid pours in between them, and the bare copper between the varnished strokes starts to fall away while the writing stands." style="--bh:160vh;--rest:68%"><canvas></canvas></div>
+
 <!-- II · The bite -->
 <section class="scene" id="s2" aria-labelledby="s2h">
   <div class="stage">
@@ -103,6 +105,8 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
   </div>
 </section>
 
+<div class="blb" data-bumper="big" data-bumper-name="the-pull" data-bumper-thread="off" data-twin="The rolling press, seen from the side. The star wheel turns, and the bed carries the inked plate, the damp sheet and the blankets in under the wooden roller." style="--bh:160vh;--rest:68%"><canvas></canvas></div>
+
 <!-- III · The pull -->
 <section class="scene" id="s3" aria-labelledby="s3h">
   <div class="stage">
@@ -117,6 +121,8 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
     <div class="step" data-og-frame><div class="card"><p>Working together, William and Catherine could pull about a dozen impressions an hour.</p></div></div>
   </div>
 </section>
+
+<div class="blb" data-bumper data-bumper-name="to-the-colors" data-bumper-thread="off" data-twin="The pulled sheets hang pegged on a line, swaying a little, and dry from damp grey to cream, one after another."><canvas></canvas></div>
 
 <!-- IV · Every copy an original -->
 <section class="scene" id="s4" aria-labelledby="s4h">
@@ -139,6 +145,8 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
     <div class="step"><div class="card"><p>Joseph Viscomi counts 168 surviving copies of the illuminated books. The copper did not survive. After Blake died the plates passed to a friend and then vanished, reputedly sold for scrap. One fragment remains, smaller than a playing card, at the National Gallery of Art in Washington.</p></div></div>
   </div>
 </section>
+
+<div class="blb" data-bumper="big" data-bumper-name="fourfold" data-bumper-thread="off" data-twin="The workshop gives way. The last fragment of copper rounds into a disk and rises to where the sun will stand, four rings open from it and pass, and the night behind it turns to graph paper with a horizon ruled across." style="--bh:160vh;--rest:68%"><canvas></canvas></div>
 
 <!-- V · Fourfold -->
 <section class="scene" id="s5" aria-labelledby="s5h">
@@ -309,6 +317,12 @@ body.blake{--display:var(--bl-display)} /* the shell's own display type (Poem.as
 .exhibit .blake .end a[href^="http"]{pointer-events:none;text-decoration:none;color:inherit}
 .exhibit .blake .obj a{display:none}
 .exhibit .blake .skip{display:none}
+
+/* bumpers (docs/scrolly-standards.md): a canvas each, pinned through a big one, filling a small one */
+.blake .blb{--bumper-ink:var(--gold)}
+.blake .blb>canvas{display:block;width:100%}
+.blake .blb[data-bumper=big]>canvas{position:sticky;top:0;height:100vh;height:100svh}
+.blake .blb:not([data-bumper=big])>canvas{position:absolute;inset:0;height:100%}
 
 /* the shared foot takes the page's voice */
 .blake .blake-sf{color:var(--bone);font-size:17px}
@@ -748,6 +762,15 @@ palette.addEventListener('click', ev => {
   way = b.dataset.way; palette.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
 });
 const ORDER = (() => { const R = rng(31), a = []; for (let i = 0; i < 54; i++) a.push(R()); return a; })();
+/* Where the tallest of scene IV's cards has its top edge when it rests (its
+   step parked, the card at the step's foot), less room for the grid's
+   labels: measured from the page, once per screen size. */
+let roomKey = '', roomY = 0;
+function gridRoom(h) {
+  const key = innerWidth + 'x' + h; if (key === roomKey) return roomY;
+  let tall = 0, foot = 0; for (const st of document.querySelectorAll('#s4 .step')) { const c = st.querySelector('.card'); if (!c) continue; const cr = c.getBoundingClientRect(); if (cr.height > tall) { tall = cr.height; foot = st.getBoundingClientRect().bottom - cr.bottom; } }
+  roomKey = key; roomY = h - foot - tall - 30; return roomY;
+}
 function renderS4(p, t) {
   const { ctx, w, h } = prep(s4), F = frameOf(w, h), T = reduce ? 0 : t;
   backdrop(ctx, w, h, F.cx, F.cy, 'rgba(214,171,82,.13)');
@@ -759,11 +782,15 @@ function renderS4(p, t) {
     ctx.save(); ctx.globalAlpha = solo; drawImpression(ctx, F.cx, F.cy, B.PW * 1.3, B.PH * 1.14, { PW: B.PW, PH: B.PH, wash: WAYS[way], wp: p < .3 ? ramp(p, .02, .25) : 1, T }); ctx.restore();
   }
   if (grid > 0.01) {
-    const cols = F.wide ? 4 : 2, rows = F.wide ? 1 : 2, gx = F.aw * 0.035, gy = F.ah * 0.07;
-    const cw = Math.min((F.aw - gx * (cols - 1)) / cols / 1.26, (F.ah - gy * rows) / rows / 1.14 * AR), ch = cw / AR;
+    /* On a phone the cards rest at the foot of the screen, and the tallest
+       of this scene's reached up over the lower two colorings. The grid
+       keeps to the room above that card's resting top edge (gridRoom). */
+    const top = F.cy - F.ah / 2, ah = F.wide ? F.ah : Math.max(F.ah * 0.5, Math.min(F.ah, gridRoom(h) - top)), gcy = top + ah / 2;
+    const cols = F.wide ? 4 : 2, rows = F.wide ? 1 : 2, gx = F.aw * 0.035, gy = ah * 0.07;
+    const cw = Math.min((F.aw - gx * (cols - 1)) / cols / 1.26, (ah - gy * rows) / rows / 1.14 * AR), ch = cw / AR;
     const totW = cols * cw * 1.26 + gx * (cols - 1), totH = rows * (ch * 1.14 + gy);
     Object.keys(WAYS).forEach((k, i) => {
-      const c = i % cols, r = Math.floor(i / cols), cx = F.cx - totW / 2 + cw * 0.63 + c * (cw * 1.26 + gx), cy = F.cy - totH / 2 + ch * 0.57 + r * (ch * 1.14 + gy);
+      const c = i % cols, r = Math.floor(i / cols), cx = F.cx - totW / 2 + cw * 0.63 + c * (cw * 1.26 + gx), cy = gcy - totH / 2 + ch * 0.57 + r * (ch * 1.14 + gy);
       ctx.save(); ctx.globalAlpha = grid; drawImpression(ctx, cx, cy, cw * 1.26, ch * 1.14, { PW: cw, PH: ch, wash: WAYS[k], wp: 1, T });
       mono(ctx, WAYS[k].name.toUpperCase(), cx, cy + ch * 0.57 + 12, 'rgba(214,171,82,1)', 'center', 9.5); ctx.restore();
     });
@@ -893,6 +920,187 @@ document.getElementById('exitExhibit').addEventListener('click', () => setExhibi
 for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true });
 if (location.hash === '#exhibit') setExhibit(true);
 
+/* ---------- bumpers (docs/scrolly-standards.md): the art's moves between the scenes ----------
+   Four canvases in the gaps between the scenes. Each is drawn from its
+   bumper's p alone (iw:bumper), so it reads the same forwards and backwards
+   and at any scroll speed, and is finished by p = .66, where the rest point
+   sits. What sways or ripples is a sum of sines of the clock; under reduced
+   motion the clock is held at zero and every picture is drawn whole. */
+const bumps = [...document.querySelectorAll('.blb[data-bumper-name]')].map(el => ({ el, cv: el.querySelector('canvas'), name: el.dataset.bumperName, p: null }));
+document.addEventListener('iw:bumper', (e) => { for (const b of bumps) if (b.el === e.target) b.p = e.detail.p; });
+const wob = (T, a, b, c) => 0.6 * Math.sin(T * a) + 0.3 * Math.sin(T * b + 1.7) + 0.1 * Math.sin(T * c + 4.1); // -1..1
+function leader(ctx, text, x, y, tx, ty, a, align = 'left') { // a mono label with a hairline to the thing it names
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha *= a; ctx.strokeStyle = 'rgba(214,171,82,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke();
+  mono(ctx, text, tx + (align === 'left' ? 6 : align === 'right' ? -6 : 0), ty + (align === 'center' ? -9 : 0), 'rgba(236,228,210,.92)', align, 10); ctx.restore();
+}
+function wood(ctx, x, y, w, h, seed = 1, dark = 0) { // a timber, lit from the upper left
+  const g = ctx.createLinearGradient(x, y, x + (w > h ? 0 : w), y + (w > h ? h : 0));
+  g.addColorStop(0, dark ? '#4a3524' : '#7a5a3a'); g.addColorStop(.5, dark ? '#3a2a1c' : '#5e432b'); g.addColorStop(1, dark ? '#241a12' : '#3a2a1c');
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  const R = rng(seed); ctx.strokeStyle = 'rgba(20,12,6,.35)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) { const f = 0.12 + 0.76 * R(); ctx.beginPath(); if (w > h) { ctx.moveTo(x + w * 0.04, y + h * f); ctx.lineTo(x + w * 0.96, y + h * (f + 0.06 * (R() - .5))); } else { ctx.moveTo(x + w * f, y + h * 0.03); ctx.lineTo(x + w * (f + 0.08 * (R() - .5)), y + h * 0.97); } ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,220,170,.22)'; ctx.beginPath(); ctx.moveTo(x + .5, y + h); ctx.lineTo(x + .5, y + .5); ctx.lineTo(x + w, y + .5); ctx.stroke();
+}
+function roller(ctx, x, y, R, ang) { // a wooden roller seen end on: growth rings, checks, an iron axle
+  const g = ctx.createRadialGradient(x - R * .35, y - R * .4, R * .1, x, y, R); g.addColorStop(0, '#9a7448'); g.addColorStop(.7, '#6b4b2e'); g.addColorStop(1, '#3d2a19');
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = R * .3; ctx.shadowOffsetY = R * .08; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.strokeStyle = 'rgba(30,18,8,.4)'; ctx.lineWidth = 1; for (const k of [.82, .62, .43, .26]) { ctx.beginPath(); ctx.ellipse(R * .04, 0, R * k, R * k * .97, 0, 0, TAU); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(20,12,6,.55)'; ctx.lineWidth = Math.max(1, R * .025); for (const a of [.3, 2.2, 4.1, 5.3]) { ctx.beginPath(); ctx.moveTo(Math.cos(a) * R * .3, Math.sin(a) * R * .3); ctx.lineTo(Math.cos(a + .05) * R * .93, Math.sin(a + .05) * R * .93); ctx.stroke(); }
+  ctx.fillStyle = '#2a2622'; ctx.fillRect(-R * .16, -R * .16, R * .32, R * .32); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(-R * .16, -R * .16, R * .32, R * .06);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,224,180,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, R - .5, -2.6, -0.9); ctx.stroke();
+}
+
+/* the bite: the bath in section. The wax walls go up, the acid pours, and the copper around the writing starts to fall away. */
+const STROKES = (() => { const R = rng(17), a = []; let x = 0.035; while (x < 0.95) { const sw = 0.016 + 0.03 * R(); a.push([x, sw]); x += sw + 0.014 + 0.026 * R(); } return a; })();
+function bumpBite(b, t) {
+  const { ctx, w, h } = prep(b.cv), p = b.p, T = reduce ? 0 : t;
+  backdrop(ctx, w, h, w / 2, h * .5, 'rgba(92,196,184,.11)');
+  const cw = Math.min(w * 0.8, 1000), x0 = w / 2 - cw / 2, th = clamp(h * 0.095, 30, 92), yT = h * 0.6, x1 = x0 + cw;
+  const wall = ease(p, .12, .30), pour = ramp(p, .30, .52), level = ease(p, .32, .56), e = ramp(p, .50, .66);
+  const depth = th * 1.2 * level, bite = th * 0.34 * e, cap = th * 0.15, ww = th * 0.95, wallH = th * (0.25 + 1.75 * wall);
+  // the bench
+  ctx.fillStyle = '#15121b'; ctx.fillRect(0, yT + th, w, h - yT - th); ctx.fillStyle = 'rgba(214,171,82,.2)'; ctx.fillRect(0, yT + th, w, 1.5);
+  // the copper, with what the acid has taken out of it between the strokes
+  const g = ctx.createLinearGradient(0, yT, 0, yT + th); g.addColorStop(0, '#f0bb8a'); g.addColorStop(.18, '#c98549'); g.addColorStop(1, '#6e3d1d');
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = th * .5; ctx.shadowOffsetY = th * .14; ctx.fillStyle = g; ctx.fillRect(x0, yT, cw, th); ctx.restore();
+  const gaps = []; let gx = 0; for (const [sx, sw] of STROKES) { if (sx > gx) gaps.push([gx, sx - gx]); gx = sx + sw; } if (gx < 1) gaps.push([gx, 1 - gx]);
+  const inL = x0 + ww * 0.62, inR = x1 - ww * 0.62; // the acid lies between the walls
+  if (bite > 0) { ctx.fillStyle = '#1f2f33'; for (const [a, d] of gaps) { const l = Math.max(inL, x0 + a * cw), r = Math.min(inR, x0 + (a + d) * cw); if (r - l < 2) continue; ctx.beginPath(); ctx.moveTo(l, yT); ctx.lineTo(l + bite * .25, yT + bite); ctx.lineTo(r - bite * .25, yT + bite); ctx.lineTo(r, yT); ctx.closePath(); ctx.fill(); } }
+  // the acid
+  if (level > 0) {
+    const yS = yT - depth, rip = (x) => (reduce ? 0 : th * 0.03 * (Math.sin(x * 0.045 + T * 0.0021) + 0.5 * Math.sin(x * 0.11 - T * 0.0034)) * (0.4 + pour * (1 - pour) * 4));
+    ctx.beginPath(); ctx.moveTo(inL, yT + bite + 1); ctx.lineTo(inL, yS + rip(inL)); for (let x = inL; x <= inR; x += 8) ctx.lineTo(x, yS + rip(x)); ctx.lineTo(inR, yS + rip(inR)); ctx.lineTo(inR, yT + bite + 1); ctx.closePath();
+    const ag = ctx.createLinearGradient(0, yS, 0, yT + bite); ag.addColorStop(0, `rgba(120,214,202,${0.30 + 0.12 * e})`); ag.addColorStop(1, `rgba(60,150,142,${0.42 + 0.16 * e})`); ctx.fillStyle = ag; ctx.fill();
+    ctx.strokeStyle = 'rgba(214,255,248,.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); for (let x = inL; x <= inR; x += 8) { const y = yS + rip(x); x === inL ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+    if (e > 0) { // the fizz: bubbles leave the bare copper and rise
+      ctx.strokeStyle = 'rgba(235,255,250,.8)'; ctx.lineWidth = 1;
+      gaps.forEach(([a, d], i) => { const l = x0 + (a + d / 2) * cw; if (l < inL + 6 || l > inR - 6) return; for (let k = 0; k < 3; k++) { const ph = frac((reduce ? 0.35 : T * 0.00028 * (1 + 0.2 * k)) + i * 0.37 + k * 0.33), y = yT + bite - ph * (depth + bite) * 0.96; ctx.globalAlpha = e * (1 - ph) * 0.9; ctx.beginPath(); ctx.arc(l + Math.sin(ph * 9 + i) * d * cw * 0.3, y, 1 + 2.4 * ph, 0, TAU); ctx.stroke(); } });
+      ctx.globalAlpha = 1;
+    }
+  }
+  // the writing: varnish standing on the copper, untouched
+  ctx.fillStyle = VARNISH; for (const [sx, sw] of STROKES) { const l = x0 + sx * cw, wd = sw * cw; ctx.beginPath(); ctx.moveTo(l, yT + .5); ctx.quadraticCurveTo(l + wd * .1, yT - cap, l + wd * .5, yT - cap); ctx.quadraticCurveTo(l + wd * .9, yT - cap, l + wd, yT + .5); ctx.closePath(); ctx.fill(); }
+  // the wax walls
+  for (const s of [-1, 1]) {
+    const cx = s < 0 ? x0 + ww * 0.2 : x1 - ww * 0.2; ctx.save(); ctx.translate(cx, yT + th * 0.1);
+    ctx.beginPath(); ctx.moveTo(-ww / 2, 0); ctx.bezierCurveTo(-ww * .56, -wallH * .6, -ww * .34, -wallH, 0, -wallH); ctx.bezierCurveTo(ww * .34, -wallH, ww * .56, -wallH * .6, ww / 2, 0); ctx.closePath();
+    const wg = ctx.createLinearGradient(-ww / 2, -wallH, ww / 2, 0); wg.addColorStop(0, '#f3e6bd'); wg.addColorStop(.55, '#d9c693'); wg.addColorStop(1, '#9d8a58'); ctx.fillStyle = wg; ctx.globalAlpha = 0.35 + 0.65 * wall; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,248,220,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+  }
+  // the jug, and the stream out of it
+  const jx = x0 + cw * 0.74, jy = yT - th * 4.3, js = th * 1.25, tilt = -1.05 * ease(p, .26, .34) * (1 - ease(p, .52, .60)), ja = ease(p, .22, .30) * (1 - ease(p, .58, .66));
+  if (ja > 0) {
+    const lipX = jx - js * 0.62 * Math.cos(tilt) + js * 0.5 * Math.sin(tilt), lipY = jy - js * 0.62 * Math.sin(tilt) - js * 0.5 * Math.cos(tilt);
+    if (pour > 0 && pour < 1) { const sw = th * 0.11 * Math.sin(pour * Math.PI) ** 0.5 * (1 + (reduce ? 0 : 0.18 * wob(T, .011, .017, .029))); ctx.strokeStyle = 'rgba(150,226,214,.75)'; ctx.lineWidth = sw; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lipX, lipY); ctx.quadraticCurveTo(lipX - js * 0.25, lipY + th, lipX - js * 0.3, yT - depth); ctx.stroke(); }
+    ctx.save(); ctx.globalAlpha = ja; ctx.translate(jx, jy); ctx.rotate(tilt);
+    const jg = ctx.createLinearGradient(-js * .6, 0, js * .6, 0); jg.addColorStop(0, '#e9e2d0'); jg.addColorStop(.45, '#cfc6b0'); jg.addColorStop(1, '#7d7666');
+    ctx.strokeStyle = '#a79f8c'; ctx.lineWidth = js * 0.09; ctx.beginPath(); ctx.arc(js * 0.56, -js * 0.02, js * 0.3, -1.2, 1.2); ctx.stroke(); // handle
+    ctx.fillStyle = jg; ctx.beginPath(); ctx.moveTo(-js * .34, -js * .5); ctx.lineTo(-js * .62, -js * .5); ctx.lineTo(-js * .36, -js * .36); ctx.bezierCurveTo(-js * .62, -js * .1, -js * .6, js * .5, -js * .3, js * .56); ctx.lineTo(js * .3, js * .56); ctx.bezierCurveTo(js * .6, js * .5, js * .62, -js * .1, js * .36, -js * .36); ctx.lineTo(js * .34, -js * .5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-js * .38, -js * .28, js * .08, js * .6); ctx.restore();
+  }
+  // what is what
+  const k5 = STROKES[5], k9 = STROKES[9]; // the labels stand in two rows on the left, clear of the jug
+  leader(ctx, 'VARNISH · THE WRITING', x0 + (k5[0] + k5[1] / 2) * cw, yT - cap, x0 + cw * 0.3, yT - th * 3.7, 1 - 0.5 * level, 'center');
+  leader(ctx, 'WAX', x0 + ww * 0.2, yT - wallH + th * .1, x0 + ww * 0.2, yT - wallH - th * 0.5, wall, 'center');
+  leader(ctx, 'NITRIC ACID, DILUTED', x0 + (k9[0] + k9[1] + 0.012) * cw, yT - depth * 0.5, x0 + cw * 0.36, yT - th * 3.05, level, 'center');
+  mono(ctx, 'COPPER', w / 2, yT + th * 0.62, 'rgba(40,20,8,.8)', 'center', 10);
+  if (e > 0) mono(ctx, 'THE BARE COPPER FALLS AWAY · THE WRITING STANDS', w / 2, yT + th + 26, `rgba(214,171,82,${e})`, 'center', w < 600 ? 8.5 : 10);
+}
+
+/* the pull: the rolling press from the side. The bed carries the plate, the damp sheet and the blankets under the roller. */
+function bumpPull(b, t) {
+  const { ctx, w, h } = prep(b.cv), p = b.p;
+  backdrop(ctx, w, h, w / 2, h * .5);
+  const S = Math.min(w / 4.9, h / 5.6), cx = w / 2, cy = h * 0.52, R = S * 0.6, tb = S * 0.17, floor = cy + S * 2.2;
+  const travel = S * 2.5, slide = ease(p, .14, .64), xb = lerp(-travel, 0, slide), ang = xb / R;
+  const stackH = S * 0.2, uy = cy - tb / 2 - stackH * 0.78 - R, ly = cy + tb / 2 + R;
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(cx, floor + S * .05, S * 2.4, S * .16, 0, 0, TAU); ctx.fill();
+  // the frame, behind the rollers
+  wood(ctx, cx - S * 1.52, uy - R - S * 0.5, S * 0.34, floor - (uy - R - S * 0.5), 2, 1); wood(ctx, cx + S * 1.18, uy - R - S * 0.5, S * 0.34, floor - (uy - R - S * 0.5), 3, 1);
+  wood(ctx, cx - S * 1.75, uy - R - S * 0.62, S * 3.5, S * 0.3, 4); wood(ctx, cx - S * 2.0, floor - S * 0.2, S * 4.0, S * 0.24, 5);
+  wood(ctx, cx - S * 2.3, cy + tb / 2, S * 0.9, S * 0.1, 6, 1); wood(ctx, cx + S * 1.4, cy + tb / 2, S * 0.9, S * 0.1, 7, 1); // the bed's rests, either side
+  roller(ctx, cx, ly, R, -ang);
+  // the bed, and what lies on it
+  const Lb = S * 4.3, bx = cx + xb - Lb / 2, by = cy - tb / 2, pw = S * 1.45, px = cx + xb - pw / 2, pt = S * 0.05;
+  wood(ctx, bx, by, Lb, tb, 8);
+  const cg = ctx.createLinearGradient(0, by - pt, 0, by); cg.addColorStop(0, '#f3c193'); cg.addColorStop(1, '#8a4f26'); ctx.fillStyle = cg; ctx.fillRect(px, by - pt, pw, pt);
+  const squeeze = (x) => 1 - 0.3 * Math.exp(-(((x - cx) / (R * 0.42)) ** 2)); // the blankets give where the roller bears
+  ctx.strokeStyle = '#efe5cf'; ctx.lineWidth = Math.max(1.6, S * 0.022); ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(px - pw * 0.16, by - 1); ctx.lineTo(px - pw * 0.04, by - pt - 1.5); ctx.lineTo(px + pw * 1.04, by - pt - 1.5); ctx.lineTo(px + pw * 1.16, by - 1); ctx.stroke(); // the damp sheet
+  ctx.beginPath(); const fl = px - pw * 0.2, fr = px + pw * 1.2, fb = by - pt - S * 0.03; ctx.moveTo(fl, by - 2);
+  for (let x = fl; x <= fr; x += 6) ctx.lineTo(x, fb - S * 0.12 * squeeze(x) * Math.min(1, (x - fl) / (S * .12), (fr - x) / (S * .12)));
+  ctx.lineTo(fr, by - 2); ctx.lineTo(fr - S * .1, fb); ctx.lineTo(fl + S * .1, fb); ctx.closePath();
+  const fg = ctx.createLinearGradient(0, fb - S * .12, 0, fb); fg.addColorStop(0, '#d8ccb0'); fg.addColorStop(1, '#9c8f73'); ctx.fillStyle = fg; ctx.fill(); // the blankets
+  roller(ctx, cx, uy, R, ang);
+  // the star wheel on the upper roller's axle
+  ctx.save(); ctx.translate(cx, uy); ctx.rotate(ang); ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { ctx.rotate(TAU / 4); ctx.strokeStyle = '#2b1e13'; ctx.lineWidth = S * 0.11; ctx.beginPath(); ctx.moveTo(R * .2, 0); ctx.lineTo(S * 1.5, 0); ctx.stroke(); ctx.strokeStyle = '#6b4b2e'; ctx.lineWidth = S * 0.07; ctx.beginPath(); ctx.moveTo(R * .2, -S * .012); ctx.lineTo(S * 1.5, -S * .012); ctx.stroke(); ctx.fillStyle = '#8a6540'; ctx.beginPath(); ctx.arc(S * 1.5, 0, S * 0.085, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#2a2622'; ctx.beginPath(); ctx.arc(0, 0, R * .2, 0, TAU); ctx.fill(); ctx.restore();
+  // what is what
+  const la = ease(p, .34, .46);
+  const lx = cx - S * 1.9, rx = cx + S * 1.9; // the labels stand outside the frame, either side
+  if (w >= 700) {
+    leader(ctx, 'BLANKETS', px + pw * 0.12, fb - S * .1, lx, by - S * 0.62, la, 'right');
+    leader(ctx, 'DAMP PAPER', px + pw * 1.1, by - pt, rx, by - S * 0.62, la, 'left');
+    leader(ctx, 'THE PLATE', px + pw * 0.97, by - pt / 2, rx, by + S * 0.55, la, 'left');
+  } else if (la > 0) mono(ctx, 'BLANKETS OVER DAMP PAPER OVER THE PLATE', cx, Math.min(h - 16, floor + S * 0.5) + 18, `rgba(236,228,210,${0.92 * la})`, 'center', 8.5); // no room beside the frame on a phone
+  mono(ctx, 'ROLLING PRESS · FROM THE SIDE', cx, Math.min(h - 16, floor + S * 0.5), 'rgba(214,171,82,.9)', 'center', w < 600 ? 9 : 10);
+}
+
+/* to the colors: the pulled sheets hang on the line, and dry. */
+let printC = null, printKey = '';
+function printOf(PW, PH) { // the printed design, drawn once per size: every sheet on the line carries the same impression
+  const dpr = Math.min(2, window.devicePixelRatio || 1), key = Math.round(PW * dpr) + 'x' + dpr; if (key === printKey) return printC;
+  printC = document.createElement('canvas'); printC.width = Math.max(1, Math.round((PW + 4) * dpr)); printC.height = Math.max(1, Math.round((PH + 4) * dpr));
+  const k = printC.getContext('2d'); k.setTransform(dpr, 0, 0, dpr, 0, 0); placed(k, 2, 2, () => drawDesign(k, PW, PH, { color: INK, ...FULL })); printKey = key; return printC;
+}
+function bumpDry(b, t) {
+  const { ctx, w, h } = prep(b.cv), p = b.p, T = reduce ? 0 : t;
+  backdrop(ctx, w, h, w / 2, h / 2, 'rgba(214,171,82,.10)');
+  const n = w < 600 ? 4 : w < 1000 ? 6 : 8, sh = Math.min(h * 0.66, (w / n) * 1.15), sw = sh * AR * 1.2, y0 = h * 0.1, sag = h * 0.06;
+  const rope = (x) => y0 + sag * (1 - ((x - w / 2) / (w / 2)) ** 2);
+  ctx.strokeStyle = '#b3a37f'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= w; x += 12) x ? ctx.lineTo(x, rope(x)) : ctx.moveTo(x, rope(x)); ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const x = w * (i + 0.5) / n, dry = sstep(clamp(p * 1.6 - (i / n) * 0.6, 0, 1)), a = 0.045 * wob(T, .0011 + i * .00009, .0017 + i * .00005, .0031) * (0.5 + 0.5 * (1 - dry));
+    ctx.save(); ctx.translate(x, rope(x)); ctx.rotate(a);
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = sw * .1; ctx.shadowOffsetY = sw * .03;
+    const c = (d, e2) => Math.round(lerp(d, e2, dry)); ctx.fillStyle = `rgb(${c(196, 239)},${c(186, 229)},${c(160, 207)})`; ctx.fillRect(-sw / 2, 3, sw, sh); ctx.shadowColor = 'transparent';
+    if (dry < 1) { const dg = ctx.createLinearGradient(0, 3 + sh * .45, 0, 3 + sh); dg.addColorStop(0, 'rgba(110,100,80,0)'); dg.addColorStop(1, `rgba(110,100,80,${0.4 * (1 - dry)})`); ctx.fillStyle = dg; ctx.fillRect(-sw / 2, 3, sw, sh); }
+    const PW = sw / 1.2 * 0.84, PH = PW / AR; ctx.globalAlpha = 0.7 + 0.3 * dry; ctx.drawImage(printOf(PW, PH), -PW / 2 - 2, 3 + (sh - PH) / 2 - 2, PW + 4, PH + 4); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#7a5a3a'; ctx.fillRect(-sw * .32, -5, 5, 15); ctx.fillRect(sw * .32 - 5, -5, 5, 15); // pegs
+    ctx.restore();
+  }
+}
+
+/* fourfold: the workshop gives way. The last of the copper rounds into a disk and rises to where the sun will be measured, as the night turns to paper. */
+function bumpFourfold(b, t) {
+  const { ctx, w, h } = prep(b.cv), p = b.p, F = frameOf(w, h);
+  const sx = F.cx, sy = F.wide ? h * 0.42 : h * 0.31, R = Math.min(F.aw, h) * (F.wide ? 0.15 : 0.19), hz = sy + R * 1.5; // scene V's sun and horizon
+  const round = ease(p, .14, .46), rise = ease(p, .16, .54), day = ease(p, .22, .58), grid = ease(p, .44, .64);
+  backdrop(ctx, w, h, F.cx, F.cy, 'rgba(214,171,82,.13)');
+  const fh0 = Math.min(F.ah * 0.24, F.aw * 0.4), fw0 = fh0 * 5.87 / 8.1;
+  const cx = lerp(F.cx, sx, rise), cy = lerp(F.cy - 10, sy, rise), hw = lerp(fw0 / 2, R, round), hh = lerp(fh0 / 2, R, round), rad = Math.min(hw, hh) * lerp(0.04, 1, round);
+  // the night turns to paper from the disk outward
+  if (day > 0) { const D = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) / 0.7, r0 = D * day, pg = ctx.createRadialGradient(cx, cy, r0 * 0.72, cx, cy, r0); pg.addColorStop(0, 'rgba(243,239,228,1)'); pg.addColorStop(1, 'rgba(243,239,228,0)'); ctx.fillStyle = pg; ctx.fillRect(0, 0, w, h); }
+  if (grid > 0) {
+    const U = R / 2; ctx.lineWidth = 1;
+    for (let x = sx % U; x < w; x += U) { const major = Math.abs(Math.round((x - sx) / U)) % 2 === 0; ctx.strokeStyle = `rgba(42,39,64,${(major ? .2 : .07) * grid})`; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = hz % U; y < h; y += U) { const major = Math.abs(Math.round((y - hz) / U)) % 2 === 0; ctx.strokeStyle = `rgba(42,39,64,${(major ? .2 : .07) * grid})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    ctx.strokeStyle = `rgba(42,39,64,${.6 * grid})`; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(w, hz); ctx.moveTo(sx, 0); ctx.lineTo(sx, h); ctx.stroke();
+  }
+  // four grades of sight: four rings open from the disk, one after another, and pass
+  for (let i = 0; i < 4; i++) { const q = ramp(p, .22 + i * .06, .42 + i * .06); if (q <= 0 || q >= 1) continue; ctx.strokeStyle = `rgba(${Math.round(lerp(214, 138, day))},${Math.round(lerp(171, 106, day))},${Math.round(lerp(82, 31, day))},${0.75 * Math.sin(q * Math.PI)})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, Math.max(hw, hh) * (1 + q * (1.4 + i * 0.55)), 0, TAU); ctx.stroke(); }
+  ctx.save(); ctx.shadowColor = `rgba(0,0,0,${.6 * (1 - day * .7)})`; ctx.shadowBlur = hw * 0.4; ctx.shadowOffsetY = hw * 0.12;
+  rr(ctx, cx - hw, cy - hh, hw * 2, hh * 2, rad);
+  const g = ctx.createLinearGradient(cx - hw, cy - hh, cx + hw, cy + hh); g.addColorStop(0, '#6b3d1c'); g.addColorStop(.45, round > .5 ? '#f0b877' : '#d99a62'); g.addColorStop(1, '#5f3518'); ctx.fillStyle = g; ctx.fill(); ctx.shadowColor = 'transparent';
+  if (round < 1) { ctx.clip(); ctx.globalAlpha = 1 - round; ctx.strokeStyle = 'rgba(255,224,190,.75)'; ctx.lineWidth = Math.max(1, fw0 * 0.02); ctx.lineCap = 'round'; for (let k = 0; k < 7; k++) { const ly = cy - hh + hh * 2 * (0.14 + k * 0.115); ctx.beginPath(); ctx.moveTo(cx - hw * 0.8, ly); ctx.lineTo(cx - hw + hw * 2 * (0.6 + 0.3 * frac(k * 0.37)), ly); ctx.stroke(); } }
+  ctx.restore();
+  const cap = 1 - ease(p, .06, .18); if (cap > 0) { mono(ctx, 'ONE FRAGMENT SURVIVES', F.cx, F.cy - 10 + fh0 / 2 + 22, `rgba(236,228,210,${cap})`, 'center', 10.5); mono(ctx, '8.1 × 5.87 CM · NATIONAL GALLERY OF ART', F.cx, F.cy - 10 + fh0 / 2 + 40, `rgba(214,171,82,${cap})`, 'center', 9.5); }
+}
+const BUMP = { 'the-bite': bumpBite, 'the-pull': bumpPull, 'to-the-colors': bumpDry, 'fourfold': bumpFourfold };
+
 const scenes = [
   { el: document.getElementById('s1'), render: renderS1 }, { el: document.getElementById('s2'), render: renderS2 },
   { el: document.getElementById('s3'), render: renderS3 }, { el: document.getElementById('s4'), render: renderS4 },
@@ -913,6 +1121,12 @@ function frame(t) {
     const r = s.el.getBoundingClientRect();
     if (r.bottom < -2 || r.top > vh + 2) continue;
     s.render(clamp(-r.top / Math.max(1, r.height - vh), 0, 1), t);
+  }
+  for (const b of bumps) { // a bumper's own p until the kit has sent one: how far the middle of the screen has come through it
+    const r = b.el.getBoundingClientRect();
+    if (r.bottom < -2 || r.top > vh + 2) continue;
+    if (b.p === null) b.p = clamp((vh / 2 - r.top) / Math.max(1, r.height), 0, 1);
+    BUMP[b.name](b, t);
   }
   requestAnimationFrame(frame);
 }
