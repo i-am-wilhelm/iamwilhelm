@@ -34,6 +34,7 @@ import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import MethodLink from '../../components/scroll/MethodLink.astro';
 import { getPiece } from '../../lib/pieces';
+import { STURDY_FACES_ASTRO, STURDY_PRELOAD } from '../../lib/seen';
 
 const piece = await getPiece('blake-wrote-it-backwards');
 const { title, description, date } = piece;
@@ -50,12 +51,14 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
   genre="Essay"
   bodyClass="blake"
   preload={[
-    '/fonts/cormorant-garamond-latin-400-normal.woff2',
+    STURDY_PRELOAD,
     '/fonts/newsreader-latin-opsz-normal.woff2',
     '/fonts/ibm-plex-mono-latin-500-normal.woff2',
   ]}
 >
 <main class="blake-page">
+{/* Type that reads: the sturdy display face, as 'Seen Display' and 'Seen Text' (src/lib/seen.ts, STURDY_FACES_ASTRO). */}
+<style is:inline set:html={STURDY_FACES_ASTRO.join('\n')}></style>
 
 <a class="skip" href="#objects" data-twin-skip>Skip to the object list and sources</a>
 
@@ -213,14 +216,18 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
 /* layout: one sticky full-height stage per scene; text cards scroll over it (bottom on portrait, right column on wide screens) */
 body.blake{
   --bg:#0c0e19; --bone:#ece4d2; --copper:#c47d42; --copper-hi:#f2bb8a; --acid:#5cc4b8; --ink:#9a4a22; --gold:#d6ab52; --muted:#948f80; --paper:#efe5cf;
-  --bl-display:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --bl-display:'Seen Display','Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --bl-text:'Seen Text','Seen Display','Cormorant Garamond',Georgia,'Times New Roman',serif; /* the display face's cut for type under 32px */
   --bl-body:'Newsreader',Georgia,'Times New Roman',serif;
   --bl-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
   --font-mono:var(--bl-mono);
   --fg:var(--bone);
   background:var(--bg);color:var(--bone);
-  font-family:var(--bl-body);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  font-family:var(--bl-body);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip;
 }
+/* nothing wider than the phone (docs/scrolly-standards.md, section 3) */
+html:has(body.blake){overflow-x:clip}
+body.blake{--display:var(--bl-display)} /* the shell's own display type (Poem.astro) follows */
 /* Mounted in Poem.astro: neutralise its column, section, heading and fixed-stage rules. */
 .blake main.blake-page{max-width:none;margin:0;padding:0;position:relative;z-index:1}
 .blake section{display:block;min-height:0;padding:0;gap:0}
@@ -251,9 +258,9 @@ body.blake{
 .blake .card p{margin:0 0 .7em}
 .blake .card p:last-child{margin:0}
 .blake .card .n{font-family:var(--bl-mono);font-weight:500;font-size:10px;line-height:1.55;letter-spacing:.22em;color:var(--gold);display:block;margin:0 0 9px;text-transform:uppercase}
-.blake .card blockquote{margin:0 0 .5em;font-family:var(--bl-display);font-size:29px;line-height:1.12;font-style:italic;color:#fff3dc}
+.blake .card blockquote{margin:0 0 .5em;font-family:var(--bl-text);font-size:29px;line-height:1.12;font-style:italic;color:#fff3dc}
 .blake .card cite{display:block;font-family:var(--bl-mono);font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 .9em}
-.blake .card .verse{font-family:var(--bl-display);font-style:italic;font-size:21px;line-height:1.25;color:#fff3dc}
+.blake .card .verse{font-family:var(--bl-text);font-style:italic;font-size:21px;line-height:1.25;color:#fff3dc}
 /* on a phone the cards keep clear of the pager's corner, as on every page src/lib/seen.ts mounts (CARD_CSS there) */
 @media (max-width:599px){ .blake .step .card{margin-right:48px} }
 /* the corner labels: set at the right, since Poem.astro pins the Gallery exit to the left corner */
@@ -282,7 +289,7 @@ body.blake{
 .blake .end h3{font-family:var(--bl-mono);font-weight:500;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin:11vh 0 1.4em}
 .blake .objs{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .blake .obj{border-top:1px solid rgba(236,228,210,.16);padding-top:14px;display:grid;gap:3px}
-.blake .obj b{font-family:var(--bl-display);font-weight:600;font-size:22px;line-height:1.15}
+.blake .obj b{font-family:var(--bl-text);font-weight:600;font-size:22px;line-height:1.15}
 .blake .obj span{font-size:15.5px;color:#cfc6b2}
 .blake .obj .who{font-family:var(--bl-mono);font-size:11px;letter-spacing:.04em;color:var(--muted);line-height:1.7}
 .blake .obj a{font-family:var(--bl-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;justify-self:start;margin-top:4px}
@@ -326,7 +333,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const frac = v => v - Math.floor(v);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MONO = `'IBM Plex Mono', ui-monospace, monospace`;
-const HAND = `'Cormorant Garamond', Georgia, serif`;
+const HAND = `'Seen Text', 'Seen Display', 'Cormorant Garamond', Georgia, serif`; // the hand on the plate is small: the text cut
 const VARNISH = '#1d130c', INK = '#8e431d', COPPER_HI = '#f2bb8a';
 function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function prep(c) {

@@ -134,3 +134,34 @@ export const SEEN_CRUMB_INLINE: Record<string, string> = {
 
 /** Pages that end without the "Filed under" foot: the screen-holding toy. */
 export const SEEN_NO_FOOT: readonly string[] = ['the-snowflake-machine'];
+
+/**
+ * Type that reads (docs/scrolly-standards.md, section 4). The Seen essays
+ * set their titles, pull quotes and verses in Cormorant Garamond 400, whose
+ * thinnest strokes are 15 thousandths of the type size: at the 21px of an
+ * italic verse on a phone, under one device pixel. The pages listed here
+ * are set in a sturdier display face instead, in the page and in its
+ * canvases (src/lib/seen.ts declares it under the family name the source
+ * already asks for). The measurements, and a side-by-side of the two
+ * candidates, are in docs/seen-art-ledger.md and
+ * docs/screenshots/seen-art/type/.
+ *
+ * `SEEN_FACE` is the one switch for the whole series:
+ *   'bodoni'    Bodoni Moda at weight 520 (680 where a page asks for 600):
+ *               the sturdy cut (optical size 14) from 32px up, and a text
+ *               cut (optical size 9, hairlines 26 thousandths) below 32px,
+ *               where the sturdy cut's 16 thousandths would run thin again;
+ *   'cormorant' Cormorant Garamond 700 at every size (hairlines 16 to 28
+ *               thousandths: 1.0 to 1.3 device pixels at 21px on a phone).
+ * The Astro pages of the seven (Varo's Workshop, Blake Wrote It Backwards)
+ * read the same switch. The other Seen pages follow when each is next
+ * worked on: add the slug.
+ */
+export const SEEN_FACE: 'bodoni' | 'cormorant' = 'bodoni';
+export const SEEN_STURDY: readonly string[] = [
+  'root-rectangles-in-desmos',
+  'the-paranoiac-critical-method-applied',
+  'living-vanitas',
+  'redons-turn',
+  'the-mask-is-the-method',
+];

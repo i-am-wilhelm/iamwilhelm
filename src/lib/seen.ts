@@ -47,8 +47,10 @@ import {
   SEEN_CHAIN,
   SEEN_CRUMB_EXIT,
   SEEN_CRUMB_INLINE,
+  SEEN_FACE,
   SEEN_NO_FOOT,
   SEEN_SOURCES,
+  SEEN_STURDY,
 } from '../config/seen';
 import { series as registry } from '../config/series';
 import { SITE_NAME, SITE_URL } from '../config/site';
@@ -232,6 +234,40 @@ const FACES: Record<string, string[]> = {
   ],
   'IBM+Plex+Mono:wght@500': [face('IBM Plex Mono', 'normal', '500', 'ibm-plex-mono-latin-500-normal')],
 };
+
+/**
+ * The sturdy display face (SEEN_FACE and SEEN_STURDY in src/config/seen.ts).
+ * A listed page's 'Cormorant Garamond' is declared from the sturdy files
+ * under that same family name, so the stylesheet and every ctx.font in the
+ * source follow without a byte of the source changing. 'Seen Text' is the
+ * cut for type under 32px; STURDY_CSS points the page's small display type
+ * at it (the pull quotes, the verses, the object names), and a canvas that
+ * letters small is pointed at it by the page's FIXES. Exported for the two
+ * Astro pages of the series that set the same face in place.
+ */
+const sturdyFile = (cut: 'sturdy' | 'text', w: '520' | '680', style: string) =>
+  SEEN_FACE === 'bodoni' ? `bodoni-moda-${cut}-latin-${w}-${style}` : `cormorant-garamond-latin-700-${style}`;
+const sturdyFaces = (display: string): string[] =>
+  [display, 'Seen Text'].flatMap((family) => {
+    const cut = family === 'Seen Text' ? 'text' : 'sturdy';
+    return ['normal', 'italic'].flatMap((style) => [
+      face(family, style, '400 500', sturdyFile(cut, '520', style)),
+      face(family, style, '600 700', sturdyFile(cut, '680', style)),
+    ]);
+  });
+export const STURDY_FACES: string[] = sturdyFaces('Cormorant Garamond');
+/* The Astro pages sit in Poem.astro, which declares Cormorant Garamond
+   itself, so there the display cut has a family name of its own. */
+export const STURDY_FACES_ASTRO: string[] = sturdyFaces('Seen Display');
+/** The file a page preloads for its title (the display cut, roman). */
+export const STURDY_PRELOAD = `/fonts/${sturdyFile('sturdy', '520', 'normal')}.woff2`;
+export const SEEN_TEXT = "'Seen Text','Cormorant Garamond',Georgia,'Times New Roman',serif";
+/* ...and the standard's overflow rule (section 3): the sources set
+   overflow-x:hidden on the body, which makes the body a scroll box. */
+const STURDY_CSS =
+  '/* site: the display type under 32px takes the text cut; nothing wider than the phone (src/lib/seen.ts, STURDY_FACES) */\n' +
+  `.card .big,.card blockquote,.card .verse,.obj b{font-family:${SEEN_TEXT}}\n` +
+  'html{overflow-x:clip}\nbody{overflow-x:clip}\n';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s: string) =>
@@ -441,6 +477,15 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the end of the stylesheet',
       '</style>\n</head>',
       '/* site: the colophon\'s links in the page\'s gold (src/lib/seen.ts) */\n.end .colophon a{color:var(--gold);text-decoration:underline}\n</style>\n</head>',
+    ],
+  ],
+  /* The Mask Is the Method letters two captions on its canvases in the
+     display face at 14 to 26px: they take the text cut (STURDY_FACES). */
+  'the-mask-is-the-method': [
+    [
+      'the canvases\' serif',
+      `const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";`,
+      `const SERIF = "'Seen Text', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";`,
     ],
   ],
   'nobody-sees-the-same-sea': [
@@ -956,6 +1001,15 @@ export async function seenDocument(slug: string): Promise<string> {
     if (!f) throw new Error(`seen: ${slug}: no self-hosted copy of ${spec.split(':')[0]}.`);
     return f;
   });
+  /* A page set in the sturdy display face: its Cormorant Garamond is
+     declared from the sturdy files, with the text cut beside it. */
+  const sturdy = SEEN_STURDY.includes(slug);
+  if (sturdy) {
+    const before = faces.length;
+    for (let i = faces.length - 1; i >= 0; i--) if (faces[i].includes("font-family:'Cormorant Garamond'")) faces.splice(i, 1);
+    if (faces.length === before) throw new Error(`seen: ${slug}: listed in SEEN_STURDY but asks for no Cormorant Garamond.`);
+    faces.push(...STURDY_FACES);
+  }
   /* A page carries one or both preconnects (BackGold Scrolly has only the
      second); whichever it has goes, and nothing may still point at Google. */
   html = html.replace('<link rel="preconnect" href="https://fonts.googleapis.com">\n', '');
@@ -1061,7 +1115,7 @@ export async function seenDocument(slug: string): Promise<string> {
   }
 
   html = liftControls(html, slug);
-  html = swap(html, /<\/head>/, (m) => `<style>${CARD_CSS}</style>\n${m}`, 'the </head> tag', slug);
+  html = swap(html, /<\/head>/, (m) => `<style>${CARD_CSS}${sturdy ? STURDY_CSS : ''}</style>\n${m}`, 'the </head> tag', slug);
   html = await mountCrumbs(html, slug, piece);
   html = mountScrollKit(html, slug);
 
