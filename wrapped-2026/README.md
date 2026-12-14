@@ -42,3 +42,9 @@ The slides were rendered at 53 / 5 / 44 / 4 so the ledger adds up on screen, and
 - The first frame of each slide is already a designed frame; the resolved frame holds 3 s or more.
 - Sound follows the reel standards: consonant, regular. Every slide reads with the sound off.
 - The stores are counted and never named or shown. No store thumbnails are in `assets/sites/`.
+
+## Posting formats
+
+`npm run wrapped:post` (after `npm run wrapped`) cuts the ten slides into one
+film in two shapes, plus covers, a LinkedIn PDF and both captions, into
+`post/`. See `post/POSTING.md` for which file goes where.

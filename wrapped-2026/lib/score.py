@@ -24,29 +24,26 @@ def lowpass(x, k):
     for i in range(len(x)): a += k * (x[i] - a); y[i] = a
     return y
 rng = np.random.default_rng(2026)
-for n, s in ev.items():
-    dur = s['dur']; buf = np.zeros((int(dur * SR), 2)); t = np.arange(buf.shape[0]) / SR
-    # the bed: a G drone, barely there
-    bed = (np.sin(2*np.pi*N('G2')*t) + .5*np.sin(2*np.pi*N('D3')*t)) * .05 * np.minimum(1, t/1.2) * np.minimum(1, (dur - t)/1.0)
-    buf[:, 0] += bed; buf[:, 1] += bed
-    # the roll: strokes on D that quicken and swell toward the payoff
+def cue(buf, n, s, off=0.0):
+    """One slide's roll and hits, laid into buf starting at off seconds."""
     for key in ('roll', 'roll2'):
         if key not in s: continue
         a, b = s[key]; x = a; k = 0
         while x < b - 0.02:
             u = (x - a) / (b - a)
-            put(buf, tone(N('D3') * (1 if k % 2 else 0.5), .18, decay=22, harm=(1, .5, .25)) , x, .10 + .22 * u * u, pan=.3 if k % 2 else -.3)
+            put(buf, tone(N('D3') * (1 if k % 2 else 0.5), .18, decay=22, harm=(1, .5, .25)), off + x, .10 + .22 * u * u, pan=.3 if k % 2 else -.3)
             x += 0.19 - 0.125 * u; k += 1
         m = int((b - a) * SR); noise = lowpass(rng.standard_normal(m), .08); up = np.linspace(0, 1, m) ** 2.5
-        put(buf, noise * up, a, .5)
+        put(buf, noise * up, off + a, .5)
     ti = 0; h2 = 0
     for at, kind in s['hits']:
+        at += off
         if kind == 'tick':
             put(buf, tone(N(SCALE[ti % len(SCALE)]), .9, decay=7), at, .22, pan=(-.4, .4)[ti % 2]); ti += 1
         elif kind == 'glint':
             for j, nn in enumerate(['B5', 'D6', 'G6']): put(buf, tone(N(nn), 1.6, decay=3.2, harm=(1, .2)), at + j * .05, .12)
         else:
-            name = 'G' if kind == 'hit' else ['C', 'D'][h2 % 2] if n == '3' else 'G'
+            name = 'G' if kind == 'hit' else ['C', 'D'][h2 % 2] if str(n) == '3' else 'G'
             if kind == 'hit2': h2 += 1
             g = 1.0 if kind == 'hit' else 0.6
             tt = np.arange(int(1.2 * SR)) / SR
@@ -54,8 +51,21 @@ for n, s in ev.items():
             put(buf, boom, at, .8 * g)
             for j, nn in enumerate(CH[name]): put(buf, tone(N(nn), 3.2, decay=1.5, harm=(1, .45, .22, .1, .05)), at + j * .012, .17 * g, pan=(j - 2.5) / 5)
             m = int(.9 * SR); sh = rng.standard_normal(m); sh = sh - lowpass(sh, .25); put(buf, sh * np.exp(-np.arange(m)/SR * 6), at, .1 * g)
+def finish(buf, dur, name, bedgain=.05):
+    t = np.arange(buf.shape[0]) / SR
+    # the bed: a G drone, barely there, one breath for the whole cue
+    bed = (np.sin(2*np.pi*N('G2')*t) + .5*np.sin(2*np.pi*N('D3')*t)) * bedgain * np.minimum(1, t/1.2) * np.minimum(1, (dur - t)/1.0)
+    buf[:, 0] += bed; buf[:, 1] += bed
     buf *= np.minimum(1, (dur - t) / 0.35)[:, None]
     buf = np.tanh(buf * 1.1) * 0.8
-    w = wave.open(os.path.join(WORK, 'audio', f'{int(n):02d}.wav'), 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
+    w = wave.open(os.path.join(WORK, 'audio', name), 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((buf * 32767).astype('<i2').tobytes()); w.close()
-print('score:', len(ev), 'cues')
+if len(sys.argv) > 2 and sys.argv[2] == 'film':
+    # the whole set as one film: the cues in order over one unbroken bed
+    order = sorted(ev, key=int); total = sum(ev[n]['dur'] for n in order); buf = np.zeros((int(total * SR), 2)); off = 0.0
+    for n in order: cue(buf, n, ev[n], off); off += ev[n]['dur']
+    finish(buf, total, 'film.wav', bedgain=.07); print('score: film', round(total, 1), 's')
+else:
+    for n, s in ev.items():
+        buf = np.zeros((int(s['dur'] * SR), 2)); cue(buf, n, s); finish(buf, s['dur'], f'{int(n):02d}.wav')
+    print('score:', len(ev), 'cues')
