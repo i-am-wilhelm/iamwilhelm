@@ -82,6 +82,8 @@ async function s3({ art, cfg, tl }) {
   const lab = T('c label ink', `${N === 1 ? 'COMPANY' : 'COMPANIES'} REGISTERED.`, 'top:626px;font-size:100px'); fit(lab);
   const row = (n, word, top) => T('c', `<span class="num acc" style="font-size:108px;display:inline-block;vertical-align:baseline">${n}</span><span class="label ink" style="font-size:86px;display:inline-block;margin-left:22px">${word}</span>`, `top:${top}px;line-height:1;white-space:nowrap`);
   const br = row(cfg.BRANDS, 'BRANDS.', 734), mk = row(cfg.MARKETS, 'MARKETS ENTERED.', 838);
+  for (const r of [br, mk]) { const w = r.firstElementChild.getBoundingClientRect().width + r.lastElementChild.getBoundingClientRect().width + 22; if (w > 900) { r.style.transformOrigin = '50% 50%'; r.dataset.k = (900 / w).toFixed(4); } }
+  const stampRow = (e, t, t0) => { stamp(e, t, t0); if (e.dataset.k) e.style.transform += ` scale(${e.dataset.k})`; };
   const took = T('c sub', 'I took all of them.', 'top:948px;font-style:italic;font-size:44px');
   const sub = T('c sub', 'All positioned for 2027.', 'top:1010px;font-size:38px;color:var(--soft)');
   const items = 'Supplements · Beauty · Pets · Politics · Law · Polling · Media · Publishing · Stationery · Astrology · Music · Games · and two we’ll call niche · ';
@@ -111,7 +113,7 @@ async function s3({ art, cfg, tl }) {
     num.textContent = String(n);
     let last = 0; for (let k = 1; k < N; k++) if (t >= at(k)) last = at(k);
     num.style.transform = `scale(${(1 + pulse(t, last, n === N ? 0.3 : 0.14)).toFixed(4)})`;
-    stamp(lab, t, tl.pay + 0.1); stamp(br, t, 4.0); stamp(mk, t, 4.8); appear(took, t, 5.1); appear(sub, t, 5.4);
+    stamp(lab, t, tl.pay + 0.1); stampRow(br, t, 4.0); stampRow(mk, t, 4.8); appear(took, t, 5.1); appear(sub, t, 5.4);
     run.style.transform = `translateX(${(-((t * 85) % one)).toFixed(2)}px)`;
     tick.style.opacity = (0.55 + 0.45 * smooth(seg(t, 4.8, 5.4))).toFixed(3);
   };
@@ -248,7 +250,7 @@ async function s7({ art, cfg, tl }) {
         art.strokeStyle = `rgba(${GILT},0.35)`; art.lineWidth = 1.5; art.strokeRect(GAP / 2 + col * (TW + GAP), y, TW, TH);
       }
     }
-    dim(art, lerp(0.42, 0.8, smooth(seg(t, tl.pay - 0.5, tl.pay + 0.3)))); { const g = art.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(8,10,15,.9)'); g.addColorStop(1, 'rgba(8,10,15,0)'); art.fillStyle = g; art.fillRect(0, 0, W, 260); }
+    dim(art, lerp(0.42, 0.8, smooth(seg(t, tl.pay - 0.5, tl.pay + 0.3)))); { const g = art.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(8,10,15,.9)'); g.addColorStop(1, 'rgba(8,10,15,0)'); art.fillStyle = g; art.fillRect(0, 0, W, 260); scrim(art, 1120, 1260, 0.92); }
     // the drumroll: to thirty, a stall, then on
     const a = seg(t, 0.4, 1.6), b = seg(t, 3.2, tl.pay), stall = Math.min(STALL, cfg.PIECES);
     const v = t < 3.2 ? Math.round(stall * easeOut(a)) : count(t, 3.2, tl.pay, stall, cfg.PIECES);
@@ -285,7 +287,7 @@ async function s8({ art, cfg, tl }) {
       const s = easeOut(seg(t, at(i) + 0.14, at(i) + 0.36)); r.l.style.opacity = seg(t, at(i) + 0.14, at(i) + 0.2).toFixed(3); r.l.style.transform = `scale(${lerp(1.25, 1, s).toFixed(4)})`;
       r.v.style.opacity = seg(t, at(i) + 0.14, at(i) + 0.24).toFixed(3);
       if (r.val !== null) r.v.textContent = String(count(t, at(i) + 0.14, at(i) + 0.75, 0, r.val));
-      else { const f = Math.round(t * 30), d = (j) => Math.floor(hash(f * 13.7 + j * 91.3) * 10); r.v.innerHTML = `<span class="gold" style="display:inline-block;filter:blur(2.2px);transform:translateY(${osc(t, 3, 8).toFixed(2)}px)">${d(1)}${d(2)}${d(3)}${d(4)}</span>*`; }
+      else { const f = Math.round(t * 30), d = (j) => Math.floor(hash(f * 13.7 + j * 91.3) * 10); r.v.innerHTML = `<span class="gold" style="display:inline-block;filter:blur(6px);transform:translateY(${osc(t, 3, 8).toFixed(2)}px)">${d(1)}${d(2)}${d(3)}${d(4)}</span>*`; }
     });
     appear(note, t, 4.4); appear(strip, t, 4.8); stamp(range, t, tl.pay);
   };

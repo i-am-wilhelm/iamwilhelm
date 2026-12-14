@@ -1,6 +1,7 @@
 // 2026, Wrapped: one command from the numbers to the ten films.
 //   node wrapped-2026/make.mjs            everything (run `npx astro build` first, or use `npm run wrapped`)
 //   node wrapped-2026/make.mjs 3 8        only slides 3 and 8, then the sheet again
+//   --encode-only   films again from the frames in .work/
 //   --plates   reshoot the dome and the loops        --silent   leave the sound off
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync, copyFileSync, readFileSync } from 'node:fs';
@@ -26,8 +27,8 @@ if (args.includes('--plates') || !existsSync(join(PLATES, 'dome.json'))) want.pu
 if (args.includes('--plates') || !existsSync(join(PLATES, 'loop-horoskopos'))) want.push('loops');
 if (want.length) await shoot(want);
 
-// 2. frames
-await render(slides);
+// 2. frames (--encode-only keeps the frames already drawn)
+if (!args.includes('--encode-only')) await render(slides);
 
 // 3. sound
 let sound = !silent;
@@ -46,9 +47,9 @@ for (const n of slides) {
   if (sound) {
     const wav = join(WORK, 'audio', `${p2(n)}.wav`);
     // two passes: measure, then set to -14 LUFS with the true peak under -1 dBFS
-    const m = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+    const m = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.9:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
     const j = JSON.parse(m.slice(m.lastIndexOf('{')));
-    audio = ['-i', wav]; af = ['-af', `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=48000`];
+    audio = ['-i', wav]; af = ['-af', `loudnorm=I=-14:TP=-1.9:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=48000`];
   }
   ff([...video, ...audio, ...vopt, ...af, '-c:a', 'aac', '-b:a', '192k', '-t', String(dur), '-movflags', '+faststart', out]);
   copyFileSync(join(FRAMES, p2(n), String(total - 1).padStart(4, '0') + '.png'), join(HERE, `slide-${p2(n)}.png`));
