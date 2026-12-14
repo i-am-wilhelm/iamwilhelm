@@ -90,6 +90,23 @@ export const SEEN_SOURCES: Record<string, string> = {
   'the-pit': '_incoming/machines/the-pit.html',
   /* The Antikythera Machine, Machines No. 4; its eyebrow prints the number. */
   'the-antikythera-machine': '_incoming/machines/the-antikythera-machine.html',
+  /* The Middle Voice, In the Original No. 7: the approved review prototype,
+     as delivered (sha256 c57cf663…5d95301c). Outside SEEN_CHAIN (it names
+     no previous piece and carries no making-of line). Its eyebrow becomes
+     the series label (SEEN_SERIES_EYEBROW below); src/lib/seen.ts FIXES
+     lists its bumpers, the pager and what else changes on the way in. */
+  'the-middle-voice': '_incoming/in-the-original/the-middle-voice.html',
+};
+
+/**
+ * A page whose source carries a placeholder eyebrow where the site prints
+ * its series label: the exact source element, by slug. src/lib/seen.ts
+ * swaps it for the same element holding the label SeriesMark prints on the
+ * Astro pages ("In the Original · No. 7", linked to the series index),
+ * read from the gallery entry, so the number follows the series registry.
+ */
+export const SEEN_SERIES_EYEBROW: Record<string, string> = {
+  'the-middle-voice': '<div class="eyebrow">In The Original · review draft</div>',
 };
 
 /**
@@ -121,6 +138,8 @@ export const SEEN_CRUMB_EXIT: Record<string, { side?: 'right'; tone?: 'light' } 
   /* The Loud Sky keeps its own bar pinned across the top (the nine
      movement dots, the wavelength, the sound switch), corner to corner. */
   'the-loud-sky': 'none',
+  /* The Middle Voice sets its eyebrow top-left, where the chip would sit. */
+  'the-middle-voice': { side: 'right' },
 };
 
 /**
