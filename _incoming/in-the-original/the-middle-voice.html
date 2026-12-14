@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Middle Voice</title>
+<meta name="claude:search" content="The Middle Voice is a scroll essay (scrolly) about being moved by art, Greek grammar that holds two things at once, the theater of Dionysus, the Kronia and Saturnalia, and how either/or thinking spread into religion and code. The reader scrolls or steps card to card under a black-glaze stage drawn like a red-figure vase: a lyre, a pair of scales, a theater mask, a pyramid of rank, Newton fractals with two and three roots, and a binary medal, each of which answers a tap. Review draft with tagged claims and a source ledger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Literata:ital,wght@0,400;0,600;0,700;1,400&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a black-glaze vase panel (the stage) held in a marble page; placard cards step past it. */
+:root{--bg:#F1EEE8;--ink:#1A1512;--muted:#5E554D;--rule:#CFC7BB;--card:#FBF9F5;--clay:#B4471B;--gold:#8E6508;--teal:#1B6F60;--wine:#8A1F44;--lapis:#2A4A9A;--glaze:#0C0A09;--bone:#EFE6DA;
+--display:"Young Serif","Literata",Georgia,serif;--body:"Literata",Georgia,"Times New Roman",serif;--label:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--stage-h:44vh;color-scheme:light;
+--key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath d='M0 12H16M1 12V2H13V9H5V5.5H9' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E0C0B;--ink:#EFE6DA;--muted:#A99D90;--rule:#342A24;--card:#171311;--clay:#E0703A;--gold:#E9B949;--teal:#4EBEAA;--wine:#D9577F;--lapis:#7FA2F2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E0C0B;--ink:#EFE6DA;--muted:#A99D90;--rule:#342A24;--card:#171311;--clay:#E0703A;--gold:#E9B949;--teal:#4EBEAA;--wine:#D9577F;--lapis:#7FA2F2;color-scheme:dark}
+@supports (height:1svh){:root{--stage-h:44svh}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.62;-webkit-text-size-adjust:100%}
+h1,h2{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;line-height:1.02}
+p{margin:0}
+:focus-visible{outline:3px solid var(--lapis);outline-offset:3px}
+.mrule{height:14px;background:var(--clay);-webkit-mask:var(--key) repeat-x left center/16px 14px;mask:var(--key) repeat-x left center/16px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:30px 20px 28px;max-width:1180px;margin:0 auto}
+.eyebrow{font-family:var(--label);font-weight:700;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--clay)}
+.hero h1{font-size:clamp(3.1rem,14.5vw,7.4rem);letter-spacing:-.025em;margin:.16em 0 .04em}
+.hero .gk{font-weight:700;font-size:clamp(1.3rem,5vw,2.2rem);color:var(--clay);line-height:1.15}
+.hero .dek{font-size:clamp(1.14rem,3.6vw,1.55rem);max-width:30ch;line-height:1.36;margin-top:.8rem}
+.hero .by{margin:.9rem 0 1.2rem;color:var(--muted);font-size:.95rem}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;margin-top:1rem;font-size:.88rem;color:var(--muted);max-width:44rem}
+.legend span{display:flex;flex-direction:column;gap:1px}
+.tag{font-style:normal;display:inline-flex;align-items:center;gap:8px;font-family:var(--label);font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.tag::before{content:"";width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);background:var(--ink);flex:none}
+.tag.t-reading::before{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.tag.t-disputed::before{background:transparent}
+.tag.t-mine::before{border-radius:0;transform:rotate(45deg);width:9px;height:9px;background:var(--clay);border-color:var(--clay)}
+</style>
+<header class="hero">
+  <div class="eyebrow">In The Original · review draft</div>
+  <h1>The Middle Voice</h1>
+  <div class="gk" lang="grc">ἡ μέση διάθεσις</div>
+  <p class="dek">On being moved, being sorted, and a grammar with room for both.</p>
+  <p class="by">Michael Wilhelm</p>
+  <div class="mrule" aria-hidden="true"></div>
+  <div class="legend" aria-label="How claims are tagged">
+    <span><i class="tag t-text">Text</i> an ancient or primary source says it</span>
+    <span><i class="tag t-reading">Reading</i> an interpretation</span>
+    <span><i class="tag t-disputed">Disputed</i> scholars disagree</span>
+    <span><i class="tag t-mine">Mine</i> where I stand</span>
+  </div>
+</header>
+
+<style>
+.wrap{position:relative;max-width:1180px;margin:0 auto}
+.stage{position:sticky;top:0;height:var(--stage-h);z-index:5;background:var(--glaze);overflow:hidden;border-bottom:3px solid var(--clay);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%}
+.prog{position:absolute;left:0;right:0;top:0;height:14px;background:rgba(224,112,58,.34);-webkit-mask:var(--key) repeat-x left center/16px 14px;mask:var(--key) repeat-x left center/16px 14px;pointer-events:none}
+.prog i{display:block;height:100%;width:0;background:#E9B949}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 9px;background:linear-gradient(rgba(12,10,9,0),rgba(12,10,9,.9) 55%);color:var(--bone);pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.cap .t{font-family:var(--label);font-weight:700;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#E9B949}
+.cap .t b{font-family:var(--body);font-weight:700;text-transform:none;letter-spacing:0;font-size:.98rem;color:var(--bone);margin-left:8px}
+.cap .f{font-family:var(--mono);font-weight:600;font-size:.72rem;color:#D8CBB9;margin-top:2px;white-space:nowrap}
+.poke{pointer-events:auto;flex:none;font:700 .68rem/1 var(--label);letter-spacing:.12em;text-transform:uppercase;color:#0C0A09;background:#E9B949;border:0;padding:9px 11px;cursor:pointer;border-radius:0}
+.col{padding:26px 20px 30vh;counter-reset:sec}
+.step{scroll-margin-top:calc(var(--stage-h) + 14px)}
+.sec{margin:10vh 0 6vh;counter-increment:sec;counter-reset:card;--acc:var(--clay);max-width:34rem}
+.sec .num{font-family:var(--label);font-weight:700;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:1.1rem}
+.sec .gk{font-weight:700;font-size:clamp(2.5rem,12vw,4.6rem);line-height:1.04;color:var(--acc);margin-top:.12em;overflow-wrap:anywhere}
+.sec h2{font-size:clamp(1.7rem,6.4vw,2.6rem);margin-top:.22em}
+.sec .gloss{color:var(--muted);font-style:italic;margin-top:.3rem}
+.sec .mrule{background:var(--acc)}
+.card{max-width:34rem;background:var(--card);border:1.5px solid var(--rule);border-top:5px solid var(--acc);padding:15px 19px 20px;margin:0 0 24vh;counter-increment:card;--acc:var(--clay);box-shadow:0 14px 30px -22px rgba(26,21,18,.55)}
+.card .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.card .no{font-family:var(--label);font-weight:700;font-size:.72rem;letter-spacing:.12em;color:var(--muted)}
+.card .no::before{content:counter(sec,upper-roman) " · " counter(card)}
+.card p{font-size:1.1rem}
+.card .g{font-weight:700;white-space:nowrap;color:var(--acc)}
+.a-wine{--acc:var(--wine)}.a-teal{--acc:var(--teal)}.a-gold{--acc:var(--gold)}.a-lapis{--acc:var(--lapis)}.a-clay{--acc:var(--clay)}
+.bumper{min-height:130vh;margin:0 0 8vh}
+.bumper p{position:sticky;top:calc(var(--stage-h) + 9vh);font-family:var(--display);font-size:clamp(2.2rem,10vw,4.6rem);line-height:1.04;letter-spacing:-.02em;text-wrap:balance;max-width:13ch;color:var(--clay)}
+@media (min-width:900px){
+  .wrap{display:grid;grid-template-columns:minmax(0,47fr) minmax(0,53fr);gap:0 48px;padding:0 20px}
+  .stage{height:100vh;align-self:start;border-bottom:0;border-left:3px solid var(--clay);border-right:3px solid var(--clay)}
+  .col{padding:8vh 0 40vh}
+  .step{scroll-margin-top:16vh}
+  .card{margin-bottom:34vh}
+  .bumper p{top:30vh}
+}
+</style>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="field" role="img" aria-label="A black-glaze panel drawn like a red-figure vase. Greek letters drift past a lyre, load both pans of a scale, take seats around a theater mask, form a pyramid of rank that turns upside down, get divided by a straight line, become ones and zeros around a medal, and finally drift across a three-colored fractal with no clean border."></canvas>
+    <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+    <div class="cap">
+      <div><div class="t"><span id="capn">I · Moved</span><b id="capg" lang="grc">ἔκστασις</b></div><div class="f" id="capf">y = A sin(nπx/L) cos ωt</div></div>
+      <button class="poke" id="poke" type="button">Pluck</button>
+    </div>
+  </div>
+
+  <main class="col">
+<section class="sec step a-wine" data-s="0"><div class="mrule" aria-hidden="true"></div><div class="num">Movement I</div><div class="gk" lang="grc">ἔκστασις</div><h2>Moved</h2><div class="gloss">standing outside yourself</div></section>
+<article class="card step a-wine" data-s="0"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Art moves me against my will. I can be halfway through a poem older than every name in my family tree, a girl pulled down through a meadow into the dark, and my chest has already answered before my opinions have found their shoes.</p></article>
+<article class="card step a-wine" data-s="0"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>The Greeks had a clear-eyed word for this. Around 400 BC a Sicilian showman named Gorgias wrote that speech works on the soul the way drugs work on the body: one phrase can stop a fear in its tracks, another can start one, another can sicken you for a season. His word for drug was <span class="g">φάρμακον</span>, <em>pharmakon</em>, which means the cure as readily as the poison, and he felt no pressure to pick.</p></article>
+<article class="card step a-wine" data-s="0"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>A few centuries on, the critic we call Longinus went looking for what the truly great passages share, and decided that persuasion was the least of it. The great ones lift you clean out of yourself. He called that <em>ekstasis</em>, a standing outside, the way you might stand in your own yard at night and look back at the lit windows.</p></article>
+<article class="card step a-wine" data-s="0"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>So they knew what we are. We are instruments that sound when struck, and that is the glory of the design as much as its hazard. Every chapter of the story from here is a contest over whose hand is on the strings.</p></article>
+<section class="sec step a-teal" data-s="1"><div class="mrule" aria-hidden="true"></div><div class="num">Movement II</div><div class="gk" lang="grc">μέν … δέ</div><h2>A grammar with room</h2><div class="gloss">on the one hand, on the other</div></section>
+<article class="card step a-teal" data-s="1"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Start with the grammar, because a people's grammar is where their assumptions go to hide. English offers two seats: you do the thing, or the thing is done to you. Greek kept a third chair between them, the middle voice, for acts that circle back and land on the one acting. <span class="g">πείθομαι</span>, <em>peithomai</em>: I let myself be persuaded. The same word, without changing a letter, means I trust.</p></article>
+<article class="card step a-teal" data-s="1"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>They counted differently too. Between one and many, Greek kept a number reserved for two: a pair of eyes, a pair of hands, two oxen leaning into one yoke, two lovers in one bed. A pair was its own kind of being, with its own endings on the verb, and the language bent to honor it.</p></article>
+<article class="card step a-teal" data-s="1"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>And listen to how their sentences breathe. The commonest rhythm in Greek prose is <span class="g">μέν … δέ</span>, on the one hand, on the other, a small pair of scales set down at the start of a thought. Both pans stay loaded until the period arrives. Nobody rushes in to tip one over.</p></article>
+<article class="card step a-teal" data-s="1"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Their heaviest words carry the same double weight. <em>Pharmakon</em> is the poison and the cure in one vial. <em>Deinos</em> is terrible and wonderful at once, and it is the word Sophocles reached for when his chorus tried to describe humankind. <em>Daimon</em> is a power that arrives with no moral label sewn in. Heraclitus said a person's character is their daimon, and left it there.</p></article>
+<article class="card step a-teal" data-s="1"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Even death went unsorted. When the breath left them, nearly everyone walked down to the same grey house and stood among the same pale crowd. A handful of legendary offenders earned punishments tailored to their crimes, a handful of heroes sailed for the islands, and the rest of humanity kept each other company in the dusk.</p></article>
+<article class="card step a-teal" data-s="1"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>A language is a riverbed, and thought runs where the bed has been cut. This one had channels for both, for between, and for the two of us. A mind raised in it had somewhere to carry a contradiction, and could walk around with one for years, the way you keep a stone in your pocket because you like the weight.</p></article>
+<section class="sec step a-gold" data-s="2"><div class="mrule" aria-hidden="true"></div><div class="num">Movement III</div><div class="gk" lang="grc">πρόσωπον</div><h2>The stage</h2><div class="gloss">face, mask, person</div></section>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Then they raised a building for the purpose. On a hillside under the Acropolis, Antigone owes her dead brother a grave and Creon owes his living city a law, and the terrible thing is that each of them is right. The play offers no exit. Thousands of citizens sat shoulder to shoulder in the spring sun and practiced, together, the art of holding two truths without dropping either.</p></article>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>And the building was a sanctuary. The theater stood on ground consecrated to Dionysus, god of wine, of the mask, and of whatever loosens what has been bound. Each spring his wooden image was carried in by torchlight to watch the plays. His priest held the seat of honor in the front row, and an altar stood on the dancing floor where the chorus turned.</p></article>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>So the actors were doing holy work, as surely as the priest burning thighbones for Zeus, the Pythia speaking for Apollo at Delphi, or the women laying garlands before Aphrodite. Later ages knew their guild as the Artists of Dionysus, and cities at war granted them safe passage, since a man who lends his body to a god is traveling on the god's errand.</p></article>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>A festival day handed the city the whole range of itself. Three tragedies came first, and then a satyr play in which the same poet sent his heroes back out among a chorus of drunken, horse-tailed satyrs. On the comic days Aristophanes mocked the most powerful men in Athens by name, often with those men sitting in the crowd.</p></article>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>The city came to love this, and it is easy to see why. Grief and laughter were poured from the same cup at the same altar, and a citizen could weep at noon and howl by evening without anyone asking which one he really meant. Argument itself became a pleasure. The clash at the heart of a play was called the <em>agon</em>, the contest, and people walked home still arguing both sides of it.</p></article>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>The actor walked out wearing a <em>prosopon</em>, a face, its mouth open wide enough for the voice to pass through. Their word for him was <em>hypokritēs</em>, the one who answers from beneath the mask. It took later centuries to sour that into an insult. On that stage it was a sacred trade, and everyone in the bowl of the hillside understood that a role was being worn, the wearer most of all.</p></article>
+<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>I keep that picture close. Know who you are sharing the stage with, and know which mask has been tied to your own face. Most of what I mean by discernment lives inside those two instructions.</p></article>
+<section class="sec step a-lapis" data-s="3"><div class="mrule" aria-hidden="true"></div><div class="num">Movement IV</div><div class="gk" lang="grc">Κρόνια</div><h2>The valve</h2><div class="gloss">the feast of the old king</div></section>
+<article class="card step a-lapis" data-s="3"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>I will not dress them up as saints. Athens ran on slave labor and on silver dug by men who rarely saw the sun, and when the small neutral island of Melos declined to take a side, Athens gave it a choice between joining and vanishing, then made it vanish. What I am describing is a toolkit. The hands that held it were as human as ours.</p></article>
+<article class="card step a-lapis" data-s="3"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Still, look closely at one of the tools. At midsummer Athens kept the Kronia in honor of Kronos, the old king who ruled when the earth gave freely, and for that day masters and slaves sat down to one table. Rome let the custom grow wild as Saturnalia: a run of December days with the toga folded away, dice rattling in the open, a mock king crowned by lot, masters carrying the dishes, and the whole household at liberty to say what it had been thinking all year.</p></article>
+<article class="card step a-lapis" data-s="3"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>Read it the way an engineer would. Every society builds a top and a bottom, and the top quietly lives by a different rulebook. Once a year the festival hauled that arrangement into the daylight, laughed at it until the laughter ran out, and bled off the pressure before it could crack the walls. For a few days everybody could see that rank was a costume. Then they dressed again and went back to work, with the knowledge still warm in them.</p></article>
+<div class="bumper step" data-s="4"><p>Here the sentence loses its second hand.</p></div>
+<section class="sec step a-clay" data-s="4"><div class="mrule" aria-hidden="true"></div><div class="num">Movement V</div><div class="gk" lang="grc">ἢ … ἤ</div><h2>The either/or</h2><div class="gloss">either, or</div></section>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>The urge to sort had a Greek address too, and honesty sends me to that door first. The Pythagoreans drew up a table of ten opposites and quietly filed female, dark, and left-handed in the unlucky column. Parmenides laid down that a thing either is or it isn't, and closed the discussion. Plato installed judges in the underworld, and the grey house acquired a courtroom.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Plato is the telling case, because he felt what poetry does to a soul and it frightened him. In the Republic he sketches his perfect city and, with real regret, walks the poets to the gate. Elsewhere in the same book he drafts what he calls a noble lie: a tale of gold, silver, and bronze poured into different souls, meant to keep every class content in its place, and composed by the very people who know it is a tale. There it is, two tiers of truth, drawn up by the finest mind Athens ever produced.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-disputed">Disputed</span><span class="no" aria-hidden="true"></span></div><p>The strain that went pandemic, though, was brewing somewhere else. In the hill country of Canaan, as the Bronze Age world came apart at the seams, one god among a crowded family of gods was lifted above his brothers. For long centuries he stood first among many. Then, in a move the old world had barely imagined, the many were declared false.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>The Egyptologist Jan Assmann gave that move a name and then spent twenty years revising where on the timeline it belongs: the distinction between true and false in religion. Before it, a sailor could step ashore in a foreign port, hear the name of the local storm god, and recognize his own lord of thunder wearing different clothes. After it, the stranger's god was an error, and by a short and slippery step, so was the stranger.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Let me be exact about my quarrel, because it is with a mechanism. People living inside these traditions have sung, loved, buried their dead with tenderness, and fed strangers at their tables for three thousand years, and I will say so without flinching. I still set the whole inheritance down. Everything that sprouted from that seed carries the line somewhere in its grain, and I grew tired of being sorted.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>Follow the logic downstream once heaven has been divided. People are divided next: chosen and other, saved and lost, clean and unclean. The line is written into law, pressed onto the calendar, and cut into the flesh of children too young to answer for themselves. Persuasion turns optional, since nobody owes a hearing to an error. And somewhere in that silence, violence against the outsider is issued its paperwork.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>Persia shows that a line can be drawn another way. Zarathustra's people also set truth against the lie, and then they handed the choosing to each person, fresh every morning: good thoughts, good words, good deeds, and the decision is yours. A principle you carry by choice belongs to you, like a walking stick. A binary handed down with enforcement attached is a leash, however finely it is braided.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Now watch who never has to live in black and white: the people who administer it. Up at the top the work is done entirely in shades of grey, and they are artists at it. Dispensations, exceptions, quiet arrangements, a separate grace reserved for their own kind and sometimes written straight into the doctrine. It is Plato's two tiers running at the scale of empires. The binary was always meant for the floor.</p></article>
+<article class="card step a-clay" data-s="4"><div class="meta"><span class="tag t-reading">Reading</span><span class="no" aria-hidden="true"></span></div><p>And somewhere along the way the valve was welded shut. Saturnalia was folded into a quieter December. Carnival survived at the margins, watched and licensed and now and then banned. With the yearly inversion gone, nobody was reminded that rank is something you put on in the morning, and slowly the costume began to call itself skin.</p></article>
+<div class="bumper step" data-s="5"><p>One for God. Zero for the void.</p></div>
+<section class="sec step a-clay" data-s="5"><div class="mrule" aria-hidden="true"></div><div class="num">Movement VI</div><div class="gk" lang="grc">γένος σιδήρεον</div><h2>The second fall</h2><div class="gloss">the iron age</div></section>
+<article class="card step a-clay" data-s="5"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>The Greeks had their own story of a fall, and Hesiod tells it like a man reading out a family's declining fortunes: a race of gold, then silver, then bronze, then the heroes, then iron, each age a little further from ease. He placed himself in the iron one, among the tired and the quarrelsome, and wished aloud that he had been born earlier or later.</p></article>
+<article class="card step a-clay" data-s="5"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>Now step forward to January 1697. Leibniz, delighted with his new arithmetic of two digits, writes to a duke proposing a commemorative medal. One would stand for God, zero for nothing, and every number in creation could be drawn from that pair. He called the design an image of creation and offered it as praise. In that letter the either/or received a number system and a blessing in the same breath.</p></article>
+<article class="card step a-clay" data-s="5"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Three centuries later that arithmetic hums beneath everything we touch, and the layer built on top of it has learned the oldest trick in this essay. Like or pass. Follow or block. Us or them, served again every few seconds by a feed that has measured, to the decimal, exactly what moves you. It is Gorgias's drug, compounded by a machine and dosed by a stranger.</p></article>
+<article class="card step a-clay" data-s="5"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>We married the digital to the natural, and at the wedding we took its grammar as our own. I call that the second fall. The first one sorted the gods. This one sorts you, in real time, and sells what it learns to whoever is buying.</p></article>
+<div class="bumper step" data-s="6"><p>Here is what I am for.</p></div>
+<section class="sec step a-wine" data-s="6"><div class="mrule" aria-hidden="true"></div><div class="num">Movement VII</div><div class="gk" lang="grc">τὸ μέσον</div><h2>The third seat</h2><div class="gloss">the middle</div></section>
+<article class="card step a-teal" data-s="6"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>There is mathematics for this, and it is drawn above. Ask Newton's method to divide a plane between two answers and it rules one straight line down the middle, every point assigned without argument. Arthur Cayley proved as much in 1879, then admitted that three answers defeated him. With three, the border shatters into lace, and at every point where two territories meet, the third is standing there as well. A third seat ends the clean line for good.</p></article>
+<article class="card step a-wine" data-s="6"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>A forest has no opposite. Neither does a tide pool at slack water, a stranger's face on a train, or a fugue. Go and stand in front of something that was never asked to be a side, and stay until it stops being scenery.</p></article>
+<article class="card step a-gold" data-s="6"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Let art move you, and then do the thing the feed hopes you never will: notice that you were moved. That is the middle voice in practice. You chose to stand there, and it went through you anyway, and both of those are true. Being movable is how you were built. Knowing whose hand is on the strings is how you stay free.</p></article>
+<article class="card step a-lapis" data-s="6"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Let your curiosity speak out loud, even when its voice cracks. Be wrong in public and discover that you are still breathing. Hold two things at once and let the sentence run as long as it needs, with both pans of the scale still loaded.</p></article>
+<article class="card step a-teal" data-s="6"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Be messy. A person is a both, a society with only two positions is a flat one, and depth has always required a third. The old channels are still there under the silt, and they open again the moment you start to use them.</p></article>
+<article class="card step a-clay" data-s="6"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>Binary is a tool that people built to sort other people. It does beautiful work on light switches. Leave it there.</p></article>
+<article class="card step a-wine" data-s="6"><div class="meta"><span class="tag t-mine">Mine</span><span class="no" aria-hidden="true"></span></div><p>And know who you are sharing the stage with. Know the mask that was tied on you before you could object. Then play your part the way the old actors did, like someone who remembers there is a face underneath.</p></article>
+
+    <style>
+    .ledger{max-width:34rem;margin-top:16vh;font-size:.93rem;color:var(--muted)}
+    .ledger h2{font-family:var(--label);font-weight:700;font-size:.9rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:1rem 0 .8rem}
+    .ledger ul{margin:0;padding-left:1.1rem;display:grid;gap:.5rem}
+    .ledger b{color:var(--ink);font-weight:700}
+    </style>
+    <section class="ledger step" data-s="6">
+      <div class="mrule" aria-hidden="true"></div>
+      <h2>Source ledger</h2>
+      <ul>
+        <li><b>Moved.</b> Gorgias, <i>Encomium of Helen</i> 14. Longinus, <i>On the Sublime</i> 1.</li>
+        <li><b>Grammar.</b> Sophocles, <i>Antigone</i> 332 ff. Heraclitus, fragment B119. Homer, <i>Odyssey</i> 11.</li>
+        <li><b>Stage.</b> Pickard-Cambridge, <i>The Dramatic Festivals of Athens</i>, on the City Dionysia, the image of Dionysus Eleuthereus, the priest's seat, and the Artists of Dionysus. Aristophanes, <i>Knights</i> and <i>Acharnians</i>.</li>
+        <li><b>Valve.</b> Thucydides 5.84–116 on Melos. Macrobius, <i>Saturnalia</i> 1.7 and 1.10, with Accius on the Kronia. Lucian, <i>Saturnalia</i>.</li>
+        <li><b>Either/or.</b> Aristotle, <i>Metaphysics</i> 986a, the table of opposites. Parmenides, fragment B2. Plato, <i>Republic</i> 398a, 414b–415d, 607b.</li>
+        <li><b>Canaan and the true/false line.</b> Mark S. Smith, <i>The Early History of God</i>. Jan Assmann, <i>Moses the Egyptian</i> (1997) and <i>The Price of Monotheism</i>. Assmann later moved the true/false line to the later prophets and dropped the label he first gave it, which is why these cards are tagged as reading and disputed.</li>
+        <li><b>Persia.</b> <i>Yasna</i> 30, the choice between the two spirits.</li>
+        <li><b>Second fall.</b> Hesiod, <i>Works and Days</i> 109–201. Leibniz to Duke Rudolph August, January 1697. Strickland and Lewis, <i>Leibniz on Binary</i> (MIT Press, 2022).</li>
+        <li><b>Third seat.</b> Arthur Cayley, “The Newton–Fourier imaginary problem” (1879). The stage in movements V and VII computes Newton's method live for z² − 1 and z³ − 1.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<style>
+.nav{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;flex-direction:column;gap:8px}
+.nav button{width:50px;height:50px;border:2px solid var(--clay);background:var(--card);color:var(--ink);font:700 1.3rem/1 var(--label);cursor:pointer;border-radius:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}
+.nav button:active{background:var(--clay);color:var(--card)}
+.keys{display:none;position:fixed;right:74px;bottom:20px;z-index:9;font-family:var(--label);font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--card);padding:8px 11px;border:1.5px solid var(--rule)}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){.keys{display:block}}
+.keys.used{display:none}
+</style>
+<div class="keys" id="keys">Up and Down keys step card to card</div>
+<div class="nav">
+  <button id="up" type="button" aria-label="Previous card">↑</button>
+  <button id="down" type="button" aria-label="Next card">↓</button>
+</div>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wide = matchMedia('(min-width:900px)');
+  var stage = document.getElementById('stage'), cv = document.getElementById('field'), cx = cv.getContext('2d');
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var CAP = [
+    ['I · Moved','ἔκστασις','y = A sin(nπx/L) cos ωt','Pluck'],
+    ['II · Grammar','μέν … δέ','θ″ = −kθ − cθ′','Tip the scale'],
+    ['III · The stage','πρόσωπον','rₖ = r₀ + kΔ, 0 ≤ φ ≤ π','Change the mask'],
+    ['IV · The valve','Κρόνια','R(θ), θ : 0 → π','Turn it over'],
+    ['V · Either/or','ἢ … ἤ','z ← z − (z²−1)/2z · two roots','Follow a point'],
+    ['VI · Second fall','1 0','n = Σ bₖ2ᵏ, bₖ ∈ {0,1}','Flip the bits'],
+    ['VII · Third seat','τὸ μέσον','z ← z − (z³−1)/3z² · three roots','Follow a point']];
+  var capn=document.getElementById('capn'),capg=document.getElementById('capg'),capf=document.getElementById('capf'),pokeBtn=document.getElementById('poke'),prog=document.getElementById('prog');
+  var scene = 0;
+
+  /* ---------- stepping: own scroll animation, no CSS snap or smooth scroll ---------- */
+  function se(){ return document.scrollingElement || document.documentElement; }
+  function yNow(){ return window.pageYOffset || se().scrollTop || 0; }
+  function setY(y){ window.scrollTo(0,y); if(Math.abs(yNow()-y) > 2) se().scrollTop = y; }
+  function maxY(){ return Math.max(0, se().scrollHeight - innerHeight); }
+  function offset(){ return wide.matches ? Math.round(innerHeight*0.16) : Math.round(stage.offsetHeight + 14); }
+  var anim = 0, cur = 0;
+  function stopAnim(){ if(anim){ cancelAnimationFrame(anim); anim = 0; } }
+  function animTo(y, el){
+    y = Math.max(0, Math.min(maxY(), y));
+    var y0 = yNow(), d = y - y0; stopAnim();
+    if(maxY() < 40){ if(el){ try{ el.scrollIntoView({block:'start'}); }catch(e){} } return; }
+    if(reduce || Math.abs(d) < 2){ setY(y); return; }
+    var dur = Math.max(380, Math.min(950, Math.abs(d)*0.7)), t0 = 0, checked = false;
+    function f(now){
+      if(!t0) t0 = now;
+      var u = Math.min(1,(now-t0)/dur), e = u<0.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;
+      setY(y0 + d*e);
+      if(u > 0.35 && !checked){ checked = true; if(Math.abs(yNow()-y0) < 1 && el){ anim = 0; try{ el.scrollIntoView({block:'start'}); }catch(e2){} return; } }
+      anim = u < 1 ? requestAnimationFrame(f) : 0;
+    }
+    anim = requestAnimationFrame(f);
+  }
+  function go(dir){
+    var off = offset(), i, t = null;
+    if(maxY() < 40){ cur = Math.max(0, Math.min(steps.length-1, cur+dir)); animTo(0, steps[cur]); return; }
+    if(dir > 0){ for(i=0;i<steps.length;i++){ if(steps[i].getBoundingClientRect().top > off + 12){ t = steps[i]; break; } } if(!t){ animTo(maxY()); return; } }
+    else { for(i=steps.length-1;i>=0;i--){ if(steps[i].getBoundingClientRect().top < off - 12){ t = steps[i]; break; } } if(!t){ animTo(0); return; } }
+    animTo(yNow() + t.getBoundingClientRect().top - off, t);
+  }
+  function bindTap(id, fn){
+    var el = document.getElementById(id), last = 0;
+    function h(e){ var n = Date.now(); if(n - last < 350) return; last = n; e.preventDefault(); fn(); }
+    el.addEventListener('click', h); el.addEventListener('touchend', h, {passive:false});
+  }
+  bindTap('down', function(){ go(1); });
+  bindTap('up', function(){ go(-1); });
+  addEventListener('keydown', function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    var tg = e.target && e.target.tagName; if(e.key===' ' && tg==='BUTTON') return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp') document.getElementById('keys').classList.add('used');
+    if(e.key==='ArrowDown'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)){ e.preventDefault(); go(1); }
+    else if(e.key==='ArrowUp'||e.key==='PageUp'||(e.key===' '&&e.shiftKey)){ e.preventDefault(); go(-1); }
+  });
+  addEventListener('wheel', stopAnim, {passive:true});
+  addEventListener('touchstart', function(e){ if(!(e.target.closest && e.target.closest('.nav'))) stopAnim(); }, {passive:true});
+
+  function setScene(s){
+    if(s === scene) return; scene = s;
+    capn.textContent = CAP[s][0]; capg.textContent = CAP[s][1]; capf.textContent = CAP[s][2]; pokeBtn.textContent = CAP[s][3];
+    if(reduce) drawStill();
+  }
+  function pick(){
+    var line = offset() + innerHeight*0.3, s = 0;
+    for(var i=0;i<steps.length;i++){ if(steps[i].getBoundingClientRect().top < line) s = +steps[i].dataset.s; else break; }
+    setScene(s);
+    var m = maxY(); progV = m > 0 ? Math.min(1, yNow()/m) : 0; prog.style.width = (progV*100) + '%';
+  }
+  var ticking = false;
+  addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; pick(); }); } }, {passive:true});
+  if(window.IntersectionObserver){ /* only matters where the page itself cannot scroll */
+    var seen = {};
+    var io = new IntersectionObserver(function(es){
+      if(maxY() >= 40) return;
+      es.forEach(function(en){ var i = steps.indexOf(en.target); if(en.isIntersecting) seen[i] = 1; else delete seen[i]; });
+      var k = Object.keys(seen).map(Number).sort(function(a,b){return a-b;});
+      if(k.length){ cur = k[0]; setScene(+steps[cur].dataset.s); }
+    }, {threshold:0.5});
+    steps.forEach(function(s){ io.observe(s); });
+  }
+
+  /* ---------- the vase panel ---------- */
+  var K=[12,10,9],CLAY=[224,112,58],GOLD=[233,185,73],TEAL=[78,190,170],WINE=[217,87,127],LAPIS=[127,162,242],BONE=[239,230,218],HOT=[255,226,150];
+  var PAL=[CLAY,CLAY,CLAY,GOLD,TEAL,WINE,LAPIS,BONE], B3=[TEAL,CLAY,GOLD];
+  var GREEK='αβγδεζηθικλμνξοπρστυφχψω'.split(''), TAU=Math.PI*2, PLANE=1.75, MAXI=16, LT=Math.log(1e-6);
+  var W=0,H=0,DPR=1,P=[],N=0,nTop=0,nL=0,nR=0,T=3,o=[0,0],E=[],progV=0;
+  var AA=[1,0,0,0,0,0,0], G2=0, G3=0, topGold=0;
+  var amp=[0,0,0,0,0,0,0], nextPluck=4, th=0, thv=0, mood=-1, moodT=-1, nextMood=9, flip=0, flipT=0, nextFlip=8, bitShift=0, rot3=0, path=null;
+  var off2=document.createElement('canvas'), off3=document.createElement('canvas'), c3=null, frame=0;
+  var gl=document.createElement('canvas'), gx=gl.getContext('2d'), ov=document.createElement('canvas'), puff=document.createElement('canvas');
+  function h(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+  function rgba(c,a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a<0?0:a>1?1:a).toFixed(3)+')'; }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  /* drawing helpers: glow line, haloed clay body, flat fill, ink detail */
+  function line(build,c,w,a){ if(a<=0.01) return; cx.lineCap='round'; cx.lineJoin='round'; cx.beginPath(); build(); cx.strokeStyle=rgba(c,a*0.17); cx.lineWidth=w*4.2; cx.stroke(); cx.strokeStyle=rgba(c,a); cx.lineWidth=w; cx.stroke(); }
+  function clayG(y0,y1,a){ var g=cx.createLinearGradient(0,y0,0,y1); g.addColorStop(0,rgba([244,142,82],a)); g.addColorStop(1,rgba([186,82,38],a)); return g; }
+  function body(build,style,a,c){ cx.save(); cx.shadowColor=rgba(c||CLAY,0.5*a); cx.shadowBlur=11*DPR; cx.beginPath(); build(); cx.fillStyle=style; cx.fill(); cx.restore(); }
+  function fillP(build,style){ cx.beginPath(); build(); cx.fillStyle=style; cx.fill(); }
+  function ink(build,w,a,c){ cx.lineCap='round'; cx.lineJoin='round'; cx.beginPath(); build(); cx.strokeStyle=rgba(c||K,a); cx.lineWidth=w; cx.stroke(); }
+  function rr(x,y,w,hh,r){ if(cx.roundRect) cx.roundRect(x,y,w,hh,r); else cx.rect(x,y,w,hh); }
+
+  /* Newton's method: one step, and which root a point ends at */
+  function nstep(n,z){ var zr=z[0],zi=z[1],r2=zr*zr+zi*zi; if(r2<1e-12){ z[0]=1e-3; z[1]=1e-3; return; }
+    if(n===2){ z[0]=(zr+zr/r2)/2; z[1]=(zi-zi/r2)/2; }
+    else { var q=r2*r2, ar=(zr*zr-zi*zi)/q, ai=-2*zr*zi/q; z[0]=(2*zr+ar)/3; z[1]=(2*zi+ai)/3; } }
+  function rootOf(n,z){ var zr=z[0],zi=z[1],d,e;
+    if(n===2){ if(zi*zi<1e-5){ if((zr-1)*(zr-1)<1e-5) return 1; if((zr+1)*(zr+1)<1e-5) return 0; } return -1; }
+    d=zr-1; if(d*d+zi*zi<1e-4) return 0; d=zr+0.5; e=zi-0.8660254; if(d*d+e*e<1e-4) return 1; e=zi+0.8660254; if(d*d+e*e<1e-4) return 2; return -1; }
+  function nearest(n,z){ if(n===2) return z[0]>0?1:0; var a=Math.atan2(z[1],z[0]); return a>-1.0472&&a<1.0472?0:(a>0?1:2); }
+  var zt=[0,0];
+  function newtonImage(n,ctx2,nw,nh,rot){ /* smooth iteration count gives soft contour bands around each root */
+    var img=ctx2.createImageData(nw,nh), d=img.data, S=PLANE/(Math.min(nw,nh)/2), cr=Math.cos(rot), sr=Math.sin(rot), k=0, x, y, it, r, b, c, pr, pi, sp, sc, sm;
+    for(y=0;y<nh;y++){ for(x=0;x<nw;x++){
+      var u0=(x+0.5-nw/2)*S, v0=(y+0.5-nh/2)*S; zt[0]=u0*cr-v0*sr; zt[1]=u0*sr+v0*cr; sp=1; sm=MAXI;
+      for(it=0;it<MAXI;it++){ pr=zt[0]; pi=zt[1]; nstep(n,zt); sc=(zt[0]-pr)*(zt[0]-pr)+(zt[1]-pi)*(zt[1]-pi);
+        if(sc<1e-6){ var ls=Math.log(sp), lc=Math.log(sc+1e-30), f=(LT-ls)/(lc-ls); sm=it+(f<0?0:f>1?1:f); break; } sp=sc; }
+      r=nearest(n,zt);
+      b=(0.22+0.78*Math.pow(0.87,sm))*(0.8+0.2*Math.cos(sm*Math.PI));
+      if(n===2){ if(r===1){ d[k]=232*b; d[k+1]=118*b; d[k+2]=62*b; } else { d[k]=70*b; d[k+1]=42*b; d[k+2]=29*b; } }
+      else { c=B3[r]; b*=0.62; d[k]=c[0]*b; d[k+1]=c[1]*b; d[k+2]=c[2]*b; }
+      d[k+3]=255; k+=4; } }
+    ctx2.putImageData(img,0,0);
+  }
+  function toPlane(x,y,rot){ var S=PLANE/(Math.min(W,H)/2), u=(x-W/2)*S, v=(y-H/2)*S, cr=Math.cos(rot), sr=Math.sin(rot); return [u*cr-v*sr, u*sr+v*cr]; }
+  function toScreen(z,rot){ var S=PLANE/(Math.min(W,H)/2), cr=Math.cos(rot), sr=Math.sin(rot); return [W/2+(z[0]*cr+z[1]*sr)/S, H/2+(-z[0]*sr+z[1]*cr)/S]; }
+
+  function build(){
+    var r=cv.getBoundingClientRect(), i; DPR=Math.min(wide.matches?2:2.5,devicePixelRatio||1);
+    W=Math.max(1,r.width); H=Math.max(1,r.height);
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); gl.width=cv.width; gl.height=cv.height;
+    N=Math.max(150,Math.min(340,Math.round(W*H/1250))); if(N%2) N++;
+    nTop=Math.max(6,Math.round(N*0.05)); nL=0; nR=0; P=[];
+    for(i=0;i<N;i++){ var side=h(i*3.3)<0.5?0:1, top=i<nTop;
+      P.push({i:i,x:h(i)*W,y:h(i+9)*H,hx:h(i)*W,hy:h(i+9)*H,g:GREEK[Math.floor(h(i*7.7)*GREEK.length)],c:PAL[Math.floor(h(i*5.1)*PAL.length)],ph:h(i*2.9)*TAU,r:h(i*1.7),side:side,top:top,j:top?0:(side?nR++:nL++)}); }
+    E=[]; for(i=0;i<22;i++) E.push({x:h(i*9.1)*W,y:h(i*4.7)*H,v:6+14*h(i*2.3),p:h(i)*TAU,s:0.8+1.2*h(i*6.1)});
+    /* static overlay: vignette, glaze sheen, kiln speckle, panel frame */
+    ov.width=cv.width; ov.height=cv.height; var oc=ov.getContext('2d'); oc.setTransform(DPR,0,0,DPR,0,0);
+    var v=oc.createRadialGradient(W/2,H*0.45,Math.min(W,H)*0.34,W/2,H*0.45,Math.max(W,H)*0.8); v.addColorStop(0,'rgba(4,3,3,0)'); v.addColorStop(1,'rgba(4,3,3,0.8)'); oc.fillStyle=v; oc.fillRect(0,0,W,H);
+    var sh=oc.createLinearGradient(0,0,W,H*0.9); sh.addColorStop(0.16,'rgba(255,240,220,0)'); sh.addColorStop(0.29,'rgba(255,240,220,0.06)'); sh.addColorStop(0.42,'rgba(255,240,220,0)'); oc.fillStyle=sh; oc.fillRect(0,0,W,H);
+    for(i=0;i<Math.round(W*H/80);i++){ oc.fillStyle=h(i*1.31)<0.5?'rgba(255,235,210,0.055)':'rgba(0,0,0,0.18)'; oc.fillRect(h(i*3.7)*W,h(i*5.9)*H,1,1); }
+    oc.strokeStyle='rgba(224,112,58,0.5)'; oc.lineWidth=1.5; [7,11].forEach(function(n){ oc.beginPath(); oc.moveTo(n,22); oc.lineTo(n,H); oc.moveTo(W-n,22); oc.lineTo(W-n,H); oc.stroke(); });
+    puff.width=puff.height=128; var pc=puff.getContext('2d'), pg=pc.createRadialGradient(64,64,0,64,64,64); pg.addColorStop(0,'rgba(214,160,130,0.9)'); pg.addColorStop(0.5,'rgba(214,160,130,0.26)'); pg.addColorStop(1,'rgba(214,160,130,0)'); pc.clearRect(0,0,128,128); pc.fillStyle=pg; pc.fillRect(0,0,128,128);
+    var nw=Math.max(60,Math.round(W/1.5)), nh=Math.max(60,Math.round(H/1.5));
+    off2.width=nw; off2.height=nh; newtonImage(2,off2.getContext('2d'),nw,nh,0);
+    var q=wide.matches?3.4:2.8; off3.width=Math.max(50,Math.round(W/q)); off3.height=Math.max(50,Math.round(H/q)); c3=off3.getContext('2d'); newtonImage(3,c3,off3.width,off3.height,rot3);
+    if(reduce) drawStill();
+  }
+
+  /* geometry shared by drawing and by the letters */
+  function scaleG(){ var b=Math.min(W*0.32,H*0.5), px=W/2, py=H*0.2, hl=Math.min(H*0.3,b*0.9), pr=b*0.42, ex=Math.cos(th)*b, ey=Math.sin(th)*b;
+    return {b:b,px:px,py:py,pr:pr,eL:[px-ex,py-ey],eR:[px+ex,py+ey],L:[px-ex,py-ey+hl],R:[px+ex,py+ey+hl]}; }
+  function theatreG(){ var mr=Math.min(W*0.15,H*0.19), cy=H*0.1+mr*1.25, R=Math.min(H-cy-40,(W/2-8)/0.94), slack=H-44-(cy+R); if(slack>0) cy+=slack*0.45; return {mr:mr,cx:W/2,cy:cy,r0:mr*1.7,R:R}; }
+  function rankG(){ var bw=Math.min(W*0.86,H*0.88); return {bw:bw,ph:Math.min(H*0.6,bw*0.8)}; }
+  function medalR(){ return Math.min(W,H)*0.29; }
+
+  function target(p,t){
+    var i=p.i, g, k, a, rr2, q, row, q0, q1, u, rad, ang;
+    if(scene===0 || scene===6 || (p.top && (scene===4||scene===5))){ o[0]=p.hx; o[1]=p.hy; return; }
+    if(scene===1){ g=scaleG(); k=Math.floor(i/2); var c=(k%2)?g.R:g.L, rho=g.pr*0.84*Math.sqrt(h(k*4.1)), al=h(k*6.3)*Math.PI;
+      a=t*(0.7+0.5*h(k))+(i%2)*Math.PI; rr2=4+4*h(k*2.2);
+      o[0]=c[0]+Math.cos(al)*rho+Math.cos(a)*rr2; o[1]=c[1]-7-Math.sin(al)*rho*0.78+Math.sin(a)*rr2*0.7; return; }
+    if(scene===2){ g=theatreG(); var rows=6; q=i/N; row=Math.min(rows-1,Math.floor(Math.sqrt(q)*rows)); q0=(row/rows)*(row/rows); q1=((row+1)/rows)*((row+1)/rows); u=(q-q0)/(q1-q0);
+      rad=g.r0+(row+0.5)*(g.R-g.r0)/rows; ang=Math.PI*(0.07+0.86*u); o[0]=g.cx+Math.cos(ang)*rad; o[1]=g.cy+Math.sin(ang)*rad; return; }
+    if(scene===3){ g=rankG(); var R=12, kk=N/(R*(R+1)/2), rw=Math.min(R-1,Math.floor((Math.sqrt(8*i/kk+1)-1)/2)), pos=(i-kk*rw*(rw+1)/2)/(kk*(rw+1));
+      var lx=(pos-0.5)*((rw+1)/R)*g.bw, ly=(rw/(R-1)-0.5)*g.ph, cf=Math.cos(flip), sf=Math.sin(flip);
+      o[0]=W/2+lx*cf-ly*sf; o[1]=H*0.47+lx*sf+ly*cf; return; }
+    if(scene===4){ var n=p.side?nR:nL, cols=Math.max(3,Math.ceil(Math.sqrt(n*(W*0.36)/(H*0.6)))), rws=Math.ceil(n/cols), cc=p.j%cols, r2=Math.floor(p.j/cols), x0=p.side?0.57:0.07;
+      o[0]=(x0+0.36*(cc+0.5)/cols)*W; o[1]=(0.14+0.6*(r2+0.5)/rws)*H; return; }
+    var gc=Math.max(4,Math.ceil(Math.sqrt(N*W/(H*0.78)))), gr=Math.ceil(N/gc);
+    o[0]=((i%gc)+0.5)/gc*W; o[1]=H*0.07+(Math.floor(i/gc)+0.5)/gr*H*0.74;
+  }
+
+  function step(dt,snap){
+    T+=dt; frame++;
+    var e=snap?1:Math.min(1,dt*3), i;
+    for(i=0;i<7;i++) AA[i]+=((scene===i?1:0)-AA[i])*e;
+    G2+=((scene===4?1:0)-G2)*e; G3+=((scene===6?1:0)-G3)*e; topGold+=((scene>=3&&scene<=5?1:0)-topGold)*e;
+    if(!reduce){
+      for(i=0;i<7;i++) amp[i]*=Math.exp(-dt*1.5);
+      if(scene===0 && T>nextPluck){ amp[Math.floor(Math.random()*7)]=6; nextPluck=T+1.6+Math.random()*1.8; }
+      thv+=(-7*th-1.1*thv+Math.sin(T*0.8)*0.5)*dt; th+=thv*dt; if(th>0.42){th=0.42;thv*=-0.4;} if(th<-0.42){th=-0.42;thv*=-0.4;}
+      if(scene===2 && T>nextMood){ moodT=-moodT; nextMood=T+6; }
+      if(scene===3 && T>nextFlip){ flipT=flipT>1?0:Math.PI; nextFlip=T+5.5; }
+      rot3+=dt*0.05;
+    }
+    mood+=(moodT-mood)*(snap?1:Math.min(1,dt*4)); flip+=(flipT-flip)*(snap?1:Math.min(1,dt*2.6));
+    var slow=scene===6?0.6:1;
+    for(i=0;i<P.length;i++){ var p=P[i], X=p.hx, Y=p.hy, sp=(10+14*p.r)*slow*dt*62, a1=0.011*X+0.21*T, b1=0.013*Y-0.17*T, a2=0.023*Y+0.11*T+1.3, b2=0.019*X-0.13*T;
+      /* divergence-free drift (velocity is the curl of a stream function), so the letters never bunch up */
+      p.hx+=(-0.013*Math.sin(a1)*Math.sin(b1)+0.6*0.023*Math.cos(a2)*Math.cos(b2))*sp; p.hy+=(-0.011*Math.cos(a1)*Math.cos(b1)+0.6*0.019*Math.sin(a2)*Math.sin(b2))*sp;
+      if(p.hx<-10)p.hx=W+10; else if(p.hx>W+10)p.hx=-10; if(p.hy<-10)p.hy=H+10; else if(p.hy>H+10)p.hy=-10;
+      target(p,T); var k=snap?1:Math.min(1,dt*((scene===4||scene===5)&&!p.top?5.5:3.6));
+      p.x+=(o[0]-p.x)*k; p.y+=(o[1]-p.y)*k; }
+    for(i=0;i<E.length;i++){ var em=E[i]; em.y-=em.v*dt; em.x+=Math.sin(T*0.7+em.p)*8*dt; if(em.y<-6){ em.y=H+6; em.x=Math.random()*W; } }
+    if(G3>0.02 && c3 && (snap || frame%2===0)) newtonImage(3,c3,off3.width,off3.height,rot3);
+  }
+
+  function drawLyre(a){
+    var s=Math.min(W*0.33,H*0.36), x=W/2, y=H*0.43, i, g=clayG(y-s,y+s,a);
+    [-1,1].forEach(function(d){ body(function(){ cx.moveTo(x+d*s*0.22,y+s*0.5); cx.bezierCurveTo(x+d*s*1.02,y+s*0.34,x+d*s*0.98,y-s*0.5,x+d*s*0.54,y-s*0.96); cx.lineTo(x+d*s*0.45,y-s*0.9); cx.bezierCurveTo(x+d*s*0.8,y-s*0.46,x+d*s*0.82,y+s*0.14,x+d*s*0.3,y+s*0.36); cx.closePath(); },g,a); });
+    body(function(){ cx.ellipse(x,y+s*0.62,s*0.42,s*0.3,0,0,TAU); },g,a);
+    ink(function(){ cx.ellipse(x,y+s*0.65,s*0.19,s*0.12,0,0,TAU); for(i=0;i<8;i++){ var an=i/8*TAU+0.39; cx.moveTo(x+Math.cos(an)*s*0.19,y+s*0.65+Math.sin(an)*s*0.12); cx.lineTo(x+Math.cos(an)*s*0.4,y+s*0.625+Math.sin(an)*s*0.285); } },1.5,a*0.8);
+    ink(function(){ cx.ellipse(x,y+s*0.62,s*0.42,s*0.3,0,0,TAU); },1.2,a*0.5,[120,48,20]);
+    fillP(function(){ rr(x-s*0.78,y-s*0.735,s*1.56,s*0.09,s*0.045); },g);
+    [-1,1].forEach(function(d){ body(function(){ cx.arc(x+d*s*0.78,y-s*0.69,s*0.062,0,TAU); },rgba(GOLD,a),a,GOLD); });
+    fillP(function(){ rr(x-s*0.21,y+s*0.48,s*0.42,s*0.05,s*0.02); },rgba(GOLD,a));
+    for(i=0;i<7;i++){ (function(i){ var xt=x+(i-3)*s*0.15, xb=x+(i-3)*s*0.058, yt=y-s*0.69, yb=y+s*0.5, A=0.5+amp[i], w=9+i*1.7;
+      var b=function(){ for(var k=0;k<=22;k++){ var u=k/22, px=xt+(xb-xt)*u+A*Math.sin(Math.PI*u)*Math.sin(T*w+i), py=yt+(yb-yt)*u; if(k) cx.lineTo(px,py); else cx.moveTo(px,py); } };
+      ink(b,3.6,a*0.5); line(b,HOT,1.5+Math.min(1.2,amp[i]*0.2),a);
+      fillP(function(){ cx.arc(xt,yt,2.6,0,TAU); },rgba(K,a*0.85)); })(i); }
+  }
+  function drawScale(a){
+    var g=scaleG(), by=H*0.8, gr=clayG(g.py,by+H*0.03,a), bw=Math.max(5,g.b*0.06);
+    body(function(){ rr(g.px-g.b*0.36,by,g.b*0.72,H*0.03,2); rr(g.px-g.b*0.25,by-H*0.028,g.b*0.5,H*0.028,2); },gr,a);
+    fillP(function(){ cx.moveTo(g.px-g.b*0.045,g.py+4); cx.lineTo(g.px+g.b*0.045,g.py+4); cx.lineTo(g.px+g.b*0.08,by-H*0.028); cx.lineTo(g.px-g.b*0.08,by-H*0.028); cx.closePath(); },gr);
+    ink(function(){ [-0.5,0,0.5].forEach(function(f){ cx.moveTo(g.px+f*g.b*0.05,g.py+18); cx.lineTo(g.px+f*g.b*0.09,by-H*0.028-5); }); },1.2,a*0.55);
+    cx.save(); cx.shadowColor=rgba(CLAY,0.5*a); cx.shadowBlur=11*DPR; cx.lineCap='round'; cx.strokeStyle=gr; cx.lineWidth=bw; cx.beginPath(); cx.moveTo(g.eL[0],g.eL[1]); cx.lineTo(g.eR[0],g.eR[1]); cx.stroke(); cx.restore();
+    ink(function(){ cx.moveTo(g.eL[0],g.eL[1]); cx.lineTo(g.eR[0],g.eR[1]); },1.2,a*0.5);
+    [[g.eL,g.L],[g.eR,g.R]].forEach(function(q){ var e=q[0], c=q[1];
+      cx.setLineDash([1,5]); ink(function(){ cx.moveTo(c[0]-g.pr,c[1]); cx.lineTo(e[0],e[1]); cx.lineTo(c[0]+g.pr,c[1]); cx.moveTo(e[0],e[1]); cx.lineTo(c[0],c[1]); },2.4,a*0.9,CLAY); cx.setLineDash([]);
+      body(function(){ cx.moveTo(c[0]-g.pr,c[1]); cx.lineTo(c[0]+g.pr,c[1]); cx.bezierCurveTo(c[0]+g.pr*0.82,c[1]+g.pr*0.66,c[0]-g.pr*0.82,c[1]+g.pr*0.66,c[0]-g.pr,c[1]); cx.closePath(); },clayG(c[1],c[1]+g.pr*0.5,a),a);
+      ink(function(){ cx.moveTo(c[0]-g.pr*0.9,c[1]+g.pr*0.1); cx.quadraticCurveTo(c[0],c[1]+g.pr*0.16,c[0]+g.pr*0.9,c[1]+g.pr*0.1); },1.4,a*0.75);
+      for(var k=-3;k<=3;k++){ fillP(function(){ cx.arc(c[0]+k*g.pr*0.2,c[1]+g.pr*(0.27-0.012*k*k),1.7,0,TAU); },rgba(K,a*0.8)); }
+      fillP(function(){ cx.arc(e[0],e[1],bw*0.75,0,TAU); },rgba(GOLD,a)); });
+    body(function(){ cx.arc(g.px,g.py,bw*1.15,0,TAU); },rgba(GOLD,a),a,GOLD);
+    fillP(function(){ cx.arc(g.px,g.py,bw*0.4,0,TAU); },rgba(K,a));
+  }
+  function drawTheatre(a){
+    var g=theatreG(), rows=6, r, i, m=mood, t=(m+1)/2, mr=g.mr, x=g.cx, y=g.cy, dr=(g.R-g.r0)/rows, A0=Math.PI*0.04, A1=Math.PI*0.96;
+    for(r=0;r<rows;r++){ (function(r){ fillP(function(){ cx.arc(x,y,g.r0+(r+1)*dr,A0,A1); cx.arc(x,y,g.r0+r*dr,A1,A0,true); cx.closePath(); },rgba(CLAY,a*(r%2?0.13:0.055))); })(r); }
+    for(r=0;r<=rows;r++){ (function(r){ line(function(){ cx.arc(x,y,g.r0+r*dr,A0,A1); },CLAY,r===0||r===rows?2.2:1.1,a*(r===0||r===rows?0.85:0.4)); })(r); }
+    ink(function(){ [0.2,0.4,0.6,0.8].forEach(function(f){ var an=A0+(A1-A0)*f; cx.moveTo(x+Math.cos(an)*g.r0,y+Math.sin(an)*g.r0); cx.lineTo(x+Math.cos(an)*g.R,y+Math.sin(an)*g.R); }); },2.6,a*0.9);
+    line(function(){ cx.arc(x,y,g.r0*0.9,0,TAU); },GOLD,1.3,a*0.55);
+    /* the mask: clay face, black openings */
+    var face=function(){ cx.moveTo(x,y-mr); cx.bezierCurveTo(x+mr*0.98,y-mr,x+mr*0.92,y+mr*0.36,x+mr*0.44,y+mr*0.88); cx.quadraticCurveTo(x,y+mr*1.16,x-mr*0.44,y+mr*0.88); cx.bezierCurveTo(x-mr*0.92,y+mr*0.36,x-mr*0.98,y-mr,x,y-mr); cx.closePath(); };
+    body(face,clayG(y-mr,y+mr*1.1,a),a);
+    ink(function(){ for(i=0;i<7;i++){ var hx=x+(i-3)*mr*0.2, hy=y-mr*0.6+Math.abs(i-3)*mr*0.045; cx.moveTo(hx-mr*0.1,hy); cx.arc(hx,hy,mr*0.1,Math.PI,0); } },1.7,a*0.8);
+    [-1,1].forEach(function(sd){ var ex=x+sd*mr*0.36, ey=y-mr*0.12;
+      if(t<0.99){ cx.save(); cx.translate(ex,ey); cx.rotate(sd*0.34*(1-t)); fillP(function(){ cx.ellipse(0,0,mr*0.19,mr*0.105,0,0,TAU); },rgba(K,a*(1-t))); cx.restore(); }
+      if(t>0.01){ fillP(function(){ cx.moveTo(ex-mr*0.21,ey+mr*0.07); cx.quadraticCurveTo(ex,ey-mr*0.27,ex+mr*0.21,ey+mr*0.07); cx.quadraticCurveTo(ex,ey-mr*0.06,ex-mr*0.21,ey+mr*0.07); cx.closePath(); },rgba(K,a*t));
+        fillP(function(){ cx.arc(x+sd*mr*0.5,y+mr*0.27,mr*0.15,0,TAU); },rgba([226,80,96],a*t*0.42));
+        ink(function(){ cx.moveTo(x+sd*mr*0.5,y+mr*0.36); cx.quadraticCurveTo(x+sd*mr*0.6,y+mr*0.5,x+sd*mr*0.52,y+mr*0.62); },1.6,a*t*0.7); }
+      ink(function(){ cx.moveTo(x+sd*mr*0.1,y-mr*lerp(0.47,0.42,t)); cx.quadraticCurveTo(x+sd*mr*0.36,y-mr*lerp(0.44,0.66,t),x+sd*mr*0.62,y-mr*lerp(0.26,0.42,t)); },2.6,a); });
+    ink(function(){ cx.moveTo(x,y-mr*0.1); cx.lineTo(x-mr*0.07,y+mr*0.16); cx.lineTo(x+mr*0.06,y+mr*0.16); },1.8,a*0.85);
+    var my=y+mr*0.52, mw=mr*lerp(0.4,0.5,t), cy2=my-m*mr*0.15;
+    fillP(function(){ cx.moveTo(x-mw,cy2); cx.quadraticCurveTo(x,my+mr*lerp(-0.27,0.0,t),x+mw,cy2); cx.quadraticCurveTo(x,my+mr*lerp(0.1,0.62,t),x-mw,cy2); cx.closePath(); },rgba(K,a));
+    if(t>0.01){ fillP(function(){ cx.ellipse(x,my+mr*0.17,mr*0.17,mr*0.075,0,0,TAU); },rgba([244,142,82],a*t)); }
+    /* ivy and berries for Dionysus */
+    for(i=0;i<11;i++){ var an=Math.PI*(1.08+0.84*i/10), lx=x+Math.cos(an)*mr*0.9, ly=y+Math.sin(an)*mr*1.02, s=mr*0.17, ro=an+Math.PI/2+(i%2?0.6:-0.6);
+      cx.save(); cx.translate(lx,ly); cx.rotate(ro);
+      fillP(function(){ cx.moveTo(0,-s*1.1); cx.bezierCurveTo(s*0.9,-s*0.7,s*0.85,s*0.3,0,s); cx.bezierCurveTo(-s*0.85,s*0.3,-s*0.9,-s*0.7,0,-s*1.1); },rgba(TEAL,a));
+      ink(function(){ cx.moveTo(0,-s*0.8); cx.lineTo(0,s*0.8); },1.1,a*0.55); cx.restore();
+      if(i%3===1){ [[-0.5,-1],[0.45,-1.1],[0,-1.55]].forEach(function(q){ fillP(function(){ cx.arc(lx+q[0]*s*0.5,ly+q[1]*s*0.6,2.3,0,TAU); },rgba(GOLD,a)); }); } }
+  }
+  function drawRank(a){
+    var g=rankG(), R=12, r, st=g.ph/(R-1), hw=function(r){ return ((r+1)/R)*g.bw/2+9; }, top=-g.ph/2-st/2;
+    cx.save(); cx.translate(W/2,H*0.47); cx.rotate(flip);
+    var steps=function(){ cx.moveTo(-hw(0),top); for(r=0;r<R;r++){ cx.lineTo(-hw(r),top+r*st); cx.lineTo(-hw(r),top+(r+1)*st); } cx.lineTo(hw(R-1),top+R*st); for(r=R-1;r>=0;r--){ cx.lineTo(hw(r),top+r*st); if(r>0) cx.lineTo(hw(r-1),top+r*st); } cx.closePath(); };
+    fillP(steps,rgba(CLAY,a*0.08)); line(steps,CLAY,1.6,a*0.75);
+    var cy=top-7, cw=17;
+    body(function(){ cx.moveTo(-cw,cy); cx.lineTo(-cw,cy-15); cx.lineTo(-cw/2,cy-7); cx.lineTo(0,cy-19); cx.lineTo(cw/2,cy-7); cx.lineTo(cw,cy-15); cx.lineTo(cw,cy); cx.closePath(); },rgba(GOLD,a),a,GOLD);
+    [-1,0,1].forEach(function(k){ fillP(function(){ cx.arc(k*cw*0.55,cy-3.5,1.7,0,TAU); },rgba(K,a)); });
+    cx.restore();
+  }
+  function arcText(str,x,y,rad,mid,px,cw,style){
+    cx.font='700 '+px.toFixed(1)+'px "Bricolage Grotesque", Arial, sans-serif'; cx.fillStyle=style; cx.textAlign='center'; cx.textBaseline='middle';
+    var sa=px*0.76/rad, n=str.length;
+    for(var i=0;i<n;i++){ var an=cw?mid+(i-(n-1)/2)*sa:mid-(i-(n-1)/2)*sa; cx.save(); cx.translate(x+Math.cos(an)*rad,y+Math.sin(an)*rad); cx.rotate(cw?an+Math.PI/2:an-Math.PI/2); cx.fillText(str[i],0,0); cx.restore(); }
+  }
+  function drawMedal(a){
+    var r=medalR(), x=W/2, y=H*0.44, i, rg=cx.createRadialGradient(x-r*0.3,y-r*0.35,r*0.05,x,y,r);
+    rg.addColorStop(0,rgba([58,44,22],a)); rg.addColorStop(1,rgba(K,a));
+    body(function(){ cx.arc(x,y,r,0,TAU); },rg,a,GOLD);
+    line(function(){ cx.arc(x,y,r,0,TAU); },GOLD,3,a);
+    for(i=0;i<48;i++){ var an=i/48*TAU; fillP(function(){ cx.arc(x+Math.cos(an)*r*0.94,y+Math.sin(an)*r*0.94,1.5,0,TAU); },rgba(GOLD,a*0.9)); }
+    line(function(){ cx.arc(x,y,r*0.7,0,TAU); },GOLD,1.3,a*0.7);
+    arcText('OMNIBVS EX NIHILO DVCENDIS SVFFICIT VNVM',x,y,r*0.82,-Math.PI/2,Math.max(6,r*0.084),true,rgba(GOLD,a));
+    arcText('IMAGO CREATIONIS',x,y,r*0.82,Math.PI/2,Math.max(6,r*0.084),false,rgba(GOLD,a));
+    line(function(){ for(i=0;i<11;i++){ var an=Math.PI*(0.14+0.72*i/10); cx.moveTo(x+Math.cos(an)*r*0.17,y-r*0.3+Math.sin(an)*r*0.17); cx.lineTo(x+Math.cos(an)*r*(i%2?0.44:0.54),y-r*0.3+Math.sin(an)*r*(i%2?0.44:0.54)); } },GOLD,1.3,a*0.6);
+    line(function(){ [0.46,0.56].forEach(function(f,j){ for(var k=0;k<=24;k++){ var u=k/24-0.5, wx=x+u*r*(j?0.62:0.9), wy=y+r*f+Math.sin(u*22+T*1.4+j)*r*0.012; if(k) cx.lineTo(wx,wy); else cx.moveTo(wx,wy); } }); },GOLD,1.2,a*0.5);
+    cx.textAlign='center'; cx.textBaseline='middle';
+    fillP(function(){ cx.arc(x,y-r*0.3,r*0.17,0,TAU); },rgba(K,a));
+    cx.save(); cx.shadowColor=rgba(GOLD,0.8*a); cx.shadowBlur=12*DPR; cx.fillStyle=rgba(HOT,a); cx.font='700 '+(r*0.36).toFixed(1)+'px Literata, Georgia, serif'; cx.fillText('1',x,y-r*0.29); cx.restore();
+    fillP(function(){ cx.arc(x,y+r*0.22,r*0.2,0,TAU); },rgba(K,a));
+    cx.fillStyle=rgba(BONE,a); cx.font='700 '+(r*0.4).toFixed(1)+'px Literata, Georgia, serif'; cx.fillText('0',x,y+r*0.24);
+  }
+  function marker(pt,a){ fillP(function(){ cx.arc(pt[0],pt[1],9,0,TAU); },rgba(K,a*0.55)); line(function(){ cx.arc(pt[0],pt[1],7,0,TAU); },BONE,1.8,a); fillP(function(){ cx.arc(pt[0],pt[1],2.3,0,TAU); },rgba(BONE,a)); }
+
+  function draw(still){
+    var i, p;
+    cx.setTransform(DPR,0,0,DPR,0,0); cx.globalAlpha=1; cx.globalCompositeOperation='source-over'; cx.fillStyle='#0C0A09'; cx.fillRect(0,0,W,H);
+    cx.imageSmoothingEnabled=true; if('imageSmoothingQuality' in cx) cx.imageSmoothingQuality='high';
+    if(G2>0.01){ cx.globalAlpha=G2; cx.drawImage(off2,0,0,W,H); cx.globalAlpha=1; cx.fillStyle=rgba(BONE,G2*0.92); cx.fillRect(W/2-1.25,0,2.5,H); }
+    if(G3>0.01){ cx.globalAlpha=G3; cx.drawImage(off3,0,0,W,H); cx.globalAlpha=1; }
+    var calm=1-Math.max(G2,G3,AA[5]);
+    if(calm>0.02){ cx.globalCompositeOperation='lighter';
+      for(i=0;i<5;i++){ var u=((T*0.018+i*0.2)%1), sz=Math.min(W,H)*(1.0+0.6*h(i*7.3)), sx=W*(0.5+0.44*Math.sin(progV*14+i*1.9))+Math.sin(T*0.2+i)*20, sy=H*(1.1-1.3*u);
+        cx.globalAlpha=0.1*calm*Math.sin(Math.PI*u); cx.drawImage(puff,sx-sz/2,sy-sz/2,sz,sz); }
+      for(i=0;i<E.length;i++){ var em=E[i], ea=calm*(0.3+0.3*Math.sin(T*1.3+em.p)); cx.globalAlpha=ea*0.5; cx.drawImage(puff,em.x-7*em.s,em.y-7*em.s,14*em.s,14*em.s); cx.globalAlpha=1; cx.fillStyle=rgba(HOT,ea); cx.beginPath(); cx.arc(em.x,em.y,1.2*em.s,0,TAU); cx.fill(); }
+      cx.globalAlpha=1; cx.globalCompositeOperation='source-over'; }
+    if(AA[0]>0.01) drawLyre(AA[0]);
+    if(AA[1]>0.01) drawScale(AA[1]);
+    if(AA[2]>0.01) drawTheatre(AA[2]);
+    if(AA[3]>0.01) drawRank(AA[3]);
+    /* letters live on their own layer so fast moves leave streaks */
+    gx.setTransform(1,0,0,1,0,0); gx.globalCompositeOperation='destination-out'; gx.fillStyle=still?'rgba(0,0,0,1)':'rgba(0,0,0,0.44)'; gx.fillRect(0,0,gl.width,gl.height);
+    gx.globalCompositeOperation='source-over'; gx.setTransform(DPR,0,0,DPR,0,0); gx.textAlign='center'; gx.textBaseline='middle';
+    var fs=Math.max(12,Math.min(19,Math.min(W,H)/21))*(1+0.16*G3), mr=medalR(), mx=W/2, my=H*0.44, f1='600 '+fs.toFixed(1)+'px Literata, Georgia, serif', f2='700 '+(fs*1.3).toFixed(1)+'px Literata, Georgia, serif', lf='';
+    for(i=0;i<P.length;i++){ p=P[i];
+      var c0=p.c[0], c1=p.c[1], c2=p.c[2], al=0.96, gch=p.g, big=false, m, tc;
+      if(p.top){ m=topGold; c0+=(GOLD[0]-c0)*m; c1+=(GOLD[1]-c1)*m; c2+=(GOLD[2]-c2)*m; big=m>0.5&&scene>=4; }
+      else {
+        if(G2>0.01){ tc=p.x>W/2?K:CLAY; c0+=(tc[0]-c0)*G2; c1+=(tc[1]-c1)*G2; c2+=(tc[2]-c2)*G2; }
+        if(AA[5]>0.01){ m=AA[5]; var bit=(p.side+Math.floor(T*0.6+p.ph)+bitShift)%2; tc=bit?BONE:CLAY; c0+=(tc[0]-c0)*m; c1+=(tc[1]-c1)*m; c2+=(tc[2]-c2)*m;
+          if(m>p.r){ gch=bit?'1':'0'; al=0.5+0.46*(Math.sin(T*2.2+p.ph*5)>0?1:0.3); }
+          var dx=p.x-mx, dy=p.y-my; if(m>0.5 && dx*dx+dy*dy<(mr+8)*(mr+8)) continue; }
+      }
+      if(G3>0.01){ var z=toPlane(p.x,p.y,rot3), it; for(it=0;it<12;it++){ nstep(3,z); if(rootOf(3,z)>=0) break; }
+        tc=B3[nearest(3,z)]; c0+=((tc[0]+510)/3-c0)*G3; c1+=((tc[1]+510)/3-c1)*G3; c2+=((tc[2]+510)/3-c2)*G3; }
+      var ft=big?f2:f1; if(ft!==lf){ gx.font=ft; lf=ft; }
+      gx.fillStyle='rgba('+(c0|0)+','+(c1|0)+','+(c2|0)+','+al.toFixed(2)+')';
+      gx.fillText(gch,p.x,p.y);
+    }
+    cx.drawImage(gl,0,0,W,H);
+    if(AA[5]>0.01) drawMedal(AA[5]);
+    if(G2>0.3){ marker(toScreen([1,0],0),G2); marker(toScreen([-1,0],0),G2); }
+    if(G3>0.3){ marker(toScreen([1,0],rot3),G3); marker(toScreen([-0.5,0.8660254],rot3),G3); marker(toScreen([-0.5,-0.8660254],rot3),G3); }
+    if(path){ var age=T-path.t0, pa=age<4?1:1-(age-4)/1.5, show=path.n===2?G2:G3;
+      if(pa<=0){ path=null; } else if(show>0.2){ var rt=path.n===3?rot3:0, pts=path.pts.map(function(q){ return toScreen(q,rt); }), ns=Math.min(pts.length-1,Math.floor(age*9));
+        ink(function(){ cx.moveTo(pts[0][0],pts[0][1]); for(var k=1;k<=ns;k++) cx.lineTo(pts[k][0],pts[k][1]); },5,pa*show*0.55);
+        line(function(){ cx.moveTo(pts[0][0],pts[0][1]); for(var k=1;k<=ns;k++) cx.lineTo(pts[k][0],pts[k][1]); },[255,255,255],2.2,pa*show);
+        for(var k=0;k<=ns;k++){ fillP(function(){ cx.arc(pts[k][0],pts[k][1],k===0?5:3.2,0,TAU); },rgba([255,255,255],pa*show)); } } }
+    cx.drawImage(ov,0,0,W,H);
+  }
+  function drawStill(){ if(!P.length) return; T=3; step(0,true); draw(true); }
+
+  /* ---------- touch the vase ---------- */
+  function poke(x,y){
+    var i, p;
+    for(i=0;i<P.length;i++){ p=P[i]; var dx=p.x-x, dy=p.y-y, d=Math.sqrt(dx*dx+dy*dy)+1, f=30*Math.exp(-d/95); p.x+=dx/d*f; p.y+=dy/d*f; }
+    if(scene===0){ var s=Math.min(W*0.33,H*0.36), k=Math.round((x-W/2)/(s*0.1))+3; k=Math.max(0,Math.min(6,k)); amp[k]=9; if(k>0) amp[k-1]=Math.max(amp[k-1],4); if(k<6) amp[k+1]=Math.max(amp[k+1],4); nextPluck=T+3; }
+    else if(scene===1){ thv+=(x<W/2?-1:1)*2.2; }
+    else if(scene===2){ moodT=-moodT; nextMood=T+8; }
+    else if(scene===3){ flipT=flipT>1?0:Math.PI; nextFlip=T+8; }
+    else if(scene===5){ bitShift++; }
+    else { var n=scene===4?2:3, z=toPlane(x,y,n===3?rot3:0), pts=[[z[0],z[1]]]; for(i=0;i<MAXI;i++){ nstep(n,z); pts.push([z[0],z[1]]); if(rootOf(n,z)>=0) break; } path={n:n,pts:pts,t0:T}; }
+    if(reduce) drawStill();
+  }
+  var lastPoke=0;
+  stage.addEventListener('click',function(e){ if(e.target===pokeBtn) return; var n=Date.now(); if(n-lastPoke<250) return; lastPoke=n; var r=cv.getBoundingClientRect(); poke(e.clientX-r.left,e.clientY-r.top); });
+  pokeBtn.addEventListener('click',function(e){ e.stopPropagation(); lastPoke=Date.now(); poke(W*(0.2+0.6*Math.random()),H*(0.25+0.45*Math.random())); });
+
+  var last=0;
+  function loop(ts){ var dt=last?Math.min(0.05,(ts-last)/1000):0.016; last=ts; if(!document.hidden){ step(dt,false); draw(false); } requestAnimationFrame(loop); }
+  build(); pick();
+  if(window.ResizeObserver) new ResizeObserver(function(){ build(); pick(); }).observe(stage); else addEventListener('resize',function(){ build(); pick(); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if(reduce) drawStill(); });
+  if(reduce) drawStill(); else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

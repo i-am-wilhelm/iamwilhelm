@@ -76,6 +76,7 @@ export const tags = {
   plato: { label: 'Plato', group: 'words', note: 'The dialogues, quoted and read.' },
   ovid: { label: 'Ovid', group: 'words', note: 'The Metamorphoses and the Fasti, quoted and read.' },
   septuagint: { label: 'The Septuagint', group: 'words', note: 'The Greek Old Testament, read beside the pagan texts that share its words.' },
+  language: { label: 'Grammar & language', group: 'words', note: 'What a grammar makes room for, and what it sorts away.' },
 
   /* ---- Art & seeing --------------------------------------------------- */
   painting: { label: 'Painting', group: 'art', note: 'Painters and paintings, taken apart and redrawn in code.' },
@@ -88,6 +89,7 @@ export const tags = {
   geometry: { label: 'Math & geometry', group: 'art', note: 'Pieces drawn from functions, compasses and mirrors, on graph paper or in Desmos.' },
   dither: { label: 'The dither', group: 'art', note: 'Dots, dabs and glyphs: how a picture resolves from little marks.' },
   letters: { label: 'Letters & type', group: 'art', note: 'The alphabet as a drawing, a piece of metal, and a map of the sky.' },
+  theater: { label: 'Theater & the mask', group: 'art', note: 'The stage, the mask, and the god the theater was built for.' },
 
   /* ---- People ----------------------------------------------------------- */
   'william-blake': { label: 'William Blake', group: 'people', note: 'The poet-printer who wrote every page backwards on copper.' },

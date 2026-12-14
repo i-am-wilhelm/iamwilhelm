@@ -48,6 +48,7 @@ import {
   SEEN_CRUMB_EXIT,
   SEEN_CRUMB_INLINE,
   SEEN_NO_FOOT,
+  SEEN_SERIES_EYEBROW,
   SEEN_SOURCES,
 } from '../config/seen';
 import { series as registry } from '../config/series';
@@ -231,7 +232,38 @@ const FACES: Record<string, string[]> = {
     face('Noto Serif', 'normal', '500', 'noto-serif-latin-500-normal'),
   ],
   'IBM+Plex+Mono:wght@500': [face('IBM Plex Mono', 'normal', '500', 'ibm-plex-mono-latin-500-normal')],
+  /* The Middle Voice: Young Serif 400, Literata 400, 600, 700 and 400
+     italic, and Bricolage Grotesque 600 and 700, exactly as
+     fonts.gstatic.com serves them for the page's link (Literata and
+     Bricolage Grotesque are one variable file per subset, named once per
+     weight asked for, as Google declares them; the optical size is pinned
+     there, so these are new files beside the opsz Literata above). The
+     page sets its polytonic Greek in Literata and draws Greek letters on its
+     canvas in Literata 600 and 700 every frame, so Literata is declared in
+     greek and greek-ext too, each under Google's unicode-range, and in
+     latin-ext for the ē of hypokritēs. The medal's legend is drawn in
+     Bricolage Grotesque 700. The canvas sets ctx.font by these names. */
+  'Young+Serif': [face('Young Serif', 'normal', '400', 'young-serif-latin-400-normal')],
+  'Bricolage+Grotesque:wght@600;700': ['600', '700'].map((w) => face('Bricolage Grotesque', 'normal', w, 'bricolage-grotesque-latin-wght-normal')),
+  'Literata:ital,wght@0,400;0,600;0,700;1,400': [
+    ...['400', '600', '700'].flatMap((w) => [
+      face('Literata', 'normal', w, 'literata-greek-ext-wght-normal', GREEK_EXT),
+      face('Literata', 'normal', w, 'literata-greek-wght-normal', GREEK),
+      face('Literata', 'normal', w, 'literata-latin-ext-wght-normal', LATIN_EXT),
+      face('Literata', 'normal', w, 'literata-latin-wght-normal'),
+    ]),
+    face('Literata', 'italic', '400', 'literata-greek-ext-400-italic', GREEK_EXT),
+    face('Literata', 'italic', '400', 'literata-greek-400-italic', GREEK),
+    face('Literata', 'italic', '400', 'literata-latin-ext-400-italic', LATIN_EXT),
+    face('Literata', 'italic', '400', 'literata-latin-400-italic'),
+  ],
 };
+
+/* SeriesMark's rule (src/components/scroll/SeriesMark.astro), for a label set into a mounted page's eyebrow. */
+const SERIES_MARK_CSS =
+  '/* site: the series label (src/components/scroll/SeriesMark.astro) */\n' +
+  '.series-mark a{color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 35%,transparent);transition:border-color .3s ease}\n' +
+  '.series-mark a:hover,.series-mark a:focus-visible{border-bottom-color:currentColor}\n';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const unesc = (s: string) =>
@@ -346,6 +378,88 @@ const MYRTLE_COATS = [
 ].join(' ');
 const MYRTLE_BIG = (name: string, id: string) =>
   `<div data-bumper="big" data-bumper-name="${name}" data-bumper-thread="off" aria-hidden="true" style="--bh:150vh;--rest:74%"><canvas class="bmcv" id="${id}"></canvas></div>\n`;
+/* The Middle Voice: its three bumpers (FIXES below). Each keeps its .bumper
+   class (not .step, which would make the pager park on its top edge as on
+   a card; the stage's steps take [data-bumper] instead), its scene
+   (data-s), its 130vh and its one line; it becomes a big
+   bumper of the kit, with its rest point at 70% (far enough from the
+   movement heading that follows for the pager to keep the heading's stop
+   of its own: at 75% the two stops came within the 45% of a screen within
+   which the pager merges two, and a phone slid the heading in by "most of
+   a room" instead), no thread (the pinned line already holds the stretch), and
+   aria-hidden="false", since its line is copy and bumpers.js otherwise
+   hides a bumper from assistive technology. */
+const MV_BUMPER = (scene: number, name: string, line: string) =>
+  `<div class="bumper" data-s="${scene}" data-bumper="big" data-bumper-name="${name}" data-bumper-thread="off" aria-hidden="false" style="--bh:130vh;--rest:70%"><p>${line}</p></div>`;
+/* ...and the page's own stepping, which the site's pager replaces: the
+   source's lines, exactly, then what stays of them. */
+const MV_STEPPING = [
+  '  /* ---------- stepping: own scroll animation, no CSS snap or smooth scroll ---------- */',
+  '  function se(){ return document.scrollingElement || document.documentElement; }',
+  '  function yNow(){ return window.pageYOffset || se().scrollTop || 0; }',
+  '  function setY(y){ window.scrollTo(0,y); if(Math.abs(yNow()-y) > 2) se().scrollTop = y; }',
+  '  function maxY(){ return Math.max(0, se().scrollHeight - innerHeight); }',
+  '  function offset(){ return wide.matches ? Math.round(innerHeight*0.16) : Math.round(stage.offsetHeight + 14); }',
+  '  var anim = 0, cur = 0;',
+  '  function stopAnim(){ if(anim){ cancelAnimationFrame(anim); anim = 0; } }',
+  '  function animTo(y, el){',
+  '    y = Math.max(0, Math.min(maxY(), y));',
+  '    var y0 = yNow(), d = y - y0; stopAnim();',
+  "    if(maxY() < 40){ if(el){ try{ el.scrollIntoView({block:'start'}); }catch(e){} } return; }",
+  '    if(reduce || Math.abs(d) < 2){ setY(y); return; }',
+  '    var dur = Math.max(380, Math.min(950, Math.abs(d)*0.7)), t0 = 0, checked = false;',
+  '    function f(now){',
+  '      if(!t0) t0 = now;',
+  '      var u = Math.min(1,(now-t0)/dur), e = u<0.5 ? 4*u*u*u : 1-Math.pow(-2*u+2,3)/2;',
+  '      setY(y0 + d*e);',
+  "      if(u > 0.35 && !checked){ checked = true; if(Math.abs(yNow()-y0) < 1 && el){ anim = 0; try{ el.scrollIntoView({block:'start'}); }catch(e2){} return; } }",
+  '      anim = u < 1 ? requestAnimationFrame(f) : 0;',
+  '    }',
+  '    anim = requestAnimationFrame(f);',
+  '  }',
+  '  function go(dir){',
+  '    var off = offset(), i, t = null;',
+  '    if(maxY() < 40){ cur = Math.max(0, Math.min(steps.length-1, cur+dir)); animTo(0, steps[cur]); return; }',
+  '    if(dir > 0){ for(i=0;i<steps.length;i++){ if(steps[i].getBoundingClientRect().top > off + 12){ t = steps[i]; break; } } if(!t){ animTo(maxY()); return; } }',
+  '    else { for(i=steps.length-1;i>=0;i--){ if(steps[i].getBoundingClientRect().top < off - 12){ t = steps[i]; break; } } if(!t){ animTo(0); return; } }',
+  '    animTo(yNow() + t.getBoundingClientRect().top - off, t);',
+  '  }',
+  '  function bindTap(id, fn){',
+  '    var el = document.getElementById(id), last = 0;',
+  '    function h(e){ var n = Date.now(); if(n - last < 350) return; last = n; e.preventDefault(); fn(); }',
+  "    el.addEventListener('click', h); el.addEventListener('touchend', h, {passive:false});",
+  '  }',
+  "  bindTap('down', function(){ go(1); });",
+  "  bindTap('up', function(){ go(-1); });",
+  "  addEventListener('keydown', function(e){",
+  '    if(e.altKey||e.ctrlKey||e.metaKey) return;',
+  "    var tg = e.target && e.target.tagName; if(e.key===' ' && tg==='BUTTON') return;",
+  "    if(e.key==='ArrowDown'||e.key==='ArrowUp') document.getElementById('keys').classList.add('used');",
+  "    if(e.key==='ArrowDown'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)){ e.preventDefault(); go(1); }",
+  "    else if(e.key==='ArrowUp'||e.key==='PageUp'||(e.key===' '&&e.shiftKey)){ e.preventDefault(); go(-1); }",
+  '  });',
+  "  addEventListener('wheel', stopAnim, {passive:true});",
+  "  addEventListener('touchstart', function(e){ if(!(e.target.closest && e.target.closest('.nav'))) stopAnim(); }, {passive:true});",
+].join('\n');
+const MV_STEPPING_KEPT = [
+  "  /* site: stepping is the site's pager (src/scroll-kit/pager.js), whose buttons and keys replace the page's own (go, animTo, the keydown",
+  '     handler and the .nav buttons), so there is one of each. What stays here is what pick() and the observer below still read. */',
+  '  function se(){ return document.scrollingElement || document.documentElement; }',
+  '  function yNow(){ return window.pageYOffset || se().scrollTop || 0; }',
+  '  function maxY(){ return Math.max(0, se().scrollHeight - innerHeight); }',
+  '  function offset(){ return wide.matches ? Math.round(innerHeight*0.16) : Math.round(stage.offsetHeight + 14); }',
+  '  var cur = 0;',
+].join('\n');
+/* ...and the Mysteries switch: the visitor's own choice of day or night
+   (src/scripts/mode.ts, saved as 'iw:mode') sets the page's data-theme
+   before it paints; with no choice made the page follows the device, by
+   its own prefers-color-scheme rule. A switch pressed in another tab
+   follows here too. */
+const MV_THEME =
+  "/* site: the Mysteries switch sets the palette (src/lib/seen.ts) */\n" +
+  "(function(){var r=document.documentElement;function s(){var m=null;try{m=localStorage.getItem('iw:mode')}catch(e){}" +
+  "if(m==='mysteries')r.setAttribute('data-theme','dark');else if(m==='day')r.setAttribute('data-theme','light');else r.removeAttribute('data-theme')}" +
+  "s();addEventListener('storage',function(e){if(e.key==='iw:mode')s()})})();";
 
 /** Repairs to single pages: [what, the exact source text, its replacement]. */
 const FIXES: Record<string, [string, string, string][]> = {
@@ -916,6 +1030,136 @@ const FIXES: Record<string, [string, string, string][]> = {
       'Columbia River Maritime Museum, Astoria, Oregon</span><canvas class="hl-plate" data-plate="lightship" role="img" aria-label="A small engraved plate of the lightship: a red hull lettered COLUMBIA, a buff deckhouse and masts, and the lantern at the head of the foremast."></canvas></li>',
     ],
   ],
+  /* The Middle Voice, In the Original No. 7, hung from its approved review
+     prototype. No word of its copy changes; its eyebrow becomes the series
+     label (SEEN_SERIES_EYEBROW, src/config/seen.ts), the one text change.
+     On the way in:
+       - the Mysteries switch sets its palette (MV_THEME above);
+       - the standards' overflow-x: clip on html and body, and on a phone
+         the cards keep 48px clear of the pager's corner, as CARD_CSS does
+         for the other mounts (its .step .card does not reach this page's
+         .card.step);
+       - its three bumpers join the kit (MV_BUMPER above): before V, before
+         VI and before VII, each 130vh with its line pinned, each still
+         switching the stage to the scene it introduces;
+       - the pager's buttons and keys replace the page's own (.nav, .keys,
+         go(), animTo() and the keydown handler); the meander strip stays
+         as the page's progress line. The page's steps are its .step
+         elements and its bumpers, in order, as before;
+       - the drawing loop also rests while the stage is off the screen;
+       - a movement's heading and its first card are two stops (on a phone
+         the card parks 34px under the stage, on a desktop it is centred):
+         under the heading the stylesheet keeps 45% of the screen less
+         120px (never less than the file's 6vh), so the pager no longer
+         merges the card's stop into the heading's and slides the card's
+         top under the stage;
+       - the share card is the stage alone, at the sixth card of III (the
+         actor in his prosopon), with the mask turned comic by one press of
+         the gold button (scripts/og-scrollies.mjs, ACTS);
+       - a letter drifting off the stage comes back in where the drift
+         carries letters in, so the field stays spread however long a scene
+         is left open (it used to wrap to the far edge, where it could be
+         carried straight back out and hop between the edges for good: in
+         five minutes on I or VII half a phone's letters sat in the seams);
+       - VII's three-root field, which is most of that scene's work, is
+         recomputed every third frame (it was every second) and on a phone
+         at the desktop's grain (q 3.4, it was 2.8): with the CPU slowed
+         four times, as for a mid-range phone, VII ran at 31 to 36 frames a
+         second, and now runs at 45 to 49 (the other scenes hold 52 to 60). */
+  'the-middle-voice': [
+    ['the Mysteries switch, ahead of the stylesheet', '<style>\n/* Layout idea:', `<script>\n${MV_THEME}\n</script>\n<style>\n/* Layout idea:`],
+    [
+      'the end of the stylesheet',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n</style>\n</head>',
+      '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}\n' +
+        "/* site: nothing wider than the phone, and the pager's corner (src/lib/seen.ts) */\n" +
+        'html{overflow-x:clip}\nbody{overflow-x:clip}\n' +
+        '@media (max-width:599px){.col>.card{margin-right:48px}}\n' +
+        "/* site: on a phone the eyebrow starts below the trail's chip (top right), which otherwise covers its end; header.hero,\n" +
+        "   to outweigh the hero's own rule, which comes later, in the body */\n" +
+        '@media (max-width:599px){header.hero{padding-top:60px}}\n' +
+        "/* site: a movement's first card is a stop of its own, more than 45% of the screen past its heading's */\n" +
+        '.col>.sec{margin-bottom:max(6vh,calc(45vh - 120px))}\n' +
+        '/* site: the share card is the stage alone (scripts/og-scrollies.mjs) */\n' +
+        '.og .stage{position:fixed;top:0;left:0;width:100vw;height:100vh;align-self:stretch;z-index:2147483000;border:0}\n' +
+        '.og .poke{visibility:hidden}\n' +
+        '</style>\n</head>',
+    ],
+    [
+      "the share card's frame",
+      '<article class="card step a-gold" data-s="2"><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>The actor walked out',
+      '<article class="card step a-gold" data-s="2" data-og-frame><div class="meta"><span class="tag t-text">Text</span><span class="no" aria-hidden="true"></span></div><p>The actor walked out',
+    ],
+    [
+      'the bumper before V',
+      '<div class="bumper step" data-s="4"><p>Here the sentence loses its second hand.</p></div>',
+      MV_BUMPER(4, 'the-either-or', 'Here the sentence loses its second hand.'),
+    ],
+    ['the bumper before VI', '<div class="bumper step" data-s="5"><p>One for God. Zero for the void.</p></div>', MV_BUMPER(5, 'one-and-zero', 'One for God. Zero for the void.')],
+    ['the bumper before VII', '<div class="bumper step" data-s="6"><p>Here is what I am for.</p></div>', MV_BUMPER(6, 'the-third-seat', 'Here is what I am for.')],
+    [
+      "the page's pager and key prompt",
+      '<style>\n.nav{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;flex-direction:column;gap:8px}\n' +
+        '.nav button{width:50px;height:50px;border:2px solid var(--clay);background:var(--card);color:var(--ink);font:700 1.3rem/1 var(--label);cursor:pointer;border-radius:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 18px -10px rgba(0,0,0,.6)}\n' +
+        '.nav button:active{background:var(--clay);color:var(--card)}\n' +
+        '.keys{display:none;position:fixed;right:74px;bottom:20px;z-index:9;font-family:var(--label);font-weight:700;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--card);padding:8px 11px;border:1.5px solid var(--rule)}\n' +
+        '@media (hover:hover) and (pointer:fine) and (min-width:900px){.keys{display:block}}\n' +
+        '.keys.used{display:none}\n</style>\n' +
+        '<div class="keys" id="keys">Up and Down keys step card to card</div>\n' +
+        '<div class="nav">\n' +
+        '  <button id="up" type="button" aria-label="Previous card">↑</button>\n' +
+        '  <button id="down" type="button" aria-label="Next card">↓</button>\n' +
+        '</div>\n',
+      '',
+    ],
+    [
+      'the steps the stage follows',
+      "  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));",
+      "  var steps = Array.prototype.slice.call(document.querySelectorAll('.step,[data-bumper]')); /* site: the bumpers are the kit's now, not .step */",
+    ],
+    ["the page's own stepping", MV_STEPPING, MV_STEPPING_KEPT],
+    [
+      'the way a letter comes back onto the panel',
+      '  function step(dt,snap){',
+      '  /* site: a letter that drifts off the panel comes back in where the drift is carrying letters in, as often as it\n' +
+        '     carries them in, so the field stays evenly spread however long a scene is left open (the drift below is\n' +
+        "     step's own). Wrapped to the far edge, a letter could land where the drift carries it straight back out,\n" +
+        '     and there it stayed, hopping from edge to edge: after five minutes half the letters were in the seams. */\n' +
+        '  function drift(X,Y){ var a1=0.011*X+0.21*T, b1=0.013*Y-0.17*T, a2=0.023*Y+0.11*T+1.3, b2=0.019*X-0.13*T;\n' +
+        '    return [-0.013*Math.sin(a1)*Math.sin(b1)+0.6*0.023*Math.cos(a2)*Math.cos(b2), -0.011*Math.cos(a1)*Math.cos(b1)+0.6*0.019*Math.sin(a2)*Math.sin(b2)]; }\n' +
+        '  function reenter(p){\n' +
+        '    for(var t=0;t<60;t++){ var s=Math.random()*2*(W+H), X, Y, nx=0, ny=0;\n' +
+        '      if(s<W){ X=s; Y=-9; ny=1; } else if(s<2*W){ X=s-W; Y=H+9; ny=-1; } else if(s<2*W+H){ X=-9; Y=s-2*W; nx=1; } else { X=W+9; Y=s-2*W-H; nx=-1; }\n' +
+        '      var v=drift(X,Y), vin=v[0]*nx+v[1]*ny;\n' +
+        '      /* a free letter (its place is its drifting home) comes in from there, not across the panel */\n' +
+        '      if(vin>0 && Math.random()*0.027<vin){ p.hx=X; p.hy=Y; target(p,T); if(o[0]===X && o[1]===Y){ p.x=X; p.y=Y; } return; } }\n' +
+        '    if(p.hx<-10)p.hx=W+10; else if(p.hx>W+10)p.hx=-10; if(p.hy<-10)p.hy=H+10; else if(p.hy>H+10)p.hy=-10;\n' +
+        '  }\n' +
+        '  function step(dt,snap){',
+    ],
+    [
+      "the three-root field's grain on a phone",
+      '    var q=wide.matches?3.4:2.8;',
+      "    var q=3.4; /* site: a phone's field as coarse as a desktop's (it was 2.8): with the next fix, VII keeps a mid-range phone near 45 fps, not 34 */",
+    ],
+    [
+      'the three-root field, every third frame',
+      '    if(G3>0.02 && c3 && (snap || frame%2===0)) newtonImage(3,c3,off3.width,off3.height,rot3);',
+      '    if(G3>0.02 && c3 && (snap || frame%3===0)) newtonImage(3,c3,off3.width,off3.height,rot3); /* site: every third frame, not every second; it turns 0.05 rad a second */',
+    ],
+    [
+      'the drift past the edge',
+      '      if(p.hx<-10)p.hx=W+10; else if(p.hx>W+10)p.hx=-10; if(p.hy<-10)p.hy=H+10; else if(p.hy>H+10)p.hy=-10;\n      target(p,T);',
+      '      if(p.hx<-10||p.hx>W+10||p.hy<-10||p.hy>H+10) reenter(p);\n      target(p,T);',
+    ],
+    [
+      'the drawing loop',
+      '  function loop(ts){ var dt=last?Math.min(0.05,(ts-last)/1000):0.016; last=ts; if(!document.hidden){ step(dt,false); draw(false); } requestAnimationFrame(loop); }',
+      '  /* site: the loop also rests while the stage is off the screen, once the ledger has carried it away */\n' +
+        '  var onScreen=true; if(window.IntersectionObserver) new IntersectionObserver(function(es){ onScreen=es[es.length-1].isIntersecting; }).observe(stage);\n' +
+        '  function loop(ts){ var dt=last?Math.min(0.05,(ts-last)/1000):0.016; last=ts; if(!document.hidden && onScreen){ step(dt,false); draw(false); } requestAnimationFrame(loop); }',
+    ],
+  ],
 };
 
 export function seenSource(slug: string): string {
@@ -1019,6 +1263,17 @@ export async function seenDocument(slug: string): Promise<string> {
      its own previous and next pieces (Seen No. 4 to 6) has them linked
      there, and the check below then finds nothing left to link. */
   for (const [what, find, put] of FIXES[slug] ?? []) html = swap(html, find, () => put, what, slug);
+
+  /* The series label in place of a placeholder eyebrow (SEEN_SERIES_EYEBROW):
+     the label and link SeriesMark prints on the Astro pages, with its rule.
+     After FIXES, so a repair that ends the page's stylesheet still finds it. */
+  const eyebrow = SEEN_SERIES_EYEBROW[slug];
+  if (eyebrow) {
+    if (!s || !piece.label) throw new Error(`seen: ${slug}: SEEN_SERIES_EYEBROW names an eyebrow, but the gallery entry gives no series number.`);
+    const mark = `<span class="series-mark"><a href="${s.href}">${esc(piece.label)}</a></span>`;
+    html = swap(html, eyebrow, () => eyebrow.replace(/>[^<]*</, `>${mark}<`), 'the eyebrow', slug);
+    html = swap(html, /<\/head>/, (m) => `<style>\n${SERIES_MARK_CSS}</style>\n${m}`, 'the </head> tag', slug);
+  }
 
   /* Colophon: the series links and the making-of line. A page in the chain
      must carry the line; any other page that carries it prints it from the

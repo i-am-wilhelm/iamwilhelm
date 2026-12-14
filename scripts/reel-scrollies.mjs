@@ -144,6 +144,19 @@ const ACTS = {
       await page.waitForTimeout(600);
     }
   },
+  /* The Middle Voice's stage moves on its own, but its marks are what the
+     gold button does: the lyre plucked (I), the scale tipped (II), the mask
+     turned (III), the pyramid turned over (IV), the bits flipped around the
+     medal (VI) and a point followed across the three-root field (VII). V's
+     mark is the letters snapping into two columns across the straight
+     border as the scene comes in, which the scroll brings, so V is left be.
+     One press before each shot; the button's caption names the movement. */
+  'the-middle-voice': async (page) => {
+    const cap = (await page.locator('#capn').textContent().catch(() => '')) ?? '';
+    if (/^V ·/.test(cap)) return;
+    await page.evaluate(() => document.getElementById('poke')?.click());
+    await page.waitForTimeout(/^VII ·/.test(cap) ? 900 : 350);
+  },
   'the-snowflake-machine': async (page) => {
     const c = page.viewportSize();
     const cx = c.width / 2;
@@ -195,6 +208,8 @@ const PICKS = {
   'true-amazons': { at: [0, 4.5, 11.55, 15.45, 17.6], only: true },
   /* Five of the nine waves, each with its stage pinned whole: the shock cone past Mach 2, the Sun's modes, the spiral in Saturn's rings, the chirp near merger, and the shells of the first sound. Left to itself the walk lands between movements, on the bumpers and on stages half off the screen. */
   'the-loud-sky': { at: [7.13, 15.92, 20, 30.28, 41.16], only: true },
+  /* The vase's seven marks, one a movement, the stage whole beside its second card (ACTS presses the gold button before each): the lyre plucked, the scale tipped, the mask turning, the pyramid going over, the letters snapping into two columns across the straight border as V comes in off its bumper, the medal among the bits, and a point followed across the three-root field. Five of them make the stills. */
+  'the-middle-voice': { at: [1.87, 5.22, 10.03, 15.55, 16.98, 28.73, 33.54], only: true },
 };
 
 /* ---- which pages --------------------------------------------------------- */
