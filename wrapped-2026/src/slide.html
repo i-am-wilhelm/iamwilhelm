@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>2026, Wrapped</title>
+<style>
+  @font-face { font-family: 'Archivo'; font-weight: 100 900; font-stretch: 62% 125%; src: url('/public/fonts/archivo-latin-wdth-wght-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Alegreya'; font-weight: 400 900; font-style: normal; src: url('/public/fonts/alegreya-latin-wght-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Alegreya'; font-weight: 400 900; font-style: italic; src: url('/public/fonts/alegreya-latin-wght-italic.woff2') format('woff2'); }
+  :root { --wall: #0c1016; --ink: #f3ead8; --soft: #d6cbb5; --gilt: #dcbb76; --accent: #dcbb76; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: var(--wall); }
+  #stage { position: relative; width: 1080px; height: 1350px; overflow: hidden; color: var(--ink); font-family: 'Archivo', sans-serif; font-weight: 800; }
+  #art, #fx { position: absolute; inset: 0; width: 1080px; height: 1350px; }
+  #ui { position: absolute; inset: 0; }
+  #ui > *, .abs { position: absolute; }
+  .grain { position: absolute; inset: 0; pointer-events: none; opacity: .16; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(3,4,7,.6)); }
+  .c { left: 90px; width: 900px; text-align: center; }
+  .teaser { top: 96px; font-family: 'Alegreya', serif; font-style: italic; font-weight: 800; font-size: 56px; line-height: 1.08; color: var(--ink); filter: drop-shadow(0 2px 14px rgba(0,0,0,.75)); }
+  .num { font-weight: 900; font-stretch: 100%; line-height: .8; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+  .label { font-weight: 900; font-stretch: 78%; line-height: .95; letter-spacing: .005em; text-transform: uppercase; white-space: nowrap; }
+  .gold { background: linear-gradient(180deg, #fbeec4 0%, #ecd292 28%, #dcbb76 55%, #b08a43 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 22px rgba(0,0,0,.7)); }
+  .ink { color: var(--ink); filter: drop-shadow(0 4px 22px rgba(0,0,0,.7)); }
+  .acc { color: var(--accent); filter: drop-shadow(0 3px 16px rgba(0,0,0,.7)); }
+  .sub { font-family: 'Alegreya', serif; font-weight: 800; font-size: 40px; line-height: 1.18; color: var(--ink); filter: drop-shadow(0 2px 12px rgba(0,0,0,.8)); }
+  .tiny { font-family: 'Alegreya', serif; font-style: italic; font-weight: 700; font-size: 30px; line-height: 1.25; color: var(--soft); filter: drop-shadow(0 2px 10px rgba(0,0,0,.8)); }
+  .caps { font-weight: 800; font-stretch: 90%; text-transform: uppercase; letter-spacing: .14em; }
+  .foot { left: 90px; width: 900px; top: 1228px; height: 32px; display: flex; align-items: center; justify-content: space-between; font-size: 21px; font-weight: 800; letter-spacing: .15em; color: var(--soft); filter: drop-shadow(0 1px 8px rgba(0,0,0,.9)); }
+  .foot .dots { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 11px; }
+  .foot .dots i { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid rgba(220,187,118,.6); }
+  .foot .dots i.on { background: #ecd292; border-color: #ecd292; box-shadow: 0 0 10px rgba(236,210,146,.8); }
+</style></head>
+<body><div id="stage"><canvas id="art" width="1080" height="1350"></canvas><div id="ui"></div><canvas id="fx" width="1080" height="1350"></canvas><div class="grain"></div><div class="vig"></div><div id="foot"></div></div>
+<script type="module" src="/w/src/main.js"></script></body></html>
