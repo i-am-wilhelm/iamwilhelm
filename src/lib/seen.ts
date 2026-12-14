@@ -383,6 +383,29 @@ const MYRTLE_COATS = [
 const MYRTLE_BIG = (name: string, id: string) =>
   `<div data-bumper="big" data-bumper-name="${name}" data-bumper-thread="off" aria-hidden="true" style="--bh:150vh;--rest:74%"><canvas class="bmcv" id="${id}"></canvas></div>\n`;
 
+/* The shell a Seen page of the current standard carries and No. 5 and
+   No. 6 were delivered without (src/seen-art/exhibit/): exhibit mode, as
+   No. 7 to No. 15 carry it in their own files, and the styling of the "On
+   the record" list (the list itself is src/seen-art/<slug>/record.html).
+   `ink`, `ground` and `soft` are the page's accent, ground and quiet text. */
+const exhibitShell = (slug: string, ink: string, ground: string, soft: string): [string, string, string][] => [
+  [
+    'the end of the stylesheet, for exhibit mode and the record',
+    '</style>\n</head>',
+    `:root{--ex-ink:${ink};--ex-ground:${ground};--ex-soft:${soft}}\n${art('exhibit/exhibit.css')}\n</style>\n</head>`,
+  ],
+  [
+    'the way back to the top',
+    '  <a class="next" href="#hero">Read it again &uarr;</a>\n',
+    `  ${art(`${slug}/record.html`)}\n  <a class="next" href="#hero">Read it again &uarr;</a><button class="next" type="button" id="exhibitBtn" aria-pressed="false">Exhibit mode</button>\n`,
+  ],
+  [
+    'the end of the page',
+    '</script>\n</body>',
+    `</script>\n<div class="ex-chip" id="chip" data-twin-skip><span>Exhibit mode &middot; touch to explore</span><button type="button" id="exitExhibit">Exit</button></div>\n<script>\n${art('exhibit/exhibit.js')}\n</script>\n</body>`,
+  ],
+];
+
 /** Repairs to single pages: [what, the exact source text, its replacement]. */
 const FIXES: Record<string, [string, string, string][]> = {
   /* Seen No. 4, 5 and 6, hung from their published artifacts. Each page
@@ -431,6 +454,16 @@ const FIXES: Record<string, [string, string, string][]> = {
       '</style>\n</head>',
       '/* site: the colophon\'s links in the page\'s gold, at 95% to clear 4.5:1 on the paper (src/lib/seen.ts) */\n.end .colophon a{color:#83651d;text-decoration:underline}\n</style>\n</head>',
     ],
+    /* The current shell (December 2026): the series number in the eyebrow
+       and the colophon, exhibit mode, and the sources the page's claims
+       rest on. */
+    [
+      'the eyebrow',
+      '<div class="eyebrow">A scrolly on the secret geometry that is not a secret</div>',
+      '<div class="eyebrow">Seen &middot; No. 5 &middot; A scrolly on the secret geometry that is not a secret</div>',
+    ],
+    ['the colophon\'s first line', '    Drawn in functions. Paper, grid,', '    Seen, No. 5. Drawn in functions. Paper, grid,'],
+    ...exhibitShell('root-rectangles-in-desmos', '#83651d', '#f3efe4', '#4a4660'),
   ],
   'the-paranoiac-critical-method-applied': [
     [
@@ -478,6 +511,12 @@ const FIXES: Record<string, [string, string, string][]> = {
       '</style>\n</head>',
       '/* site: the colophon\'s links in the page\'s gold (src/lib/seen.ts) */\n.end .colophon a{color:var(--gold);text-decoration:underline}\n</style>\n</head>',
     ],
+    /* The current shell (December 2026), as on No. 5 above. The eyebrow is
+       the one the column fix already left ("The stapler"), with the series
+       number before it. */
+    ['the eyebrow, numbered', '<div class="eyebrow">The stapler</div>', '<div class="eyebrow">Seen &middot; No. 6 &middot; The stapler</div>'],
+    ['the colophon\'s first line', '    Drawn in code. One stapler,', '    Seen, No. 6. Drawn in code. One stapler,'],
+    ...exhibitShell('the-paranoiac-critical-method-applied', '#d4a84b', '#0f0c0a', '#cfc6b2'),
   ],
   /* The Mask Is the Method letters two captions on its canvases in the
      display face at 14 to 26px: they take the text cut (STURDY_FACES). */

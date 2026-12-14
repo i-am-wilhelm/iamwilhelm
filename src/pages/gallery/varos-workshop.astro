@@ -31,6 +31,11 @@ import Byline from '../../components/scroll/Byline.astro';
 import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
 import { getPiece } from '../../lib/pieces';
 import { STURDY_FACES_ASTRO, STURDY_PRELOAD } from '../../lib/seen';
+/* The current Seen shell (December 2026): exhibit mode and the "On the
+   record" list, from the files No. 5 and No. 6 take them from. */
+import exhibitCss from '../../seen-art/exhibit/exhibit.css?raw';
+import exhibitJs from '../../seen-art/exhibit/exhibit.js?raw';
+import record from '../../seen-art/varos-workshop/record.html?raw';
 
 const piece = await getPiece('varos-workshop');
 const { title, description, date } = piece;
@@ -113,7 +118,8 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
   <h2 style="margin-top:10vh">Every workshop<br>is a Varo.</h2>
   <p>One of the three <i>brujas</i> of Mexico City, with Carrington and Kati Horna. Alchemy and Gurdjieff and the literature of German Romanticism in the bookshelf; a hydraulic engineer's perspective grid under every floor. Her pictures are instructions for a posture: sit down, light the one light, and do the impossible thing with your whole technique.</p>
   <p>Anyone who builds alone at night has already been painted by her.</p>
-  <a class="next" href="#hero">Read it again &uarr;</a>
+  <Fragment set:html={record} />
+  <a class="next" href="#hero">Read it again &uarr;</a><button class="next" type="button" id="exhibitBtn" aria-pressed="false">Exhibit mode</button>
   <div class="colophon">
     Drawn in code. One vanishing point, one candle, no images loaded.<br>
     An essay &middot; <Byline /> &middot; {date.getUTCFullYear()}<br>
@@ -123,6 +129,9 @@ const month = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric',
 
 <ScrollFoot id="varos-workshop" class="varo-sf" />
 </main>
+<div class="ex-chip" id="chip" data-twin-skip><span>Exhibit mode &middot; touch to explore</span><button type="button" id="exitExhibit">Exit</button></div>
+<style is:inline set:html={`body.varo{--ex-ink:#c89b5a;--ex-ground:#120e0a;--ex-soft:#cfc4b0}\n${exhibitCss}`}></style>
+<script is:inline set:html={exhibitJs}></script>
 </Poem>
 
 <style is:global>
