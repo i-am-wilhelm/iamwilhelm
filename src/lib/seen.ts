@@ -464,6 +464,32 @@ const FIXES: Record<string, [string, string, string][]> = {
     ],
     ['the colophon\'s first line', '    Drawn in functions. Paper, grid,', '    Seen, No. 5. Drawn in functions. Paper, grid,'],
     ...exhibitShell('root-rectangles-in-desmos', '#83651d', '#f3efe4', '#4a4660'),
+    /* Twin sentences: every canvas says what it shows (the scenes as role="img" figures, the hero by data-twin). */
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="A sheet of pale graph paper with numbered axes lies behind the title, and on it a square and its diagonal are being drawn."></canvas>',
+    ],
+    [
+      "scene I's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p1"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="On graph paper, a square of side one with its diagonal. The diagonal swings down to the baseline along a dashed arc and closes a rectangle one by root two; the swing is repeated to root three, root four and root five, each rectangle outlined in blue with its diagonal in violet, while the list of equations beside it grows a line at a time."></canvas><div class="panel" id="p1"></div></div>',
+    ],
+    [
+      "scene II's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p2"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="The root-two rectangle stands upright. Its diagonals and their reciprocals cross at four eyes, and six points pinned to them carry one smooth curve, mirrored: a terracotta vase with black bands at the shoulder and the foot, and two green handles that spring from the upper eyes and land on the lip. The list beside it holds the six coordinates."></canvas><div class="panel" id="p2"></div></div>',
+    ],
+    [
+      "scene III's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p3"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="The rectangle lies on its side with both diagonals and all four reciprocals drawn: the armature. Three plain dark figures, each a round head on a sloped body, take their places on its eyes; a bar of action runs up one diagonal and a wedge of pale light falls along the other."></canvas><div class="panel" id="p3"></div></div>',
+    ],
+    [
+      "scene IV's canvas, labelled",
+      '<div class="stage"><canvas></canvas><div class="panel" id="p4"></div></div>',
+      '<div class="stage"><canvas role="img" aria-label="A golden rectangle sheds square after square and throws off a spiral, then gives way to a sunflower head of six hundred seeds, each turned 137.5 degrees from the last and set at the square root of its number, dark at the centre and gold at the rim. No spiral is drawn; the arms appear."></canvas><div class="panel" id="p4"></div></div>',
+    ],
   ],
   'the-paranoiac-critical-method-applied': [
     [
@@ -517,6 +543,32 @@ const FIXES: Record<string, [string, string, string][]> = {
     ['the eyebrow, numbered', '<div class="eyebrow">The stapler</div>', '<div class="eyebrow">Seen &middot; No. 6 &middot; The stapler</div>'],
     ['the colophon\'s first line', '    Drawn in code. One stapler,', '    Seen, No. 6. Drawn in code. One stapler,'],
     ...exhibitShell('the-paranoiac-critical-method-applied', '#d4a84b', '#0f0c0a', '#cfc6b2'),
+    /* Twin sentences: every canvas says what it shows (the scenes as role="img" figures, the hero by data-twin). */
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="Under the title, in near darkness, a desk stapler lies open at a slant."></canvas>',
+    ],
+    [
+      "scene I's canvas, labelled",
+      '<div class="stage"><canvas></canvas></div>',
+      '<div class="stage"><canvas role="img" aria-label="A grey desk stapler on a brown desk, drawn in flat planes. Its arm lifts on the hinge pin until it stands open, the words a jaw appear above it, and the hinge and the two arms are labelled."></canvas></div>',
+    ],
+    [
+      "scene II's canvas, labelled",
+      '<div class="stage"><canvas></canvas>\n',
+      '<div class="stage"><canvas role="img" aria-label="The open stapler grows teeth, an eye and a long ridged tail: a crocodile, low on the desk. A single staple stands up in front of it as a doorway, two legs and a lintel; a row of staples becomes a colonnade, takes a roof and becomes a small white temple, and the word religare is lettered above it. A list at the side keeps the chain: stapler, hinge and jaw, crocodile, staple and doorway, colonnade and temple, religare, to bind."></canvas>\n',
+    ],
+    [
+      "scene III's canvas, labelled",
+      '<div class="stage"><canvas></canvas></div>',
+      '<div class="stage"><canvas role="img" aria-label="The finished double image at dusk. The stapler is a crocodile with its jaw open; the hinge pin is a small sun; the row of staples in its mouth is a temple of white columns, and small dark worshippers walk in along the anvil. Religare is lettered above."></canvas></div>',
+    ],
+    [
+      "scene IV's canvas, labelled",
+      '<div class="stage"><canvas></canvas></div>',
+      '<div class="stage"><canvas role="img" aria-label="On the desk, six everyday objects drawn in thin outline, each with its name: a paperclip, a mug, a key, scissors, a lamp and a roll of tape. Above them run the words mechanism, animal, building, word."></canvas></div>',
+    ],
   ],
   /* The Mask Is the Method letters two captions on its canvases in the
      display face at 14 to 26px: they take the text cut (STURDY_FACES). */
@@ -525,6 +577,26 @@ const FIXES: Record<string, [string, string, string][]> = {
       'the canvases\' serif',
       `const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif";`,
       `const SERIF = "'Seen Text', 'Cormorant Garamond', Georgia, 'Times New Roman', serif";`,
+    ],
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="Along the foot of the title page a row of heads turns by steps from a pear into a face and back into a pear."></canvas>',
+    ],
+  ],
+  /* Twin sentences for the two heroes the sources leave silent. */
+  'living-vanitas': [
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="At the foot of the title page a small vanitas table stands in the dark: a skull on books with a bubble floating above it, an hourglass, a snuffed candle, a tipped glass, and a lemon whose peel hangs over the edge."></canvas>',
+    ],
+  ],
+  'redons-turn': [
+    [
+      'the hero canvas, with its sentence for the twin',
+      '<canvas id="heroCanvas" aria-hidden="true"></canvas>',
+      '<canvas id="heroCanvas" aria-hidden="true" data-twin="Behind the title, black paper scattered with small pale specks, like charcoal dust or stars."></canvas>',
     ],
   ],
   'nobody-sees-the-same-sea': [
