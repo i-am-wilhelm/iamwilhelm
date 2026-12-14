@@ -927,8 +927,8 @@ if (location.hash === '#exhibit') setExhibit(true);
    and at any scroll speed, and is finished by p = .66, where the rest point
    sits. What sways or ripples is a sum of sines of the clock; under reduced
    motion the clock is held at zero and every picture is drawn whole. */
-const bumps = [...document.querySelectorAll('.blb[data-bumper-name]')].map(el => ({ el, cv: el.querySelector('canvas'), name: el.dataset.bumperName, p: null }));
-document.addEventListener('iw:bumper', (e) => { for (const b of bumps) if (b.el === e.target) b.p = e.detail.p; });
+const bumps = [...document.querySelectorAll('.blb[data-bumper-name]')].map(el => ({ el, cv: el.querySelector('canvas'), name: el.getAttribute('data-bumper-name'), p: null }));
+document.addEventListener('iw:bumper', (e) => { for (const b of bumps) if (b.el === e.target) b.p = (e as CustomEvent).detail.p; });
 const wob = (T, a, b, c) => 0.6 * Math.sin(T * a) + 0.3 * Math.sin(T * b + 1.7) + 0.1 * Math.sin(T * c + 4.1); // -1..1
 function leader(ctx, text, x, y, tx, ty, a, align = 'left') { // a mono label with a hairline to the thing it names
   if (a <= 0.01) return;
