@@ -774,7 +774,8 @@ function gridRoom(h) {
 function renderS4(p, t) {
   const { ctx, w, h } = prep(s4), F = frameOf(w, h), T = reduce ? 0 : t;
   backdrop(ctx, w, h, F.cx, F.cy, 'rgba(214,171,82,.13)');
-  const grid = ease(p, .28, .36) * (1 - ease(p, .52, .60)), end = ease(p, .84, .89), solo = (1 - grid) * (1 - end);
+  /* On a phone the grid has fully taken the single sheet's place by the time its card rests (p = .333): it is the smaller of the two there, and the sheet showed through behind it. */
+  const grid = (F.wide ? ease(p, .28, .36) : ease(p, .24, .31)) * (1 - ease(p, .52, .60)), end = ease(p, .84, .89), solo = (1 - grid) * (1 - end);
   const palOn = p > .58 && p < .84; palette.classList.toggle('on', palOn); palette.inert = !palOn;
   setTag(t4, p < .28 ? 'Hand coloring · watercolor' : p < .58 ? 'One plate · four illustrative colorways' : p < .84 ? 'Color your own copy' : 'What happened to the copper');
   if (solo > 0.01) {
