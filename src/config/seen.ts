@@ -67,7 +67,7 @@ export const SEEN_SOURCES: Record<string, string> = {
      SEEN_CHAIN (it names no previous piece and carries no making-of line). Its bumpers and their drawings go in
      through src/lib/seen.ts FIXES; the file ships as delivered. */
   'the-loud-sky': '_incoming/elsewhere/the-loud-sky.html',
-  /* The Myrtle and the Vine, Mythmaking No. 6: the approved review
+  /* The Myrtle and the Vine, Living Legends No. 3: the approved review
      prototype, as delivered (sha256 ff625160…baf039e). Outside
      SEEN_CHAIN; src/lib/seen.ts FIXES lists its bumpers and what else
      changes on the way in. */

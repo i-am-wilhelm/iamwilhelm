@@ -12,16 +12,16 @@ sign: virgo
 plate: "#0d0c0b"
 date: 2026-11-25
 verb: "five escapes · you flip the Record to the Legend"
-series: mythmaking
-seriesNo: 4
+series: living-legends
+seriesNo: 2
 tags: [legends, public-record, death, mirrors, secrecy, dither]
 ---
 
 Mounted as delivered from its approved source file
 (_incoming/mythmaking/cannot-be-uninstalled.html) by src/lib/futurist.ts;
 the title and the description are the file's own <title> and meta
-description. The fourth Mythmaking piece, after The So-Called Count, and
-its mirror: John McAfee, who ran from Belize, faked a heart attack in
+description. Living Legends No. 2, after The So-Called Count (they were Mythmaking
+No. 3 and 4 until the series split of 15 Dec 2026), and its mirror: John McAfee, who ran from Belize, faked a heart attack in
 Guatemalan custody to choose where he was sent, and was found dead in
 Brians 2 the day his extradition was approved. It opens on the Count's
 empty gilt frame, now pinned to a case board: one fixed canvas, a cork

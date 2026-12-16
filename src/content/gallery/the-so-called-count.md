@@ -12,15 +12,17 @@ sign: gemini
 plate: "#1d1813"
 date: 2026-11-25
 verb: "nine rooms · you rub each story on the touchstone"
-series: mythmaking
-seriesNo: 3
+series: living-legends
+seriesNo: 1
 tags: [legends, public-record, gold, death, music, time]
 ---
 
 Mounted as delivered from its approved source file
 (_incoming/mythmaking/the-so-called-count.html) by src/lib/futurist.ts; the
 title and the description are the file's own <title> and meta description.
-The third Mythmaking piece, after Questions Wearing Teeth: the Comte de
+Living Legends No. 1 (it was Mythmaking No. 3 until the series split of
+15 Dec 2026; its series line and the bridge to No. 2 print the new label
+from the gallery entries, src/lib/futurist.ts): the Comte de
 Saint-Germain, who arrived in the record with no birthday and left it under
 a burial entry that hedged his name, and everyone who finished his story
 for him. One fixed canvas behind nine rooms, a candlelit salon with the

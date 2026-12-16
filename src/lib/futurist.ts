@@ -34,12 +34,12 @@
  * Anything the function expects and does not find stops the build, so a
  * changed source file cannot ship half-mounted.
  *
- * The So-Called Count (Mythmaking No. 3) arrived the same way, as one whole
- * document, so it is mounted here too. Its source is filed with its series
- * (_incoming/mythmaking/, the `dir` on its entry in src/config/futurist.ts);
- * the series label, the feed and the foot follow its gallery entry, as
- * they do for every page. Cannot Be Uninstalled (Mythmaking No. 4) is
- * filed and mounted the same way.
+ * The So-Called Count (Living Legends No. 1, filed as Mythmaking No. 3)
+ * arrived the same way, as one whole document, so it is mounted here too.
+ * Its source is filed where it arrived (_incoming/mythmaking/, the `dir` on
+ * its entry in src/config/futurist.ts); the series label, the feed and the
+ * foot follow its gallery entry, as they do for every page. Cannot Be
+ * Uninstalled (Living Legends No. 2) is filed and mounted the same way.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -48,7 +48,7 @@ import { FUTURIST_SOURCES, type FuturistSlug } from '../config/futurist';
 import { ogImage } from '../config/og';
 import { series as registry } from '../config/series';
 import { FEEDS, SITE_NAME, SITE_URL } from '../config/site';
-import { getPiece } from './pieces';
+import { getPiece, getPieces } from './pieces';
 import { breadcrumbScript, pieceTrail } from './crumbs';
 import { mountScrollKit } from './scroll-kit';
 
@@ -166,20 +166,24 @@ const LINKS: Partial<Record<FuturistSlug, [string, string, string]>> = {
     '<p class="sub">FACE FORWARD · REGISTER 01</p>',
     '<p class="sub"><a href="/gallery/face-forward/" style="color:inherit;text-decoration:none">FACE FORWARD</a> · REGISTER 01</p>',
   ],
-  /* The So-Called Count names the series and No. 2 in the line above its
-     colophon; both become links. */
-  'the-so-called-count': [
-    'the series line',
-    '<p class="series">Mythmaking · No. 3 · Previous: Questions Wearing Teeth</p>',
-    '<p class="series"><a href="/writings/mythmaking/" style="color:inherit">Mythmaking</a> · No. 3 · Previous: <a href="/gallery/questions-wearing-teeth/" style="color:inherit"><i>Questions Wearing Teeth</i></a></p>',
-  ],
-  /* Cannot Be Uninstalled names the series and No. 3, the other Saint
-     Germain piece, in the line above its credits; both become links. */
-  'cannot-be-uninstalled': [
-    'the series line',
-    '<p class="series">Mythmaking · No. 4 · Previous: The So-Called Count</p>',
-    '<p class="series"><a href="/writings/mythmaking/" style="color:inherit">Mythmaking</a> · No. 4 · Previous: <a href="/gallery/the-so-called-count/" style="color:inherit"><i>The So-Called Count</i></a></p>',
-  ],
+};
+
+/**
+ * The series as the two Saint-Germain pages print it in their own text, which
+ * was written when they were Mythmaking No. 3 and 4: the line above the
+ * colophon, and the So-Called Count's link to its sequel on its last card.
+ * Since 15 Dec 2026 they are Living Legends No. 1 and 2, so both are printed
+ * from the gallery entries (series, number, the previous piece in the same
+ * series), as the eyebrow already is (`back` below), and a later move
+ * changes no text here. SERIES_LINES holds each page's exact source line;
+ * SEQUELS the exact source link and the piece it names.
+ */
+const SERIES_LINES: Partial<Record<FuturistSlug, string>> = {
+  'the-so-called-count': '<p class="series">Mythmaking · No. 3 · Previous: Questions Wearing Teeth</p>',
+  'cannot-be-uninstalled': '<p class="series">Mythmaking · No. 4 · Previous: The So-Called Count</p>',
+};
+const SEQUELS: Partial<Record<FuturistSlug, [string, FuturistSlug]>> = {
+  'the-so-called-count': ['<a href="/gallery/cannot-be-uninstalled/">Mythmaking No. 4 · <i>Cannot Be Uninstalled</i></a>', 'cannot-be-uninstalled'],
 };
 
 /**
@@ -616,6 +620,22 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
   const link = LINKS[slug];
   if (link) html = swap(html, link[1], link[2], link[0], slug);
   for (const [fixed, from, to] of FIXES[slug]) html = swap(html, from, to, fixed, slug);
+  const seriesLine = SERIES_LINES[slug];
+  if (seriesLine) {
+    const prev = (await getPieces()).find((p) => p.kind === 'scroll' && p.series === piece.series && p.seriesNo === (piece.seriesNo ?? 0) - 1);
+    const a = 'style="color:inherit"';
+    const printed =
+      `<p class="series"><a href="${s.href}" ${a}>${esc(s.name)}</a> · No. ${piece.seriesNo}` +
+      (prev ? ` · Previous: <a href="${prev.path}" ${a}><i>${esc(prev.title)}</i></a>` : '') +
+      '</p>';
+    html = swap(html, seriesLine, printed, 'the series line', slug);
+  }
+  const sequel = SEQUELS[slug];
+  if (sequel) {
+    const next = await getPiece(sequel[1]);
+    if (!next.series || !next.seriesNo) throw new Error(`futurist: ${slug}: the sequel ${sequel[1]} needs a series and number.`);
+    html = swap(html, sequel[0], `<a href="${next.path}">${esc(registry[next.series].name)} No. ${next.seriesNo} · <i>${esc(next.title)}</i></a>`, 'the link to the sequel', slug);
+  }
   if (!piece.label) throw new Error(`futurist: ${slug}: the gallery entry needs a series number.`);
   const [backWhat, backFrom, backTo] = back(slug, piece.label, s.href);
   html = swap(html, backFrom, backTo, backWhat, slug);

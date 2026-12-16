@@ -13,7 +13,7 @@ import type { Piece } from './pieces';
  * shelf, closes the run. A series not named here follows these, in registry
  * order.
  */
-export const SHELF: (SeriesId | null)[] = ['futurist', 'money', 'in-the-original', 'through-the-lens', 'mythmaking', 'poems', 'machines', null, 'seen'];
+export const SHELF: (SeriesId | null)[] = ['futurist', 'money', 'in-the-original', 'through-the-lens', 'mythmaking', 'living-legends', 'poems', 'machines', null, 'seen'];
 
 /** The accent for pieces in no series. */
 export const ELSEWHERE_ACCENT = '#7a5a1f';

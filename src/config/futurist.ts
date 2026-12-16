@@ -4,17 +4,18 @@
  * The Receipts and Free Won't (Futurist No. 3, 4 and 5), and Depth Chart,
  * Quantum Banking and Nine Locks (Money No. 1, 4 and 5; Money No. 2 and 3,
  * Fall Line and Off Soundings, are mounted by src/lib/seen.ts). Filed in
- * _incoming/mythmaking/: The So-Called Count (Mythmaking No. 3) and Cannot
- * Be Uninstalled (Mythmaking No. 4). Each page's series label is printed
- * from its gallery entry, so a move between series changes no file here.
+ * _incoming/mythmaking/, where they arrived: The So-Called Count and Cannot
+ * Be Uninstalled (Living Legends No. 1 and 2, filed as Mythmaking No. 3 and
+ * 4). Each page's series label is printed from its gallery entry, so a move
+ * between series changes no file here.
  *
  * `sha256` is the approved file's hash: the build stops if the file on
  * record is not the file that was approved. `night` is the page's own
  * background, for the browser's theme colour. `preload` names the font
  * files the opening frame is set in. `dir` names the folder under _incoming/
  * when the file is filed somewhere other than futurist-essays/: The
- * So-Called Count (Mythmaking No. 3) arrived as one whole document like
- * these, so the same function mounts it from _incoming/mythmaking/.
+ * So-Called Count arrived as one whole document like these, so the same
+ * function mounts it from _incoming/mythmaking/.
  */
 export const FUTURIST_SOURCES = {
   'face-forward': {

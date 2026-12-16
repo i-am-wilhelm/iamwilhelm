@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Caterpillar Builds Its Own Unbecoming · Acts I and II · review draft</title>
+<meta name="claude:search" content="Review draft of a first-person scroll-driven essay, The Caterpillar Builds Its Own Unbecoming, covering Act I The Bleak and Act II The Wound. The reader scrolls or uses the up and down keys through six movements while grayscale math drawings animate behind the text: spiral flow fields, projected walls, a molting caterpillar, a sine signal. A scrolly, scrollytelling piece, long-form illustrated essay on metamorphosis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&family=Literata:opsz,wght@7..72,500;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--ink:#eceae4;--dim:#a3a19a;--faint:#62615c;--line:#2b2b2e;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--serif:"Literata","Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--serif);font-weight:500;font-size:1.16rem;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:pan-y}
+.scrim{display:none;position:fixed;left:0;right:0;top:43vh;bottom:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(10,10,11,0),var(--bg) 13%)}
+main{position:relative;z-index:2;pointer-events:none}
+.stop{min-height:100vh;display:flex;align-items:center;padding:0 0 0 7vw}
+.card{max-width:min(31rem,35vw);will-change:opacity}
+.card p{margin:0 0 .9em}
+.card p:last-child{margin-bottom:0}
+.card p{text-wrap:pretty}
+h1,h2,h3,.big{text-wrap:balance}
+.stop.center{justify-content:center;padding:0 1.4rem;text-align:center}
+.stop.center .card{max-width:46rem}
+.bumper{height:120vh}
+.mono{font-family:var(--mono);font-weight:600;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+h1{font-weight:700;font-size:clamp(2.2rem,6.4vw,4.9rem);line-height:1.03;margin:.45em 0 .4em;letter-spacing:-.01em}
+h2{font-weight:700;font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;margin:.3em 0 0}
+h3{font-weight:700;font-size:clamp(1.9rem,3.6vw,2.9rem);line-height:1.08;margin:.25em 0 0}
+.num{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.2em;color:var(--dim)}
+.big{font-size:1.38rem;line-height:1.42;font-weight:700}
+.cue{margin-top:2.2rem}
+.slot{font-family:var(--mono);font-weight:600;font-size:.8rem;line-height:1.5;color:var(--dim);border-left:2px solid var(--dim);padding-left:.8em}
+.tag{position:fixed;top:14px;left:16px;z-index:5;font-size:.64rem}
+.tag b{color:var(--ink);font-weight:600}
+.rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;list-style:none;margin:0;padding:0;text-align:right}
+.rail li{font-family:var(--mono);font-weight:600;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:.42em 0;transition:color .4s}
+.rail li.on{color:var(--ink)}
+.rail li span{display:none}
+.rail li.on span{display:inline}
+.rail li.gap{height:.9em;padding:0}
+.nav{position:fixed;right:16px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:8px}
+.nav button{width:46px;height:46px;border:1.5px solid var(--dim);background:rgba(10,10,11,.82);color:var(--ink);font:600 1rem var(--mono);border-radius:50%;cursor:pointer}
+.nav button:active{background:var(--ink);color:var(--bg)}
+.keys{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:5;transition:opacity .8s;display:none}
+.keys kbd{display:inline-block;border:1.5px solid var(--dim);border-radius:5px;padding:.05em .5em;margin:0 .15em;color:var(--ink);font:inherit}
+@media (hover:hover) and (pointer:fine){.keys{display:block}}
+@media (max-width:859px){
+  body{font-size:1.06rem}
+  .scrim{display:block}
+  .rail{display:none}
+  .stop{min-height:108vh;align-items:flex-start;padding:52vh 1.3rem 0}
+  .card{max-width:none}
+  .stop.center{min-height:100vh;align-items:center;padding:0 1.3rem}
+  .big{font-size:1.2rem}
+  .nav{right:12px;bottom:14px}
+  .nav button{width:44px;height:44px}
+  .bumper{height:100vh}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<div class="scrim"></div>
+<div class="tag mono">Mythmaking · <b>review draft</b> · <span id="where">Acts I and II</span></div>
+<ol class="rail" id="rail">
+  <li data-k="gray">I<span> · Grayscale</span></li><li data-k="ought">II<span> · The Ought</span></li><li data-k="skin">III<span> · The Skin That Fit Once</span></li>
+  <li class="gap"></li>
+  <li data-k="wall">IV<span> · The Wall</span></li><li data-k="signal">V<span> · The Signal</span></li><li data-k="question">VI<span> · The Question</span></li>
+</ol>
+<div class="nav"><button id="up" aria-label="Previous">&#9650;</button><button id="down" aria-label="Next">&#9660;</button></div>
+<div class="keys mono" id="keys">Move with <kbd>&uarr;</kbd><kbd>&darr;</kbd></div>
+
+<main>
+<section data-scene="hero">
+  <div class="stop center"><div class="card">
+    <div class="mono">Mythmaking</div>
+    <h1>The Caterpillar Builds Its Own&nbsp;Unbecoming</h1>
+    <p class="big">Every butterfly you have ever seen spent its first life as something that had to&nbsp;end.</p>
+    <p>This is about that ending, and about the people living inside one right&nbsp;now.</p>
+    <div class="mono cue">Acts I and II of four &nbsp;·&nbsp; scroll</div>
+  </div></div>
+</section>
+
+<section data-scene="act1">
+  <div class="stop center"><div class="card">
+    <div class="num">ACT I</div>
+    <h2>The&nbsp;Bleak</h2>
+  </div></div>
+</section>
+
+<section data-scene="gray" data-mv="I · Grayscale">
+  <div class="stop"><div class="card"><div class="num">I</div><h3>Grayscale</h3></div></div>
+  <div class="stop"><div class="card">
+    <p class="big">Bleakness has a palette. Two colors, and both were handed to&nbsp;you.</p>
+    <p>&ldquo;Right and wrong. Saved and lost. Us and them. Success, and whatever you&nbsp;are.&rdquo;</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>A mind given two colors will paint with them faithfully for years. It paints the same picture every morning and calls that&nbsp;discipline.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Then one day it looks&nbsp;up.</p>
+    <p>Other people are painting in colors it was told would cost everything, and nothing is happening to them. No lightning. No bill in the&nbsp;mail.</p>
+    <p class="big">That is the hour gray turns&nbsp;bleak.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>The bleak mind lives with consequences it never chose. Someone else wrote the rules, and it has been paying the fines on time, every time, for a crime nobody else seems to be charged&nbsp;with.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Mathematicians have a picture for a mind like this. They call it a stable&nbsp;spiral.</p>
+    <p>Drop a thought anywhere in the field and watch. It circles, it tightens, it lands in the same place as the last one. Wherever you begin, you arrive&nbsp;there.</p>
+  </div></div>
+</section>
+
+<section data-scene="ought" data-mv="II · The Ought">
+  <div class="stop"><div class="card"><div class="num">II</div><h3>The&nbsp;Ought</h3></div></div>
+  <div class="stop"><div class="card">
+    <p>I have a name for what builds the room. I call it&nbsp;ought-ism.</p>
+    <p class="big">&ldquo;The world ought to be a certain way. You ought to be a certain way inside&nbsp;it.&rdquo;</p>
+    <p>Somewhere between those two sentences, a person builds&nbsp;walls.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Some of the walls were yours. You put them up young, to get through something, and they worked. We will come back to those. They deserve better than&nbsp;blame.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>The rest arrived from outside. A parent's fear. A doctrine. A boss's idea of what people like you get to want. A feed that learned what frightens you and serves it&nbsp;daily.</p>
+    <p>They were projected onto you the way a film is projected onto a screen, and you gave them credit for being&nbsp;solid.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Here is how to tell the two kinds&nbsp;apart.</p>
+    <p class="big">A real wall stays where it is when you stop believing in&nbsp;it.</p>
+    <p>A projected wall needs your eyes on it. Look away long enough and it&nbsp;flickers.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Open-minded people give themselves permission for things the bleak mind has every right to. Same world. Same physics. Same twenty-four&nbsp;hours.</p>
+    <p>The difference is who they&nbsp;asked.</p>
+  </div></div>
+</section>
+
+<section data-scene="skin" data-mv="III · The Skin That Fit Once">
+  <div class="stop"><div class="card"><div class="num">III</div><h3>The Skin That Fit&nbsp;Once</h3></div></div>
+  <div class="stop"><div class="card">
+    <p>Now the&nbsp;caterpillar.</p>
+    <p>It hatches hungry and it has one job, which is to eat. A monarch caterpillar gains around two thousand times its hatching weight in about two&nbsp;weeks.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Its skin cannot grow with it. The skin is a fixed size, a suit of armor cut for the animal it was last&nbsp;week.</p>
+    <p>So the caterpillar outgrows it and sheds it. Then again. Most species do this four or five times before they are&nbsp;done.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Every one of those skins was the right skin. It held the body together. It kept the water in and the wasps&nbsp;out.</p>
+    <p class="big">A survival wall is like that. It fit once, it fit well, and you owe it your&nbsp;life.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Inside the caterpillar runs a chemical that biologists nicknamed the status quo hormone. While it runs high, every molt produces the same result: a bigger caterpillar. Same shape, next size&nbsp;up.</p>
+    <p>A body can spend a long time getting better at being what it already&nbsp;is.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p class="big">Ought-ism is the molt&nbsp;refused.</p>
+    <p>The body has grown and the skin has stayed. The person inside feels the squeeze and reads it as proof: &ldquo;Something is wrong with&nbsp;me.&rdquo;</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>The squeeze has one&nbsp;meaning.</p>
+    <p class="big">They&nbsp;grew.</p>
+  </div></div>
+</section>
+
+<section data-scene="act2">
+  <div class="stop center"><div class="card">
+    <div class="num">ACT II</div>
+    <h2>The&nbsp;Wound</h2>
+  </div></div>
+</section>
+
+<section data-scene="wall" data-mv="IV · The Wall">
+  <div class="stop"><div class="card"><div class="num">IV</div><h3>The&nbsp;Wall</h3></div></div>
+  <div class="stop"><div class="card">
+    <p>Growth inside a fixed wall has one direction left to go, and that direction is into the&nbsp;wall.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>This is the part nobody prints on a&nbsp;poster.</p>
+    <p class="big">Pushing on the boundary hurts like a wound, because for the one pushing, it is a&nbsp;wound.</p>
+    <p>When a caterpillar molts, the old skin splits open along its back. There is no gentle&nbsp;version.</p>
+  </div></div>
+  <div class="bumper"></div>
+  <div class="stop"><div class="card">
+    <p>The pain peaks in a specific place: where consciousness is searching for the way through and the room feels like it is&nbsp;closing.</p>
+    <p class="big">I know that room. Here is a little bit of&nbsp;mine.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>By the time I graduated at eighteen, I had attended fifteen different&nbsp;schools.</p>
+    <p>Every new room came with rules I had to learn by&nbsp;lunch.</p>
+    <p>Friends, crushes, teachers. I missed every one of&nbsp;them.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>The winter I was thirteen, I lost my cousin in an accident. She was my best&nbsp;friend.</p>
+    <p>I tried to make sense of the grief through <em>my</em> ought, and the oughts other people had for me pushed&nbsp;back.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>By thirteen I was playing college-level percussion. Somewhere in adulthood I set the sticks down to be&nbsp;useful.</p>
+    <p>Two decades later I was back in school to become a music teacher. The first semester ended, and so did a marriage I thought was&nbsp;steady.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>In 2019 the line to my daughters went quiet, and I burned everything moving across the country to revive&nbsp;it.</p>
+    <p>Family on both sides honestly believed the oughts they had for me were helping. They were&nbsp;noise.</p>
+      </div></div>
+  <div class="stop"><div class="card">
+    <p>I gave my best to whoever was in the room with me and lost sight of the two girls who were&nbsp;not.</p>
+    <p class="big">Six years went by like&nbsp;that.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Then I learned, secondhand, that I have a&nbsp;son.</p>
+    <p class="big">I have never met&nbsp;him.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>In the summer of 2024 I lost a sibling without&nbsp;warning.</p>
+    <p>My band was finally getting serious, but I needed time to stabilize. A month later I was replaced and cut off by bandmates I had played with since high&nbsp;school.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>The oughts of others really do have a pull on us. Magnetic. Sweet. A table to sit&nbsp;at.</p>
+    <p>Sometimes they arrive simply because we needed someone around to make it another day. We can credit all of it for keeping us&nbsp;alive.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>But I kept pulling up a chair with whoever was closest, and in doing so I was carried further from building my&nbsp;own.</p>
+    <p class="big">A plot lost in good faith is still&nbsp;escapism.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>The bleak mind takes every hit as a verdict. &ldquo;See, the wall is real. See what happens when you&nbsp;push.&rdquo;</p>
+    <p>Then it backs away, and the room gets a little&nbsp;smaller.</p>
+  </div></div>
+  <div class="bumper"></div>
+  <div class="stop"><div class="card">
+    <p>It took conviction to burn everything in 2019. I had no plan worth the name. I had a&nbsp;direction.</p>
+    <p>The direction never changed. It got buried under&nbsp;tables.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>This year I gave that conviction a home. I call it the&nbsp;monastery.</p>
+    <p>I closed the house and moved three times. I cut off the affection of every external thing that was keeping me from this&nbsp;metamorphosis.</p>
+    <p class="big">Every letting go was also a hard lean into the&nbsp;pain.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>2026 cut me down to the bone in every way. A monastery keeps one thing, and mine keeps true&nbsp;north.</p>
+    <p>The stage, the steeple, the table, the affection. All of them are still out there. All of them have gone&nbsp;quiet.</p>
+    <p class="big">I have made peace with my&nbsp;history.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p class="big">The wall that hurts most to touch is standing where the door will&nbsp;be.</p>
+  </div></div>
+  <div class="bumper"></div>
+  <div class="stop"><div class="card">
+    <p>The room is the smallest it has ever been. I am pressed against the one spot I have been turned toward my whole&nbsp;life.</p>
+    <p class="big">And the wall has started to&nbsp;give.</p>
+  </div></div>
+</section>
+
+<section data-scene="signal" data-mv="V · The Signal">
+  <div class="stop"><div class="card"><div class="num">V</div><h3>The&nbsp;Signal</h3></div></div>
+  <div class="stop"><div class="card">
+    <p>A caterpillar's body runs on pulses. Before every molt a hormone called ecdysone rises, peaks, and falls, and the old skin comes&nbsp;off.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>It is the same signal every time. What changes is the hand on the&nbsp;brake.</p>
+    <p>All through its growing life, the status quo hormone holds the line. So the pulse arrives and the body hears: &ldquo;Same again,&nbsp;larger.&rdquo;</p>
+  </div></div>
+  <div class="bumper"></div>
+  <div class="stop"><div class="card">
+    <p>Then, in the last stage, the brake lets go. The status quo hormone drains&nbsp;away.</p>
+    <p>The next pulse arrives with nothing holding it back, and the identical signal now carries a different&nbsp;message.</p>
+    <p class="big">It says: &ldquo;The caterpillar is&nbsp;over.&rdquo;</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Pain works like that pulse. It carries a location. It points at the exact place where life is asking for the next&nbsp;form.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p class="big">You can read a signal as a punishment, or you can read it as an&nbsp;address.</p>
+  </div></div>
+</section>
+
+<section data-scene="question" data-mv="VI · The Question">
+  <div class="stop"><div class="card"><div class="num">VI</div><h3>The&nbsp;Question</h3></div></div>
+  <div class="stop"><div class="card">
+    <p>Curiosity costs nothing and asks permission from no&nbsp;one.</p>
+    <p class="big">It takes the same pain and sets a question mark where the period&nbsp;was.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>What is this pointing&nbsp;at?</p>
+    <p>What have I&nbsp;outgrown?</p>
+    <p>Whose wall is this, and did they ever stand behind it&nbsp;themselves?</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Here the biology does something worth stopping&nbsp;for.</p>
+    <p>From its earliest days, the caterpillar carries small folded clusters of cells that take no part in being a caterpillar. They sit in the dark through every meal and every molt. They hold the wings, the eyes, and the antennae of an animal that has never&nbsp;existed.</p>
+    <p>Biologists call them imaginal&nbsp;discs.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p class="big">I call them the inner&nbsp;child.</p>
+    <p>The part of you that was set aside early, kept whole, and never spent on the work of&nbsp;surviving.</p>
+    <p>When the pain points somewhere, it is pointing at them. That is where the child wants to&nbsp;play.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>And the caterpillar&nbsp;answers.</p>
+    <p>In its last days it does something it has never done. It stops eating. It climbs down off the only plant it has ever known, and it&nbsp;walks.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p>Drop a thought into the field&nbsp;now.</p>
+    <p>Watch where it&nbsp;goes.</p>
+  </div></div>
+  <div class="stop"><div class="card">
+    <p class="big">It walks until it finds a place to hang. Then it starts to&nbsp;build.</p>
+  </div></div>
+</section>
+
+<section data-scene="end">
+  <div class="stop center"><div class="card">
+    <div class="mono">End of Act II · review draft</div>
+    <h2>Next: The&nbsp;Unbecoming</h2>
+    <p style="margin-top:1.2em">Act III. The Spin, The Broth, The Breath, The Discs.<br>Act IV. The Color: The Memory,&nbsp;Emergence.</p>
+  </div></div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+const cv=document.getElementById('stage'),ctx=cv.getContext('2d');
+const INK='#eceae4',BG='#0a0a0b',TAU=Math.PI*2;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,H=0,DPR=1,mobile=false,GA=1;
+const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,u)=>a+(b-a)*u;
+const ss=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+function al(a){ctx.globalAlpha=clamp(a*GA,0,1)}
+function mulberry(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+
+/* ---------- layout ---------- */
+const sections=[...document.querySelectorAll('section')].map(el=>({el,name:el.dataset.scene,mv:el.dataset.mv||'',stops:[],top:0,bottom:0}));
+const stops=[];
+sections.forEach(s=>s.el.querySelectorAll('.stop').forEach(el=>{const o={el,card:el.querySelector('.card'),center:el.classList.contains('center'),top:0,sec:s};s.stops.push(o);stops.push(o)}));
+function measure(){
+  DPR=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;mobile=W<860;
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);
+  const sy=window.scrollY;
+  sections.forEach(s=>{const r=s.el.getBoundingClientRect();s.top=r.top+sy;s.bottom=r.bottom+sy});
+  stops.forEach(o=>{o.top=o.el.getBoundingClientRect().top+sy});
+}
+function frame(full){
+  if(full)return{cx:W/2,cy:H/2,R:Math.min(W,H)*0.42};
+  if(mobile){const h=H*0.47;return{cx:W/2,cy:h*0.54,R:Math.min(W*0.44,h*0.38)}}
+  const x0=W*0.42,w=W*0.58-40;return{cx:x0+w/2,cy:H/2,R:Math.min(w,H)*0.36};
+}
+const LP=()=>mobile?10:12;
+function txt(s,x,y,a,align,px){ctx.font='600 '+(px||LP())+'px "IBM Plex Mono",ui-monospace,Menlo,monospace';ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillStyle=INK;al(a);ctx.fillText(s,x,y)}
+function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+
+/* ---------- caterpillar ---------- */
+function body(pts,th,a,legs){
+  const n=pts.length;
+  for(let i=n-1;i>=0;i--){
+    const q=pts[i],r=th*(i===0?0.58:0.5)*(i>n-3?0.82:1);
+    if(legs&&i>0&&i<n-1&&i%2===0){ctx.strokeStyle=INK;ctx.lineWidth=1.4;al(a*0.8);line(q[0],q[1]+r*0.8,q[0]-r*0.25,q[1]+r*1.5)}
+    ctx.beginPath();ctx.arc(q[0],q[1],r,0,TAU);al(a);ctx.fillStyle=i===0?'#d8d6d0':(i%2?'#eceae4':'#151517');ctx.fill();
+    ctx.lineWidth=1.4;ctx.strokeStyle=INK;al(a*0.9);ctx.stroke();
+  }
+  if(n>1){const dx=pts[0][0]-pts[1][0],dy=pts[0][1]-pts[1][1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+    ctx.lineWidth=1.4;ctx.strokeStyle=INK;al(a*0.9);
+    for(const s of[-1,1]){const ax=pts[0][0]+ux*th*0.5-uy*s*th*0.25,ay=pts[0][1]+uy*th*0.5+ux*s*th*0.25;line(ax,ay,ax+ux*th*0.55-uy*s*th*0.3,ay+uy*th*0.55+ux*s*th*0.3)}}
+}
+
+/* ---------- flow fields ---------- */
+function Flow(n){this.p=[];this.th=[];for(let i=0;i<n;i++){const o={};this.spawn(o);o.age=Math.random()*o.life;this.p.push(o)}}
+Flow.prototype.spawn=function(o){const r=Math.sqrt(Math.random())*1.25,a=Math.random()*TAU;o.x=r*Math.cos(a);o.y=r*Math.sin(a);o.life=2.5+Math.random()*4;o.age=0;o.b=0.35+Math.random()*0.65};
+Flow.prototype.step=function(dt,A,B){
+  for(const o of this.p){const vx=A*o.x-B*o.y,vy=B*o.x+A*o.y;o.x+=vx*dt;o.y+=vy*dt;o.age+=dt;const r2=o.x*o.x+o.y*o.y;if(o.age>o.life||r2<0.0009||r2>1.69)this.spawn(o)}
+  for(let i=this.th.length-1;i>=0;i--){const o=this.th[i];const vx=A*o.x-B*o.y,vy=B*o.x+A*o.y;o.x+=vx*dt;o.y+=vy*dt;o.age+=dt;o.tr.push(o.x,o.y);if(o.tr.length>70)o.tr.splice(0,2);const r2=o.x*o.x+o.y*o.y;if(o.age>11||r2<0.0004||r2>2.2)this.th.splice(i,1)}
+};
+Flow.prototype.draw=function(cx,cy,S,A,B,a){
+  ctx.strokeStyle=INK;ctx.lineWidth=1.3;ctx.lineCap='round';const tau=0.13;
+  for(let k=0;k<3;k++){ctx.beginPath();
+    for(const o of this.p){const f=Math.sin(Math.PI*o.age/o.life)*o.b;if(Math.min(2,Math.floor(f*3))!==k)continue;
+      const vx=A*o.x-B*o.y,vy=B*o.x+A*o.y;const x=cx+o.x*S,y=cy+o.y*S;ctx.moveTo(x-vx*tau*S,y-vy*tau*S);ctx.lineTo(x,y)}
+    al(a*(0.2+k*0.27));ctx.stroke()}
+  ctx.lineWidth=2;
+  for(const o of this.th){const f=1-ss(8,11,o.age);ctx.beginPath();for(let i=0;i<o.tr.length;i+=2){const x=cx+o.tr[i]*S,y=cy+o.tr[i+1]*S;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}al(a*0.95*f);ctx.stroke();
+    ctx.beginPath();ctx.arc(cx+o.x*S,cy+o.y*S,2.4,0,TAU);ctx.fillStyle='#fff';ctx.fill()}
+};
+Flow.prototype.drop=function(x,y){for(let i=0;i<22;i++){const a=Math.random()*TAU,r=Math.random()*0.05;this.th.push({x:x+r*Math.cos(a),y:y+r*Math.sin(a),age:0,tr:[]})}if(this.th.length>160)this.th.splice(0,this.th.length-160)};
+let flowA,flowB,lastFlow=null;
+function makeFlows(){const n=mobile?650:1300;flowA=new Flow(n);flowB=new Flow(n)}
+
+/* ---------- scenes ---------- */
+const NAMES=[['vermilion',28],['ultramarine',152],['saffron',208],['viridian',332],['magenta',64],['cerulean',244]];
+function sceneGray(b,t,dt,f){
+  const A=lerp(-0.1,-1.0,ss(0.5,5,b)),B=1.1,S=f.R*0.78;
+  flowA.step(dt,A,B);flowA.draw(f.cx,f.cy,S,A,B,1);lastFlow={flow:flowA,cx:f.cx,cy:f.cy,S};
+  ctx.beginPath();ctx.arc(f.cx,f.cy,f.R*0.035,0,TAU);al(1);ctx.fillStyle=BG;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.5;al(0.8);ctx.stroke();
+  // the palette
+  const pa=ss(0.4,1,b),sw=mobile?11:14,py=f.cy-f.R*1.1;
+  al(pa*0.9);ctx.fillStyle=INK;ctx.fillRect(f.cx-sw-3,py-sw/2,sw,sw);ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect(f.cx+3,py-sw/2,sw,sw);
+  txt('the palette',f.cx,py+sw+6,pa*0.6);
+  // colors you can name and cannot see
+  const na=ss(2.4,3,b)*0.85;
+  if(na>0)for(let i=0;i<NAMES.length;i++){const ang=NAMES[i][1]*Math.PI/180,rr=f.R*(i<4?1.06:1.0),x=f.cx+Math.cos(ang)*rr*(mobile?0.9:1.12)+Math.sin(t*0.4+i)*5,y=f.cy-Math.sin(ang)*rr+Math.sin(t*0.53+i*2)*4;
+    ctx.strokeStyle=INK;ctx.lineWidth=1.4;al(na*0.8);ctx.strokeRect(x-4.5,y-17,9,9);txt(NAMES[i][0],x,y,na*0.8)}
+  txt('stable spiral   λ = '+A.toFixed(2)+' ± '+B.toFixed(2)+'i',f.cx,f.cy+f.R*1.1,0.75);
+  txt('every path ends in the same place',f.cx,f.cy+f.R*1.1+LP()*1.7,ss(4.4,5,b)*0.75);
+}
+
+function repeatText(s,span,px){ctx.font='600 '+px+'px "IBM Plex Mono",ui-monospace,Menlo,monospace';ctx.textAlign='left';ctx.textBaseline='middle';const w=ctx.measureText(s).width,n=Math.max(1,Math.floor(span/w));let x=-n*w/2;for(let i=0;i<n;i++){ctx.fillText(s,x,0);x+=w}}
+const LAMPS=["a parent's fear",'a doctrine','a boss','the feed'];
+function sceneOught(b,t,dt,f){
+  const Rm=f.R*0.9,s=lerp(0.86,0.5,ss(0.5,4,b))*Rm,d=1.14*Rm,la=ss(2.3,3,b),tell=ss(3.4,4,b),px=Math.max(9,Rm*0.075);
+  for(let k=0;k<4;k++){
+    ctx.save();ctx.translate(f.cx,f.cy);ctx.rotate(k*Math.PI/2);
+    const fl=0.6+0.22*Math.sin(t*3.1+k*1.7),wa=fl*(1-0.72*tell*(0.5+0.5*Math.sin(t*1.7+k*2.1)));
+    if(la>0){ctx.beginPath();ctx.moveTo(0,-d);ctx.lineTo(-s,-s);ctx.lineTo(s,-s);ctx.closePath();ctx.fillStyle=INK;al(la*0.055);ctx.fill();
+      ctx.strokeStyle=INK;ctx.lineWidth=1.3;al(la*0.3);line(0,-d,-s,-s);line(0,-d,s,-s);al(la*0.1);for(let j=1;j<6;j++)line(0,-d,-s+j*s/3,-s);
+      ctx.beginPath();ctx.arc(0,-d,4.5,0,TAU);ctx.fillStyle=INK;al(la);ctx.fill();ctx.beginPath();ctx.arc(0,-d,9,0,TAU);al(la*0.5);ctx.stroke()}
+    ctx.fillStyle=INK;ctx.save();ctx.translate(0,-s-px*0.7);al(wa);repeatText('OUGHT ',2*s+px,px);ctx.restore();
+    ctx.strokeStyle=INK;ctx.lineWidth=1.6;al(wa*0.8);line(-s,-s,s,-s);
+    ctx.restore();
+  }
+  if(la>0){const lo=d+LP()*1.6;txt(LAMPS[0],f.cx,f.cy-lo,la*0.75);txt(LAMPS[2],f.cx,f.cy+lo,la*0.75);
+    ctx.save();ctx.translate(f.cx+lo,f.cy);ctx.rotate(Math.PI/2);txt(LAMPS[1],0,0,la*0.75);ctx.restore();
+    ctx.save();ctx.translate(f.cx-lo,f.cy);ctx.rotate(-Math.PI/2);txt(LAMPS[3],0,0,la*0.75);ctx.restore()}
+  const path=u=>[f.cx+0.52*s*Math.sin(0.5*u),f.cy+0.4*s*Math.sin(0.83*u+1)],pts=[];
+  for(let i=0;i<9;i++)pts.push(path(t*0.9-i*0.17));
+  body(pts,Rm*0.055,1);
+  const oa=ss(4.4,5,b);
+  if(oa>0)for(let i=0;i<4;i++){const u=t*0.45+i*1.9,x=f.cx+Rm*1.05*Math.sin(u*0.7+i),y=f.cy+Rm*0.95*Math.sin(u*0.9+i*2.3);
+    ctx.beginPath();ctx.arc(x,y,3.2,0,TAU);ctx.fillStyle=INK;al(oa*0.9);ctx.fill();ctx.beginPath();ctx.arc(x,y,8,0,TAU);ctx.strokeStyle=INK;ctx.lineWidth=1.3;al(oa*0.35);ctx.stroke()}
+}
+
+const LS=[0.38,0.58,0.85,1.2,1.7],ROM=['I','II','III','IV','V'];
+function capsule(x,y,hl,r){ctx.beginPath();ctx.moveTo(x-hl+r,y-r);ctx.lineTo(x+hl-r,y-r);ctx.arc(x+hl-r,y,r,-Math.PI/2,Math.PI/2);ctx.lineTo(x-hl+r,y+r);ctx.arc(x-hl+r,y,r,Math.PI/2,Math.PI*1.5);ctx.closePath()}
+function sceneSkin(b,t,dt,f){
+  const R=f.R,u=clamp((b-0.3)/4,0,0.99999)*5,stuck=ss(4.4,5,b);let k=Math.floor(u),q=u-k;if(stuck>0){k=4;q=1}
+  const cy=f.cy+R*0.14,L=LS[k]*R,Lb=L*lerp(0.7,1,q),n=10,sp=Lb/n,th=Lb*0.118,sx=Math.sin(t*31)*stuck*1.3;
+  const pts=[];for(let i=0;i<n;i++)pts.push([f.cx+sx+Lb/2-sp*(i+0.5),cy+Math.sin(i*0.9-t*3)*th*0.2*(1-0.75*q)]);
+  // shed skins
+  let x=f.cx-R*0.98;const yy=f.cy-R*0.56;
+  for(let j=0;j<k;j++){const l=LS[j]*R*0.42,r=l*0.085+2;ctx.setLineDash([4,4]);ctx.strokeStyle=INK;ctx.lineWidth=1.4;al(0.38);capsule(x+l/2+r,yy,l/2+r,r);ctx.stroke();ctx.setLineDash([]);
+    al(0.5);line(x+r+l*0.25,yy-r,x+r+l*0.8,yy-r-3);txt(ROM[j],x+l/2+r,yy+r+LP()*1.2,0.5);x+=l+r*2+R*0.07}
+  if(k>0)txt('shed',f.cx-R*0.98,yy-R*0.13,0.5,'left');
+  // current skin
+  const rs=L*0.078,hl=L/2+rs*0.55;
+  ctx.strokeStyle=INK;ctx.lineWidth=1.8;al(0.85);capsule(f.cx+sx,cy,hl,rs);ctx.stroke();
+  const m=Math.floor(ss(0.5,1,q)*12+stuck*12);ctx.lineWidth=1.5;
+  for(let i=0;i<m;i++){const fr=hash(i+k*31),top=i%2===0,xx=f.cx+sx-hl+rs+fr*(2*hl-2*rs),y0=cy+(top?-rs:rs),j=Math.sin(t*9+i)*1.5*(0.3+stuck);al(0.75);line(xx+j,y0-5,xx-j*0.5,y0+5)}
+  if(k>0&&q<0.14&&stuck===0){const e=q/0.14;ctx.beginPath();ctx.ellipse(f.cx,cy,hl*(1+e*0.6),rs*(1+e*2.2),0,0,TAU);ctx.lineWidth=2;al((1-e)*0.9);ctx.stroke()}
+  body(pts,th,1,true);
+  const y1=f.cy+R*0.62,lh=LP()*1.75;
+  txt('instar '+ROM[k]+' of V',f.cx,y1,0.8);
+  txt('mass × '+Math.round(Math.pow(2000,clamp((b-0.3)/4,0,1))).toLocaleString(),f.cx,y1+lh,0.8);
+  const ha=ss(3.5,4,b);
+  txt(stuck>0.5?'skin fixed · body still growing':'status quo hormone: high',f.cx,y1+lh*2,ha*0.8);
+}
+
+const CRACK=(function(){const rnd=mulberry(77),segs=[];let max=0;
+  function grow(x,y,ang,len,depth,d){let l=0;while(l<len){const st=0.045;ang+=(rnd()-0.5)*0.95;if(depth===0)ang=lerp(ang,ang>0?Math.PI/2:-Math.PI/2,0.35);
+      const nx=x+Math.cos(ang)*st*(depth?1:0.55),ny=y+Math.sin(ang)*st;segs.push([x,y,nx,ny,d+l,d+l+st]);x=nx;y=ny;l+=st;if(d+l>max)max=d+l;
+      if(depth<2&&rnd()<0.2)grow(x,y,(rnd()<0.75?0:Math.PI)+(rnd()-0.5)*1.3,len*0.32,depth+1,d+l)}}
+  grow(0,0,-Math.PI/2,0.62,0,0);grow(0,0,Math.PI/2,0.62,0,0);for(const s of segs){s[4]/=max;s[5]/=max}return segs})();
+const WS={phase:0,hits:0};
+function wallHit(m,G){
+  const k=Math.floor(hash(m*3.1+7)*4)%4,src=G.sy[k],sg=src[1]<G.hy?-1:1;
+  const P1=[G.hx,G.hy],C=[(src[0]+G.hx)/2+G.th*2,(src[1]+G.hy)/2+sg*G.th*(0.5+1.2*hash(m*9.1))];
+  const dx=-1,dy=-sg*0.5,d=Math.hypot(dx,dy);
+  return{k,src,C,P1,dir:[dx/d,dy/d],letter:'OUGHT'[m%5]};
+}
+function monastery(x,y,u){ctx.beginPath();ctx.rect(x-u*1.1,y-u*0.2,u*2.2,u*1.1);ctx.moveTo(x-u*1.25,y-u*0.2);ctx.lineTo(x,y-u*1.0);ctx.lineTo(x+u*1.25,y-u*0.2);
+  for(let k=-1;k<=1;k++){const c=x+k*u*0.62;ctx.moveTo(c-u*0.2,y+u*0.9);ctx.lineTo(c-u*0.2,y+u*0.35);ctx.arc(c,y+u*0.35,u*0.2,Math.PI,0);ctx.lineTo(c+u*0.2,y+u*0.9)}
+  ctx.moveTo(x-u*0.22,y-u*0.86);ctx.lineTo(x-u*0.22,y-u*1.45);ctx.arc(x,y-u*1.45,u*0.22,Math.PI,0);ctx.lineTo(x+u*0.22,y-u*0.86);ctx.stroke()}
+function icon(j,x,y,u){ctx.beginPath();
+  if(j===0){const w=u*0.45;ctx.moveTo(x-w,y-u*0.45);ctx.arc(x,y-u*0.45,w,Math.PI,0);ctx.lineTo(x+w,y);ctx.arc(x,y,w,0,Math.PI);ctx.closePath();
+    ctx.moveTo(x+w*1.7,y);ctx.arc(x,y,w*1.7,0,Math.PI);ctx.moveTo(x,y+w*1.7);ctx.lineTo(x,y+u*1.15);ctx.moveTo(x-w*1.2,y+u*1.15);ctx.lineTo(x+w*1.2,y+u*1.15)}
+  else if(j===1){ctx.moveTo(x,y-u*1.55);ctx.lineTo(x,y-u*1.25);ctx.moveTo(x,y-u*1.3);ctx.lineTo(x+u*0.5,y-u*0.1);ctx.lineTo(x-u*0.5,y-u*0.1);ctx.closePath();
+    ctx.rect(x-u*0.42,y-u*0.1,u*0.84,u*1.1);ctx.moveTo(x-u*0.15,y+u*1.0);ctx.lineTo(x-u*0.15,y+u*0.55);ctx.arc(x,y+u*0.55,u*0.15,Math.PI,0);ctx.lineTo(x+u*0.15,y+u*1.0);
+    ctx.moveTo(x-u*0.9,y+u*1.0);ctx.lineTo(x+u*0.9,y+u*1.0)}
+  else if(j===2){ctx.moveTo(x-u*0.75,y-u*0.3);ctx.lineTo(x+u*0.75,y-u*0.3);ctx.moveTo(x-u*0.5,y-u*0.3);ctx.lineTo(x-u*0.5,y+u*0.7);ctx.moveTo(x+u*0.5,y-u*0.3);ctx.lineTo(x+u*0.5,y+u*0.7);
+    for(const d of[-1,1]){const cx2=x+d*u*1.6;ctx.moveTo(cx2,y-u*0.95);ctx.lineTo(cx2,y+u*0.7);ctx.moveTo(cx2,y+u*0.05);ctx.lineTo(cx2-d*u*0.55,y+u*0.05);ctx.lineTo(cx2-d*u*0.55,y+u*0.7)}}
+  else{ctx.moveTo(x+u*0.55,y-u*0.45);ctx.arc(x,y-u*0.45,u*0.55,0,TAU);ctx.moveTo(x,y+u*0.1);ctx.lineTo(x,y+u*1.1);ctx.moveTo(x-u*0.4,y+u*0.65);ctx.lineTo(x+u*0.4,y+u*0.65)}
+  ctx.stroke()}
+function bez(g,s){const v=1-s;return[v*v*g.src[0]+2*v*s*g.C[0]+s*s*g.P1[0],v*v*g.src[1]+2*v*s*g.C[1]+s*s*g.P1[1]]}
+function sceneWall(b,t,dt,f){
+  const hm=ss(8.6,9.4,b),mg=ss(10.6,11.4,b)*(1-ss(13.4,14,b)),mon=ss(14.6,15.4,b),qt=ss(15.2,16.2,b),brk=ss(17.3,18,b),nz=ss(6.6,7.4,b);
+  ctx.save();ctx.translate(Math.sin(t*37)*brk*2.2,Math.sin(t*29)*brk*1.4);
+  if(b<3)WS.hits=0;
+  const R=f.R,cl=ss(0.5,17.2,b),a=lerp(0.95,0.44,cl)*R,bb=lerp(0.7,0.27,cl)*R,wx=f.cx+a,left=f.cx-a,top=f.cy-bb,bot=f.cy+bb;
+  const pr=ss(0.6,3,b),c=ss(16.6,18,b),door=ss(16.5,17.2,b),dh=Math.min(R*0.2,bb*0.75),lr=ss(16.8,18,b),px=Math.max(9,R*0.06);
+  // the room
+  ctx.strokeStyle=INK;ctx.lineWidth=2;al(0.65);ctx.beginPath();ctx.moveTo(wx,top);ctx.lineTo(left,top);ctx.lineTo(left,bot);ctx.lineTo(wx,bot);ctx.stroke();
+  // oughts on the walls it is not heading for
+  ctx.fillStyle=INK;const oa=0.3+0.08*Math.sin(t*2.3);
+  ctx.save();ctx.translate(f.cx,top-px*0.85);al(oa);repeatText('OUGHT ',2*a,px);ctx.restore();
+  ctx.save();ctx.translate(f.cx,bot+px*0.85);al(oa);repeatText('OUGHT ',2*a,px);ctx.restore();
+  ctx.save();ctx.translate(left-px*0.85,f.cy);ctx.rotate(-Math.PI/2);al(oa);repeatText('OUGHT ',2*bb,px);ctx.restore();
+  // the wall it is heading for
+  ctx.save();ctx.translate(wx+px*0.85,f.cy);ctx.rotate(Math.PI/2);al(0.6+0.15*Math.sin(t*3));repeatText('OUGHT ',2*bb,px);ctx.restore();
+  ctx.strokeStyle=INK;ctx.lineWidth=2.2;al(0.9);line(wx,top,wx,bot);
+  if(door>0){ctx.setLineDash([3,5]);ctx.lineWidth=1.4;al(0.7*door);ctx.strokeRect(wx-px*0.5,f.cy-dh,px*2.4,2*dh);ctx.setLineDash([])}
+  // the spot on the right: the signal it keeps homing on
+  ctx.save();ctx.beginPath();ctx.rect(left,top,2*a,2*bb);ctx.clip();ctx.lineWidth=1.5;for(let i=0;i<6;i++){const fr=(t*0.33+i/6)%1;ctx.beginPath();ctx.arc(wx,f.cy,fr*Math.min(R*0.8,a*1.6)+2,Math.PI*0.5,Math.PI*1.5);al((1-fr)*pr*0.55);ctx.stroke()}
+  if(hm>0)for(let h=2;h<=3;h++)for(let i=0;i<6;i++){const fr=(t*0.33*h+i/6)%1;ctx.beginPath();ctx.arc(wx,f.cy,fr*Math.min(R*0.8,a*1.6)/h*1.4+2,Math.PI*0.5,Math.PI*1.5);ctx.lineWidth=1.2;al((1-fr)*hm*0.5/(h-1));ctx.stroke()}ctx.restore();
+  {const r0=3.5+1.5*Math.sin(t*4)+hm*(2+1.5*Math.sin(t*8));if(hm>0){const g=ctx.createRadialGradient(wx,f.cy,0,wx,f.cy,r0*5);g.addColorStop(0,'rgba(255,255,255,'+(0.35*hm).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,0)');al(1);ctx.fillStyle=g;ctx.beginPath();ctx.arc(wx,f.cy,r0*5,0,TAU);ctx.fill()}
+  ctx.beginPath();ctx.arc(wx,f.cy,r0,0,TAU);ctx.fillStyle='#fff';al(0.4+0.6*pr);ctx.fill()}
+  // light past the wall
+  if(lr>0){ctx.lineWidth=1.4;for(let i=0;i<9;i++){const an=(i-4)*0.2,len=R*(0.28+0.25*hash(i))*lr;al(0.16+0.1*Math.sin(t*1.3+i));line(wx+px*1.7,f.cy+an*R*0.12,wx+px*1.7+Math.cos(an)*len,f.cy+an*R*0.12+Math.sin(an)*len)}}
+  // crack
+  if(c>0){const S=Math.max(bb*1.45,R*0.4);ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=14*c;ctx.strokeStyle='#fff';ctx.lineWidth=1.9;ctx.lineCap='round';al(0.95);ctx.beginPath();
+    for(const s of CRACK){if(s[4]>=c)continue;const e=s[5]<=c?1:(c-s[4])/(s[5]-s[4]);ctx.moveTo(wx+s[0]*S,f.cy+s[1]*S);ctx.lineTo(wx+lerp(s[0],s[2],e)*S,f.cy+lerp(s[1],s[3],e)*S)}
+    ctx.stroke();ctx.restore()}
+  if(brk>0){const rr=R*(0.2+0.6*brk)*(0.93+0.07*Math.sin(t*9)),g=ctx.createRadialGradient(wx,f.cy,0,wx,f.cy,rr);g.addColorStop(0,'rgba(255,255,255,'+(0.75*brk).toFixed(3)+')');g.addColorStop(0.35,'rgba(255,255,255,'+(0.22*brk).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,0)');al(1);ctx.fillStyle=g;ctx.beginPath();ctx.arc(wx,f.cy,rr,0,TAU);ctx.fill()}
+  // hits from outside the other walls
+  const th=R*0.075,n=10,sp=th*lerp(0.92,0.62,pr),hx=wx-th*0.72-th*lerp(0.4,0.22,hm)*(0.5-0.5*Math.sin(t*lerp(2.4,3.6,hm))),hy=f.cy;
+  const SY=[[left-px*3.2,top-px*3.2],[f.cx,top-px*4.2],[f.cx,bot+px*4],[left-px*3.2,bot+px*3.2]];
+  const G={left,wx,top,bot,px,hx,hy,th,sy:SY},ha=ss(3.2,4,b)*(1-0.9*qt),sv=ss(3.2,4,b)*(1-0.62*qt),P=lerp(2.8,1.45,ss(3.5,15,b)),IMP=0.42;
+  const before=WS.phase;WS.phase+=dt/P;
+  if(Math.floor(before-IMP)!==Math.floor(WS.phase-IMP)&&ha>0.3)WS.hits++;
+  const N=Math.floor(WS.phase),u=WS.phase-N;
+  const m=u>=IMP?N:N-1,tau=u>=IMP?(u-IMP)*P:(u+1-IMP)*P,gm=wallHit(m,G),K=th*2.6*ha;
+  const kick=x=>x<=0?0:K*lerp(1,0.8,hm)*Math.exp(-lerp(2.2,4.4,hm)*x)*Math.sin(lerp(4.4,8.2,hm)*x);
+  // the shard in flight
+  if(ha>0.02&&u<IMP){const g=wallHit(N,G),s=u/IMP;
+    if(s<0.25){ctx.beginPath();ctx.arc(g.src[0],g.src[1],4+s*60,0,TAU);ctx.strokeStyle=INK;ctx.lineWidth=1.3;al(ha*(1-s/0.25)*0.7);ctx.stroke()}
+    for(let k=6;k>=1;k--){const q=bez(g,Math.max(0,s-k*0.035));ctx.beginPath();ctx.arc(q[0],q[1],2.2-k*0.25,0,TAU);ctx.fillStyle=INK;al(ha*(0.55-k*0.07));ctx.fill()}
+    const q=bez(g,s);txt(g.letter,q[0],q[1],ha,'center',Math.round(px*1.7))}
+  // impact
+  if(tau<0.5&&m>=0){ctx.beginPath();ctx.arc(gm.P1[0],gm.P1[1],th*(0.6+tau*4.5),0,TAU);ctx.strokeStyle='#fff';ctx.lineWidth=2;al(ha*(1-tau/0.5));ctx.stroke()}
+  // the one pushing: knocked back, always turning toward the spot
+  const pts=[],own=[];for(let i=0;i<n;i++){const k=kick(tau-i*0.045);let x=hx-sp*i+gm.dir[0]*k,y=hy+Math.sin(i-t*2.4)*th*0.14+gm.dir[1]*k,ti=-1;
+    if(mg>0&&i>0){let bw=-1,bd=1;SY.forEach((q,j)=>{const d=Math.hypot(q[0]-x,q[1]-y),w=(0.55+0.45*Math.sin(t*0.9+j*1.6))/(d+1);if(w>bw){bw=w;bd=d;ti=j}});const q=SY[ti],d=bd||1,amt=Math.min(d*0.5,mg*th*2.1*Math.pow(i/(n-1),0.8)*(0.8+0.2*Math.sin(t*1.6+i*0.5)));x+=(q[0]-x)/d*amt;y+=(q[1]-y)/d*amt}
+    pts.push([x,y]);own.push(ti)}
+  if(mg>0){ctx.save();ctx.setLineDash([3,6]);ctx.lineDashOffset=-t*24;ctx.strokeStyle=INK;ctx.lineWidth=1.2;
+    for(let i=3;i<n;i++){const q=SY[own[i]];if(!q)continue;const p0=pts[i],mx=(p0[0]+q[0])/2+(q[1]-p0[1])*0.25,my=(p0[1]+q[1])/2-(q[0]-p0[0])*0.25;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(mx,my,q[0],q[1]);al(mg*0.4);ctx.stroke()}
+    ctx.restore()}
+  if(sv>0.02){const gN=wallHit(N,G);SY.forEach((q,j)=>{const fire=(u<IMP&&gN.k===j)?1-u/IMP:0,pu=0.75+0.25*Math.sin(t*2+j*1.7),r=px*(3.4+1.6*mg+2*fire);
+    const g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,'rgba(236,230,214,'+((0.1+0.3*mg*pu+0.35*fire)*ha).toFixed(3)+')');g.addColorStop(1,'rgba(236,230,214,0)');al(1);ctx.fillStyle=g;ctx.beginPath();ctx.arc(q[0],q[1],r,0,TAU);ctx.fill();
+    ctx.strokeStyle=INK;ctx.lineWidth=1.7;ctx.lineCap='round';al(sv*(0.6+0.4*Math.max(mg*pu,fire*ha)));icon(j,q[0],q[1],px*1.25)})}
+  // the noise the externals make
+  {const na=nz*ha*0.34;if(na>0.01){const fr=Math.floor(t*14);ctx.strokeStyle=INK;ctx.lineWidth=1;SY.forEach((q,j)=>{for(let r=0;r<2;r++){const tg=pts[2+((j*2+r*3)%7)],dx=tg[0]-q[0],dy=tg[1]-q[1],L=Math.hypot(dx,dy)||1;ctx.beginPath();ctx.moveTo(q[0],q[1]);
+    for(let k=1;k<=9;k++){const uu=k/9,jit=(hash(fr*1.3+j*17+r*5+k*3.7)-0.5)*px*2.4*Math.sin(Math.PI*uu);ctx.lineTo(q[0]+dx*uu-dy/L*jit,q[1]+dy*uu+dx/L*jit)}al(na*(0.6+0.4*hash(fr+j+r)));ctx.stroke()}})}}
+  // the monastery: true north, quieting the externals
+  if(mon>0){const mx=left+a*0.4,my=f.cy,mu=Math.min(px*1.2,bb*0.3);
+    for(let i=0;i<5;i++){const fr=(t*0.1+i/5)%1;ctx.beginPath();ctx.arc(mx,my,mu*2.2+fr*R*1.3,0,TAU);ctx.strokeStyle=INK;ctx.lineWidth=1.2;al(qt*(1-fr)*0.32);ctx.stroke()}
+    const g=ctx.createRadialGradient(mx,my,0,mx,my,mu*4);g.addColorStop(0,'rgba(236,230,214,'+(0.22*mon*(0.85+0.15*Math.sin(t*1.2))).toFixed(3)+')');g.addColorStop(1,'rgba(236,230,214,0)');al(1);ctx.fillStyle=g;ctx.beginPath();ctx.arc(mx,my,mu*4,0,TAU);ctx.fill();
+    ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.lineCap='round';al(mon*0.95);monastery(mx,my+mu*0.25,mu);
+    ctx.lineWidth=1.2;al(mon*0.5);ctx.beginPath();ctx.arc(mx,my,mu*2.2,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(mx+mu*2.2,my-mu*0.32);ctx.lineTo(mx+mu*2.9,my);ctx.lineTo(mx+mu*2.2,my+mu*0.32);ctx.closePath();ctx.fillStyle='#fff';al(mon);ctx.fill();
+    txt('N',mx+mu*2.6,my-mu*1.0,mon*0.9)}
+  if(hm>0){const x0=pts[0][0]+th*0.45,y0=pts[0][1],L=wx-x0;if(L>4){ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.beginPath();
+    for(let k=0;k<=40;k++){const u2=k/40;let off=0;for(let h=1;h<=3;h++)off+=th*hm*(0.28/h)*Math.sin(h*Math.PI*u2)*Math.cos(h*6.2*t);const yy=lerp(y0,f.cy,u2)+off;k?ctx.lineTo(x0+L*u2,yy):ctx.moveTo(x0,yy)}al(hm*0.7);ctx.stroke()}}
+  body(pts,th,1,true);
+  const fl=tau<0.22?(1-tau/0.22)*ha:0;if(fl>0){ctx.strokeStyle='#fff';ctx.lineWidth=2.4;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(pts[i][0],pts[i][1],th*0.62,0,TAU);al(fl*(1-i*0.3));ctx.stroke()}}
+  // damage carried
+  const sc=Math.floor(ss(3.6,15,b)*24);ctx.lineCap='round';
+  for(let j=0;j<sc;j++){const sg=1+Math.floor(hash(j*2.3+1)*(n-1)),q=pts[sg],an=hash(j*4.1)*Math.PI,ox=(hash(j*6.7)-0.5)*th*0.5,oy=(hash(j*8.9)-0.5)*th*0.5,l=th*0.22;
+    ctx.strokeStyle=sg%2?BG:INK;ctx.lineWidth=1.8;al(0.9);line(q[0]+ox-Math.cos(an)*l,q[1]+oy-Math.sin(an)*l,q[0]+ox+Math.cos(an)*l,q[1]+oy+Math.sin(an)*l)}
+  const y1=Math.max(f.cy+R*0.62,bot+px*(2.8+4.2*Math.min(1,sv*1.5))),lh=LP()*1.75;
+  txt('room: '+(2*a/R).toFixed(2)+' × '+(2*bb/R).toFixed(2),f.cx,y1,0.7);
+  txt('hits taken: '+WS.hits,f.cx,y1+lh,ss(3.2,4,b)*0.75);
+  txt(brk>0.5?'the wall: giving':door>0.5?'the door goes here':qt>0.5?'externals: quiet \u00b7 heading: true north':(hm>0.5?'signal: harmonic \u00b7 ':'')+'heading: the spot on the right',f.cx,y1+lh*2,ss(1,2,b)*0.8);
+  ctx.restore();
+}
+
+function sceneSignal(b,t,dt,f){
+  const R=f.R,gw=R*1.02,gh=R*0.62,cy=f.cy-R*0.12,x0=f.cx-gw,st=gw/5;
+  ctx.strokeStyle=INK;ctx.lineWidth=1;al(0.09);for(let i=-5;i<=5;i++)line(f.cx+i*st,cy-gh,f.cx+i*st,cy+gh);for(let j=-3;j<=3;j++)line(x0,cy+j*gh/3,x0+2*gw,cy+j*gh/3);
+  ctx.lineWidth=1.4;al(0.4);line(x0,cy,x0+2*gw,cy);line(x0,cy-gh,x0,cy+gh);
+  txt('1',x0-10,cy-gh*0.9,0.5);txt('0',x0-10,cy,0.5);txt('−1',x0-12,cy+gh*0.9,0.5);
+  const A=lerp(0.42,0.86,ss(0,1.5,b)),Br=lerp(1.1,-1.1,ss(2.1,3.1,b)),yB=cy-Br*0.9*gh,om=2.0,kk=TAU*2.2/(2*gw);
+  const wy=x=>cy-A*0.9*gh*Math.sin(kk*(x-x0)-om*t);
+  // what gets past the brake
+  ctx.save();ctx.beginPath();ctx.rect(x0,cy-gh-2,2*gw,Math.max(0,yB-(cy-gh-2)));ctx.clip();
+  ctx.beginPath();ctx.moveTo(x0,yB);for(let x=x0;x<=x0+2*gw;x+=2)ctx.lineTo(x,wy(x));ctx.lineTo(x0+2*gw,yB);ctx.closePath();ctx.fillStyle=INK;al(0.88);ctx.fill();ctx.restore();
+  ctx.beginPath();for(let x=x0;x<=x0+2*gw;x+=2){const y=wy(x);x===x0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.strokeStyle=INK;ctx.lineWidth=2.2;al(0.95);ctx.stroke();
+  const yBc=clamp(yB,cy-gh,cy+gh);ctx.setLineDash([7,6]);ctx.lineWidth=1.8;al(0.85*(1-ss(0.7,1.0,-Br)));line(x0,yBc,x0+2*gw,yBc);ctx.setLineDash([]);
+  const ba=1-ss(0.7,1.0,-Br);txt('the brake',x0+6,yBc-LP()*0.95,0.85*ba,'left');txt('status quo hormone',x0+2*gw-6,yBc-LP()*0.95,0.6*ba,'right');
+  const ratio=Br/A,thru=ratio>=1?0:ratio<=-1?100:Math.round(Math.acos(ratio)/Math.PI*100);
+  // the address
+  const ma=ss(3.5,4,b);if(ma>0){const ph=(Math.PI/2+om*t)/kk,lam=TAU/kk;let mx=x0+((ph%lam)+lam)%lam;if(mx<x0+gw*0.5)mx+=lam;if(mx>x0+2*gw)mx-=lam;const my=wy(mx);
+    ctx.lineWidth=1.4;al(ma*0.7);line(mx,my,mx,cy);ctx.beginPath();ctx.arc(mx,my,5,0,TAU);ctx.fillStyle=BG;al(ma);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke();
+    ctx.beginPath();ctx.arc(mx,my,11+2*Math.sin(t*4),0,TAU);ctx.lineWidth=1.3;al(ma*0.5);ctx.stroke();
+    txt('('+((mx-x0)/gw-1).toFixed(2)+', '+A.toFixed(2)+')',mx,my-LP()*2.1,ma*0.9)}
+  const y1=cy+gh+LP()*2.3,lh=LP()*1.75;
+  txt('y = A sin(kx − ωt)    A = '+A.toFixed(2),f.cx,y1,0.8);
+  txt('signal through: '+thru+'%',f.cx,y1+lh,0.8);
+  txt('reads as: '+(thru===0?'same again, larger':thru<100?'something is ending':'the caterpillar is over'),f.cx,y1+lh*2,ss(1.5,2,b)*0.9);
+}
+
+const DISCS=[[-0.58,0.34],[0.52,0.5],[0.64,-0.3],[-0.3,-0.62],[-0.72,-0.14],[0.08,0.74]];
+function sceneQuestion(b,t,dt,f){
+  const A=lerp(-0.75,0.5,ss(0.5,5,b)),B=1.1,S=f.R*0.78,R=f.R;
+  flowB.step(dt,A,B);flowB.draw(f.cx,f.cy,S,A,B,1);lastFlow={flow:flowB,cx:f.cx,cy:f.cy,S};
+  const glow=ss(2.4,3.2,b),warm=ss(3.5,4.3,b),r=R*0.058;
+  for(let i=0;i<DISCS.length;i++){const x=f.cx+DISCS[i][0]*S,y=f.cy-DISCS[i][1]*S,pu=0.75+0.25*Math.sin(t*1.3+i*1.9),a=0.16+0.74*glow*pu,last=i===DISCS.length-1;
+    if(last&&warm>0){const g=ctx.createRadialGradient(x,y,0,x,y,r*3.2);g.addColorStop(0,'rgba(232,184,44,'+(0.55*warm*pu).toFixed(3)+')');g.addColorStop(0.45,'rgba(212,160,30,'+(0.2*warm*pu).toFixed(3)+')');g.addColorStop(1,'rgba(212,160,30,0)');al(1);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3.2,0,TAU);ctx.fill()}
+    ctx.beginPath();ctx.arc(x,y,r*1.15,0,TAU);al(1);ctx.fillStyle=BG;ctx.fill();
+    ctx.strokeStyle=last&&warm>0?'rgb('+Math.round(lerp(236,246,warm))+','+Math.round(lerp(234,206,warm))+','+Math.round(lerp(228,84,warm))+')':INK;ctx.lineWidth=1.6;
+    for(let j=0;j<3;j++){const a0=t*(j%2?-0.22:0.22)+i+j*1.3;ctx.beginPath();ctx.arc(x,y,r*(1-j*0.32),a0,a0+Math.PI*1.45);al(a);ctx.stroke()}
+    if(i===1&&glow>0.3){ctx.strokeStyle=INK;ctx.lineWidth=1.2;al(glow*0.5);line(x+r*1.2,y-r*1.2,x+r*2.2,y-r*2.2);txt('imaginal disc',x+r*2.4,y-r*2.2-LP()*0.8,glow*0.75,'left')}}
+  const wk=ss(4.4,7,b);
+  if(wk>0){const path=s=>{s=Math.max(0,s);const rr=(0.1+0.82*s)*S,th=0.8+s*5.2;return[f.cx+rr*Math.cos(th),f.cy+rr*Math.sin(th)]},pts=[];
+    for(let i=0;i<9;i++)pts.push(path(wk-i*0.017+Math.sin(t*2.2)*0.004));body(pts,R*0.045,ss(4.4,4.8,b))}
+  const lab=A<-0.03?'spiral sink':A>0.03?'spiral source':'center';
+  txt(lab+'   λ = '+(A<0?'−':'')+Math.abs(A).toFixed(2)+' ± '+B.toFixed(2)+'i',f.cx,f.cy+R*1.1,0.8);
+  txt('tap the field to drop a thought',f.cx,f.cy+R*1.1+LP()*1.7,ss(5.4,6,b)*0.75);
+}
+
+function sceneHero(b,t){
+  const y0=H*(mobile?0.84:0.8),A=mobile?10:16,k=0.011,fy=x=>y0+A*Math.sin(x*k);
+  ctx.strokeStyle=INK;ctx.lineWidth=1.5;al(0.3);ctx.beginPath();for(let x=0;x<=W;x+=6){x?ctx.lineTo(x,fy(x)):ctx.moveTo(x,fy(x))}ctx.stroke();
+  const th=mobile?13:18,hx=((t*26)%(W+320))-160,pts=[];for(let i=0;i<10;i++){const x=hx-i*th*0.82;pts.push([x,fy(x)-th*0.55+Math.sin(i*0.9-t*3)*th*0.1])}
+  body(pts,th,0.95,true);
+}
+function sceneAct(which,t){
+  const y0=H*0.76;ctx.strokeStyle=INK;ctx.lineWidth=1.6;al(0.5);ctx.beginPath();
+  const xc=((t*90)%(W+500))-250;
+  for(let x=0;x<=W;x+=4){let y=y0+2.5*Math.sin(x*0.02-t);if(which===2){const e=Math.exp(-Math.pow((x-xc)/110,2));y=y0+e*46*Math.sin((x-xc)*0.07)}x?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.stroke();
+  if(which===1){const s=mobile?16:22;al(0.9);ctx.fillStyle=INK;ctx.fillRect(W/2-s-5,H*0.28-s,s,s);ctx.lineWidth=1.6;ctx.strokeRect(W/2+5,H*0.28-s,s,s)}
+}
+
+/* ---------- loop ---------- */
+const rail=[...document.querySelectorAll('#rail li[data-k]')],where=document.getElementById('where');
+let lastName='',T0=performance.now(),last=T0,tt=0;
+function beatOf(s,sy){const st=s.stops;if(!st.length)return 0;if(sy<=st[0].top)return clamp((sy-st[0].top)/H,-0.5,0);
+  for(let i=0;i<st.length-1;i++)if(sy<st[i+1].top)return i+(sy-st[i].top)/(st[i+1].top-st[i].top);
+  return st.length-1+clamp((sy-st[st.length-1].top)/H,0,0.5)}
+function fadeCards(){for(const o of stops){const r=o.card.getBoundingClientRect();if(r.bottom<-H||r.top>2*H)continue;let v;
+  if(mobile&&!o.center){const top=r.top/H;v=ss(0.36,0.5,top)*(1-ss(0.94,1.08,top))}else{const d=Math.abs(r.top+r.height/2-H/2)/H;v=1-ss(0.24,0.55,d)}
+  o.card.style.opacity=v.toFixed(3)}}
+function tick(now){
+  const dt=Math.min(0.05,(now-last)/1000)*(reduced?0.35:1);last=now;tt+=dt;
+  const sy=window.scrollY,c=sy+H/2;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.fillStyle=BG;ctx.fillRect(0,0,W,H);
+  let s=sections[0];for(const x of sections)if(c>=x.top)s=x;
+  const z=H*0.4;GA=clamp(Math.min(s===sections[0]?1:(c-s.top)/z,s===sections[sections.length-1]?1:(s.bottom-c)/z),0,1);
+  const b=beatOf(s,sy);lastFlow=null;
+  switch(s.name){
+    case'hero':sceneHero(b,tt);break;
+    case'act1':sceneAct(1,tt);break;
+    case'act2':sceneAct(2,tt);break;
+    case'gray':sceneGray(b,tt,dt,frame());break;
+    case'ought':sceneOught(b,tt,dt,frame());break;
+    case'skin':sceneSkin(b,tt,dt,frame());break;
+    case'wall':sceneWall(b,tt,dt,frame());break;
+    case'signal':sceneSignal(b,tt,dt,frame());break;
+    case'question':sceneQuestion(b,tt,dt,frame());break;
+    case'end':sceneAct(3,tt);break;
+  }
+  if(s.name!==lastName){lastName=s.name;rail.forEach(li=>li.classList.toggle('on',li.dataset.k===s.name));where.textContent=s.mv||'Acts I and II'}
+  fadeCards();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- moving through it ---------- */
+let anim=null;
+function glide(to){const from=window.scrollY,dist=to-from;if(Math.abs(dist)<2)return;if(reduced){window.scrollTo(0,to);return}
+  const dur=clamp(700+Math.abs(dist)/H*520,900,2600),t0=performance.now();anim={};const me=anim;
+  (function step(now){if(anim!==me)return;const u=clamp((now-t0)/dur,0,1),e=u<0.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;window.scrollTo(0,from+dist*e);if(u<1)requestAnimationFrame(step);else anim=null})(t0)}
+function go(dir){const sy=window.scrollY;let i=0,best=1e9;stops.forEach((o,j)=>{const d=Math.abs(o.top-sy);if(d<best){best=d;i=j}});
+  if(dir>0&&stops[i].top>sy+8){}else if(dir<0&&stops[i].top<sy-8){}else i=clamp(i+dir,0,stops.length-1);
+  glide(stops[i].top);const k=document.getElementById('keys');if(k)k.style.opacity=0}
+['wheel','touchstart'].forEach(ev=>window.addEventListener(ev,()=>{anim=null},{passive:true}));
+window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowDown'||e.key==='PageDown'||(e.key===' '&&!e.shiftKey)){e.preventDefault();go(1)}
+  else if(e.key==='ArrowUp'||e.key==='PageUp'||(e.key===' '&&e.shiftKey)){e.preventDefault();go(-1)}});
+document.getElementById('down').addEventListener('click',()=>go(1));
+document.getElementById('up').addEventListener('click',()=>go(-1));
+cv.addEventListener('click',e=>{if(!lastFlow)return;const x=(e.clientX-lastFlow.cx)/lastFlow.S,y=(e.clientY-lastFlow.cy)/lastFlow.S;if(x*x+y*y<1.7)lastFlow.flow.drop(x,y)});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const m=mobile;measure();if(m!==mobile)makeFlows()},120)});
+window.addEventListener('load',measure);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+measure();makeFlows();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
