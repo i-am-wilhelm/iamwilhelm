@@ -176,6 +176,12 @@ body.cbu .cbu-tag #cbu-where:not(:empty)::before{content:' · '}
 body.cbu .cbu-tag #cbu-where{color:var(--ink)}
 body.cbu .poem-exit{background:color-mix(in srgb,var(--bg) 72%,transparent);color:var(--ink)}
 
+/* Gold never touches the buttons (build spec): the site pager's gilt (its progress line, a pressed button, the focus ring) is the page's ink here. */
+body.cbu nav.iw-pager,body.cbu nav.iw-pager.iw-pager--light{--iw-pager-gilt:var(--ink)}
+body.cbu nav.iw-pager button.iw-pager__btn:active,body.cbu nav.iw-pager button.iw-pager__btn.is-press,body.cbu nav.iw-pager.iw-pager--light button.iw-pager__btn:active,body.cbu nav.iw-pager.iw-pager--light button.iw-pager__btn.is-press{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.cbu nav.iw-pager button.iw-pager__btn:focus-visible,body.cbu nav.iw-pager.iw-pager--light button.iw-pager__btn:focus-visible{outline-color:var(--ink)}
+body.cbu nav.iw-pager .iw-pager__stage button.iw-pager__btn{border-color:color-mix(in srgb,var(--ink) 50%,transparent)}
+
 /* The rail: twelve numerals in four acts; the one on screen shows its name. */
 body.cbu .cbu-rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;list-style:none;margin:0;padding:0;text-align:right;pointer-events:none}
 body.cbu .cbu-rail li{font-family:var(--mono);font-weight:600;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:.42em 0;transition:color .4s;margin:0}
