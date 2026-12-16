@@ -1,0 +1,77 @@
+2026, Wrapped: the gallery pieces by bucket, counted from src/content/gallery on 2026-12-14
+
+On view in the repo: 57.  The config says PIECES = 53.  These do not agree; Mike settles it.
+  Poems (series: poems): 5
+  Machines (series: machines): 4
+  Everything else: 48  (45 essays and prose scrollies, 3 site designs hung as work)
+
+Ways to 53, none of them confirmed:
+  57 - 4 machines = 53        (if PIECES meant the scrollies and MACHINES was meant to sit outside it)
+  57 - 3 site designs - 1 = 53 (if the count left out the client and venture designs and was taken before The Middle Voice was hung on Dec 13)
+The slides were rendered with PIECES 53, POEMS 5, MACHINES 4, ESSAYS 44 so that the ledger adds up on screen.
+If every entry counts: PIECES 57, ESSAYS 48.  If the three site designs do not: PIECES 54, ESSAYS 45.
+
+POEMS (5)
+   1. PHARMAKON  [poems, 2026-10-28]
+   2. The Keeper and the Flame  [poems, 2026-10-28]
+   3. Equal Volume  [poems, 2026-11-01]
+   4. The Unseen One Pleads His Case  [poems, 2026-11-03]
+   5. Ladies, Ladies  [poems, 2026-11-09]
+
+MACHINES (4)
+   1. The Snowflake Machine  [machines, 2026-11-09]
+   2. Horoskopos  [machines, 2026-11-23]
+   3. The Pit  [machines, 2026-11-28]
+   4. The Antikythera Machine  [machines, 2026-12-07]
+
+ESSAYS AND PROSE SCROLLIES (45)
+   1. The Only Sighted One  [in-the-original, 2026-10-29]
+   2. The Dual Thing  [in-the-original, 2026-11-05]
+   3. The Pretty Toy  [in-the-original, 2026-11-05]
+   4. Everyone, Searchable  [futurist, 2026-11-06]
+   5. True Amazons  [in-the-original, 2026-11-06]
+   6. Mimics & Mythmakers  [mythmaking, 2026-11-07]
+   7. Where It Was  [through-the-lens, 2026-11-08]
+   8. Blake Wrote It Backwards  [seen, 2026-11-09]
+   9. How to Throw a Flame Twenty Miles  [seen, 2026-11-09]
+  10. Living Vanitas  [seen, 2026-11-09]
+  11. Monet Invented the Dither  [seen, 2026-11-09]
+  12. Nobody Sees the Same Sea  [seen, 2026-11-09]
+  13. Redon's Turn  [seen, 2026-11-09]
+  14. The Double Image  [seen, 2026-11-09]
+  15. The Mask Is the Method  [seen, 2026-11-09]
+  16. The Sleep of Reason  [seen, 2026-11-09]
+  17. Type Is an Image  [seen, 2026-11-09]
+  18. Varo's Workshop  [seen, 2026-11-09]
+  19. Why Klimt Went to Ravenna  [seen, 2026-11-09]
+  20. Everyone, Serialized  [futurist, 2026-11-10]
+  21. Face Forward  [futurist, 2026-11-10]
+  22. The Receipts  [futurist, 2026-11-10]
+  23. Due Space  [no series, 2026-11-11]
+  24. Nine Hundred Lights  [no series, 2026-11-14]
+  25. Questions Wearing Teeth  [mythmaking, 2026-11-14]
+  26. Depth Chart  [money, 2026-11-15]
+  27. Fall Line  [money, 2026-11-15]
+  28. Off Soundings  [money, 2026-11-15]
+  29. Panofsky for Internet People  [seen, 2026-11-15]
+  30. Per My Last Memo  [no series, 2026-11-15]
+  31. Quantum Banking  [money, 2026-11-15]
+  32. Root Rectangles in Desmos  [seen, 2026-11-15]
+  33. The Paranoiac-Critical Method, Applied  [seen, 2026-11-15]
+  34. Those Who Heard the Sky  [mythmaking, 2026-11-15]
+  35. Before and Behind  [in-the-original, 2026-11-19]
+  36. Free Won't  [futurist, 2026-11-20]
+  37. The Label Comes Last  [no series, 2026-11-22]
+  38. The God Inside  [in-the-original, 2026-11-23]
+  39. Cannot Be Uninstalled  [mythmaking, 2026-11-25]
+  40. The So-Called Count  [mythmaking, 2026-11-25]
+  41. Nine Locks  [money, 2026-12-07]
+  42. The Loud Sky  [no series, 2026-12-07]
+  43. The Myrtle and the Vine  [mythmaking, 2026-12-07]
+  44. The Sky in a Box  [no series, 2026-12-07]
+  45. The Middle Voice  [in-the-original, 2026-12-13]
+
+SITE DESIGNS HUNG AS WORK (counted under essays only if Mike says so) (3)
+   1. BackGold Scrolly  [no series, 2026-11-15]
+   2. LLA Scrolly Homepage  [no series, 2026-11-15]
+   3. Justin Murta for Governor · Washington 2028  [no series, 2026-11-28]

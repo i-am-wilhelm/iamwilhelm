@@ -1,0 +1,247 @@
+BOOKS REFERENCED: 187  (distinct books and primary texts cited across the gallery pieces, counted from the iamwilhelm repo on 2026-12-14; the vault reading lists were not reachable and are not included)
+
+1. Aelian, De Natura Animalium (On the Nature of Animals) — cited in: true-amazons
+2. Aeschylus, Agamemnon — cited in: the-god-inside, the-only-sighted-one
+3. Aeschylus, Eumenides — cited in: everyone-searchable, true-amazons
+4. Aeschylus, Prometheus Bound — cited in: the-only-sighted-one
+5. Aeschylus, Seven Against Thebes — cited in: the-god-inside
+6. Alciato, Andrea, Emblemata — cited in: free-wont
+7. Anacreon, Fragments (356 PMG) — cited in: the-myrtle-and-the-vine
+8. Andocides, On the Mysteries — cited in: everyone-searchable
+9. (anonymous), Anacreontea — cited in: the-myrtle-and-the-vine
+10. (anonymous), Derveni papyrus — cited in: the-dual-thing
+11. (anonymous), Rosarium philosophorum — cited in: questions-wearing-teeth
+12. Apollodorus, Library (Bibliotheca) — cited in: ladies-ladies, questions-wearing-teeth, the-pretty-toy, true-amazons
+13. Apollonius, [Argonautica] (cited by author and locus) — cited in: true-amazons
+14. Apuleius, Metamorphoses (The Golden Ass) — cited in: questions-wearing-teeth, the-god-inside
+15. Aretaeus, SD (On Chronic Diseases; cited by abbreviation) — cited in: ladies-ladies
+16. Aristophanes, Acharnians — cited in: the-middle-voice
+17. Aristophanes, Knights — cited in: the-middle-voice
+18. Aristophanes, Wealth (Plutus) — cited in: before-and-behind
+19. Aristotle, Constitution of the Athenians — cited in: everyone-searchable
+20. Aristotle, De Divinatione per Somnum (On Divination in Sleep) — cited in: ladies-ladies
+21. Aristotle, History of Animals — cited in: the-god-inside
+22. Aristotle, Metaphysics — cited in: the-dual-thing, the-middle-voice
+23. Aristotle, On the Heavens — cited in: those-who-heard-the-sky
+24. Aristotle, Rhetoric — cited in: ladies-ladies
+25. Aristotle (pseudo-), De Mirabilibus Auscultationibus (On Marvellous Things Heard) — cited in: true-amazons
+26. Artemidorus, Oneirocritica — cited in: the-pretty-toy
+27. Assmann, Jan, Moses the Egyptian — cited in: the-middle-voice
+28. Assmann, Jan, The Price of Monotheism — cited in: the-middle-voice
+29. Athenaeus, [Deipnosophistae] (cited by author and locus) — cited in: before-and-behind, the-myrtle-and-the-vine
+30. Augustine, City of God — cited in: before-and-behind
+31. Augustus, Res Gestae — cited in: before-and-behind
+32. (Avesta), Yasna — cited in: the-middle-voice
+33. Beekes, Etymological Dictionary of Greek — cited in: the-pretty-toy, true-amazons
+34. Bentham, Jeremy, Panopticon — cited in: everyone-searchable
+35. Berne, Eric, Games People Play — cited in: where-it-was
+36. Bettelheim, Bruno, Freud and Man's Soul — cited in: where-it-was
+37. (Bible), 2 Samuel — cited in: everyone-serialized
+38. (Bible), Ecclesiastes — cited in: living-vanitas
+39. (Bible), Exodus (Septuagint) — cited in: pharmakon, where-it-was
+40. (Bible), Genesis (Septuagint) — cited in: the-dual-thing
+41. (Bible), Gospel of Matthew — cited in: the-only-sighted-one
+42. (Bible), Jonah (Septuagint) — cited in: questions-wearing-teeth
+43. Blake, William, A Vision of the Last Judgment — cited in: blake-wrote-it-backwards
+44. Blake, William, Songs of Innocence and of Experience — cited in: blake-wrote-it-backwards
+45. Blake, William, The Marriage of Heaven and Hell — cited in: blake-wrote-it-backwards
+46. Blavatsky, H. P., The Theosophical Glossary — cited in: the-so-called-count
+47. Brunton, Finn and Nissenbaum, Helen, Obfuscation — cited in: free-wont
+48. Burke, Edmund, A Philosophical Enquiry into the Origin of Our Ideas of the Sublime and Beautiful — cited in: questions-wearing-teeth
+49. Campbell, Joseph, The Hero with a Thousand Faces — cited in: questions-wearing-teeth
+50. Casanova, Giacomo, Histoire de ma vie — cited in: the-so-called-count
+51. Cassius Dio, [Roman History] (cited by author and locus) — cited in: before-and-behind, true-amazons
+52. Celsus, [De Medicina] (cited by author and locus) — cited in: true-amazons
+53. Chantraine, Dictionnaire etymologique — cited in: where-it-was
+54. Charles of Hesse-Kassel, Memoires de mon temps — cited in: the-so-called-count
+55. Cicero, On the Nature of the Gods — cited in: before-and-behind
+56. Cipolla, Carlo M., The Basic Laws of Human Stupidity — cited in: per-my-last-memo
+57. Clement of Alexandria, Protrepticus (Exhortation to the Greeks) — cited in: the-dual-thing, the-god-inside, the-pretty-toy
+58. Conon, Narrations — cited in: the-pretty-toy
+59. Cooper-Oakley, Isabel, The Comte de St. Germain: The Secret of Kings — cited in: the-so-called-count
+60. Dali, Salvador, Conquest of the Irrational — cited in: the-paranoiac-critical-method-applied
+61. de Vaan, Etymological Dictionary of Latin — cited in: before-and-behind
+62. Dioscorides, De Materia Medica — cited in: pharmakon, the-pretty-toy
+63. du Hausset, Madame, Memoirs (in Memoirs of the Courts of Louis XV and XVI) — cited in: the-so-called-count
+64. (edited volume), Toxicology in Antiquity — cited in: true-amazons
+65. (Egyptian), Amduat — cited in: questions-wearing-teeth
+66. (Egyptian), Book of Gates — cited in: questions-wearing-teeth
+67. Empedocles, Fragments (B115, B126) — cited in: the-dual-thing
+68. Erasmus, Adagia — cited in: living-vanitas, questions-wearing-teeth
+69. Erdman, David V. (ed.), The Complete Poetry and Prose of William Blake — cited in: blake-wrote-it-backwards
+70. Euripides, Bacchae — cited in: the-god-inside
+71. Euripides, Ion — cited in: true-amazons
+72. Firmicus Maternus, Mathesis — cited in: before-and-behind
+73. Freud, Sigmund, Das Ich und das Es (The Ego and the Id) — cited in: where-it-was
+74. Freud, Sigmund, Das Unbehagen in der Kultur (Civilization and Its Discontents) — cited in: where-it-was
+75. Freud, Sigmund, Drei Abhandlungen zur Sexualtheorie (Three Essays on the Theory of Sexuality) — cited in: where-it-was
+76. Freud, Sigmund, Neue Folge der Vorlesungen zur Einfuehrung in die Psychoanalyse (New Introductory Lectures) — cited in: where-it-was
+77. Fuller, Jean Overton, The Comte de Saint-Germain: Last Scion of the House of Rakoczy — cited in: the-so-called-count
+78. Gardner, Howard, Intelligence Reframed — cited in: questions-wearing-teeth
+79. Girard, Rene, Deceit, Desire and the Novel — cited in: mimics-and-mythmakers
+80. Gorgias, Encomium of Helen — cited in: the-middle-voice
+81. Greene, Liz, Relating — cited in: the-god-inside
+82. Gregory of Nyssa, De anima et resurrectione — cited in: the-dual-thing
+83. Groddeck, Georg, The Book of the It — cited in: where-it-was
+84. Gunderson, Garrett, What Would the Rockefellers Do? — cited in: fall-line
+85. Hambidge, Jay, Dynamic Symmetry: The Greek Vase — cited in: root-rectangles-in-desmos
+86. Hambidge, Jay, The Elements of Dynamic Symmetry — cited in: root-rectangles-in-desmos
+87. Harari, Yuval Noah, Homo Deus — cited in: free-wont
+88. Heraclitus, Fragments (B119) — cited in: the-middle-voice
+89. Herodotus, Histories — cited in: everyone-searchable, true-amazons
+90. Herschel, William J., The Origin of Finger-Printing — cited in: everyone-serialized
+91. Hesiod, Theogony — cited in: before-and-behind, ladies-ladies, questions-wearing-teeth, the-god-inside, the-only-sighted-one, true-amazons
+92. Hesiod, Works and Days — cited in: everyone-searchable, the-middle-voice, the-only-sighted-one
+93. Hillman, Ammon, The Chemical Muse — cited in: true-amazons
+94. Hippocrates (attrib.), Airs, Waters, Places — cited in: true-amazons
+95. Homer, Iliad — cited in: before-and-behind, true-amazons
+96. Homer, Odyssey — cited in: before-and-behind, ladies-ladies, mimics-and-mythmakers, pharmakon, questions-wearing-teeth, the-god-inside, the-middle-voice, the-only-sighted-one, the-unseen-one, true-amazons, where-it-was
+97. (Homeric Hymns), Homeric Hymn to Aphrodite — cited in: the-god-inside
+98. (Homeric Hymns), Homeric Hymn to Demeter — cited in: ladies-ladies, questions-wearing-teeth, the-pretty-toy, the-unseen-one, true-amazons
+99. Horace, Epodes — cited in: true-amazons
+100. Jerlov, N. G., Marine Optics — cited in: nobody-sees-the-same-sea
+101. Jung, C. G., Aion (Collected Works 9ii) — cited in: questions-wearing-teeth
+102. Jung, C. G., Collected Works vol. 13 — cited in: the-god-inside
+103. Jung, C. G., Mysterium Coniunctionis — cited in: questions-wearing-teeth
+104. Jung, C. G., Psychology and Alchemy — cited in: questions-wearing-teeth
+105. Kafka, "Prometheus" (1918) — cited in: the-only-sighted-one
+106. Kepler, Johannes, Harmonices Mundi — cited in: those-who-heard-the-sky
+107. King, Godfre Ray (Guy Ballard), Unveiled Mysteries — cited in: the-so-called-count
+108. Koestler, Arthur, Janus: A Summing Up — cited in: before-and-behind
+109. Lamothe-Langon, Etienne-Leon de, Souvenirs sur Marie-Antoinette (attrib. comtesse d'Adhemar) — cited in: the-so-called-count
+110. Lang, Andrew, Historical Mysteries — cited in: the-so-called-count
+111. Liddell and Scott, An Intermediate Greek-English Lexicon (Middle Liddell) — cited in: the-god-inside
+112. Liddell, Scott and Jones, A Greek-English Lexicon (LSJ) — cited in: ladies-ladies, the-so-called-count, true-amazons
+113. Livy, [Ab Urbe Condita] (cited by author and locus) — cited in: before-and-behind
+114. Longinus, On the Sublime (Peri Hypsous) — cited in: questions-wearing-teeth, the-god-inside, the-middle-voice
+115. Loseff, Lev, On the Beneficence of Censorship: Aesopian Language in Modern Russian Literature — cited in: the-mask-is-the-method
+116. Lucian, Saturnalia — cited in: the-middle-voice
+117. Macrobius, Saturnalia — cited in: before-and-behind, the-middle-voice
+118. Manilius, Astronomica — cited in: before-and-behind
+119. Maslow, Abraham, The Farther Reaches of Human Nature — cited in: questions-wearing-teeth
+120. Mayor, Greek Fire, Poison Arrows & Scorpion Bombs — cited in: true-amazons
+121. Mayor, The Amazons — cited in: true-amazons
+122. Mayor, The Poison King — cited in: true-amazons
+123. Mesomedes of Crete, Hymn to Nemesis — cited in: free-wont
+124. Mimnermus, Fragment 21 — cited in: true-amazons
+125. Moore, Thomas, The Planets Within — cited in: the-god-inside
+126. Moss, Michael, Salt Sugar Fat — cited in: free-wont
+127. Newlands, Playing with Time — cited in: before-and-behind
+128. Nietzsche, Friedrich, Jenseits von Gut und Boese (Beyond Good and Evil) — cited in: where-it-was
+129. Nissenbaum, Helen, Privacy in Context — cited in: everyone-serialized
+130. Olympiodorus, In Phaedonem (Commentary on the Phaedo) — cited in: the-dual-thing
+131. Origen, Contra Celsum — cited in: the-dual-thing
+132. (Orphic), Orphic fragments (cited by Kern and Bernabe numbers) — cited in: the-dual-thing, the-pretty-toy
+133. Orwell, George, Nineteen Eighty-Four — cited in: mimics-and-mythmakers
+134. Ouspensky, P. D., In Search of the Miraculous — cited in: free-wont
+135. Ovid, Fasti — cited in: before-and-behind, ladies-ladies
+136. Ovid, Metamorphoses — cited in: ladies-ladies, mimics-and-mythmakers, the-god-inside, the-pretty-toy
+137. Ovid, Tristia — cited in: true-amazons
+138. Panofsky, Erwin, Early Netherlandish Painting — cited in: panofsky-for-internet-people
+139. Panofsky, Erwin, Studies in Iconology — cited in: panofsky-for-internet-people
+140. Parmenides, Fragments (B2) — cited in: the-middle-voice
+141. Paul, Epistle to the Galatians — cited in: where-it-was
+142. Paul, Epistle to the Romans — cited in: where-it-was
+143. Paulus, Epitome of Festus — cited in: before-and-behind
+144. Pausanias, [Description of Greece] (cited by author and locus) — cited in: the-god-inside, the-pretty-toy
+145. Philo of Alexandria, Quaestiones in Genesim — cited in: the-dual-thing
+146. Photius, Bibliotheca — cited in: the-pretty-toy
+147. Pickard-Cambridge, The Dramatic Festivals of Athens — cited in: the-middle-voice
+148. Pindar, Fragment 133 — cited in: the-dual-thing
+149. Pindar, Pythian 10 — cited in: true-amazons
+150. Plato, Cratylus — cited in: the-dual-thing
+151. Plato, Gorgias — cited in: questions-wearing-teeth
+152. Plato, Ion — cited in: the-god-inside
+153. Plato, Laws — cited in: the-dual-thing
+154. Plato, Meno — cited in: the-dual-thing
+155. Plato, Phaedo — cited in: questions-wearing-teeth, the-dual-thing
+156. Plato, Phaedrus — cited in: the-god-inside, where-it-was
+157. Plato, Protagoras — cited in: the-only-sighted-one
+158. Plato, Republic — cited in: mimics-and-mythmakers, the-middle-voice, true-amazons, where-it-was
+159. Plato, Symposium — cited in: the-god-inside
+160. Plato, Timaeus — cited in: the-only-sighted-one
+161. Pliny the Elder, Natural History — cited in: the-pretty-toy, true-amazons
+162. Plotinus, Enneads — cited in: the-dual-thing, the-pretty-toy
+163. Plutarch, Greek Questions — cited in: true-amazons
+164. Plutarch, Life of Numa — cited in: before-and-behind
+165. Plutarch, Roman Questions — cited in: before-and-behind
+166. Plutarch, Table Talk (Quaestiones Convivales) — cited in: the-pretty-toy
+167. Proclus, Commentary on the Timaeus — cited in: the-dual-thing, the-pretty-toy
+168. Proclus, Hymn 6, to Hekate and Janus — cited in: before-and-behind
+169. Prusinkiewicz and Lindenmayer, The Algorithmic Beauty of Plants — cited in: root-rectangles-in-desmos
+170. Ptolemy, Tetrabiblos — cited in: ladies-ladies
+171. Sappho, Fragment 31 — cited in: the-god-inside
+172. Scott, James C., Seeing Like a State — cited in: everyone-serialized
+173. Smith, Mark S., The Early History of God — cited in: the-middle-voice
+174. Sophocles, Ajax — cited in: everyone-searchable
+175. Sophocles, Antigone — cited in: the-middle-voice
+176. Sophocles, Oedipus at Colonus — cited in: the-pretty-toy
+177. Sophocles, Trachiniae — cited in: true-amazons
+178. Strickland and Lewis, Leibniz on Binary — cited in: the-middle-voice
+179. Theophrastus, Enquiry into Plants — cited in: pharmakon, the-pretty-toy
+180. Thucydides, [History of the Peloponnesian War] (cited by author and locus) — cited in: the-middle-voice
+181. Varro, On Agriculture (De Re Rustica) — cited in: living-vanitas
+182. Virgil, Aeneid — cited in: before-and-behind, questions-wearing-teeth, the-so-called-count
+183. Virgil, Georgics — cited in: questions-wearing-teeth
+184. Voltaire, Oeuvres completes (Garnier), vol. 40 — cited in: the-so-called-count
+185. Volz, Gustav Berthold (ed.), Der Graf von Saint-Germain: Das Leben eines Alchimisten — cited in: the-so-called-count
+186. Walpole, Horace, Letters of Horace Walpole — cited in: the-so-called-count
+187. Wiener, Norbert, Cybernetics — cited in: everyone-serialized
+
+Counting notes
+- Each distinct work counts once. Books of the Bible count individually (8, including the two Pauline epistles). LSJ, Middle Liddell, Beekes, de Vaan and Chantraine count once each as cited reference works.
+- Fragments cited by number (Sappho 31, Mimnermus 21, Pindar 133, Anacreon 356, Heraclitus B119, Parmenides B2, Empedocles B115/B126, the Orphic fragments) count once per author.
+- Titles in [square brackets] are not spelled out in the repo: the piece cites the author and a passage number in the standard way (e.g. "Pausanias 1.30.1"), and the author has one surviving work. Drop those 7 for a stricter count.
+- Translations and alternative titles of one work are merged (Clement's Exhortation = Protrepticus; Theophrastus' Historia Plantarum = Enquiry into Plants; Erasmus' Adages = Adagia; Apuleius' Metamorphoses is separate from Ovid's).
+
+Borderline, not counted (19)
+- Blake, America: A Prophecy and Europe: A Prophecy (blake-wrote-it-backwards) - cited as museum objects (a plate fragment, a frontispiece), not as texts
+- Blake, verse letter to Thomas Butts, 22 November 1802 (blake-wrote-it-backwards) - a single letter
+- Goya, Los Caprichos (the-sleep-of-reason, the-mask-is-the-method) - a print series, i.e. artwork
+- Redon, To Edgar Poe (redons-turn) - lithograph album, artwork
+- Gutenberg Bible and Giant Bible of Mainz (type-is-an-image) - discussed as physical objects, not cited as texts
+- P.Oxy. 4711, perhaps Parthenius (the-pretty-toy) - untitled papyrus scrap
+- Orphic gold leaves (Petelia, Hipponion, Thurii, Pelinna) and Olbia bone tablets (the-dual-thing) - inscriptions
+- Leibniz to Duke Rudolph August, January 1697 (the-middle-voice) - a single letter
+- Hughes, A Cypherpunk's Manifesto (free-wont) - short essay/manifesto
+- Chicago Fed, Modern Money Mechanics (quantum-banking) - central-bank booklet, treated as a government publication
+- Cipolla, Allegro ma non troppo (per-my-last-memo) - named only as the Italian edition that reprints The Basic Laws of Human Stupidity, which is counted
+- Yale Edition of Horace Walpole's Correspondence (the-so-called-count) - second edition of the same letters; counted once under Letters of Horace Walpole
+- Pickens, Libertarian Leadership and The Liberated Mind (lla-scrolly-homepage) - two books named in an instructor bio, not cited as sources (add 2 if bio mentions should count)
+- Whittemore's 1936 report on the Hagia Sophia mosaics (why-klimt-went-to-ravenna) - a report, title not given
+- Lichtenwanger's 1977 Library of Congress study (the-myrtle-and-the-vine) - study cited second-hand, title not given
+- Wissowa (1888), Dollfus (1966), Wilks (1989, 1991) (before-and-behind) - author and year only, no title
+- Author-only mentions with no work named: Cicero (the-sky-in-a-box), Valens (horoskopos), Scribonius Largus, Lucan and Theognis (true-amazons), Xenocrates (the-dual-thing), Accius (the-middle-voice), Pliny on Anacreon and the Loeb edition by Campbell (the-myrtle-and-the-vine), Rubin 1915 and Lacan's thesis (the-double-image)
+- Le Troisieme Oeil, ORTF 1972 (the-so-called-count) - television programme
+- Journal and magazine articles, news items, web pages, court cases, patents and museum object records cited throughout - excluded by rule and not itemised here
+
+Pieces with no book citations found (29 of 57)
+- backgold-scrolly
+- cannot-be-uninstalled
+- depth-chart
+- due-space
+- equal-volume
+- face-forward
+- governor-murta
+- horoskopos
+- how-to-throw-a-flame-twenty-miles
+- lla-scrolly-homepage
+- monet-invented-the-dither
+- nine-hundred-lights
+- nine-locks
+- off-soundings
+- quantum-banking
+- redons-turn
+- the-antikythera-machine
+- the-double-image
+- the-keeper-and-the-flame
+- the-label-comes-last
+- the-loud-sky
+- the-pit
+- the-receipts
+- the-sky-in-a-box
+- the-sleep-of-reason
+- the-snowflake-machine
+- type-is-an-image
+- varos-workshop
+- why-klimt-went-to-ravenna
