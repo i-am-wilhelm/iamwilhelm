@@ -27,7 +27,8 @@ colophon, with the threshold ("What brought you here?") as a popup over it. Warm
 ink, gilt as the one shared accent, paper grain from an SVG noise tile, and
 text that settles into place on scroll (same 7/8 meter as the poem pages).
 No WebGL, no dithering, and no sound that starts by itself: the only audio
-is The Year, Scored's, and it waits for a press.
+is the film's in The Year in Review, and it plays from the film's own
+controls.
 
 - `src/layouts/Museum.astro`: meta, Open Graph and Twitter cards, JSON-LD
   Person schema, nav, footer. Used by `/`, `/gallery`, `/writings`, `/writings/<slug>`,
@@ -58,17 +59,14 @@ is The Year, Scored's, and it waits for a press.
   of the component; a door's `id` is what the page remembers. To stop the
   popup greeting on its own, remove the `GREET_MS` timer at the foot of the
   component's script; the links still open it.
-- The Year, Scored (`rooms/RoomWrapped.astro`, `#the-year-scored`), hung
-  between the Foyer and Now on view and unnumbered like it: the score of
-  2026, Wrapped (`wrapped-2026/`). The 9:16 film beside its lede; the Janus
-  motif as a piano roll that a click plays in minor or in major through Web
-  Audio (a square wave at 150 BPM), each block lighting as it sounds; and
-  the ten reels on a scroll-snap shelf (Previous and Next, the arrow keys on
-  the shelf, Left and Right as its key stage). The media are web copies in
-  `public/wrapped/`, cut by `npm run wrapped:web`; every video waits for a
-  press (controls, `preload="none"`, a poster, no autoplay). The posters
-  are set once the page has loaded and the room is near, so they never
-  slow the Foyer's first paint.
+- The Year in Review (`rooms/RoomWrapped.astro`, `#the-year-in-review`),
+  hung between the Foyer and Now on view and unnumbered like it: 2026,
+  Wrapped (`wrapped-2026/`), its ten slides as one 9:16 film, beside the
+  placard and lede (stacked on phones). The film is a web copy in
+  `public/wrapped/`, cut by `npm run wrapped:web`, and it waits for a
+  press (controls, `preload="none"`, a poster, no autoplay). The poster
+  is set once the page has loaded and the room is near, so it never slows
+  the Foyer's first paint.
 - The homepage's drawings (`src/scripts/museum-art/`, December 2026;
   ledger in `docs/home-art-ledger.md`). Four canvases on one small stage
   (`stage.ts`), all decoration (`aria-hidden`), all still under reduced
@@ -81,7 +79,7 @@ is The Year, Scored's, and it waits for a press.
   `portico.ts` (the colophon: entablature, columns, steps). The Threshold
   is dark (it re-sets the colour tokens on itself, like the Treasury) and
   its coin is struck in bronze there. Now on view carries a brass picture
-  light (CSS in `FeatureMimics.astro`).
+  light (CSS in `FeatureCaterpillar.astro`).
 - The Foyer's mark is the M of the logo over water (`public/brand/m-mark.png`),
   and smoke and embers go up to the eye (`museum-art/fumigation.ts`). The
   switch at the Foyer's foot turns the homepage to night: the mode is

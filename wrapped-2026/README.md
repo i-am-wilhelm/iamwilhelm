@@ -27,7 +27,7 @@ Working files (plates, frames, audio) go to `.work/`, which git ignores.
 | `lib/score.py` | Ten game-themed cues over a 150 BPM trap beat; one motif; payoffs on downbeats. |
 | `make.mjs` | Runs the lot, encodes (H.264 High, yuv420p, AAC, faststart; sound set to -14 LUFS), writes posters, sheet and caption. |
 | `lib/verify.mjs` | The checks: size, rate, codec, the 3 second hold, loudness. |
-| `lib/web.mjs` | Web copies for the homepage room (The Year, Scored) in `public/wrapped/`: the 9:16 film at 720 wide, the slides at 540, a poster each. |
+| `lib/web.mjs` | The web copy for the homepage room (The Year in Review) in `public/wrapped/`: the 9:16 film at 720 wide and its poster. |
 
 ## The count
 
@@ -50,5 +50,6 @@ The slides were rendered at 53 / 5 / 44 / 4 so the ledger adds up on screen, and
 film in two shapes, plus covers, a LinkedIn PDF and both captions, into
 `post/`. See `post/POSTING.md` for which file goes where.
 
-`npm run wrapped:web` (after both) cuts the web copies the homepage hangs in
-The Year, Scored (`src/components/museum/rooms/RoomWrapped.astro`) into `public/wrapped/`.
+`npm run wrapped:web` (after both) cuts the web copy the homepage hangs in
+The Year in Review (`src/components/museum/rooms/RoomWrapped.astro`) into `public/wrapped/`:
+the 9:16 film and its poster.
