@@ -1,14 +1,15 @@
 ---
 /**
- * The homepage: a walk through a small museum. A foyer, the year scored
- * (RoomWrapped: the 2026, Wrapped films and their score, unnumbered), the
- * featured work now on view (FeatureMimics: Mimics & Mythmakers), three
- * numbered rooms divided by Greek meander keylines (the Treasury, the
- * Gallery kept in the Plan Chest, the Reading Room), and a colophon. Between Room I and Room II
- * stands the Painted Stoa (rooms/Stoa.astro), unnumbered like the featured
- * work: the five newest pieces on a colonnade, before they move to their
- * drawers. The previous homepage lives on, unlinked and noindexed, at
- * /atelier.
+ * The homepage: a walk through a small museum. A foyer, the year in review
+ * (RoomWrapped: 2026, Wrapped, its ten slides as one film, unnumbered), the
+ * featured work now on view (FeatureCaterpillar: The Caterpillar Builds Its
+ * Own Unbecoming, Mythmaking No. 3, also the newest piece in the Painted
+ * Stoa), three numbered rooms divided by Greek meander keylines (the
+ * Treasury, the Gallery kept in the Plan Chest, the Reading Room), and a
+ * colophon. Between Room I and Room II stands the Painted Stoa
+ * (rooms/Stoa.astro), unnumbered like the featured work: the five newest
+ * pieces on a colonnade, before they move to their drawers. The previous
+ * homepage lives on, unlinked and noindexed, at /atelier.
  *
  * The Threshold ("What brought you here?", Janus and six doors, #welcome)
  * is a popup, so it takes no room in the walk: it greets a new arrival
@@ -18,6 +19,9 @@
  *
  * The Futurist installments are kept in the Plan Chest's first drawer; their
  * own homepage section (rooms/FeatureFuturist.astro) is unmounted and kept.
+ * So is the earlier feature, Mimics & Mythmakers (rooms/FeatureMimics.astro,
+ * the model the feature's frame, picture light and placard follow); the
+ * piece itself stays on the Gallery wall.
  *
  * Unmounted, kept in the repo: RoomManifesto (the libertariantoolsuite
  * manifesto exhibit) and RoomAlm (Advancing Liberty Media / Websites by
@@ -31,7 +35,7 @@ import Meander from '../components/museum/Meander.astro';
 import Foyer from '../components/museum/rooms/Foyer.astro';
 import Threshold from '../components/museum/rooms/Threshold.astro';
 import RoomWrapped from '../components/museum/rooms/RoomWrapped.astro';
-import FeatureMimics from '../components/museum/rooms/FeatureMimics.astro';
+import FeatureCaterpillar from '../components/museum/rooms/FeatureCaterpillar.astro';
 import RoomBackGold from '../components/museum/rooms/RoomBackGold.astro';
 import Stoa from '../components/museum/rooms/Stoa.astro';
 import RoomGallery from '../components/museum/rooms/RoomGallery.astro';
@@ -43,7 +47,7 @@ import Colophon from '../components/museum/Colophon.astro';
   <Foyer />
   <Threshold />
   <RoomWrapped />
-  <FeatureMimics />
+  <FeatureCaterpillar />
   <Meander mark="I" />
   <RoomBackGold />
   <Stoa />

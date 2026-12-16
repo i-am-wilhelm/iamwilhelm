@@ -1,0 +1,572 @@
+---
+/**
+ * Now on view: the featured exhibition, hung between the year in review and
+ * Room I. It features The Caterpillar Builds Its Own Unbecoming
+ * (Mythmaking No. 3) in the museum's own frame, mat, brass picture light
+ * and placard, the structure FeatureMimics.astro set; only the plate, the
+ * text and the accent are its own.
+ *
+ * The plate is a window onto the piece's opening, in the piece's look:
+ * monochrome, with gold as the one colour. Along the foot, the leaf edge
+ * the hero's caterpillar walks (acts12.ts: leafY, y0 + A sin(kx), at the
+ * plate's scale, and the body's ten segments, legs and feelers as `body`
+ * draws them, every proportion kept); from the top, one gold silk thread
+ * drops to a button and a hardened chrysalis (Act III: the shell is
+ * shell.ts's outline, with its three ridges). The shapes are worked out
+ * here at build time into inline SVG; no canvas, no video. The title is set
+ * in the piece's Literata at 700 and the kicker in its IBM Plex Mono at
+ * 600, both self-hosted in public/fonts and declared below, Latin only. The
+ * plate's colours follow the homepage mode as the piece's do: paper and ink
+ * by day, ink and paper at night (html[data-mode='mysteries']), and the
+ * gold blooms only at night.
+ *
+ * What moves, in the script below: the thread sways as the piece's Act III
+ * card swings it, 0.03 sin(2πt/3.8) rad about the top edge, and the body
+ * ripples as the hero's does, sin(0.9i - 3t) of a tenth of its thickness.
+ * Both are true sines, run only while the plate is on screen, and rest
+ * under prefers-reduced-motion. Like the rooms, the section skips rendering
+ * while it is far from the screen (content-visibility). Its two fonts
+ * (Literata 108 KB, Plex Mono 15 KB) are still fetched during the load,
+ * after the Foyer's own.
+ *
+ * Accent: the piece's deep day gold by day, its gold at night; each clears
+ * 4.5:1 on its wall (#7d5a06 on #f4eee2 is 5.45:1, #e8b82c on #0c1016 is
+ * 10.28:1). The catalog number follows Mimics' Cat. II.06: Room II, the
+ * Gallery, and the gallery entry's catalogue `order` (48).
+ *
+ * To feature another piece, swap this component in src/pages/index.astro.
+ */
+import Placard from '../Placard.astro';
+import Glyph from '../Glyph.astro';
+
+const HREF = '/gallery/the-caterpillar-builds-its-own-unbecoming/';
+const f = (n: number) => +n.toFixed(2);
+
+/* The leaf strip at the plate's foot, in its own units (800 by 150; the
+   plate crops its sides on a phone). The edge is the piece's leafY, its
+   wave and swell scaled to the plate. */
+const LW = 800, LH = 150, Y0 = 80, AMP = 9, K = 0.0125;
+const leafY = (x: number) => Y0 + AMP * Math.sin(x * K);
+const edge = `M${Array.from({ length: LW / 8 + 1 }, (_, i) => `${i * 8} ${f(leafY(i * 8))}`).join('L')}`;
+const blade = `${edge}V${LH}H0Z`;
+/* A few veins, rising from below the plate's foot to the edge. */
+const veins = [-30, 110, 250, 390, 530, 670].map((x0) => {
+  const x1 = x0 + 74;
+  return `M${x0} ${LH + 4}Q${x0 + 34} ${f((LH + leafY(x1)) / 2 + 10)} ${x1} ${f(leafY(x1) + 4)}`;
+});
+
+/* The caterpillar: ten segments along the edge, head to the right, toward
+   the thread. TH is its thickness; the ripple's rest frame is t = 0. */
+const TH = 22, N = 10, HX = 470;
+const pts = Array.from({ length: N }, (_, i) => {
+  const x = HX - i * TH * 0.82;
+  return { x, y: leafY(x) - TH * 0.55, dy: Math.sin(i * 0.9) * TH * 0.1 };
+});
+const segs = pts
+  .map((p, i) => {
+    const r = TH * (i === 0 ? 0.58 : 0.5) * (i > N - 3 ? 0.82 : 1);
+    const leg = i > 0 && i < N - 1 && i % 2 === 0 ? { x1: p.x, y1: p.y + r * 0.8, x2: p.x - r * 0.25, y2: p.y + r * 1.5 } : null;
+    return { i, x: p.x, y: p.y, dy: p.dy, r, leg, tone: i === 0 ? 'head' : i % 2 ? 'ink' : 'slab' };
+  })
+  .reverse();
+/* The two feelers, from the head along the line from the second segment. */
+const [h0, h1] = [pts[0], pts[1]];
+const hd = Math.hypot(h0.x - h1.x, h0.y + h0.dy - (h1.y + h1.dy)) || 1;
+const ux = (h0.x - h1.x) / hd, uy = (h0.y + h0.dy - (h1.y + h1.dy)) / hd;
+const feelers = [-1, 1].map((s) => {
+  const ax = h0.x + ux * TH * 0.5 - uy * s * TH * 0.25, ay = h0.y + uy * TH * 0.5 + ux * s * TH * 0.25;
+  return `M${f(ax)} ${f(ay)}L${f(ax + ux * TH * 0.55 - uy * s * TH * 0.3)} ${f(ay + uy * TH * 0.55 + ux * s * TH * 0.3)}`;
+});
+
+/* The silk and the chrysalis, in their own units (100 by 280), hung from
+   (50, 0) at the plate's top edge. The shell is shell.ts's shellW, top at
+   the button, 1.5 R tall, with its three ridges. */
+const SX = 50, BUTTON = 150, R = 80, SH = 1.5 * R;
+const shellW = (s: number) => 0.34 * R * Math.pow(Math.sin(Math.PI * Math.pow(Math.min(1, Math.max(0, s)), 0.72)), 0.85) * (1 - 0.25 * s);
+const ss = Array.from({ length: 41 }, (_, i) => i / 40);
+const shell = `M${[...ss.map((s) => `${f(SX + shellW(s))} ${f(BUTTON + s * SH)}`), ...[...ss].reverse().map((s) => `${f(SX - shellW(s))} ${f(BUTTON + s * SH)}`)].join('L')}Z`;
+const ridges = [-0.45, 0, 0.45].map(
+  (rho) => `M${Array.from({ length: 25 }, (_, i) => 0.12 + (0.76 * i) / 24).map((s) => `${f(SX + rho * shellW(s))} ${f(BUTTON + s * SH)}`).join('L')}`,
+);
+---
+
+<section id="now-on-view" class="now" aria-labelledby="now-title">
+  <div class="now__wayfinding wrap" aria-hidden="true">
+    <span class="now__label">Now on view</span>
+    <span class="now__rule"></span>
+    <Glyph sign="scorpio" size={26} class="now__glyph" />
+  </div>
+
+  <div class="now__body wrap">
+    <a class="now__frame" href={HREF} tabindex="-1" aria-hidden="true" data-reveal>
+      <span class="now__mat">
+        <span class="now__plate" data-cbu-plate>
+          <span class="now__words">
+            <span class="now__kicker">Mythmaking No. 3 · twelve movements in four acts</span>
+            <span class="now__title">The Caterpillar Builds Its Own Unbecoming</span>
+          </span>
+
+          <svg class="now__silk" viewBox="0 0 100 280" aria-hidden="true" focusable="false">
+            <g data-silk>
+              <path class="now__thread-glow" d={`M${SX} 0V${BUTTON}`} />
+              <path class="now__thread" d={`M${SX} 0V${BUTTON}`} />
+              <path class="now__shell" d={shell} />
+              {ridges.map((d) => <path class="now__ridge" d={d} />)}
+              <circle class="now__button" cx={SX} cy={BUTTON} r="3.2" />
+            </g>
+          </svg>
+
+          <svg class="now__leaf" viewBox={`0 0 ${LW} ${LH}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+            <path class="now__blade" d={blade} />
+            {veins.map((d) => <path class="now__vein" d={d} />)}
+            <path class="now__edge" d={edge} />
+            {
+              segs.map((s) => (
+                <g data-seg={s.i} transform={`translate(0 ${f(s.dy)})`}>
+                  {s.leg && <path class="now__leg" d={`M${f(s.leg.x1)} ${f(s.leg.y1)}L${f(s.leg.x2)} ${f(s.leg.y2)}`} />}
+                  <circle class={`now__seg now__seg--${s.tone}`} cx={f(s.x)} cy={f(s.y)} r={f(s.r)} />
+                  {s.i === 0 && feelers.map((d) => <path class="now__leg" d={d} />)}
+                </g>
+              ))
+            }
+          </svg>
+        </span>
+      </span>
+    </a>
+
+    <div class="now__text">
+      <Placard
+        id="now-title"
+        label="Now on view"
+        title="The Caterpillar Builds Its Own Unbecoming"
+        medium="Visualized essay in twelve movements, monochrome with one thread of gold; interactive page"
+        year="2026"
+        catalog="Cat. II.48"
+      />
+      <div class="now__statement prose-museum" data-reveal>
+        <p class="now__deck">Every butterfly you have ever seen spent its first life as something that had to end.</p>
+        <p>
+          Mythmaking No. 3. Twelve movements in four acts on metamorphosis: the walls we are handed, the one wall the
+          caterpillar builds for itself, the broth inside it, and the color that comes out.
+        </p>
+        <a class="now__cta smallcaps" href={HREF}
+          >Begin the unbecoming<span class="sr-only">: read The Caterpillar Builds Its Own Unbecoming</span></a
+        >
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /*
+   * The plate's two motions, true sines, while it is on screen: the silk
+   * swings 0.03 sin(2πt/3.8) rad about the top edge (the piece's Act III
+   * card), and the body ripples sin(0.9i - 3t) of a tenth of its thickness
+   * (the hero). Under reduced motion, or off screen, both rest at t = 0,
+   * the frame the page is served with.
+   */
+  const plate = document.querySelector<HTMLElement>('[data-cbu-plate]');
+  const silk = plate?.querySelector<SVGGElement>('[data-silk]');
+  if (plate && silk) {
+    const TAU = Math.PI * 2;
+    const TH = 22; // the body's thickness, in the leaf strip's units
+    const PIVOT = '50 0'; // the silk's anchor on the top edge, in its own units
+    const segs = [...plate.querySelectorAll<SVGGElement>('[data-seg]')].map((g) => ({ g, i: Number(g.dataset.seg) }));
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let near = false;
+    let frame = 0;
+
+    const draw = (t: number) => {
+      const swing = 0.03 * Math.sin((TAU * t) / 3.8);
+      silk.setAttribute('transform', `rotate(${((swing * 180) / Math.PI).toFixed(3)} ${PIVOT})`);
+      for (const s of segs) s.g.setAttribute('transform', `translate(0 ${(Math.sin(s.i * 0.9 - t * 3) * TH * 0.1).toFixed(2)})`);
+    };
+    const tick = (ms: number) => {
+      draw(ms / 1000);
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      const go = near && !still.matches;
+      if (go && !frame) frame = requestAnimationFrame(tick);
+      if (!go && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        draw(0);
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((seen) => {
+        near = seen.some((e) => e.isIntersecting);
+        run();
+      }).observe(plate);
+      still.addEventListener('change', run);
+    }
+  }
+</script>
+
+<style>
+  /* The piece's faces, Latin only, for the plate: its title and its kicker. */
+  @font-face {
+    font-family: 'Literata';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('/fonts/literata-latin-opsz-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'IBM Plex Mono';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  .now {
+    /* The piece's deep day gold for the label and the way in; 5.45:1 on the day wall. */
+    --room-accent: #7d5a06;
+    --literata: 'Literata', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    --plex: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    position: relative;
+    padding-block: clamp(2.5rem, 2rem + 3vw, 5rem);
+    /* The picture light's glow is wider than a phone. */
+    overflow-x: clip;
+    /* Below the fold: skips rendering until the visitor nears it, as the rooms do. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+  }
+  /* At night, the piece's own gold; 10.28:1 on the night wall. */
+  :global(html[data-mode='mysteries']) .now {
+    --room-accent: #e8b82c;
+  }
+  .now__wayfinding {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    color: var(--room-accent);
+  }
+  .now__label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.22em;
+    font-variant-caps: all-small-caps;
+    white-space: nowrap;
+  }
+  .now__rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gilt), transparent);
+    opacity: 0.7;
+  }
+  .now :global(.now__glyph) {
+    flex: none;
+    color: var(--gilt-ink);
+  }
+
+  .now__body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 1rem + 3vw, 4rem);
+    align-items: center;
+    isolation: isolate;
+  }
+
+  /* Frame: the Gallery's charcoal moulding, ivory mat and gilt fillet. */
+  .now__frame {
+    position: relative;
+    display: block;
+    padding: 14px;
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(135deg, #2a2622, #1a1815 60%, #2a2622);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.4),
+      0 24px 40px -26px rgba(40, 28, 12, 0.6);
+    transition:
+      transform calc(var(--beat) * 1.2) var(--ease-settle),
+      box-shadow calc(var(--beat) * 1.2) var(--ease-settle);
+  }
+  .now__frame:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.4),
+      0 34px 50px -26px rgba(40, 28, 12, 0.7);
+  }
+  /* A brass picture light over the frame, and the light it throws: down
+     the wall, across the top of the moulding. */
+  .now__frame::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 46%;
+    height: clamp(2.2rem, 1.6rem + 2vw, 3.4rem);
+    translate: -50% 0;
+    background:
+      /* the shade: a brass tube, lit along its top */
+      linear-gradient(180deg, #f6e3ae, #c9a45c 38%, #8a6a2c 80%, #5d4416) 50% 34% / 100% 0.62rem no-repeat,
+      /* its two arms down to the frame */
+      linear-gradient(90deg, #6b4f1c, #d9b970 45%, #8a6a2c) 22% 100% / 0.28rem 66% no-repeat,
+      linear-gradient(90deg, #6b4f1c, #d9b970 45%, #8a6a2c) 78% 100% / 0.28rem 66% no-repeat;
+    border-radius: 0.4rem 0.4rem 0 0;
+    filter: drop-shadow(0 6px 6px rgba(40, 28, 12, 0.35));
+    pointer-events: none;
+  }
+  .now__frame::after {
+    content: '';
+    position: absolute;
+    inset: -3.2rem -14% -18%;
+    z-index: -1;
+    background:
+      radial-gradient(60% 46% at 50% 6%, rgba(255, 236, 190, 0.85), rgba(255, 236, 190, 0) 70%),
+      radial-gradient(70% 70% at 50% 30%, rgba(255, 244, 214, 0.6), rgba(255, 244, 214, 0) 72%);
+    pointer-events: none;
+  }
+  .now__mat {
+    position: relative;
+    display: block;
+    padding: clamp(1rem, 0.7rem + 1.2vw, 1.6rem);
+    background: #fbf8f1;
+    outline: 1px solid var(--gilt);
+    outline-offset: -5px;
+  }
+  /* The lamp's pool on the picture itself. */
+  .now__mat::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 55% at 50% 0%, rgba(255, 240, 200, 0.28), transparent 70%);
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+  }
+
+  /* The plate: the piece's paper and ink by day, its ink and paper at night;
+     gold is the thread's alone. */
+  .now__plate {
+    --cb-bg: #f2efe7;
+    --cb-ink: #141416;
+    --cb-dim: #5c5a55;
+    --cb-slab: #e3dfd4;
+    --cb-head: #35342f;
+    --cb-gold: #9a6f08;
+    --title: 6.2cqi;
+    --leaf: 24cqi;
+    --silk: 40cqi;
+    --silk-x: 13cqi;
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    container-type: inline-size;
+    background: var(--cb-bg);
+    color: var(--cb-ink);
+  }
+  :global(html[data-mode='mysteries']) .now__plate {
+    --cb-bg: #0a0a0b;
+    --cb-ink: #eceae4;
+    --cb-dim: #a3a19a;
+    --cb-slab: #151517;
+    --cb-head: #d8d6d0;
+    --cb-gold: #e8b82c;
+  }
+  .now__words {
+    position: absolute;
+    top: 8%;
+    left: 7%;
+    display: grid;
+    justify-items: start;
+    gap: 2.4cqi;
+    max-width: 64cqi;
+  }
+  .now__kicker {
+    font-family: var(--plex);
+    font-weight: 600;
+    font-size: max(0.56rem, 1.45cqi);
+    line-height: 1.35;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cb-dim);
+    text-wrap: balance;
+  }
+  .now__title {
+    font-family: var(--literata);
+    font-weight: 700;
+    font-size: var(--title);
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    max-width: 56cqi;
+    color: var(--cb-ink);
+  }
+
+  /* The silk and the chrysalis, hung from the top edge. */
+  .now__silk {
+    position: absolute;
+    top: 0;
+    right: var(--silk-x);
+    height: var(--silk);
+    width: calc(var(--silk) * 100 / 280);
+    overflow: visible;
+  }
+  .now__thread,
+  .now__thread-glow,
+  .now__shell,
+  .now__ridge,
+  .now__edge,
+  .now__vein,
+  .now__leg,
+  .now__seg {
+    vector-effect: non-scaling-stroke;
+  }
+  .now__thread {
+    fill: none;
+    stroke: var(--cb-gold);
+    stroke-width: 1.6;
+  }
+  /* The gold blooms at night only, as the piece's does. */
+  .now__thread-glow {
+    fill: none;
+    stroke: var(--cb-gold);
+    stroke-width: 5;
+    stroke-opacity: 0;
+  }
+  :global(html[data-mode='mysteries']) .now__thread-glow {
+    stroke-opacity: 0.22;
+  }
+  .now__shell {
+    fill: var(--cb-slab);
+    stroke: var(--cb-ink);
+    stroke-width: 1.8;
+    stroke-opacity: 0.95;
+    stroke-linejoin: round;
+  }
+  .now__ridge {
+    fill: none;
+    stroke: var(--cb-ink);
+    stroke-width: 1.1;
+    stroke-opacity: 0.5;
+  }
+  .now__button {
+    fill: var(--cb-ink);
+  }
+
+  /* The leaf and the caterpillar on its edge, across the foot. */
+  .now__leaf {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: var(--leaf);
+  }
+  .now__blade {
+    fill: var(--cb-ink);
+    fill-opacity: 0.06;
+  }
+  .now__vein {
+    fill: none;
+    stroke: var(--cb-ink);
+    stroke-width: 1;
+    stroke-opacity: 0.14;
+  }
+  .now__edge {
+    fill: none;
+    stroke: var(--cb-ink);
+    stroke-width: 1.5;
+    stroke-opacity: 0.5;
+  }
+  .now__leg {
+    fill: none;
+    stroke: var(--cb-ink);
+    stroke-width: 1.4;
+    stroke-opacity: 0.76;
+    stroke-linecap: round;
+  }
+  .now__seg {
+    fill-opacity: 0.95;
+    stroke: var(--cb-ink);
+    stroke-width: 1.4;
+    stroke-opacity: 0.86;
+  }
+  .now__seg--head {
+    fill: var(--cb-head);
+  }
+  .now__seg--ink {
+    fill: var(--cb-ink);
+  }
+  .now__seg--slab {
+    fill: var(--cb-slab);
+  }
+
+  .now__text {
+    display: grid;
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    align-content: center;
+  }
+  /* The title is long: the size the year in review's long title took, at 600. */
+  .now :global(.placard__title) {
+    font-weight: 600;
+    font-size: clamp(2rem, 1.5rem + 2.2vw, 3.1rem);
+    line-height: 1.06;
+  }
+  .now__statement {
+    color: var(--ink-soft);
+  }
+  .now__deck {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 1.8rem);
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .now__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    font-size: 1.15rem;
+    color: var(--room-accent);
+    text-decoration: none;
+  }
+  .now__cta::after {
+    content: '';
+    width: 1.4rem;
+    height: 1px;
+    background: currentColor;
+    transition: width 500ms var(--ease-settle);
+  }
+  .now__cta:hover::after,
+  .now__cta:focus-visible::after,
+  .now__frame:hover ~ .now__text .now__cta::after {
+    width: 2.4rem;
+  }
+
+  /* Stacked on narrow screens, where the plate stands taller. */
+  @media (max-width: 820px) {
+    .now__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .now__plate {
+      --title: 8.4cqi;
+      --leaf: 34cqi;
+      --silk: 84cqi;
+      --silk-x: 4cqi;
+      aspect-ratio: 4 / 5;
+    }
+    .now__words {
+      top: 10%;
+      gap: 3.4cqi;
+      max-width: 66cqi;
+    }
+    .now__title {
+      max-width: 66cqi;
+    }
+    .now__kicker {
+      font-size: max(0.56rem, 2.3cqi);
+    }
+  }
+</style>
