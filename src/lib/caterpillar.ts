@@ -349,7 +349,7 @@ export function caterpillarLedger(): string {
       (table ??= []).push(line.slice(2, -2).split(' | ').map((c) => inlineMd(c.trim(), where)));
       continue;
     }
-    if (line.startsWith('- ')) { (list ??= []).push(inlineMd(line.slice(2), where)); continue; }
+    if (line.startsWith('- ')) { (list ??= []).push(inlineMd(line.slice(2), where, true)); continue; }
     flush();
     out.push(`<p>${inlineMd(line, where, true)}</p>`);
   }

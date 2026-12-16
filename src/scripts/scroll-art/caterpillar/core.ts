@@ -18,7 +18,8 @@ export const ctx = cv.getContext('2d') as CanvasRenderingContext2D;
 export const TAU = Math.PI * 2;
 export const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const S = { W: 0, H: 0, DPR: 1, mobile: false, GA: 1, night: true };
+/** TOP: on a phone, where the stage starts, just under the fixed movement label. */
+export const S = { W: 0, H: 0, DPR: 1, mobile: false, GA: 1, night: true, TOP: 0 };
 
 export const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 export const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -151,8 +152,9 @@ export function frame(full?: boolean): Frame {
   const { W, H } = S;
   if (full) return { cx: W / 2, cy: H / 2, R: Math.min(W, H) * 0.42 };
   if (S.mobile) {
-    const h = H * 0.47;
-    return { cx: W / 2, cy: h * 0.54, R: Math.min(W * 0.44, h * 0.38) };
+    // the stage is the top 47%, less the strip the back button and movement label hold
+    const u = H * 0.47 - S.TOP;
+    return { cx: W / 2, cy: S.TOP + u * 0.52, R: Math.min(W * 0.44, u * 0.42) };
   }
   const x0 = W * 0.42, w = W * 0.58 - 40;
   return { cx: x0 + w / 2, cy: H / 2, R: Math.min(w, H) * 0.36 };
@@ -160,20 +162,53 @@ export function frame(full?: boolean): Frame {
 
 /* ---- Time ----------------------------------------------------------- */
 
-const since = new Map<string, number>();
+/** The frame count, advanced by the loop (mount.ts). */
+export const clock = { frame: 0 };
+const since = new Map<string, { t0: number; f: number }>();
 /**
  * Seconds since `on` last became true (scene clock), or -1 while it is
- * false; scrolling back above the beat that sets it resets it, so the event
- * plays again. Under reduced motion an event is already over: a large
- * number comes back, and the scene draws its end state.
+ * false. Scrolling back above the beat that sets it resets it, and so does
+ * leaving the scene (a timer not asked for on the last frame starts again),
+ * so the event plays again. Under reduced motion an event is already over:
+ * a large number comes back, and the scene draws its end state.
  */
 export function timer(key: string, on: boolean, t: number) {
+  const r = since.get(key);
   if (!on) {
     since.delete(key);
     return -1;
   }
-  if (!since.has(key)) since.set(key, t);
-  return RM ? 1e4 : t - (since.get(key) as number);
+  if (!r || r.f < clock.frame - 1) since.set(key, { t0: t, f: clock.frame });
+  else r.f = clock.frame;
+  return RM ? 1e4 : t - (since.get(key) as { t0: number }).t0;
+}
+/** A triangle wave of period 1, from -1 to 1. */
+export const tri = (u: number) => 1 - 4 * Math.abs(frac(u + 0.25) - 0.5);
+
+/** A soft dot or ring, pre-drawn once per colour and size, for the particle fields. */
+const sprites = new Map<string, HTMLCanvasElement>();
+export function sprite(color: string, r: number, ring = false) {
+  const key = color + r + ring + S.DPR;
+  let c = sprites.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    const n = Math.ceil((r + 1.5) * 2 * S.DPR);
+    c.width = c.height = n;
+    const g = c.getContext('2d') as CanvasRenderingContext2D;
+    g.scale(S.DPR, S.DPR);
+    g.beginPath();
+    g.arc(n / S.DPR / 2, n / S.DPR / 2, r, 0, TAU);
+    if (ring) {
+      g.strokeStyle = color;
+      g.lineWidth = 1;
+      g.stroke();
+    } else {
+      g.fillStyle = color;
+      g.fill();
+    }
+    sprites.set(key, c);
+  }
+  return c;
 }
 
 /** Relative luminance of a #rrggbb colour, 0 to 1. */

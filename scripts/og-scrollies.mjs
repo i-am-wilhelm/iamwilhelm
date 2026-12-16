@@ -57,6 +57,13 @@ const ACTS = {
     await page.evaluate(() => document.getElementById('poke')?.click());
     await page.waitForTimeout(1800);
   },
+  /* The Caterpillar's card is The Discs at beat 7.3 on the night stage,
+     the clock frozen at 2.0, with the title alone at left: the page's own
+     hook (window.__cbuOG) sets that up and resolves once it is drawn. */
+  'the-caterpillar-builds-its-own-unbecoming': async (page) => {
+    await page.evaluate(() => window.__cbuOG());
+    await page.waitForTimeout(400);
+  },
 };
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let routes = [];
