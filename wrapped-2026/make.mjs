@@ -48,7 +48,7 @@ for (const n of slides) {
     const wav = join(WORK, 'audio', `${p2(n)}.wav`);
     // two passes: measure, then set to -14 LUFS with the true peak under -1 dBFS
     const m = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.9:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
-    const j = JSON.parse(m.slice(m.lastIndexOf('{')));
+    const j = JSON.parse(m.slice(m.lastIndexOf('{'), m.lastIndexOf('}') + 1));
     audio = ['-i', wav]; af = ['-af', `loudnorm=I=-14:TP=-1.9:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=48000`];
   }
   ff([...video, ...audio, ...vopt, ...af, '-c:a', 'aac', '-b:a', '192k', '-t', String(dur), '-movflags', '+faststart', out]);

@@ -17,6 +17,7 @@
     "trailer": "astro build && node scripts/trailer/make.mjs",
     "wrapped": "astro build && node wrapped-2026/make.mjs && node wrapped-2026/lib/verify.mjs",
     "wrapped:post": "node wrapped-2026/lib/post.mjs",
+    "wrapped:web": "node wrapped-2026/lib/web.mjs",
     "kit": "node scripts/scroll-kit.mjs",
     "links": "node scripts/verify-links.mjs",
     "types": "wrangler types worker/worker-configuration.d.ts"

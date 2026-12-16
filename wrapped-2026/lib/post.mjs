@@ -22,7 +22,7 @@ writeFileSync(join(WORK, 'events.json'), JSON.stringify(TL));
 const sc = spawnSync('python3', [join(HERE, 'lib/score.py'), WORK, 'film'], { stdio: 'inherit' });
 if (sc.status !== 0) throw new Error('score failed');
 const wav = join(WORK, 'audio', 'film.wav');
-const m = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.9:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr, j = JSON.parse(m.slice(m.lastIndexOf('{')));
+const m = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', 'loudnorm=I=-14:TP=-1.9:LRA=11:print_format=json', '-f', 'null', '-'], { encoding: 'utf8' }).stderr, j = JSON.parse(m.slice(m.lastIndexOf('{'), m.lastIndexOf('}') + 1));
 const af = `loudnorm=I=-14:TP=-1.9:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=48000`;
 
 // a mask that feathers the top and bottom of the 4:5 picture into the taller frame
@@ -32,7 +32,7 @@ im = Image.new('L', (1080, 1350), 255); px = im.load(); F = 90
 for y in range(F):
     v = int(255 * (y / F) ** 1.5)
     for x in range(1080): px[x, y] = v; px[x, 1349 - y] = v
-im.save('${join(WORK, 'mask.png')}')`], { stdio: 'inherit' });
+im.save(${JSON.stringify(join(WORK, 'mask.png'))})`], { stdio: 'inherit' });
 
 const ins = ns.flatMap((n) => ['-framerate', String(FPS), '-i', join(FRAMES, p2(n), '%04d.png')]), cat = ns.map((_, i) => `[${i}:v]`).join('') + `concat=n=${ns.length}:v=1:a=0`;
 const enc = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '18', '-r', String(FPS), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', af, '-c:a', 'aac', '-b:a', '192k', '-t', String(total), '-movflags', '+faststart'];
@@ -50,8 +50,8 @@ ff(['-i', join(HERE, 'slide-01.png'), '-q:v', '2', join(POST, 'cover-4x5.jpg')])
 ff(['-i', join(HERE, 'slide-01.png'), '-i', join(WORK, 'mask.png'), '-filter_complex', `[1:v]format=gray[m];${tall('[0:v]')}`, '-frames:v', '1', '-q:v', '2', join(POST, 'cover-9x16.jpg')]);
 spawnSync('python3', ['-c', `
 from PIL import Image
-ims = [Image.open('${HERE}/slide-%02d.png' % n).convert('RGB') for n in range(1, 11)]
-ims[0].save('${join(POST, 'wrapped-2026-linkedin.pdf')}', save_all=True, append_images=ims[1:], resolution=144, quality=92)`], { stdio: 'inherit' });
+ims = [Image.open(${JSON.stringify(HERE + '/slide-%02d.png')} % n).convert('RGB') for n in range(1, 11)]
+ims[0].save(${JSON.stringify(join(POST, 'wrapped-2026-linkedin.pdf'))}, save_all=True, append_images=ims[1:], resolution=144, quality=92)`], { stdio: 'inherit' });
 
 const body = `${C.MOVES} moves. ${C.COMPANIES} companies. ${C.MARKETS} markets. ${C.SITES} sites. ${C.APPS} apps. ${C.PIECES} pieces hung in my own museum, a little over a year after I learned design.
 
