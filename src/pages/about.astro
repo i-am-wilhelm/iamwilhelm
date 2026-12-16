@@ -77,7 +77,8 @@ const works = [
   crumbs={trail('About the designer')}
   schema={[
     {
-      '@type': 'AboutPage',
+      /* The profile page Google reads for the Person (src/lib/schema.ts). */
+      '@type': 'ProfilePage',
       '@id': `${url}#page`,
       url,
       name: 'About the designer',

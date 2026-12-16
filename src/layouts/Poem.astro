@@ -23,6 +23,7 @@ import { ogImage } from '../config/og';
 import { series as registry } from '../config/series';
 import { getPieces } from '../lib/pieces';
 import { breadcrumbScript, CRUMB_ROOMS, pieceTrail, trail } from '../lib/crumbs';
+import { graph, relMeUrls, scrollyTitle } from '../lib/schema';
 import CrumbExit from '../components/scroll/CrumbExit.astro';
 import ScrollKit from '../components/scroll/ScrollKit.astro';
 
@@ -86,15 +87,17 @@ const partOf =
 /* The plain-text twin (src/pages/gallery/[slug]/twin.astro): the same piece as semantic HTML. */
 const twinUrl = `${canonical.replace(/\/?$/, '/')}twin/`;
 const fullTitle = `${title} · ${partOf.name} · ${SITE_NAME}`;
+/* The <title> keeps the name inside Google's 60 characters (src/lib/schema.ts); the share card keeps the full form. */
+const pageTitle = scrollyTitle(title, partOf.name) ?? fullTitle;
 /* Where the piece hangs: Foyer / Gallery / <series> / <title> (src/lib/crumbs.ts). */
 const crumbs = piece ? pieceTrail(piece) : trail(CRUMB_ROOMS.gallery, title);
 
 /* Article, so every piece carries author, datePublished, dateModified and
    its own share image; `genre` keeps the poem or essay. The author is the
-   site's one Person, named by @id (the Museum pages carry the full node)
-   and by name and url here, where no other node is on the page. */
-const jsonLd = {
-  '@context': 'https://schema.org',
+   site's one Person, named by @id, whose full node rides in the same
+   @graph (src/lib/schema.ts), and by name and url for readers that do not
+   follow an @id. */
+const article = {
   '@type': 'Article',
   '@id': `${canonical}#article`,
   mainEntityOfPage: canonical,
@@ -110,6 +113,7 @@ const jsonLd = {
   author: { '@type': 'Person', '@id': `${SITE_URL}/#person`, name: 'Michael Wilhelm', url: `${SITE_URL}/` },
   isPartOf: { '@type': partOf.type ?? 'CollectionPage', name: partOf.name, url: partOf.url },
 };
+const jsonLd = graph(article);
 /* A light page also sets color-scheme on <html>, over the dark default below. */
 const htmlStyle = `--night:${night};--exit:${accent}${scheme === 'light' ? ';color-scheme:light' : ''}`;
 ---
@@ -119,7 +123,7 @@ const htmlStyle = `--night:${night};--exit:${accent}${scheme === 'light' ? ';col
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{fullTitle}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content={night} />
@@ -128,6 +132,7 @@ const htmlStyle = `--night:${night};--exit:${accent}${scheme === 'light' ? ';col
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {relMeUrls.map((href) => <link rel="me" href={href} />)}
     {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     {FEEDS.map((f) => <link rel="alternate" type={f.type} title={f.title} href={f.href} />)}
     <link rel="alternate" type="text/html" title={`${title} · plain text`} href={twinUrl} />

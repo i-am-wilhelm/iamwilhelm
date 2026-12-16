@@ -12,20 +12,14 @@ import Breadcrumbs from '../components/museum/Breadcrumbs.astro';
 import { breadcrumbSchema, type Crumb } from '../lib/crumbs';
 import SiteFooter from '../components/museum/SiteFooter.astro';
 import ScrollKit from '../components/scroll/ScrollKit.astro';
-import {
-  ALM_URL,
-  BACKGOLD_URL,
-  DEFAULT_DESCRIPTION,
-  DEFAULT_TITLE,
-  MANIFESTO_URL,
-  SITE_NAME,
-  SITE_URL,
-  FEEDS,
-} from '../config/site';
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_NAME, SITE_URL, FEEDS } from '../config/site';
 import { ogImage } from '../config/og';
+import { graph, relMeUrls } from '../lib/schema';
 
 interface Props {
   title?: string;
+  /** og:title and twitter:title, when the share card should say something other than the <title>. Default: the title. */
+  shareTitle?: string;
   description?: string;
   /** Path of the share image, relative to the site root. */
   image?: string;
@@ -52,6 +46,7 @@ interface Props {
 
 const {
   title = DEFAULT_TITLE,
+  shareTitle = title,
   description = DEFAULT_DESCRIPTION,
   image = '/og.png',
   imageAlt = 'Please touch the exhibits. Michael Wilhelm, set on ivory beneath a gilt zodiac ring.',
@@ -69,42 +64,10 @@ const canonical = canonicalProp ?? pageUrl;
 /* Versioned by content hash so a re-rendered card busts share caches. */
 const imageUrl = ogImage(image);
 
-/* The one Person node, by @id, that every piece's Article points at. The
-   fields are the owner's (jobTitle, knowsAbout, sameAs); sameAs lists the
-   sites the footer links and nothing invented: no social profile is linked
-   anywhere on the site. */
-const person = {
-  '@type': 'Person',
-  '@id': `${SITE_URL}/#person`,
-  name: 'Michael Wilhelm',
-  url: `${SITE_URL}/`,
-  image: `${SITE_URL}/assets/portrait.webp`,
-  jobTitle: 'Writer and designer of interactive essays',
-  knowsAbout: ['scrollytelling', 'interactive essays', 'classical philology', 'Greek mythology', 'web design'],
-  sameAs: [`${ALM_URL}/`, `${BACKGOLD_URL}/`],
-  worksFor: [
-    { '@type': 'Organization', '@id': `${BACKGOLD_URL}/#organization`, name: 'BackGold', url: BACKGOLD_URL },
-    { '@type': 'Organization', '@id': `${ALM_URL}/#organization`, name: 'Advancing Liberty Media', url: ALM_URL },
-  ],
-  subjectOf: { '@type': 'CreativeWork', name: 'The Great Libertarian Data Loss', url: MANIFESTO_URL },
-};
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    person,
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      url: `${SITE_URL}/`,
-      name: SITE_NAME,
-      publisher: { '@id': `${SITE_URL}/#person` },
-      inLanguage: 'en',
-    },
-    ...schema,
-    ...(crumbs?.length ? [breadcrumbSchema(crumbs, pageUrl)] : []),
-  ],
-};
+/* The site's entity graph (src/lib/schema.ts: the Person, the companies he
+   founded, the WebSite), then this page's own nodes, in one @graph. Every
+   piece's Article points at the Person by @id. */
+const jsonLd = graph(...schema, ...(crumbs?.length ? [breadcrumbSchema(crumbs, pageUrl)] : []));
 ---
 
 <!doctype html>
@@ -124,6 +87,7 @@ const jsonLd = {
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    {relMeUrls.map((href) => <link rel="me" href={href} />)}
     {FEEDS.map((f) => <link rel="alternate" type={f.type} title={f.title} href={f.href} />)}
     <slot name="head" />
 
@@ -131,7 +95,7 @@ const jsonLd = {
 
     <meta property="og:type" content={home ? 'profile' : 'website'} />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={pageUrl} />
     <meta property="og:image" content={imageUrl} />
@@ -143,7 +107,7 @@ const jsonLd = {
     {home && <meta property="profile:last_name" content="Wilhelm" />}
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={shareTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />

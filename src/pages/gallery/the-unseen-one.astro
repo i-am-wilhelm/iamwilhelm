@@ -17,6 +17,7 @@ import { SITE_NAME, SITE_URL } from '../../config/site';
 import { ogImage } from '../../config/og';
 import { getPiece } from '../../lib/pieces';
 import { breadcrumbScript, pieceTrail } from '../../lib/crumbs';
+import { scrollyTitle } from '../../lib/schema';
 
 const post = await getEntry('writings', 'the-unseen-one');
 if (!post || post.data.treatment !== 'descent') throw new Error('the-unseen-one: the writings entry must use the descent treatment.');
@@ -26,11 +27,13 @@ const date = post.data.date;
 const dateLabel = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const url = piece.url;
 const fullTitle = `${post.data.title} · The Gallery · ${SITE_NAME}`;
+/* The <title> keeps the name inside Google's 60 characters (src/lib/schema.ts); the share card keeps the full form. */
+const pageTitle = scrollyTitle(post.data.title, 'The Gallery') ?? fullTitle;
 /* The piece's own opening frame (public/og/the-unseen-one.jpg, from `npm run og:scrollies`), versioned by content hash. */
 const image = ogImage(piece.ogPath);
 const modified = piece.gallery?.data.updated ?? date;
+/* Joins the site's entity graph through Base's `schema` (src/lib/schema.ts). */
 const article = {
-  '@context': 'https://schema.org',
   '@type': 'Article',
   '@id': `${url}#article`,
   mainEntityOfPage: url,
@@ -47,7 +50,7 @@ const article = {
 };
 ---
 
-<Base title={fullTitle} description={post.data.description} fade={post.data.fade}>
+<Base title={pageTitle} description={post.data.description} fade={post.data.fade} schema={[article]}>
   <Fragment slot="head">
     <link rel="canonical" href={url} />
     <link rel="alternate" type="text/html" title={`${post.data.title} · plain text`} href={piece.twinPath} />
@@ -72,7 +75,6 @@ const article = {
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={post.data.description} />
     <meta name="twitter:image" content={image} />
-    <script type="application/ld+json" set:html={JSON.stringify(article)} />
     <Fragment set:html={breadcrumbScript(pieceTrail(piece), url)} />
     {/* The hall runs a little past the right edge of a phone, which made the
         phone lay the page out wider than itself, and everything pinned to the

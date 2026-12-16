@@ -57,6 +57,7 @@ import { series as registry } from '../config/series';
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { filedNear, getPieces, type Piece } from './pieces';
 import { mountScrollKit } from './scroll-kit';
+import { graph, jsonLdScript, relMeHtml, scrollyTitle } from './schema';
 import {
   breadcrumbScript,
   crumbExitHtml,
@@ -1375,10 +1376,14 @@ export async function seenDocument(slug: string): Promise<string> {
   const canonical = new URL(piece.path, SITE_URL).href;
   const image = ogImage(piece.ogPath);
   const s = piece.series ? registry[piece.series] : undefined;
-  const fullTitle = `${title} · ${s ? s.title : 'The Gallery'} · ${SITE_NAME}`;
+  const seriesName = s ? s.title : 'The Gallery';
+  const fullTitle = `${title} · ${seriesName} · ${SITE_NAME}`;
+  /* The <title> gains the name where it fits inside Google's 60 characters
+     (src/lib/schema.ts); a title too long for it keeps the source's own. */
+  const pageTitle = scrollyTitle(title, seriesName);
   const modified = piece.gallery?.data.updated ?? piece.date;
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  /* The Article joins the site's entity graph (src/lib/schema.ts). */
+  const article = {
     '@type': 'Article',
     '@id': `${canonical}#article`,
     mainEntityOfPage: canonical,
@@ -1401,6 +1406,7 @@ export async function seenDocument(slug: string): Promise<string> {
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
+    relMeHtml(),
     `<link rel="alternate" type="text/html" title="${esc(title)} · plain text" href="${canonical}twin/">`,
     `<meta property="og:type" content="article">`,
     `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
@@ -1416,12 +1422,13 @@ export async function seenDocument(slug: string): Promise<string> {
     `<meta name="twitter:title" content="${esc(fullTitle)}">`,
     `<meta name="twitter:description" content="${esc(description)}">`,
     `<meta name="twitter:image" content="${esc(image)}">`,
-    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
+    jsonLdScript(graph(article)),
     breadcrumbScript(pieceTrail(piece), canonical),
   ].join('\n');
   html = own
     ? swap(html, /(<meta name="description" content="[^"]*">\n)/, (m) => `${m}${head}\n`, 'the meta description', slug)
     : swap(html, /(<title>[^<]*<\/title>\n)/, (m) => `${m}<meta name="description" content="${esc(description)}">\n${head}\n`, 'the <title>', slug);
+  if (pageTitle) html = swap(html, /<title>[^<]*<\/title>/, () => `<title>${esc(pageTitle)}</title>`, 'the <title>', slug);
 
   /* The per-page repairs go first: a page outside the chain that names
      its own previous and next pieces (Seen No. 4 to 6) has them linked

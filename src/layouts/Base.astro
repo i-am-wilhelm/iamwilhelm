@@ -3,6 +3,7 @@ import '../styles/global.css';
 
 import type { FadeMode } from '../design/tokens';
 import { FEEDS } from '../config/site';
+import { graph, relMeUrls } from '../lib/schema';
 
 interface Props {
   title: string;
@@ -14,6 +15,8 @@ interface Props {
    * where scroll.ts and the backdrop pass read it. Default: the dawn fade.
    */
   fade?: FadeMode;
+  /** This page's own JSON-LD nodes, merged into the site's entity graph (src/lib/schema.ts). */
+  schema?: Record<string, unknown>[];
 }
 
 const {
@@ -21,7 +24,9 @@ const {
   description = 'Michael Wilhelm. Builder. Writer. Musician.',
   noindex = false,
   fade = 'dawn',
+  schema = [],
 } = Astro.props;
+const jsonLd = graph(...schema);
 ---
 
 <!doctype html>
@@ -33,6 +38,8 @@ const {
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {FEEDS.map((f) => <link rel="alternate" type={f.type} title={f.title} href={f.href} />)}
+    {relMeUrls.map((href) => <link rel="me" href={href} />)}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <slot name="head" />
   </head>
   <body>

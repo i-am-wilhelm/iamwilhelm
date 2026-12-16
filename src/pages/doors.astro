@@ -84,9 +84,8 @@ const schema = [
         })),
     },
   },
-  /* The profiles, on this page only: the Person node's sameAs, merged by @id. */
-  { '@type': 'Person', '@id': `${SITE_URL}/#person`, sameAs: seals.filter((s) => outbound(s.href)).map((s) => s.href) },
 ];
+/* The Person and its sameAs ride in every page's graph (src/lib/schema.ts, from src/data/profiles.ts). */
 const year = new Date().getFullYear();
 ---
 
@@ -197,7 +196,7 @@ const year = new Date().getFullYear();
             {
               seals.map((s) => (
                 <li data-reveal>
-                  <a class="seal" href={s.href} rel={outbound(s.href) ? 'noopener me' : undefined} data-door={s.id}>
+                  <a class="seal" href={s.href} rel={outbound(s.href) ? (s.me ? 'noopener me' : 'noopener') : undefined} data-door={s.id}>
                     <span class="seal__coin" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
                         <path class="seal__lit" d={GLYPH[s.glyph]} />
