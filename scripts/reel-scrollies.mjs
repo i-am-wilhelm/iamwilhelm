@@ -157,6 +157,11 @@ const ACTS = {
     await page.evaluate(() => document.getElementById('poke')?.click());
     await page.waitForTimeout(/^VII ·/.test(cap) ? 900 : 350);
   },
+  /* The Caterpillar follows the reader's mode, and the browser here is in
+     day: shoot it on the night stage, as its share image is. */
+  'the-caterpillar-builds-its-own-unbecoming': async (page) => {
+    await page.evaluate(() => document.documentElement.setAttribute('data-cbu', 'night'));
+  },
   'the-snowflake-machine': async (page) => {
     const c = page.viewportSize();
     const cx = c.width / 2;
