@@ -24,9 +24,10 @@
  * card swings it, 0.03 sin(2πt/3.8) rad about the top edge, and the body
  * ripples as the hero's does, sin(0.9i - 3t) of a tenth of its thickness.
  * Both are true sines, run only while the plate is on screen, and rest
- * under prefers-reduced-motion. The section skips layout until it nears
- * the screen (content-visibility), so the plate's two fonts never compete
- * with the Foyer for the first paint.
+ * under prefers-reduced-motion. Like the rooms, the section skips rendering
+ * while it is far from the screen (content-visibility). Its two fonts
+ * (Literata 108 KB, Plex Mono 15 KB) are still fetched during the load,
+ * after the Foyer's own.
  *
  * Accent: the piece's deep day gold by day, its gold at night; each clears
  * 4.5:1 on its wall (#7d5a06 on #f4eee2 is 5.45:1, #e8b82c on #0c1016 is
@@ -232,7 +233,7 @@ const ridges = [-0.45, 0, 0.45].map(
     padding-block: clamp(2.5rem, 2rem + 3vw, 5rem);
     /* The picture light's glow is wider than a phone. */
     overflow-x: clip;
-    /* Below the fold: no layout, and no fonts fetched, until the visitor nears it. */
+    /* Below the fold: skips rendering until the visitor nears it, as the rooms do. */
     content-visibility: auto;
     contain-intrinsic-size: auto 1000px;
   }
