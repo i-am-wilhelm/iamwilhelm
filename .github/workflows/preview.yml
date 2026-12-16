@@ -7,13 +7,14 @@ name: Preview
 # and face-lift branches (facelift/<scope>) deploy here too, so a new piece
 # or a site-wide pass can be read on the preview before it lands; so do
 # the commissions (services/**), the search-and-distribution (geo/**), the
-# feature (feat/**) and the series-shelving (series/**) branches.
+# feature (feat/**), the series-shelving (series/**) and the search
+# (seo/**) branches.
 #
 # Uses the same repository secrets as deploy.yml:
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 on:
   push:
-    branches: [museum-homepage, 'scrolly/**', 'facelift/**', 'services/**', 'geo/**', 'feat/**', 'series/**']
+    branches: [museum-homepage, 'scrolly/**', 'facelift/**', 'services/**', 'geo/**', 'feat/**', 'series/**', 'seo/**']
   workflow_dispatch:
 
 concurrency:
