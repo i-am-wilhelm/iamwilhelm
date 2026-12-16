@@ -1,0 +1,793 @@
+---
+/**
+ * The Year, Scored: the score of 2026, Wrapped (wrapped-2026/), hung
+ * between the Foyer and the featured work. Unnumbered, like Now on view,
+ * so the rooms keep their numerals.
+ *
+ * Three parts. The lead: the headline, the lede and the 9:16 film. The
+ * motif: a piano roll of the Janus motif in minor and in major, drawn from
+ * the note lists below, which a click plays as a square wave through Web
+ * Audio (150 BPM, a sixteenth is 0.1 s) while each block lights and hops
+ * in a sine arc; no sound starts without a click, and under reduced motion
+ * the blocks light without the hop. The reels: the ten slides on a
+ * scroll-snap shelf, with Previous and Next, the arrow keys on the focused
+ * shelf, and Left and Right as the shelf's key stage for the site pager.
+ *
+ * The media are web copies in public/wrapped/, cut by
+ * wrapped-2026/lib/web.mjs (`npm run wrapped:web`). Every video waits for a
+ * press: controls, preload="none", a poster, no autoplay. Each poster is
+ * carried as data-poster and set as the poster once the page has loaded and
+ * the room is about a screen away, so the eleven JPEGs never compete with
+ * the Foyer for the first paint (eager, they cost a phone about two seconds
+ * of LCP); without script, a <noscript> still stands behind each video.
+ *
+ * Type: Cormorant Garamond at 600 for display, EB Garamond for text,
+ * JetBrains Mono for numbers. No thin strokes.
+ */
+import Placard from '../Placard.astro';
+import Glyph from '../Glyph.astro';
+
+type Note = [start: number, length: number, midi: number];
+/** The motif as [start in sixteenths, length in sixteenths, MIDI note]. */
+const MINOR: Note[] = [[0, 3, 74], [3, 3, 79], [6, 10, 82], [16, 3, 81], [19, 3, 77], [22, 10, 72]];
+const MAJOR: Note[] = [[0, 3, 74], [3, 3, 79], [6, 10, 83], [16, 2, 79], [18, 2, 75], [20, 4, 70], [24, 2, 72], [26, 2, 77], [28, 4, 81], [32, 8, 79]];
+
+/** The roll's frame: 40 sixteenths across, MIDI 70 (B♭4) to 83 (B5) top to bottom. */
+const SPAN = 40, HI = 83, LO = 70, COL = 10, ROW = 10;
+const W = SPAN * COL, H = (HI - LO + 1) * ROW;
+const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const BLACK = new Set([1, 3, 6, 8, 10]);
+const rows = Array.from({ length: HI - LO + 1 }, (_, i) => HI - i);
+const beats = Array.from({ length: SPAN / 4 - 1 }, (_, i) => (i + 1) * 4 * COL);
+
+/** Each lane: its notes, and the chord each run of notes spells. */
+const lanes = [
+  {
+    mode: 'minor',
+    label: 'In minor',
+    note: 'Drops one to nine',
+    notes: MINOR,
+    chords: [
+      { name: 'Gm', from: 0, to: 3 },
+      { name: 'F', from: 3, to: 6 },
+    ],
+  },
+  {
+    mode: 'major',
+    label: 'In major',
+    note: 'Drop ten',
+    notes: MAJOR,
+    chords: [
+      { name: 'G', from: 0, to: 3 },
+      { name: 'E♭', from: 3, to: 6 },
+      { name: 'F', from: 6, to: 9 },
+      { name: 'G', from: 9, to: 10 },
+    ],
+  },
+];
+
+const reels = [
+  { screen: 'Title screen', motif: 'Stated plainly on a chiptune pulse.', sfx: 'Sparkle on the glint, “press start” on the title.' },
+  { screen: 'Overworld', motif: 'Dotted echo.', sfx: 'A map-pin blip per state, a warp on 3.' },
+  { screen: 'Item shop', motif: 'Bounced in B♭ major.', sfx: 'Coins on the count, item-get on 7, coin showers on 12 and 14.' },
+  { screen: 'Boss', motif: 'Half speed in the bass.', sfx: 'Alarm through the build, gold shine, boss slam on BackGold.' },
+  { screen: 'Platformer', motif: 'Sixteenth-note runs.', sfx: 'Jumps as the sites cascade, an extra-life climb on 27.' },
+  { screen: 'Inventory', motif: 'Upside down on bells.', sfx: 'A bell per app, power-up on 7.' },
+  { screen: 'Dungeon', motif: 'In canon.', sfx: 'A door that opens into chimes, four bells on 53.' },
+  { screen: 'Stat screen', motif: 'Climbing a step each half bar.', sfx: 'Tally blips, a slot-machine warble, level-up on “Range.”' },
+  { screen: 'Character select', motif: 'In thirds over D major.', sfx: 'Cursor ticks, “player selected.”' },
+  { screen: 'Victory', motif: 'G major at last, E♭ → F → G home.', sfx: 'Each falling number in its own reel’s sound, fireworks.' },
+].map((r, i) => ({ ...r, n: String(i + 1).padStart(2, '0') }));
+---
+
+<section id="the-year-scored" class="wr" aria-labelledby="wr-title" data-wrapped>
+  <div class="wr__wayfinding wrap" aria-hidden="true">
+    <span class="wr__label">The Year, Scored</span>
+    <span class="wr__rule"></span>
+    <Glyph sign="capricorn" size={26} class="wr__glyph" />
+  </div>
+
+  <div class="wr__lead wrap">
+    <div class="wr__text">
+      <Placard
+        id="wr-title"
+        label="The Year, Scored"
+        title="One motif, ten game screens, one trap beat."
+        medium="The score of 2026, Wrapped: ten cues over one 150 BPM beat, every sound synthesized"
+        year="2026"
+      />
+      <p class="lede" data-reveal>
+        Every slide of my 2026, Wrapped got its own game screen, from a title screen to a boss fight to a victory lap.
+        One 150 BPM trap beat runs under all ten. Every reveal gets a game sound tuned to the chord under it. Nine
+        drops stay in G minor’s world. The tenth breaks into G major.
+      </p>
+    </div>
+
+    <figure class="wr__film" data-reveal>
+      <div class="wr__film-frame">
+        <noscript><img class="wr__still" src="/wrapped/wrapped-2026-9x16.jpg" alt="" width="720" height="1280" /></noscript>
+        <video
+          class="wr__video"
+          controls
+          playsinline
+          preload="none"
+          data-poster="/wrapped/wrapped-2026-9x16.jpg"
+          width="720"
+          height="1280"
+          aria-label="2026, Wrapped: all ten slides as one film, with the score"
+          data-pager-keys="off"
+        >
+          <source src="/wrapped/wrapped-2026-9x16.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <figcaption class="wr__cap mono">All ten slides as one film, sound on</figcaption>
+    </figure>
+  </div>
+
+  <figure class="wr__motif wrap" data-reveal>
+    <h3 class="wr__head">The motif</h3>
+    <div class="wr__screen">
+      {
+        lanes.map((lane) => (
+          <div class="wr__lane" data-lane={lane.mode}>
+            <p class="wr__lane-label">
+              <span class="wr__lane-mode">{lane.label}</span>
+              <span class="wr__lane-note mono">{lane.note}</span>
+            </p>
+            <svg class="wr__roll" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              {rows.map((m, i) => BLACK.has(m % 12) && <rect class="wr__key" x="0" y={i * ROW} width={W} height={ROW} />)}
+              <path class="wr__beat" d={beats.map((x) => `M${x} 0V${H}`).join('')} />
+              <path class="wr__bar" d={`M${16 * COL} 0V${H}M${32 * COL} 0V${H}`} />
+              {lane.notes.map(([s, l, m], i) => (
+                <rect
+                  class="wr__note"
+                  x={s * COL + 0.8}
+                  y={(HI - m) * ROW + 0.6}
+                  width={l * COL - 1.6}
+                  height={ROW - 1.2}
+                  data-i={i}
+                  data-s={s}
+                  data-l={l}
+                  data-m={m}
+                />
+              ))}
+            </svg>
+            <ol class="wr__chords" role="list" aria-label={`The motif ${lane.label.toLowerCase()}, chord by chord`}>
+              {lane.chords.map((c) => (
+                <li class="wr__chord">
+                  <span class="wr__chord-name mono">{c.name}</span>
+                  <span class="wr__chord-notes">
+                    {lane.notes.slice(c.from, c.to).map(([, , m], j) => (
+                      <span class="wr__name" data-i={c.from + j}>{NAMES[m % 12]}</span>
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+    <div class="wr__play" role="group" aria-label="Hear the motif">
+      <button type="button" class="cta cta--gilt" data-play="minor" aria-pressed="false">Play in minor</button>
+      <button type="button" class="cta cta--gilt" data-play="major" aria-pressed="false">Play in major</button>
+    </div>
+    <figcaption class="wr__motif-cap">
+      The Janus motif. Up one chord from the fifth below, down the next from the third. Chord tones only, so it holds
+      over anything.
+    </figcaption>
+  </figure>
+
+  <div
+    class="wr__reels"
+    data-keys="Left and Right move along the reels"
+    data-keys-left="click:#wr-prev"
+    data-keys-right="click:#wr-next"
+  >
+    <div class="wr__reels-head wrap">
+      <h3 class="wr__head">The ten reels</h3>
+      <div class="wr__steps">
+        <button type="button" id="wr-prev" class="wr__step" aria-controls="wr-shelf" aria-disabled="true">
+          <span aria-hidden="true">←</span> Previous
+        </button>
+        <button type="button" id="wr-next" class="wr__step" aria-controls="wr-shelf">
+          Next <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+    <div class="wr__shelf" id="wr-shelf" tabindex="0" role="region" aria-label="The ten reels" data-shelf>
+      <ol class="wr__row" role="list">
+        {
+          reels.map((r) => (
+            <li class="wr__reel" data-reel>
+              <div class="wr__reel-frame">
+                <noscript>
+                  <img class="wr__still" src={`/wrapped/slide-${r.n}.jpg`} alt="" width="540" height="676" />
+                </noscript>
+                <video
+                  class="wr__video"
+                  controls
+                  playsinline
+                  preload="none"
+                  data-poster={`/wrapped/slide-${r.n}.jpg`}
+                  width="540"
+                  height="675"
+                  aria-label={`Reel ${r.n}, ${r.screen}`}
+                  data-pager-keys="off"
+                >
+                  <source src={`/wrapped/slide-${r.n}.mp4`} type="video/mp4" />
+                </video>
+              </div>
+              <h4 class="wr__reel-title">
+                <span class="wr__reel-num mono">{r.n}</span> {r.screen}
+              </h4>
+              <p class="wr__reel-motif">{r.motif}</p>
+              <p class="wr__reel-sfx">{r.sfx}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+
+  <p class="wr__foot wrap smallcaps" data-reveal>All sounds synthesized. Scored for 2026, Wrapped.</p>
+</section>
+
+<script>
+  /* The motif, played, and the shelf, stepped. Nothing sounds until a click. */
+  const room = document.querySelector<HTMLElement>('[data-wrapped]');
+  if (room) {
+    const SIXTEENTH = 0.1; // seconds: a sixteenth at 150 BPM
+    const HOP = 5; // the height of a lit block's hop, in roll units (a row is 10)
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const videos = [...room.querySelectorAll<HTMLVideoElement>('video')];
+
+    type Voice = { s: number; l: number; m: number; block: SVGRectElement; name: HTMLElement | null; lit: boolean };
+    type Lane = { el: HTMLElement; btn: HTMLButtonElement; voices: Voice[]; total: number };
+    const lanes: Record<string, Lane> = {};
+    for (const el of room.querySelectorAll<HTMLElement>('[data-lane]')) {
+      const mode = el.dataset.lane!;
+      const btn = room.querySelector<HTMLButtonElement>(`[data-play="${mode}"]`)!;
+      const voices = [...el.querySelectorAll<SVGRectElement>('.wr__note')].map((block) => ({
+        s: +block.dataset.s!,
+        l: +block.dataset.l!,
+        m: +block.dataset.m!,
+        block,
+        name: el.querySelector<HTMLElement>(`.wr__name[data-i="${block.dataset.i}"]`),
+        lit: false,
+      }));
+      lanes[mode] = { el, btn, voices, total: Math.max(...voices.map((v) => v.s + v.l)) };
+    }
+
+    let ac: AudioContext | null = null;
+    let bus: GainNode | null = null;
+    let oscs: OscillatorNode[] = [];
+    let playing = '';
+    let t0 = 0;
+    let end = 0;
+    let frame = 0;
+
+    const light = (v: Voice, on: boolean) => {
+      v.lit = on;
+      v.block.classList.toggle('is-lit', on);
+      v.name?.classList.toggle('is-lit', on);
+      if (!on) v.block.removeAttribute('transform');
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (ac && bus) {
+        const b = bus;
+        b.gain.setTargetAtTime(0, ac.currentTime, 0.012);
+        setTimeout(() => b.disconnect(), 120);
+      }
+      for (const o of oscs) {
+        try {
+          o.stop(ac ? ac.currentTime + 0.1 : 0);
+        } catch {
+          /* already stopped */
+        }
+      }
+      oscs = [];
+      bus = null;
+      const lane = lanes[playing];
+      if (lane) {
+        lane.btn.setAttribute('aria-pressed', 'false');
+        lane.el.classList.remove('is-playing');
+        for (const v of lane.voices) light(v, false);
+      }
+      playing = '';
+    };
+
+    const tick = () => {
+      const lane = lanes[playing];
+      if (!ac || !lane) return;
+      const t = ac.currentTime - t0;
+      for (const v of lane.voices) {
+        const u = (t - v.s * SIXTEENTH) / (v.l * SIXTEENTH);
+        const on = u >= 0 && u < 1;
+        if (on !== v.lit) light(v, on);
+        /* The lit block hops: a true sine arc over the note's length. */
+        if (on && !still.matches) v.block.setAttribute('transform', `translate(0 ${(-HOP * Math.sin(Math.PI * u)).toFixed(2)})`);
+        else if (on) v.block.removeAttribute('transform');
+      }
+      if (ac.currentTime >= end) {
+        stop();
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+
+    const play = (mode: string) => {
+      const again = playing === mode;
+      stop();
+      if (again) return;
+      const lane = lanes[mode];
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!lane || !Ctx) return;
+      for (const v of videos) if (!v.paused) v.pause();
+      ac ??= new Ctx();
+      void ac.resume();
+      /* A square wave, its fizz taken off, each note a short attack and a held body. */
+      bus = ac.createGain();
+      bus.gain.value = 1;
+      const tone = ac.createBiquadFilter();
+      tone.type = 'lowpass';
+      tone.frequency.value = 3000;
+      tone.Q.value = 0.4;
+      tone.connect(bus);
+      bus.connect(ac.destination);
+      t0 = ac.currentTime + 0.06;
+      for (const v of lane.voices) {
+        const on = t0 + v.s * SIXTEENTH;
+        const off = on + v.l * SIXTEENTH;
+        const o = ac.createOscillator();
+        o.type = 'square';
+        o.frequency.value = 440 * 2 ** ((v.m - 69) / 12);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0, on);
+        g.gain.linearRampToValueAtTime(0.1, on + 0.005);
+        g.gain.setTargetAtTime(0.06, on + 0.005, 0.07);
+        g.gain.setTargetAtTime(0, off - 0.035, 0.012);
+        o.connect(g);
+        g.connect(tone);
+        o.start(on);
+        o.stop(off + 0.08);
+        oscs.push(o);
+      }
+      end = t0 + lane.total * SIXTEENTH + 0.05;
+      playing = mode;
+      lane.btn.setAttribute('aria-pressed', 'true');
+      lane.el.classList.add('is-playing');
+      frame = requestAnimationFrame(tick);
+    };
+
+    for (const mode of Object.keys(lanes)) lanes[mode].btn.addEventListener('click', () => play(mode));
+
+    /* The posters, once the page has loaded and the room is near. */
+    const posters = () => {
+      for (const v of videos) if (v.dataset.poster && !v.getAttribute('poster')) v.poster = v.dataset.poster;
+    };
+    const watch = () => {
+      if (!('IntersectionObserver' in window)) return posters();
+      const io = new IntersectionObserver(
+        (seen) => {
+          if (!seen.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          posters();
+        },
+        { rootMargin: '100% 0px' },
+      );
+      io.observe(room);
+    };
+    if (document.readyState === 'complete') watch();
+    else addEventListener('load', watch, { once: true });
+
+    /* One sound at a time: a film that starts stops the motif and the other films. */
+    for (const v of videos) {
+      v.addEventListener('play', () => {
+        if (playing) stop();
+        for (const o of videos) if (o !== v && !o.paused) o.pause();
+      });
+    }
+
+    /* The shelf. */
+    const shelf = room.querySelector<HTMLElement>('[data-shelf]');
+    const prev = room.querySelector<HTMLButtonElement>('#wr-prev');
+    const next = room.querySelector<HTMLButtonElement>('#wr-next');
+    const cards = shelf ? [...shelf.querySelectorAll<HTMLElement>('[data-reel]')] : [];
+    if (shelf && prev && next && cards.length > 1) {
+      const step = (dir: number) => {
+        const stride = cards[1].offsetLeft - cards[0].offsetLeft;
+        shelf.scrollBy({ left: dir * stride, behavior: still.matches ? 'auto' : 'smooth' });
+      };
+      let pending = 0;
+      const ends = () => {
+        pending = 0;
+        const max = shelf.scrollWidth - shelf.clientWidth;
+        prev.setAttribute('aria-disabled', String(shelf.scrollLeft <= 2));
+        next.setAttribute('aria-disabled', String(shelf.scrollLeft >= max - 2));
+      };
+      shelf.addEventListener(
+        'scroll',
+        () => {
+          if (!pending) pending = requestAnimationFrame(ends);
+        },
+        { passive: true },
+      );
+      new ResizeObserver(ends).observe(shelf);
+      prev.addEventListener('click', () => prev.getAttribute('aria-disabled') !== 'true' && step(-1));
+      next.addEventListener('click', () => next.getAttribute('aria-disabled') !== 'true' && step(1));
+      shelf.addEventListener('keydown', (e) => {
+        if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if ((e.target as Element).closest('video')) return;
+        e.preventDefault();
+        step(e.key === 'ArrowLeft' ? -1 : 1);
+      });
+    }
+  }
+</script>
+
+<style>
+  .wr {
+    /* Wrapped's gold for the label and the way along; clears 4.5:1 on both walls. */
+    --room-accent: var(--gilt-ink);
+    /* The game screen: the slides' own night, in both modes. */
+    --screen: #0c1016;
+    --screen-ink: #f3ead8;
+    --screen-soft: #d6cbb5;
+    --screen-faint: #a99f8b;
+    --minor: #7fb9c6;
+    --major: #e2c27a;
+    --lit: #fff4d6;
+    --edge: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
+    position: relative;
+    padding-block: clamp(3.25rem, 2.25rem + 4.5vw, 6rem);
+    background: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--wall-shade) 55%, transparent) 10% 90%,
+      transparent
+    );
+    overflow-x: clip;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 2400px;
+  }
+
+  /* ---- Wayfinding, as every room carries it ---- */
+  .wr__wayfinding {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem);
+    color: var(--room-accent);
+  }
+  .wr__label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: 0.22em;
+    font-variant-caps: all-small-caps;
+    white-space: nowrap;
+  }
+  .wr__rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gilt), transparent);
+    opacity: 0.7;
+  }
+  .wr :global(.wr__glyph) {
+    flex: none;
+    color: var(--gilt-ink);
+  }
+
+  /* ---- The lead: placard and lede beside the film ---- */
+  .wr__lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 13rem + 8vw, 21rem);
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: center;
+  }
+  .wr__text {
+    display: grid;
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.25rem);
+    align-content: center;
+  }
+  .wr :global(.placard) {
+    max-width: 34rem;
+  }
+  .wr :global(.placard__title) {
+    font-weight: 600;
+    font-size: clamp(2rem, 1.5rem + 2.2vw, 3.1rem);
+    line-height: 1.06;
+  }
+  .wr__film {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+  }
+  .wr__film-frame,
+  .wr__reel-frame {
+    position: relative;
+    width: 100%;
+    background: var(--screen);
+    border: 1px solid color-mix(in srgb, var(--gilt) 55%, transparent);
+    box-shadow: 0 18px 34px -22px rgba(20, 14, 6, 0.7);
+  }
+  .wr__film-frame {
+    aspect-ratio: 9 / 16;
+  }
+  .wr__video {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Without script: the poster as a still behind the video, which is clear until it plays. */
+  .wr__still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wr__cap {
+    color: var(--ink-faint);
+    text-align: center;
+  }
+
+  /* ---- The motif ---- */
+  .wr__motif {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  }
+  .wr__head {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 1.35rem + 1vw, 2.1rem);
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .wr__screen {
+    display: grid;
+    gap: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    padding: clamp(1rem, 0.7rem + 1.4vw, 1.75rem);
+    background:
+      radial-gradient(90% 70% at 50% 0%, rgba(40, 58, 78, 0.55), transparent 70%),
+      var(--screen);
+    border: 1px solid color-mix(in srgb, var(--gilt) 55%, transparent);
+    border-radius: 6px;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 18px 34px -22px rgba(20, 14, 6, 0.7);
+    color: var(--screen-ink);
+  }
+  .wr__lane {
+    --note: var(--minor);
+    display: grid;
+    gap: 0.55rem;
+  }
+  .wr__lane[data-lane='major'] {
+    --note: var(--major);
+  }
+  .wr__lane-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.9rem;
+  }
+  .wr__lane-mode {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: var(--note);
+  }
+  .wr__lane-note {
+    color: var(--screen-faint);
+  }
+  .wr__roll {
+    width: 100%;
+    height: clamp(9rem, 6rem + 8vw, 13rem);
+    background: rgba(255, 255, 255, 0.025);
+    outline: 1px solid rgba(243, 234, 216, 0.12);
+  }
+  .wr__key {
+    fill: rgba(0, 0, 0, 0.32);
+  }
+  .wr__beat,
+  .wr__bar {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .wr__beat {
+    stroke: rgba(243, 234, 216, 0.08);
+    stroke-width: 1;
+  }
+  .wr__bar {
+    stroke: rgba(243, 234, 216, 0.26);
+    stroke-width: 1;
+  }
+  .wr__note {
+    fill: var(--note);
+    opacity: 0.78;
+    stroke: rgba(0, 0, 0, 0.55);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .wr__lane.is-playing .wr__note {
+    opacity: 0.42;
+  }
+  .wr__lane .wr__note.is-lit {
+    fill: var(--lit);
+    opacity: 1;
+    stroke: var(--note);
+    stroke-width: 2;
+  }
+  .wr__chords {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+  }
+  .wr__chord {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+  .wr__chord-name {
+    color: var(--note);
+  }
+  .wr__chord-notes {
+    display: inline-flex;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--screen-soft);
+  }
+  .wr__name {
+    padding-bottom: 1px;
+    border-bottom: 2px solid transparent;
+  }
+  .wr__name.is-lit {
+    color: var(--lit);
+    border-bottom-color: var(--note);
+  }
+  .wr__play {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1rem;
+  }
+  .wr__play .cta[aria-pressed='true'] {
+    background: var(--gilt-ink);
+    border-color: var(--gilt-ink);
+    color: var(--wall);
+  }
+  .wr__motif-cap {
+    max-width: var(--measure);
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* ---- The reels: a shelf that runs to the screen's edge ---- */
+  .wr__reels {
+    margin-top: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  }
+  .wr__reels-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+  .wr__steps {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .wr__step {
+    min-height: 44px;
+    padding: 0.55rem 1rem 0.6rem;
+    border: 1px solid var(--gilt-ink);
+    background: transparent;
+    color: var(--gilt-ink);
+    font-family: var(--font-text);
+    font-size: 0.95rem;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition:
+      background-color 400ms var(--ease-settle),
+      color 400ms var(--ease-settle),
+      opacity 400ms var(--ease-settle);
+  }
+  .wr__step:hover,
+  .wr__step:focus-visible {
+    background: var(--gilt-ink);
+    color: var(--wall);
+  }
+  .wr__step[aria-disabled='true'] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .wr__step[aria-disabled='true']:hover {
+    background: transparent;
+    color: var(--gilt-ink);
+  }
+  .wr__shelf {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    padding: 0.5rem var(--edge) 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--gilt) 60%, transparent) transparent;
+  }
+  .wr__shelf:focus-visible {
+    outline-offset: -2px;
+  }
+  .wr__row {
+    list-style: none;
+    display: flex;
+    gap: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
+    width: max-content;
+  }
+  .wr__reel {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    width: clamp(15rem, 72vw, 17.5rem);
+    scroll-snap-align: start;
+  }
+  .wr__reel-frame {
+    aspect-ratio: 4 / 5;
+    margin-bottom: 0.6rem;
+  }
+  .wr__reel-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.4rem;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .wr__reel-num {
+    color: var(--gilt-ink);
+    font-size: 0.8rem;
+  }
+  .wr__reel-motif {
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wr__reel-sfx {
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .wr__foot {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    color: var(--ink-faint);
+    font-size: 1rem;
+    text-align: center;
+  }
+
+  @media (max-width: 820px) {
+    .wr__lead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wr__film {
+      width: min(100%, 20rem);
+      justify-self: center;
+    }
+  }
+</style>
