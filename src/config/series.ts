@@ -33,6 +33,17 @@ interface SeriesSpec {
   room: 'gallery' | 'writings';
 }
 
+/**
+ * Living Legends: the owner's working name for the series split out of
+ * Mythmaking on 15 Dec 2026 (the legends that form around things: The
+ * So-Called Count, Cannot Be Uninstalled, The Myrtle and the Vine). The name
+ * is loosely held, so it lives here once: its label, cards, index title,
+ * feed, breadcrumb and the series lines its pieces print all read this
+ * value. The id and the index's address (/writings/living-legends/) stay
+ * as they are if the name changes.
+ */
+export const LIVING_LEGENDS = 'Living Legends';
+
 export const series = {
   'in-the-original': {
     name: 'In the Original',
@@ -80,6 +91,18 @@ export const series = {
     accent: '#1d6d84',
     /* TODO(owner): the series' one-line statement, shown on /writings/mythmaking/ and in its feed. */
     statement: 'Essays on men, mirrors, and the stories they copy.',
+    room: 'gallery',
+  },
+  'living-legends': {
+    name: LIVING_LEGENDS,
+    title: LIVING_LEGENDS,
+    href: '/writings/living-legends/',
+    /* Wine, apart from Poems' plum and Futurist's red: 6.9:1 as text on the
+       ivory wall (#f4eee2), 5.7:1 on its deepest shade (#e3d9c6). */
+    accent: '#8b2f5a',
+    /* TODO(owner): the series' one-line statement, shown on /writings/living-legends/ and in its feed.
+       Drafted from the owner's note of 15 Dec 2026 (the legends that form around things, more than people). */
+    statement: 'The legends that form around people, songs and things, and who finished the story.',
     room: 'gallery',
   },
   poems: {

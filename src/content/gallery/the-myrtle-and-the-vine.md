@@ -10,8 +10,8 @@ order: 47
 status: on-view
 plate: "#1c0a14"
 date: 2026-12-07T05:00:00Z
-series: mythmaking
-seriesNo: 6
+series: living-legends
+seriesNo: 3
 tags: [music, with-sound, the-star-spangled-banner, anacreon, legends]
 ---
 
@@ -20,7 +20,8 @@ Mounted from its approved review prototype
 src/lib/seen.ts; the title is the file's own <title>. The file carries no
 meta description, so the page prints this entry's `description` (the page's
 own dek), which is also the card line. No word of the copy is changed.
-Mythmaking No. 6, after Those Who Heard the Sky, at the owner's direction;
+Living Legends No. 3, after Cannot Be Uninstalled (it was Mythmaking No. 6,
+after Those Who Heard the Sky, until the series split of 15 Dec 2026);
 the page itself names no series and prints no number, and the series shows
 in its card label, its breadcrumb trail, the series index and the feed.
 `order` 47 is its catalogue number, a sort key. Sound is off
