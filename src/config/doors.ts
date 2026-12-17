@@ -24,6 +24,7 @@ import {
   SCHEDULER_URL,
   SCROLLBRIEF_URL,
 } from './site';
+import { profiles } from '../data/profiles';
 
 export type Door = {
   /** Stable key: the door's id on the page and its analytics label. */
@@ -187,7 +188,8 @@ export const WINGS: Wing[] = [
  * The seals: profiles elsewhere, drawn as a row of struck bronze rounds
  * under the wings. `glyph` picks the engraved line drawing (doors.astro);
  * the drawings are generic (a camera, a note, a play mark), never the
- * platforms' own logos.
+ * platforms' own logos. `me` puts rel="me" on the link: the profile is
+ * Michael's own, not a company's.
  */
 export type Seal = {
   id: string;
@@ -195,16 +197,33 @@ export type Seal = {
   handle: string;
   href: string;
   glyph: 'note' | 'camera' | 'page' | 'play' | 'card' | 'letter';
+  me?: boolean;
   hidden?: boolean;
 };
 
+/* Which drawing a platform gets; any platform not named here gets the card. */
+const GLYPH_FOR: Record<string, Seal['glyph']> = {
+  tiktok: 'note',
+  instagram: 'camera',
+  facebook: 'page',
+  linkedin: 'card',
+  youtube: 'play',
+};
+const key = (platform: string) => platform.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* The profile rounds come from src/data/profiles.ts (every live profile
+   marked showOnDoors, in that file's order); the email round closes the row. */
 export const SEALS: Seal[] = [
-  { id: 'tiktok', label: 'TikTok', handle: '@iamwilhelm.scrollies', href: 'https://www.tiktok.com/@iamwilhelm.scrollies', glyph: 'note' },
-  { id: 'instagram', label: 'Instagram', handle: '@esoteric.wyrdo', href: 'https://www.instagram.com/esoteric.wyrdo/', glyph: 'camera' },
-  { id: 'instagram-studio', label: 'Instagram', handle: '@websites.by.wilhelm', href: 'https://www.instagram.com/websites.by.wilhelm/', glyph: 'camera' },
-  { id: 'facebook', label: 'Facebook', handle: 'BackGold', href: 'https://www.facebook.com/backgoldcom', glyph: 'page' },
-  /* TODO(owner): paste the LinkedIn profile URL here and delete `hidden: true`. */
-  { id: 'linkedin', label: 'LinkedIn', handle: 'Michael Wilhelm', href: '', glyph: 'card', hidden: true },
+  ...profiles
+    .filter((p) => p.live && p.showOnDoors)
+    .map((p) => ({
+      id: p.id ?? key(p.platform),
+      label: p.platform,
+      handle: p.handle ?? 'Michael Wilhelm',
+      href: p.url,
+      glyph: GLYPH_FOR[key(p.platform)] ?? 'card',
+      me: !p.company,
+    })),
   { id: 'email', label: 'Email', handle: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, glyph: 'letter' },
 ];
 

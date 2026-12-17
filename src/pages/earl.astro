@@ -24,6 +24,7 @@
  */
 import { SITE_NAME, SITE_URL } from '../config/site';
 import { ogImage } from '../config/og';
+import { graph, relMeUrls } from '../lib/schema';
 import ScrollKit from '../components/scroll/ScrollKit.astro';
 
 const title = 'Wilhelm for Earl';
@@ -38,6 +39,8 @@ const canonical = new URL('/earl/', SITE_URL).href;
    gets a fresh address and platforms stop serving the cached one. */
 const image = ogImage('/earl/og.jpg');
 const fullTitle = `${title} · ${SITE_NAME}`;
+/* The site's entity graph (src/lib/schema.ts), as on every other page. */
+const jsonLd = graph();
 ---
 
 <!doctype html>
@@ -54,6 +57,8 @@ const fullTitle = `${title} · ${SITE_NAME}`;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {relMeUrls.map((href) => <link rel="me" href={href} />)}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@400;700&display=swap" />

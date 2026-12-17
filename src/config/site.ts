@@ -14,9 +14,13 @@ export const SITE_NAME = 'Michael Wilhelm';
 export const JANUS_ESSAY = '/gallery/before-and-behind/';
 export const JANUS_ESSAY_TITLE = 'Before and Behind';
 
+/** The homepage <title>: the name first, then what he is known for. At most 60 characters, so Google shows all of it. */
+export const HOME_TITLE = 'Michael Wilhelm · Scrollyteller, Founder of BackGold';
+/** The homepage's share-card title (og:title), and the <title> of any museum page that names none. */
 export const DEFAULT_TITLE = 'Michael Wilhelm · Please touch the exhibits.';
+/** The homepage description (and the feeds'): the name and the Foyer's roles in the first sentence. */
 export const DEFAULT_DESCRIPTION =
-  'Michael Wilhelm: CEO and cofounder of BackGold, founder of Advancing Liberty Media, and a writer of visualized poetry. A small museum of his work and writing.';
+  'Michael Wilhelm: scrollyteller, CEO and co-founder of BackGold, co-founder of Advancing Liberty Media, and founder of Scrollbrief. A small museum of his work and writing.';
 
 export const BACKGOLD_URL = 'https://backgold.com';
 export const ALM_URL = 'https://advancinglibertymedia.com';

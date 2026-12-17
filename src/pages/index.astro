@@ -41,9 +41,10 @@ import Stoa from '../components/museum/rooms/Stoa.astro';
 import RoomGallery from '../components/museum/rooms/RoomGallery.astro';
 import RoomWritings from '../components/museum/rooms/RoomWritings.astro';
 import Colophon from '../components/museum/Colophon.astro';
+import { DEFAULT_TITLE, HOME_TITLE } from '../config/site';
 ---
 
-<Museum home>
+<Museum home title={HOME_TITLE} shareTitle={DEFAULT_TITLE}>
   <Foyer />
   <Threshold />
   <RoomWrapped />

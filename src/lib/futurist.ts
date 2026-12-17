@@ -48,6 +48,7 @@ import { FUTURIST_SOURCES, type FuturistSlug } from '../config/futurist';
 import { ogImage } from '../config/og';
 import { series as registry } from '../config/series';
 import { FEEDS, SITE_NAME, SITE_URL } from '../config/site';
+import { graph, jsonLdScript, relMeHtml, scrollyTitle } from './schema';
 import { getPiece, getPieces } from './pieces';
 import { breadcrumbScript, pieceTrail } from './crumbs';
 import { mountScrollKit } from './scroll-kit';
@@ -551,9 +552,11 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
   const canonical = new URL(piece.path, SITE_URL).href;
   const image = ogImage(piece.ogPath);
   const fullTitle = `${title} · ${s.title} · ${SITE_NAME}`;
+  /* The <title> keeps the name inside Google's 60 characters (src/lib/schema.ts); the share card keeps the full form. */
+  const pageTitle = scrollyTitle(title, s.title) ?? fullTitle;
   const modified = piece.gallery?.data.updated ?? piece.date;
-  const jsonLd = {
-    '@context': 'https://schema.org',
+  /* The Article joins the site's entity graph (src/lib/schema.ts). */
+  const article = {
     '@type': 'Article',
     '@id': `${canonical}#article`,
     mainEntityOfPage: canonical,
@@ -576,6 +579,7 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
+    relMeHtml(),
     ...preload.map((href) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`),
     ...FEEDS.map((f) => `<link rel="alternate" type="${f.type}" title="${esc(f.title)}" href="${f.href}">`),
     `<link rel="alternate" type="text/html" title="${esc(title)} · plain text" href="${canonical}twin/">`,
@@ -594,7 +598,7 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
     `<meta name="twitter:title" content="${esc(fullTitle)}">`,
     `<meta name="twitter:description" content="${esc(description)}">`,
     `<meta name="twitter:image" content="${esc(image)}">`,
-    `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`,
+    jsonLdScript(graph(article)),
     /* The breadcrumb trail, for the schema only: the page's own masthead
        already carries the way up (its series label and The Gallery), and
        the shared foot draws the trail (ScrollFoot). */
@@ -612,7 +616,7 @@ export async function futuristDocument(slug: FuturistSlug): Promise<[string, str
   html = swap(
     html,
     titleTag,
-    `<title>${esc(fullTitle)}</title>\n<meta name="description" content="${esc(description)}">\n${head}\n`,
+    `<title>${esc(pageTitle)}</title>\n<meta name="description" content="${esc(description)}">\n${head}\n`,
     'the <title>',
     slug,
   );
