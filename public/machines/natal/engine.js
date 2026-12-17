@@ -275,7 +275,8 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     const jd = (a.jd + b.jd) / 2;
     const known = a.timeKnown && b.timeKnown;
     const lat = (a.lat + b.lat) / 2, lon = norm(a.lon + arc(a.lon, b.lon) / 2 + 180) - 180;
-    return cast({ name: 'Davison', jd, lat, lon, timeKnown: known, hsys, meta: { davison: true } });
+    /* spread: days either side the midpoint may sit, half of each untimed birth's day */
+    return cast({ name: 'Davison', jd, lat, lon, timeKnown: known, hsys, meta: { davison: true, spread: ((a.timeKnown ? 0 : 0.5) + (b.timeKnown ? 0 : 0.5)) / 2 } });
   }
 
   /** Counts by element and by mode across the ten planets. */
@@ -401,7 +402,9 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     F('yoko', 'Yoko Ono', 'pop', 1933, 2, 18, [20, 30], 9, 35.69, 139.69, 'Tokyo, Japan', 'memory'),
     F('priscilla', 'Priscilla Presley', 'pop', 1945, 5, 24, [22, 40], -4, 40.65, -73.95, 'Brooklyn, New York', 'bio'),
     F('iman', 'Iman', 'pop', 1955, 7, 25, null, 2.5, 2.05, 45.32, 'Mogadishu, Somalia', 'none'),
+    F('tburton', 'Tim Burton', 'pop', 1958, 8, 25, [23, 49], -7, 34.17, -118.3, 'Burbank, California', 'record'),
     F('courtney', 'Courtney Love', 'pop', 1964, 7, 9, [14, 8], -7, 37.77, -122.42, 'San Francisco, California', 'record'),
+    F('bonhamcarter', 'Helena Bonham Carter', 'pop', 1966, 5, 26, null, 1, 51.57, -0.2, 'Golders Green, London', 'none'),
     F('jayz', 'Jay-Z', 'pop', 1969, 12, 4, [0, 10], -5, 40.65, -73.95, 'Brooklyn, New York', 'question'),
     F('reynolds', 'Ryan Reynolds', 'pop', 1976, 10, 23, [4, 30], -7, 49.28, -123.12, 'Vancouver, Canada', 'question'),
     F('beyonce', 'Beyoncé', 'pop', 1981, 9, 4, [21, 47], -5, 29.76, -95.37, 'Houston, Texas', 'record'),
@@ -445,6 +448,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     ['elvis', 'priscilla', 'Elvis and Priscilla', 'pop'],
     ['bowie', 'iman', 'Bowie and Iman', 'pop'],
     ['cobain', 'courtney', 'Kurt and Courtney', 'pop'],
+    ['tburton', 'bonhamcarter', 'Tim and Helena', 'pop'],
   ];
   const SRC = {
     record: ['Recorded', 'Time from a birth record.'],
@@ -1251,6 +1255,11 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     return S.webDav && dav ? c.concat([dav]) : c.slice();
   }
   function viewLinks(vc) {
+    const out = linksOf(vc);
+    for (const L of out) if (!linkSure(L, vc[L.ia], vc[L.ib])) { L.loose = true; L.w *= 0.5; } // an untimed Moon: faint, listed last, marked
+    return out;
+  }
+  function linksOf(vc) {
     if (vc.some(signOnly)) return [];
     if (S.view === 'wheel' || S.view === 'davison') return tag(C.aspects(vc[0], S.tight), 0, 0);
     if (S.view === 'biwheel' || S.view === 'grid') return tag(C.cross(vc[0], vc[1], 0.65 * S.tight), 0, 1);
@@ -1525,7 +1534,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   function facts(ch) {
     const f = ch.meta || {};
     if (f.shared) return f.davison ? 'A shared Davison chart: the midpoint of two births. Positions only; no birth data travels with a link.' : ch.signOnly ? 'A shared chart, at sign level: signs only. No birth data travels with a link.' : 'A shared chart: positions only. No birth data travels with a link.';
-    if (f.davison) { const d = C.fromJulianDay(ch.jd), hh = Math.floor(d.h), mm = Math.floor((d.h - hh) * 60); let s = 'Midpoint: ' + d.d + ' ' + MONTHS[d.m - 1] + ' ' + d.y + ', ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ' UT · ' + Math.abs(ch.lat).toFixed(2) + '°' + (ch.lat < 0 ? 'S' : 'N') + ' ' + Math.abs(ch.lon).toFixed(2) + '°' + (ch.lon < 0 ? 'W' : 'E'); const n = nearest(ch.lat, ch.lon); if (n) s += ' · nearest city on the list: ' + esc(n.name) + ' (' + n.km + ' km)'; return s; }
+    if (f.davison) { const d = C.fromJulianDay(ch.jd), hh = Math.floor(d.h), mm = Math.floor((d.h - hh) * 60); let s = 'Midpoint: ' + d.d + ' ' + MONTHS[d.m - 1] + ' ' + d.y + ', ' + String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + ' UT' + (f.spread ? ', uncertain by up to ' + (f.spread < 0.5 ? 'six' : 'twelve') + ' hours' : '') + ' · ' + Math.abs(ch.lat).toFixed(2) + '°' + (ch.lat < 0 ? 'S' : 'N') + ' ' + Math.abs(ch.lon).toFixed(2) + '°' + (ch.lon < 0 ? 'W' : 'E'); const n = nearest(ch.lat, ch.lon); if (n) s += ' · nearest city on the list: ' + esc(n.name) + ' (' + n.km + ' km)'; return s; }
     if (f.now) return 'Cast when you chose it. Planets only: a sky has no birthplace.';
     if (f.private) return esc(f.place) + (f.blurb ? ' · ' + esc(f.blurb) : '');
     let s = f.d + ' ' + MONTHS[f.m - 1] + ' ' + f.y + (f.cal === 'J' ? ' (Julian calendar)' : '');
@@ -1654,6 +1663,10 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     const two = S.charts.length > 1;
     $('#views').innerHTML = VIEWS.map(([id, label]) => { const off = (!two && id !== 'wheel' && id !== 'web') || (id === 'davison' && !dav); return '<button role="tab" data-view="' + id + '" aria-selected="' + (S.view === id) + '"' + (off ? ' disabled' : '') + '>' + label + '</button>'; }).join('');
     const v = VIEWS.find((x) => x[0] === S.view); let hint = v[2];
+    /* a chart with no Ascendant (no birth time, or the sky right now) has no houses to start the wheel from or to read B on */
+    const bare = (ch) => !!ch && !ch.timeKnown && !ch.signOnly;
+    if (S.view === 'wheel' && bare(S.charts[S.focus] || S.charts[0])) hint = 'One sky. This chart has no Ascendant, so 0° Aries sits at nine o’clock and there are no houses.';
+    else if (S.view === 'biwheel' && bare(S.charts[0])) hint = 'A on the inside, B on the outside. A has no Ascendant, so there are no houses for B to fall in.';
     if (!two) hint += ' Add a second chart to open Biwheel, Grid and Davison.'; else if (S.charts.length > 2 && S.view !== 'web' && S.view !== 'wheel') hint += ' This view reads A with B; the Web takes every chart on the table.';
     viewHint = esc(hint); if (!cast) setHint(viewHint);
     let f = '';
@@ -1675,7 +1688,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     const many = vc.length > 1, sa = S.slotOf(vc[Lk.ia]), sb = S.slotOf(vc[Lk.ib]);
     const who = (i, id, slot) => '<button class="pt" data-sel="' + slot + ':' + id + '">' + (many ? '<em style="color:' + D.SLOTCOL[slot] + '">' + (slot === 4 ? 'Dv' : LET[slot]) + '</em>' : '') + pg(id) + '<span>' + pname(id) + '</span></button>';
     const left = flip ? who(Lk.ib, Lk.b, sb) : who(Lk.ia, Lk.a, sa), right = flip ? who(Lk.ia, Lk.a, sa) : who(Lk.ib, Lk.b, sb);
-    return '<li class="lk tone-' + Lk.tone + '" data-k="' + Lk.key + '"><div class="lk-top">' + left + '<button class="as" data-go="kind:' + Lk.kind + '" title="What is a ' + Lk.kind + '?">' + ASYM[Lk.kind] + '<small>' + Lk.kind + '</small></button>' + right + '<button class="orb" data-go="term:orb" title="What is an orb?">' + Lk.off.toFixed(1) + '°' + (Lk.applying === true ? ' · closing' : Lk.applying === false && Lk.ia === Lk.ib ? ' · parting' : '') + '</button></div><p>' + sentence(Lk, vc) + '</p><span class="meter"><i style="width:' + Math.round(Lk.w * 100) + '%"></i></span></li>';
+    return '<li class="lk tone-' + Lk.tone + '" data-k="' + Lk.key + '"><div class="lk-top">' + left + '<button class="as" data-go="kind:' + Lk.kind + '" title="What is a ' + Lk.kind + '?">' + ASYM[Lk.kind] + '<small>' + Lk.kind + '</small></button>' + right + '<button class="orb" data-go="term:orb" title="What is an orb?">' + Lk.off.toFixed(1) + '°' + (Lk.applying === true ? ' · closing' : Lk.applying === false && Lk.ia === Lk.ib ? ' · parting' : '') + (Lk.loose ? ' · Moon uncertain' : '') + '</button></div><p>' + sentence(Lk, vc) + '</p><span class="meter"><i style="width:' + Math.round(Lk.w * 100) + '%"></i></span></li>';
   }
   function posB(lon, sl) { const s = C.signOf(lon); return (SO ? '' : s.deg + '°' + String(s.min).padStart(2, '0') + '′ ') + '<button class="sb" data-go="sign:' + sl + ':' + s.sign + '">' + svg(D.ZG[s.sign], 'zs') + ' ' + s.name + '</button>'; }
   const hB = (sl, n) => (n ? '<button class="sb" data-go="house:' + sl + ':' + n + '">house ' + n + '</button>' : '');
@@ -1683,14 +1696,14 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   function placements(ch) {
     const sl = S.slotOf(ch);
     let h = '<table class="pl-t pl-c"><thead><tr><th>Point</th><th>Position</th><th>House</th><th>Condition</th></tr></thead><tbody>';
-    for (const id of C.PLANETS) { const b = ch.bodies[id]; h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + posB(b.lon, sl) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td><td class="cd">' + chips(ch, id) + '</td></tr>'; }
+    for (const id of C.PLANETS) { const b = ch.bodies[id], sp = id === 'moon' ? moonSpan(ch) : null; h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + (sp ? rangeB(sp, sl) : posB(b.lon, sl)) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td><td class="cd">' + chips(ch, id) + '</td></tr>'; }
     if (ch.minorOk) for (const id of C.MINOR) { const b = ch.bodies[id]; h += '<tr class="minor" data-sel="' + sl + ':' + id + '"><th>' + pg(id) + pname(id) + '</th><td>' + posB(b.lon, sl) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + hB(sl, b.house) + '</td><td class="cd">' + chips(ch, id) + '</td></tr>'; }
     if (ch.timeKnown) for (const [id, n] of [['asc', 'Ascendant'], ['mc', 'Midheaven']]) h += '<tr data-sel="' + sl + ':' + id + '"><th>' + pg(id) + n + '</th><td>' + posB(ch[id], sl) + '</td><td class="hs"></td><td></td></tr>';
     if (ch.timeKnown) for (const [id, n, lon] of [['vertex', 'Vertex', ch.vertex], ['fortune', 'Lot of Fortune', ch.lots.fortune], ['spirit', 'Lot of Spirit', ch.lots.spirit], ['eros', 'Lot of Eros', ch.lots.eros]]) h += '<tr class="quiet" data-go="term:' + (id === 'vertex' ? 'vertex' : 'lot') + '"><th>' + pg(id) + n + '</th><td>' + pos(lon) + '</td><td class="hs">house ' + C.houseOf(lon, ch.cusps) + '</td><td></td></tr>';
     if (ch.signOnly) for (const [id, n, sgn] of [['asc', 'Ascendant', ch.rising], ['mc', 'Midheaven', ch.culm]]) if (sgn != null) h += '<tr><th>' + pg(id) + n + '</th><td>' + pos(sgn * 30 + 15) + '</td><td class="hs"></td><td></td></tr>';
     h += '<tr class="quiet" data-go="term:node"><th>' + svg(D.PG.nn, 'pl') + 'North Node</th><td>' + pos(ch.nn) + '</td><td class="hs">mean</td><td></td></tr><tr class="quiet" data-go="term:node"><th>' + svg(D.PG.sn, 'pl sn') + 'South Node</th><td>' + pos(C.norm(ch.nn + 180)) + '</td><td class="hs">mean</td><td></td></tr><tr class="quiet" data-go="term:lilith"><th>' + svg(D.PG.lilith, 'pl') + 'Black Moon</th><td>' + pos(ch.lilith) + '</td><td class="hs">mean</td><td></td></tr>';
     if (S.fates && ch.fatesOk) for (const f of FATES) { const b = ch.bodies[f]; h += '<tr class="quiet" data-goto="fates"><th>' + pg(f) + pname(f) + '</th><td>' + pos(b.lon) + (b.retro ? ' ' + rB : '') + '</td><td class="hs">' + (b.house ? 'house ' + b.house : '') + '</td><td></td></tr>'; }
-    return h + '</tbody></table>' + (LIVE ? dayHolds(ch) : '') + (ch.timeKnown ? '<p class="fine">' + (ch.day ? 'A day chart: the Sun is above the horizon.' : 'A night chart: the Sun is below the horizon.') + ' Houses: ' + ({ P: 'Placidus', W: 'whole sign', E: 'equal' }[ch.hsys]) + '.' + (ch.minorOk ? '' : ' Chiron and the asteroids are only worked out for 1440 to 2110.') + '</p>' : ch.signOnly ? '<p class="fine">Shared at sign level: signs only, with no degrees, houses or lots.</p>' : '<p class="fine">No birth time, so no Ascendant, houses or lots. The Moon can sit up to six or seven degrees either side of where it is drawn.</p>');
+    return h + '</tbody></table>' + (LIVE ? dayHolds(ch) : '') + (ch.timeKnown ? '<p class="fine">' + (ch.day ? 'A day chart: the Sun is above the horizon.' : 'A night chart: the Sun is below the horizon.') + ' Houses: ' + ({ P: 'Placidus', W: 'whole sign', E: 'equal' }[ch.hsys]) + '.' + (ch.minorOk ? '' : ' Chiron and the asteroids are only worked out for 1440 to 2110.') + '</p>' : ch.signOnly ? '<p class="fine">Shared at sign level: signs only, with no degrees, houses or lots.</p>' : '<p class="fine">' + untimedNote(ch) + '</p>');
   }
   function bars(obj, colors, total, go) { return Object.keys(obj).map((k) => '<' + (go ? 'button data-go="' + go + k + '"' : 'div') + ' class="bar"><span>' + k + '</span><div><i style="width:' + (obj[k] / total) * 100 + '%;background:' + (colors[k] || '#efe8d8') + '"></i></div><b>' + obj[k] + '</b></' + (go ? 'button' : 'div') + '>').join(''); }
   function energies(vc, links) {
@@ -1790,7 +1803,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   function extras(ch) {
     return EXTRA.map(([id, n, ep, lang, gl, src, story, best, worst, here]) => { const lon = xlon(ch, id); if (lon == null) return '';
       /* the closest god in aspect decides which voice is louder */
-      let hit = null; if (!ch.signOnly) for (const p of C.PLANETS) for (const a of [0, 60, 90, 120, 180]) { const d = Math.abs(C.sep(ch.bodies[p].lon, lon) - a); if (d < (a ? 3 : 4) && (!hit || d < hit.d)) hit = { p, a, d }; }
+      let hit = null; if (!ch.signOnly) for (const p of C.PLANETS) for (const a of [0, 60, 90, 120, 180]) { const d = Math.abs(C.sep(ch.bodies[p].lon, lon) - a); if (d < (a ? 3 : 4) && sure(ch, p, ch.bodies[p].lon, (m) => Math.abs(C.sep(m, lon) - a) < (a ? 3 : 4)) && (!hit || d < hit.d)) hit = { p, a, d }; }
       let t = story + ' ' + best + ' ' + worst;
       if (hit && hit.a) t += (hit.a === 60 || hit.a === 120 ? ' In you the first voice is the louder one.' : ' In you the second voice is the louder one.');
       t += '</p><p class="rd">In you I stand in ' + C.SIGNS[sg(lon)] + (ch.cusps ? ', in ' + hs(C.houseOf(lon, ch.cusps)) : '') + '. ' + here;
@@ -1902,14 +1915,14 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     return h + '<p class="fine">Greek names are the ones Hellenistic astrologers used for the twelve places. Key-holders follow the traditional rulerships. The essays are a way of reading, offered as questions to live with.</p>';
   }
   function patterns(ch) {
-    const P = C.PLANETS.map((id) => [GOD[id], ch.bodies[id].lon]), out = [];
+    const P = C.PLANETS.map((id) => [GOD[id], ch.bodies[id].lon, id]), out = [];
     const W = P.concat(ch.minorOk ? [['Hestia', ch.bodies.vesta.lon], ['Chiron', ch.bodies.chiron.lon]] : []).concat([['the North Node', ch.nn]]);
-    for (let s = 0; s < 12; s++) { const in_ = P.filter((p) => sg(p[1]) === s).map((p) => p[0]); if (in_.length >= 3) out.push('<b>A crowd in ' + C.SIGNS[s] + '.</b> ' + in_.join(', ') + ' share one room. It is loud in there, and much of your life is decided in it.'); }
+    for (let s = 0; s < 12; s++) { const in_ = P.filter((p) => sure(ch, p[2], p[1], (l) => sg(l) === s)).map((p) => p[0]); if (in_.length >= 3) out.push('<b>A crowd in ' + C.SIGNS[s] + '.</b> ' + in_.join(', ') + ' share one room. It is loud in there, and much of your life is decided in it.'); }
     if (ch.signOnly) return out.length ? '<div class="god" data-god="patterns"><h5>The patterns</h5>' + out.map((x) => '<p class="rd">' + x + '</p>').join('') + '</div>' : '';
-    const near = (a, b, ang, orb) => Math.abs(C.sep(a, b) - ang) < orb; let gt = 0, ts = 0;
-    for (let i = 0; i < W.length; i++) for (let j = i + 1; j < W.length; j++) for (let k = j + 1; k < W.length; k++) { if (!gt && near(W[i][1], W[j][1], 120, 6) && near(W[j][1], W[k][1], 120, 6) && near(W[i][1], W[k][1], 120, 6)) { gt = 1; out.push('<b>A grand trine in ' + C.ELEMENT[sg(W[i][1]) % 4] + '.</b> ' + cap(W[i][0]) + ', ' + W[j][0] + ' and ' + W[k][0] + ' hold a closed triangle of ease. It runs without effort, which is its gift and its trap.'); } }
-    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (near(P[i][1], P[j][1], 180, 7)) for (const c of P) if (!ts && c !== P[i] && c !== P[j] && near(c[1], P[i][1], 90, 6) && near(c[1], P[j][1], 90, 6)) { ts = 1; out.push('<b>A T-square.</b> ' + P[i][0] + ' and ' + P[j][0] + ' pull against each other, and ' + c[0] + ' takes the strain of both. ' + c[0] + ' is where you act.'); }
-    const el = C.sep(ch.bodies.sun.lon, ch.bodies.moon.lon); if (el > 168) out.push('<b>Born under a full moon.</b> Helios and Selene look straight at each other: you see yourself best in another person.'); else if (el < 12) out.push('<b>Born at the dark of the moon.</b> Helios and Selene share a seat: what you want and what you need are hard to tell apart.');
+    const near = (p, q, ang, orb) => sure(ch, p[2], p[1], (a) => sure(ch, q[2], q[1], (b) => Math.abs(C.sep(a, b) - ang) < orb)); let gt = 0, ts = 0;
+    for (let i = 0; i < W.length; i++) for (let j = i + 1; j < W.length; j++) for (let k = j + 1; k < W.length; k++) { if (!gt && near(W[i], W[j], 120, 6) && near(W[j], W[k], 120, 6) && near(W[i], W[k], 120, 6)) { gt = 1; out.push('<b>A grand trine in ' + C.ELEMENT[sg(W[i][1]) % 4] + '.</b> ' + cap(W[i][0]) + ', ' + W[j][0] + ' and ' + W[k][0] + ' hold a closed triangle of ease. It runs without effort, which is its gift and its trap.'); } }
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (near(P[i], P[j], 180, 7)) for (const c of P) if (!ts && c !== P[i] && c !== P[j] && near(c, P[i], 90, 6) && near(c, P[j], 90, 6)) { ts = 1; out.push('<b>A T-square.</b> ' + P[i][0] + ' and ' + P[j][0] + ' pull against each other, and ' + c[0] + ' takes the strain of both. ' + c[0] + ' is where you act.'); }
+    const el = (m) => C.sep(ch.bodies.sun.lon, m), mo = ch.bodies.moon.lon; if (sure(ch, 'moon', mo, (m) => el(m) > 168)) out.push('<b>Born under a full moon.</b> Helios and Selene look straight at each other: you see yourself best in another person.'); else if (sure(ch, 'moon', mo, (m) => el(m) < 12)) out.push('<b>Born at the dark of the moon.</b> Helios and Selene share a seat: what you want and what you need are hard to tell apart.');
     return out.length ? '<div class="god" data-god="patterns"><h5>The patterns</h5>' + out.map((x) => '<p class="rd">' + x + '</p>').join('') + '</div>' : '';
   }
   /* The daily read: today's sky against the chart, on a card whose design changes with the day. */
@@ -1919,7 +1932,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   /* Share system: with no chart, daily() reads the sky against itself (the embed that needs no chart). */
   function daily(ch) {
     const d = new Date(), now = C.cast(Object.assign(nowSpec(), { jd: Math.floor(Date.now() / 3600000) / 24 + 2440587.5 })), day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-    const x = !ch ? C.aspects(now, 0.5).filter((L) => (L.a !== 'moon' && L.b !== 'moon') || L.off < 2).slice(0, 3) : ch.signOnly ? [] : C.cross(now, ch, 0.5).filter((L) => L.a !== 'moon' || L.off < 2).slice(0, 3), ms = sg(now.bodies.moon.lon), ph = PHASE[Math.round(C.norm(now.bodies.moon.lon - now.bodies.sun.lon) / 45) % 8];
+    const x = !ch ? C.aspects(now, 0.5).filter((L) => (L.a !== 'moon' && L.b !== 'moon') || L.off < 2).slice(0, 3) : ch.signOnly ? [] : C.cross(now, ch, 0.5).filter((L) => (L.a !== 'moon' || L.off < 2) && linkSure(L, now, ch)).slice(0, 3), ms = sg(now.bodies.moon.lon), ph = PHASE[Math.round(C.norm(now.bodies.moon.lon - now.bodies.sun.lon) / 45) % 8];
     return '<div class="day day-' + DSTYLE[day % 5] + '"><span class="day-k">' + DSTYLE[day % 5] + ' · day ' + day + '</span><h4>' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '</h4><p class="day-m">Selene is ' + ph + ' in ' + C.SIGNS[ms] + ', working ' + MANNER[ms] + '.</p>' +
       (x.length ? '<ol>' + x.map((L) => '<li><b>' + cap(GOD[L.a]) + ' ' + TVERB[L.kind] + (ch ? ' your ' : ' ') + GOD[L.b].split(',')[0].replace(/^the /, '') + '.</b> Today’s subject: ' + theme(L.a, L.b) + '. <i>' + L.off.toFixed(1) + '°</i></li>').join('') + '</ol>' : !ch ? '<p>A quiet sky today. No god leans on another.</p>' : ch.signOnly ? '<p>This chart was shared at sign level, so today’s aspects to it are not drawn.</p>' : '<p>A quiet sky against this chart today. Nothing leans on you.</p>') + '<p class="day-f">' + (ch ? 'For ' + esc(ch.name) : 'The sky itself, the same for everyone') + ' · the card wears a different design each day, five in rotation.</p></div>';
   }
@@ -1964,7 +1977,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     const out = [], P = C.PLANETS.map((id) => [id, ch.bodies[id].lon]);
     const spots = [['nn', ch.nn, 4], ['sn', C.norm(ch.nn + 180), 4]];
     if (ch.timeKnown) spots.unshift(['asc', ch.asc, 3], ['mc', ch.mc, 3], ['dsc', C.norm(ch.asc + 180), 3], ['ic', C.norm(ch.mc + 180), 3], ['vertex', ch.vertex, 3]);
-    if (!ch.signOnly) for (const [k, lon, orb] of spots) for (const [id, pl] of P) { const d = C.sep(lon, pl); if (d < orb) out.push(FATE[k](GOD[id], d < 1 ? ', to the degree' : '')); }
+    if (!ch.signOnly) for (const [k, lon, orb] of spots) for (const [id, pl] of P) { const d = C.sep(lon, pl); if (d < orb && sure(ch, id, pl, (m) => C.sep(lon, m) < orb)) out.push(FATE[k](GOD[id], d < 1 ? ', to the degree' : '')); }
     if (ch.lots) {
       for (const k of ['fortune', 'spirit', 'eros']) {
         for (const [id, pl] of P) if (C.sep(ch.lots[k], pl) < 3) out.push('<b>' + LOTSAY[k](GOD[id], D.PT[id].k) + '</b>');
@@ -1977,7 +1990,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     return '<div class="god fate" data-god="fate"><h5>Fate and direction</h5>' + out.map((x) => '<p class="rd">' + x + '</p>').join('') + '</div>';
   }
   function reading(ch) {
-    const all = ch.signOnly ? [] : C.aspects(ch, S.tight).filter((x) => !C.MINOR.includes(x.a) && !C.MINOR.includes(x.b));
+    const all = ch.signOnly ? [] : C.aspects(ch, S.tight).filter((x) => !C.MINOR.includes(x.a) && !C.MINOR.includes(x.b) && linkSure(x, ch, ch));
     let h = '<h4 class="sub" style="color:' + D.SLOTCOL[S.slotOf(ch)] + '">' + esc(ch.name) + '</h4>';
     if (ch.timeKnown) { const r = RULER[sg(ch.asc)]; h += '<p class="rd"><b>' + C.SIGNS[sg(ch.asc)] + ' rises, so ' + GOD[r] + ' holds the keys.</b> The chart sounds in ' + keyOf(ch).name + '. Listen to ' + GOD[r] + ' first.</p>'; }
     h += fate(ch) + patterns(ch) + C.PLANETS.map((id) => godSpeaks(ch, id, all)).join('') + extras(ch) + lotsSpeak(ch);
@@ -1987,7 +2000,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   }
   function readingAll(vc, links) {
     let h = vc.map((ch) => reading(ch, vc, links)).join('');
-    const x = links.filter((L) => L.ia !== L.ib).slice(0, 4);
+    const x = links.filter((L) => L.ia !== L.ib && !L.loose).slice(0, 4);
     if (x.length) h += '<h4 class="sub">Between them</h4><ul class="rd-l">' + x.map((L) => '<li><b>' + D.PT[L.a].n + ' ' + L.kind + ' ' + D.PT[L.b].n + '</b> (' + L.off.toFixed(1) + '°). ' + sentence(L, vc) + '</li>').join('') + '</ul>';
     return h + '<p class="fine">The gods\u2019 speeches are assembled by rule from the placements and aspects. Everyone carries both inner figures. Read it as a mirror to argue with.</p>';
   }
@@ -2046,7 +2059,32 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
       '<p class="sect"><b>' + C.SIGNS[as] + ' rises</b> at ' + s.deg + '°' + String(s.min).padStart(2, '0') + '′, so ' + D.PT[ru].n + ' holds the keys: ' + D.CHIP[rc.chip].toLowerCase() + ' in ' + C.SIGNS[sg(ch.bodies[ru].lon)] + (rh ? ', the ' + ORDN[rh - 1] + ' house' : '') + '.' + (rc.cazimi ? ' Cazimi, in the Sun’s heart.' : '') + '</p>';
   }
   /* A birth with no time: what holds across the whole birth date, and the Moon's day drawn as an arc. */
-  const dayArc = (ch) => [geoLon('moon', ch.jd - 0.5), geoLon('moon', ch.jd + 0.5)];
+  const dayArc = (ch, r = 0.5) => [geoLon('moon', ch.jd - r), geoLon('moon', ch.jd + r)];
+  /* With no birth time the Moon could stand anywhere on that arc (in a Davison with an untimed birth, on the part of it
+     the midpoint can reach), so nothing is said about its degree unless it holds at both ends. moonSpan gives the two
+     ends, or null for a Moon the chart can place; sure() runs a test on a point's longitude, at both ends for such a Moon. */
+  const SPANS = new WeakMap();
+  function moonSpan(ch) {
+    if (!ch || ch.timeKnown || ch.signOnly || !Number.isFinite(ch.jd)) return null;
+    const f = ch.meta || {}, r = f.davison ? f.spread || 0 : f.y && !f.now && !f.shared ? 0.5 : 0;
+    if (!r) return null;
+    if (!SPANS.has(ch)) SPANS.set(ch, dayArc(ch, r));
+    return SPANS.get(ch);
+  }
+  const sure = (ch, id, lon, test) => { const s = id === 'moon' ? moonSpan(ch) : null; return s ? s.every(test) : test(lon); };
+  const ptLon = (ch, id) => (ch.bodies[id] ? ch.bodies[id].lon : ch[id]);
+  /** An aspect (a in chart A, b in chart B) is sure when it holds wherever an untimed Moon at either end may stand. */
+  const linkSure = (L, A, B) => sure(A, L.a, ptLon(A, L.a), (x) => Math.abs(C.sep(x, ptLon(B, L.b)) - L.angle) <= L.orb) && sure(B, L.b, ptLon(B, L.b), (y) => Math.abs(C.sep(ptLon(A, L.a), y) - L.angle) <= L.orb);
+  /* An untimed Moon's place, given as the stretch it may stand on: in the table, and in its card. */
+  const degMin = (l) => { const s = C.signOf(l); return s.deg + '°' + String(s.min).padStart(2, '0') + '′'; };
+  const moonSpanText = (sp) => (sg(sp[0]) === sg(sp[1]) ? degMin(sp[0]) + ' and ' + degMin(sp[1]) + ' ' + C.SIGNS[sg(sp[0])] : fmtPos(sp[0]) + ' and ' + fmtPos(sp[1]));
+  const rangeB = (sp, sl) => (sg(sp[0]) === sg(sp[1]) ? degMin(sp[0]) + ' to ' + posB(sp[1], sl) : posB(sp[0], sl) + ' to ' + posB(sp[1], sl));
+  /* The fine print under the table of a chart with no time. */
+  function untimedNote(ch) {
+    const f = ch.meta || {}, half = !!f.davison && f.spread > 0 && f.spread < 0.5;
+    const why = !f.davison || !f.spread ? 'No birth time, so no Ascendant, houses or lots.' : (half ? 'One of the two births has no time, so the midpoint’s time is uncertain by up to six hours' : 'Neither birth has a time, so the midpoint’s time is uncertain by up to twelve hours') + ': no Ascendant, houses or lots.';
+    return why + ' The Moon can sit up to ' + (half ? 'three or four' : 'six or seven') + ' degrees either side of where it is drawn.' + (moonSpan(ch) ? ' An aspect it may not make is drawn faint and marked “Moon uncertain”.' : '');
+  }
   function dayHolds(ch) {
     const f = ch.meta || {}; if (ch.timeKnown || ch.signOnly || !f.y || f.now || f.shared || f.davison) return '';
     const jd0 = ch.jd - 0.5, jd1 = ch.jd + 0.5; // cast for local noon, so local midnight to midnight
@@ -2074,7 +2112,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     return '<div class="god voice" id="god-' + sl + '-' + id + '" data-god="' + id + '" data-slot="' + sl + '">' + emb(id, 64, 'big') + '<div class="gv"><h5 style="color:' + D.PCOL[id] + '">' + pg(id) + GOD[id] + ' <em class="ep" lang="grc">' + O[0] + '</em> <span>“' + O[1] + '” · ' + O[2] + ' · ' + D.PT[id].n + ' in ' + C.SIGNS[s] + (b.house ? ', house ' + b.house : '') + '</span></h5>' +
       '<p class="rd">' + O[3] + ' ' + O[4] + ' ' + O[5] + (fl > gr ? ' In you the first voice is the louder one.' : gr > fl ? ' In you the second voice is the louder one.' : ' In you the two take turns.') + '</p>' +
       '<p class="rd">' + ELM[id][s % 4] + ' In you I am in ' + C.SIGNS[s] + ', so I work ' + MANNER[s] + (b.house ? ', and I keep to ' + hs(b.house) : '') + '.' + (b.retro && id !== 'sun' && id !== 'moon' ? ' I was walking backward when you were born, so I do my work twice.' : '') + (c ? '<span class="because">' + c.lines.join(' ') + '</span>' : '') + '</p>' +
-      (lines ? '<ul class="says">' + lines + '</ul>' : '<p class="because">No aspects reach ' + GOD[id] + ' at this tightness.</p>') +
+      (lines ? '<ul class="says">' + lines + '</ul>' : '<p class="because">' + (id === 'moon' && moonSpan(ch) ? 'With no birth time ' + GOD[id] + ' cannot be placed to the degree, so her aspects are not read here. The Aspects tab lists them, marked uncertain.' : 'No aspects reach ' + GOD[id] + ' at this tightness.') + '</p>') +
       '<p class="emw">Emblem: ' + EMBWHAT[id] + '.</p></div></div>';
   }
   /** The Reading tab on the page: the same speeches as reading(), each aspect a line that lights its beam. */
@@ -2082,7 +2120,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     let h = '';
     for (const ch of vc) {
       if (ch.signOnly) { h += reading(ch); continue; }
-      const sl = S.slotOf(ch), all = C.aspects(ch, S.tight).filter((x) => !C.MINOR.includes(x.a) && !C.MINOR.includes(x.b));
+      const sl = S.slotOf(ch), all = C.aspects(ch, S.tight).filter((x) => !C.MINOR.includes(x.a) && !C.MINOR.includes(x.b) && linkSure(x, ch, ch));
       h += '<h4 class="sub" style="color:' + D.SLOTCOL[sl] + '">' + esc(ch.name) + '</h4>';
       if (ch.timeKnown) { const r = RULER[sg(ch.asc)]; h += '<p class="rd"><b>' + C.SIGNS[sg(ch.asc)] + ' rises, so ' + GOD[r] + ' holds the keys.</b> The chart sounds in ' + keyOf(ch).name + '. Listen to ' + GOD[r] + ' first.</p>'; }
       h += '<p class="lede">' + VLEDE + '</p><div class="pan" role="group" aria-label="The gods">' + C.PLANETS.map((id) => '<button type="button" data-jump="god-' + sl + '-' + id + '" title="' + cap(EMBWHAT[id]) + '">' + emb(id, 46) + '<span>' + GOD[id] + '</span></button>').join('') + '</div><p class="cap">Each emblem is the god’s own path across our sky, drawn from its orbit. Hover one for what it shows.</p>';
@@ -2090,7 +2128,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
       h += inner(ch, all, 'Anima', ['venus', 'moon'], 'Jung’s name for the soul’s feminine face, the one you fall for in other people before you meet her in yourself.');
       h += inner(ch, all, 'Animus', ['mars', 'sun'], 'The soul’s masculine face: the will, the word, the one who acts.');
     }
-    const x = links.filter((L) => L.ia !== L.ib).slice(0, 4);
+    const x = links.filter((L) => L.ia !== L.ib && !L.loose).slice(0, 4);
     if (x.length) h += '<h4 class="sub">Between them</h4><ul class="rd-l">' + x.map((L) => '<li><b>' + D.PT[L.a].n + ' ' + L.kind + ' ' + D.PT[L.b].n + '</b> (' + L.off.toFixed(1) + '°). ' + sentence(L, vc) + '</li>').join('') + '</ul>';
     return h + '<p class="fine">The gods’ speeches are assembled by rule from the placements and aspects. Everyone carries both inner figures. Read it as a mirror to argue with.</p>';
   }
@@ -2424,7 +2462,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   const SLOW = ['jupiter', 'saturn', 'uranus', 'neptune', 'pluto'], byNow = (x, y) => y.inNow - x.inNow || x.next - y.next;
   function transits(ch, now, only) {
     const start = Math.floor(now) - 20, days = 400, rows = new Map();
-    const targets = C.PLANETS.slice(0, 7).concat(ch.timeKnown ? ['asc', 'mc'] : []);
+    const targets = C.PLANETS.slice(0, 7).filter((id) => id !== 'moon' || !moonSpan(ch)).concat(ch.timeKnown ? ['asc', 'mc'] : []);
     for (const p of only || SLOW) {
       const Ls = []; for (let d = 0; d <= days; d++) Ls.push(geoLon(p, start + d));
       for (const n of targets) {
@@ -2590,7 +2628,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   const chartOf = (sl) => (+sl === 4 ? dav : S.charts[+sl]);
   const lonAt = (ch, id) => (ch.bodies[id] ? ch.bodies[id].lon : typeof ch[id] === 'number' ? ch[id] : null);
   const focusSlot = () => (curCharts[0] ? S.slotOf(curCharts[0]) : 0);
-  const byOff = (a, b) => a.off - b.off;
+  const byOff = (a, b) => (a.loose ? 1 : 0) - (b.loose ? 1 : 0) || a.off - b.off; // aspects to an untimed Moon go last
   const ends = (k) => k.split('|');
   const touches = (L, key) => { const e = ends(L.key); return e[0] === key || e[1] === key; };
   const ordw = (n) => (n <= 12 ? ORDW[n - 1] : n + 'th');
@@ -2741,7 +2779,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
   function lineBtn(L, from) {
     let [ka, kb] = ends(L.key); if (from && from === kb) [ka, kb] = [kb, ka];
     const nm = (k) => { const [sl, id] = k.split(':'); return (many() ? '<em style="color:' + D.SLOTCOL[sl] + '">' + (+sl === 4 ? 'Dv' : LET[sl]) + '</em>' : '') + pg(id) + pname(id); };
-    return '<button class="lkb tone-' + L.tone + '" data-go="link:' + L.key + '"><span>' + nm(ka) + '</span><span class="as">' + ASYM[L.kind] + '</span><span>' + nm(kb) + '</span><small>' + L.off.toFixed(1) + '°</small></button>';
+    return '<button class="lkb tone-' + L.tone + '" data-go="link:' + L.key + '"><span>' + nm(ka) + '</span><span class="as">' + ASYM[L.kind] + '</span><span>' + nm(kb) + '</span><small>' + L.off.toFixed(1) + '°' + (L.loose ? ' · Moon uncertain' : '') + '</small></button>';
   }
   const lineList = (arr, from) => (arr.length ? '<div class="lkbs">' + arr.slice(0, 6).map((L) => lineBtn(L, from)).join('') + (arr.length > 6 ? '<p class="fine">and ' + (arr.length - 6) + ' more in the Aspects tab.</p>' : '') + '</div>' : '');
   const loads = (arr) => { const load = {}; for (const L of arr) for (const e of ends(L.key)) load[e] = (load[e] || 0) + L.w; return Object.keys(load).sort((a, b) => load[b] - load[a]); };
@@ -2752,7 +2790,8 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     if (!ch || !P) return null; const lon = lonAt(ch, id); if (lon == null) return null;
     const b = ch.bodies[id], s = sg(lon), who = many() || +sl === 4 ? esc(shortName(ch)) + '’s ' : '', ang = id === 'asc' || id === 'mc', minor = C.MINOR.includes(id), O = OPEN[id];
     const house = b && b.house ? b.house : id === 'asc' ? 1 : id === 'mc' ? 10 : 0, mine = links.filter((L) => touches(L, k)).sort(byOff);
-    let here = who + (ang ? P.n : gname(id)) + ' stands at ' + pos(lon) + (house && !ang ? ', in the ' + ordw(house) + ' house, ' + HNAME[house - 1][2] : '') + '. ';
+    const span = id === 'moon' ? moonSpan(ch) : null;
+    let here = who + (ang ? P.n : gname(id)) + (span ? ' stands somewhere between ' + moonSpanText(span) + ', since the hour is not known' : ' stands at ' + pos(lon)) + (house && !ang ? ', in the ' + ordw(house) + ' house, ' + HNAME[house - 1][2] : '') + '. ';
     if (!ang) here += 'In ' + C.SIGNS[s] + ' it works ' + MANNER[s] + '. ';
     if (b && b.retro) here += 'It was retrograde at the birth, so it turns inward first. ';
     if (ch.timeKnown && ch.cusps && RULER.includes(id)) { const rooms = []; for (let n = 1; n <= 12; n++) if (RULER[sg(ch.cusps[n - 1])] === id) rooms.push(n); if (rooms.length) here += 'It holds the key to the ' + rooms.map(ordw).join(' and ') + ' house' + (rooms.length > 1 ? 's' : '') + ', and as a key-holder it is ' + KVERD[keyCond(ch, id).v] + '. '; }
@@ -2767,10 +2806,10 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     const L = links.find((x) => x.key === k); if (!L) return null;
     const [ka, kb] = ends(k), a = ka.split(':')[1], b = kb.split(':')[1], rank = links.slice().sort(byOff).indexOf(L) + 1, tm = theme(a, b);
     const lesson = tm !== 'the two of us' ? 'Between ' + gname(a) + ' and ' + gname(b) + ', this ' + L.kind + ' is about ' + tm + '. ' + KINDS[L.kind][3].split('. ')[0] + '.' : KINDS[L.kind][3];
-    let here = sentence(L, curCharts) + ' It is the ' + (rank === 1 ? 'tightest' : ordw(rank) + ' tightest') + ' of ' + links.length + ' aspects on screen. ' + (L.off < 1 ? 'Under a degree from exact, so it runs through everything.' : L.off < 3 ? 'Within three degrees, so you feel it often.' : 'A wider aspect, felt more in some seasons than others.');
+    let here = sentence(L, curCharts) + ' It is the ' + (rank === 1 ? 'tightest' : ordw(rank) + ' tightest') + ' of ' + links.length + ' aspects on screen. ' + (L.loose ? 'But without a birth time the Moon cannot be placed to the degree, and this aspect may not have formed at all. Read it as a maybe.' : L.off < 1 ? 'Under a degree from exact, so it runs through everything.' : L.off < 3 ? 'Within three degrees, so you feel it often.' : 'A wider aspect, felt more in some seasons than others.');
     if (L.applying === true) here += ' The two are still closing in, which old astrologers read as a matter still growing.'; else if (L.applying === false && L.ia === L.ib) here += ' The two are pulling apart: a matter already formed.';
     const next = [nx(pg(a) + nameOf(ka), 'pt:' + ka), nx(pg(b) + nameOf(kb), 'pt:' + kb), nx('What is ' + an(L.kind) + '?', 'kind:' + L.kind), nx(TONES[L.tone][0], 'tone:' + L.tone), nx('What is an orb?', 'term:orb')];
-    return { col: 'var(--' + L.tone + ')', gl: '<span class="gl tx">' + ASYM[L.kind] + '</span>', eb: 'An aspect · ' + L.kind, title: pname(a) + ' <span class="as tone-' + L.tone + '">' + ASYM[L.kind] + '</span> ' + pname(b), sub: L.off.toFixed(1) + '° from exact', lesson, here, list: aspDl(L.kind, L.ia === L.ib ? ['best', 'worst', 'use'] : ['two', 'best', 'worst']), next };
+    return { col: 'var(--' + L.tone + ')', gl: '<span class="gl tx">' + ASYM[L.kind] + '</span>', eb: 'An aspect · ' + L.kind, title: pname(a) + ' <span class="as tone-' + L.tone + '">' + ASYM[L.kind] + '</span> ' + pname(b), sub: L.off.toFixed(1) + '° from exact' + (L.loose ? ' · Moon uncertain' : ''), lesson, here, list: aspDl(L.kind, L.ia === L.ib ? ['best', 'worst', 'use'] : ['two', 'best', 'worst']), next };
   }
   function cardTone(t, links) {
     const T = TONES[t]; if (!T) return null; const mine = links.filter((L) => L.tone === t).sort(byOff), top = loads(mine)[0];
@@ -2913,7 +2952,7 @@ self.NatalFatesTable={"gap":3652.5,"k0":-56,"ids":["klotho","lachesis","atropos"
     if (el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1800); }
   }
   function renderPanel() {
-    const vc = curCharts, links = curLinks.slice().sort((a, b) => a.off - b.off); if (!vc[0]) return;
+    const vc = curCharts, links = curLinks.slice().sort(byOff); if (!vc[0]) return;
     // header: the charts in this view
     $('#facts').innerHTML = inkFix(vc.map((ch) => '<div class="fact" style="--c:' + D.SLOTCOL[S.slotOf(ch)] + '"><h3>' + esc(ch.name) + ' ' + (ch.meta && ch.meta.src ? badge(ch.meta) : '') + '</h3><p>' + facts(ch) + '</p>' + (vc.length === 1 ? sectLines(ch) : '') + '</div>').join(''));
     // the journey: the trail, then the current stop or a way in
