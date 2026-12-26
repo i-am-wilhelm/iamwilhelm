@@ -7,15 +7,22 @@
  * page; the canvas is decoration to a screen reader, and the cards carry
  * the essay without it.
  *
- * Act III adds its scenes to SCENES, its gods to GODS and its plate to ACTS.
+ * It also keeps what outlives a scene: the shards of the broken box, the
+ * time the reader rests with each god (chord.ts), and the reader's own seat.
  */
 import { E, GODS, S, TAU, clamp, handoff, handoffAt, hue, mix, mixHex, spiral, type God, type GodId, type Pt } from './math';
-import { INK, RM, V, X, Y, hooks, rule, sigil, spot, type Fig, type Moment, type Scene } from './stage';
+import { Ease, INK, RM, V, X, Y, hooks, rule, sigil, spot, type Fig, type Moment, type Scene } from './stage';
 import { ACT_1, depth } from './act1';
 import { ACT_2 } from './act2';
-import { click, db, hush, onSound, soundOn, strike, toggleSound, train, voices, type Voice } from './sound';
+import { M5 } from './m5';
+import { M6 } from './m6';
+import { M7, heard } from './m7';
+import { FINALE, chordStands, keepChord, lagNow, readerSeat, shareImage, sung, tonesNow } from './finale';
+import { SEATS, homes, linger, partsOf, recall, stay } from './chord';
+import { BITS } from './math3';
+import { beats, click, db, hush, lag, onSound, packetTone, population, soundOn, strike, toggleSound, train, voices, type Voice } from './sound';
 
-const SCENES: Scene[] = [...ACT_1, ...ACT_2];
+const SCENES: Scene[] = [...ACT_1, ...ACT_2, ...M5, ...M6, ...M7, ...FINALE];
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 
 const stage = $('#song-stage');
@@ -101,7 +108,11 @@ function drawStrip() {
 
 /* ---- God entrances ----------------------------------------------------- */
 
-const gods = GODS.map((x) => ({ ...x, at: ids.indexOf(x.card) }));
+const gods: (God & { at: number })[] = GODS.map((x) => ({ ...x, at: ids.indexOf(x.card) }));
+/* The twenty-second seat: its sigil and its plate are made as the reader reaches it. */
+gods.push({ id: 'reader', card: 'M7.33', at: ids.indexOf('M7.33'), plate: ['', 'You', ''], sigil: [[0, 0], [0, 0]] });
+/** A Warden's percussion as rings from the sigil: [when, how long, how far]. */
+let rings: [number, number, number][] = [];
 let guest: (God & { at: number }) | null = null, since = 0, leaving = 0;
 const voiced = new Set<string>();
 let embers: { x: number; y: number; ph: number; born: number; gold: boolean }[] = [];
@@ -110,8 +121,17 @@ let embers: { x: number; y: number; ph: number; born: number; gold: boolean }[] 
 function voice(id: string) {
   const i = gods.findIndex((x) => x.id === id);
   if (id === 'zero') { hooks.rest(); return; }
+  if (gods[i].beats) {
+    rings = id === 'ferryman' ? [[now, 0.5, 1], [now + 0.499, 0.5, 0.7]] : id === 'grain' ? [0, 1, 2].map((k) => [now + k * 0.5, 0.25, 0.5]) : id === 'faint' ? [[now, 1, 0.6]] : id === 'exile' ? [[now, 3, 3]] : [];
+    if (id === 'ferryman') { beats.ferryman(); strip.push({ t: now }, { t: now + 0.499 }); }
+    else if (id === 'grain') for (const k of [0, 1, 2]) { beats.grain(k * 0.5); strip.push({ t: now + k * 0.5 }); }
+    else if (id === 'faint') { beats.faint(); strip.push({ t: now }); }
+    else if (id === 'exile') beats.exile();
+    else if (id === 'omega') { beats.omega(BITS); BITS.forEach((b, k) => { if (b) strip.push({ t: now + 0.3 + k / 16 }); }); }
+    return;
+  }
   /* From the quarter turn on a god has a pitch, and enters as a tone; the choir sings inside the Unbroken's voice. */
-  if (i > gods.findIndex((x) => x.id === 'returner')) { if (gods[i].tones) strike(id === 'choir' ? [...gods[i].tones!, ...gods[i - 1].tones!.map(([f, a]) => [f, a / 2] as [number, number])] : gods[i].tones!); return; }
+  if (i > gods.findIndex((x) => x.id === 'returner')) { if (gods[i].tones) strike(id === 'choir' ? [...gods[i].tones!, ...gods.find((x) => x.id === 'unbroken')!.tones!.map(([f, a]) => [f, a / 2] as [number, number])] : gods[i].tones!); return; }
   hooks.signatures(gods.slice(0, i + 1).map((x) => [x.id, 0, 4]));
 }
 hooks.rest = () => { hush(); dimFrom = now; };
@@ -140,6 +160,7 @@ function entrances(beat: number, dt: number) {
   const next = gods.find((x) => (x.called ? called?.id === x.id : beat > x.at - 0.08 && beat < x.at + 0.9)) ?? null;
   if (next && next !== guest) {
     guest = next; since = now; leaving = 0;
+    if (next.id === 'reader') Object.assign(next, readerSeat());
     const [n, name, epithet] = next.plate, lines = [n, name ?? '', epithet ?? ''];
     [...plate.children].forEach((el, i) => { el.textContent = lines[i]; });
     if (!voiced.has(next.id)) { voiced.add(next.id); voice(next.id); }
@@ -158,8 +179,10 @@ function drawGod(head: Pt) {
     spot(g, e.x + 0.02 * V.U * Math.sin(TAU * 0.7 * now + e.ph), e.y - 0.15 * V.U * age, 1.6, e.gold ? INK.gold : INK.dim, Math.sin((Math.PI * age) / 2.5) * (1 - leaving));
   }
   const s = slot(), q = RM ? 1 : E((now - since) / 1.4), a = 1 - leaving;
-  const color = guest.at > ids.indexOf('M3.20') ? hue(guest.cents ?? 0) : INK.bone, [x0, y0] = guest.sigil[0];
+  const color = guest.at > ids.indexOf('M3.20') && guest.cents !== undefined ? hue(guest.cents) : INK.bone, [x0, y0] = guest.sigil[0];
   sigil(g, guest.sigil, s.x, s.y, s.half, q, color, a);
+  if (q > 0.9) for (const [x, y] of guest.dots ?? []) spot(g, s.x + x * s.half, s.y - y * s.half, 2, color, a);
+  for (const [at, long, far] of rings) { const u = (now - at) / long; if (u > 0 && u < 1 && !RM) { g.save(); g.globalAlpha *= 0.8 * (1 - u) * a; g.strokeStyle = color; g.lineWidth = 2; g.beginPath(); g.arc(s.x, s.y, s.half * (1 + far * u), 0, TAU); g.stroke(); g.restore(); } }
   /* The stroke comes off the head of the line, and lets go once the sigil stands. */
   if (!RM) rule(g, X(head[0]), Y(head[1]), s.x + x0 * s.half, s.y - y0 * s.half, color, 1.5, 0.4 * (1 - S((now - since - 1.1) / 0.5)) * a);
 }
@@ -246,7 +269,7 @@ function drawSpiral(P: number) {
 
 let plateFrom = -1;
 /** Each act's plate, once a visit, as its first card comes up. */
-const ACTS = [['P.01', 'Act I', 'The Count'], ['M3.01', 'Act II', 'The Song']].map(([card, n, name], i) => {
+const ACTS = [['P.01', 'Act I', 'The Count'], ['M3.01', 'Act II', 'The Song'], ['M5.01', 'Act III', 'The World']].map(([card, n, name], i) => {
   const key = `iw:song-act-${i + 1}`; let seen = false;
   try { seen = sessionStorage.getItem(key) === '1'; } catch { /* no storage: the plate shows once a load */ }
   return { at: ids.indexOf(card), lines: [n, name], key, seen };
@@ -261,13 +284,50 @@ function plates(beat: number) {
   if (s >= 1.8) plateFrom = -1;
 }
 
+/* ---- What stays on the floor ---------------------------------------------------- */
+
+/** The box in nine pieces: each keeps the place it broke from, and lies where it lands from M7.11 to the end. */
+const BROKE = ids.indexOf('M7.11');
+let broke: { at: number; x: number; y: number; half: number } | null = null;
+hooks.shatter = (x, y, half) => { broke = { at: RM ? now - 9 : now, x: x / V.W, y: y / V.H, half }; };
+const SHARDS = ([[-1.25, 1.25, 1.1, 0.14], [-0.35, 1.25, 0.8, 0.14], [0.45, 1.25, 0.7, 0.14], [1.2, 1.25, 0.8, 0.14], [-1.1, 0.62, 0.2, 0.75], [-1.06, -0.1, 0.16, 0.7], [-1.03, -0.75, 0.1, 0.5], [1.1, 0.5, 0.2, 0.9], [1.05, -0.5, 0.13, 0.95]] as const).map(([x, y, w, h], i) => ({ x, y, w, h, side: ((i * 5) % 9) / 4 - 1, turn: ((i * 7) % 9) / 4 - 1 }));
+function drawShards() {
+  if (beat < BROKE - 0.4) { broke = null; return; }
+  if (!broke) { if (beat < BROKE + 0.7) return; broke = { at: RM ? -9 : now - 9, x: 0.6, y: 0.5, half: 0.17 * V.U }; }
+  const { half } = broke, t = now - broke.at, floor = V.H - 9;
+  g.save(); g.fillStyle = INK.dim;
+  for (const s of SHARDS) {
+    const x0 = broke.x * V.W + s.x * half, y0 = broke.y * V.H - s.y * half, flat = Math.min(s.w, s.h) * half * 0.6, drop = Math.max(0, floor - flat - y0), land = Math.sqrt((2 * drop) / (2.4 * V.U)), u = Math.min(t, land);
+    /* They come down turning, and lie along the floor. */
+    const x = clamp(x0 + s.side * 0.28 * V.U * u, 12, V.W - 12), y = y0 + 1.2 * V.U * u * u, rest = s.w > s.h ? 0.08 * s.turn : (Math.PI / 2) * (s.turn < 0 ? -1 : 1) + 0.08 * s.turn;
+    g.save(); g.translate(x, y); g.rotate(rest * (land ? u / land : 1)); g.beginPath();
+    g.moveTo((-s.w / 2) * half, (-s.h / 2) * half); g.lineTo((s.w / 2) * half, (-s.h / 2) * half * 0.6); g.lineTo((s.w / 2) * half * 0.8, (s.h / 2) * half); g.lineTo((-s.w / 2) * half * 0.9, (s.h / 2) * half * 0.8); g.closePath(); g.fill(); g.restore();
+  }
+  g.restore();
+}
+/** Every scene before the finale, at its middle. */
+hooks.figures = () => { Ease.whole = true; try { return SCENES.slice(0, SCENES.length - FINALE.length).map((s) => s.line({ p: 0.5, t: 8, dt: 0, since: 9, rest: 9, speed: 0, active: false, leaving: 0 }).pts); } finally { Ease.whole = false; } };
+
+/* ---- How long the reader stays --------------------------------------------------- */
+
+const HOME = homes(ids);
+recall();
+/** Once the reader's chord has sounded, the way back up plays the gods as the page passes them. */
+let ended = false;
+
 /* ---- What sounds ------------------------------------------------------------- */
 
 /** Infinity: her clicks climb for 8 s into a low drone at the quarter turn, held to the page's end. */
 let endless = -1;
 const DRONE = ids.indexOf('M3.20');
 function sounding(here: Moment): Voice[] {
+  const id = SCENES[active].id;
+  lag(FINALE.some((s) => s.id === id) ? (id === 'F-4' || id === 'F-6' ? lagNow.deg : 90) : 90);
+  population(id === '7-D' ? heard() : null);
+  packetTone(id === 'F-2' || id === 'F-3' ? tonesNow.J : null);
   const list = SCENES[active].voices?.(here) ?? [];
+  if (id === 'F-6') ended = true;
+  else if (ended && dir < 0 && now - moved < 0.5) { const home = HOME[clamp(Math.round(beat), 0, ids.length - 1)], x = SEATS.find((s) => s.id === home); if (x) list.push(...sung(partsOf(x), 1, 0.05)); }
   if (beat >= DRONE - 0.05) {
     if (endless < 0) endless = now;
     const t = now - endless;
@@ -300,7 +360,8 @@ function frame(ms: number) {
   beat = first || RM ? want : beat + (want - beat) * (1 - Math.exp(-dt / 0.12));
   if (Math.abs(want - beat) < 0.0005) beat = want;
   plates(want);
-  if (!visible) { train(0); voices([]); return; }
+  if (!document.hidden && beat > -0.9) { stay.began ||= Date.now(); const i = Math.round(want); linger(now - moved > 0.3 && Math.abs(want - i) < 0.05 ? HOME[i] ?? null : null, dt, now); }
+  if (!visible) { train(0); voices([]); population(null); packetTone(null); return; }
   if (!RM) clock += dt;
 
   /* Each boundary's hand-off follows the scroll one way at a time, and finishes when the reader stops: no card rests on a half-made figure. */
@@ -335,7 +396,7 @@ function frame(ms: number) {
   paper(mix(A.grid?.(m) ?? 0, B?.grid?.(n!) ?? 0, S(q)));
   /* The leaving scene's furniture is gone by the middle of a hand-off; the next one's comes in after it. */
   const layerOf = (k: 'under' | 'over') => { if (sa > 0) { g.globalAlpha = sa; A[k]?.(g, m); } if (B && sb > 0) { g.globalAlpha = sb; B[k]?.(g, n!); } g.globalAlpha = 1; };
-  layerOf('under'); drawLine(fig, dt); layerOf('over');
+  layerOf('under'); drawLine(fig, dt); layerOf('over'); drawShards();
   drawGod(fig.pts[fig.pts.length - 1]); drawStrip();
   const f = 1 - (now - fadeFrom) / 0.35;
   if (RM && f > 0) { g.globalAlpha = f; g.drawImage(before.c, 0, 0, V.W, V.H); g.globalAlpha = 1; }
@@ -373,6 +434,8 @@ for (const [type, phase] of [['pointerdown', 'down'], ['pointermove', 'move'], [
   SCENES[active].drag?.(phase, e.clientX - r.left - stage.clientLeft, e.clientY - r.top - stage.clientTop, moment(active, 0));
   if (phase === 'up') gripped = false;
 });
+for (const type of ['pointermove', 'pointerdown'] as const) stage.addEventListener(type, (e) => { const s = SCENES[active]; if (!s.point || !live()) return; const r = stage.getBoundingClientRect(); s.point(e.clientX - r.left - stage.clientLeft, e.clientY - r.top - stage.clientTop, moment(active, 0)); });
+document.querySelector('[data-keep]')?.addEventListener('click', () => { if (!chordStands()) readerSeat(); void keepChord(); });
 chip.addEventListener('click', () => void toggleSound(true));
 /** One fine step of the scene's dial. */
 const nudge = (dir: number) => { const s = SCENES[active]; s.key?.(dir, moment(active, 0), false); s.keyUp?.(); };
@@ -409,11 +472,13 @@ const night = () => { V.night = document.documentElement.dataset.song !== 'day';
 new MutationObserver(night).observe(document.documentElement, { attributes: true, attributeFilter: ['data-song'] });
 night();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { train(0); voices([]); speed = 0; lastY = scrollY; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { train(0); voices([]); population(null); packetTone(null); speed = 0; lastY = scrollY; } });
 new ResizeObserver(measure).observe(document.querySelector('.song-show')!);
 addEventListener('resize', measure);
 void document.fonts?.ready.then(measure);
 measure();
+/* The share image (scripts/og-scrollies.mjs): drawn by the page, laid over it. */
+(window as unknown as { __songOG: object }).__songOG = async () => { await document.fonts.ready; await Promise.all([700, 600].map((w) => document.fonts.load(`${w} 40px Literata`))); const c = shareImage(); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:99'; document.body.append(c); };
 /* For the checks: where the piece stands. */
-(window as unknown as { __song: object }).__song = { get beat() { return beat; }, get scene() { return SCENES[active].id; }, get p() { return progress(active, beat); }, get shown() { return [...shown]; }, get cost() { return cost; }, get depth() { return depth(progress(active, beat)); }, get rests() { return rests; } };
+(window as unknown as { __song: object }).__song = { get beat() { return beat; }, get scene() { return SCENES[active].id; }, get p() { return progress(active, beat); }, get shown() { return [...shown]; }, get cost() { return cost; }, get depth() { return depth(progress(active, beat)); }, get rests() { return rests; }, get stay() { return stay; }, get scenes() { return SCENES.map((s) => s.id); } };
 requestAnimationFrame((ms) => { last = ms; frame(ms); });

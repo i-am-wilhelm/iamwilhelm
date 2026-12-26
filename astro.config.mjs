@@ -15,7 +15,7 @@ import horoskoposEngine from './src/integrations/horoskopos-engine';
 // is the scroll page they mirror. The Horoskopos embed route (/horoskopos/embed/)
 // is a frame for other sites, not a page of this one, and stays out too, as
 // does the list the search index is built from (deleted after the build).
-const PRIVATE = ['/atelier', '/lab/', '/horoskopos/embed', '/search/records.json', '/gallery/the-song-that-cannot-close'];
+const PRIVATE = ['/atelier', '/lab/', '/horoskopos/embed', '/search/records.json'];
 const isTwin = (pathname) => /\/twin\/?$/.test(pathname);
 
 export default defineConfig({

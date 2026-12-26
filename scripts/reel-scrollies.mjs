@@ -62,7 +62,7 @@
  * A page the scoring reads wrong gets a word in PICKS: `at`, places (in
  * screens from the top) that must be among its stills and lead its loop;
  * `only`, to use those places and nothing else (more moments of them fill
- * the five); `keepWords`, for a page whose words are its picture (a product's screens,
+ * the five); `walk: false` beside it, to go straight to them; `keepWords`, for a page whose words are its picture (a product's screens,
  * a homepage design, a receipt), whose copy then counts as drawing.
  */
 import { createServer } from 'node:http';
@@ -162,6 +162,18 @@ const ACTS = {
   'the-caterpillar-builds-its-own-unbecoming': async (page) => {
     await page.evaluate(() => document.documentElement.setAttribute('data-cbu', 'night'));
   },
+  /* The Song's stage travels to where the page has been put, and an act's
+     plate shows once on the way in: let it arrive, with the plates seen, on
+     the night page its stage belongs to. */
+  'the-song-that-cannot-close': async (page) => {
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-song', 'night');
+      /* The crop would cut the readouts in half. */
+      document.querySelectorAll('.song-read, .song-plate').forEach((e) => { e.style.display = 'none'; });
+      [1, 2, 3].forEach((n) => sessionStorage.setItem(`iw:song-act-${n}`, '1'));
+    });
+    await page.waitForTimeout(3200);
+  },
   'the-snowflake-machine': async (page) => {
     const c = page.viewportSize();
     const cx = c.width / 2;
@@ -215,6 +227,8 @@ const PICKS = {
   'the-loud-sky': { at: [7.13, 15.92, 20, 30.28, 41.16], only: true },
   /* The vase's seven marks, one a movement, the stage whole beside its second card (ACTS presses the gold button before each): the lyre plucked, the scale tipped, the mask turning, the pyramid going over, the letters snapping into two columns across the straight border as V comes in off its bumper, the medal among the bits, and a point followed across the three-root field. Five of them make the stills. */
   'the-middle-voice': { at: [1.87, 5.22, 10.03, 15.55, 16.98, 28.73, 33.54], only: true },
+  /* A hundred and sixty-eight cards, more than the walk can stop at: the rose Venus draws, the dive down the fork, the roll call, the Returner's wave, and the packet in place and in pitch. */
+  'the-song-that-cannot-close': { at: [107.2, 130.4, 156.29, 37.6, 85.35], only: true, walk: false },
 };
 
 /* ---- which pages --------------------------------------------------------- */
@@ -668,7 +682,7 @@ async function shoot(slug) {
   if (act) await act(page);
   const height = await page.evaluate(() => Math.max(document.documentElement.scrollHeight, document.body.scrollHeight));
   const room = Math.max(0, height - VIEW.height);
-  const steps = Math.min(90, Math.max(1, Math.ceil(room / (VIEW.height * 0.5))));
+  const steps = pick.walk === false ? 0 : Math.min(90, Math.max(1, Math.ceil(room / (VIEW.height * 0.5))));
   const read = async (y) => {
     const s = await measure(page, Math.round(Math.min(room, Math.max(0, y))), act, room, keep);
     s.v = value(s);

@@ -6,7 +6,7 @@
  * figure and their furniture; mount.ts owns the scroll, the hand-offs, the
  * entrances and the paint.
  */
-import { clamp, type GodId, type Pt } from './math';
+import { clamp, mix, type GodId, type Pt } from './math';
 import type { Voice } from './sound';
 
 export const INK = {
@@ -86,6 +86,8 @@ export interface Scene {
   drag?(phase: 'down' | 'move' | 'up', x: number, y: number, m: Moment): void;
   /** Where to offer sound beside a toy, px, while it is off. */
   chip?(m: Moment): [number, number] | null;
+  /** Where the reader's hand is over the stage, px; the page still scrolls under it. */
+  point?(x: number, y: number, m: Moment): void;
   /** Reduced motion: every card's own state, not only the scene's 0, half and 1. */
   still?: boolean;
   leave?(): void;
@@ -153,6 +155,10 @@ export const hooks = {
   rest: () => {},
   /** A god who waits for the reader's touch. */
   enter: (_id: GodId) => {},
+  /** The box breaks at (x, y) px, `half` px wide: its shards fall, and lie on the floor to the end. */
+  shatter: (_x: number, _y: number, _half: number) => {},
+  /** Every scene's figure as it stands at its middle, for the pull-back. */
+  figures: (): Pt[][] => [],
 };
 
 /** A sigil at (x, y) px, drawn up to q of its length, in one stroke. */
@@ -185,6 +191,8 @@ export function path(g: CanvasRenderingContext2D, pts: Pt[], color = INK.dim, w 
  * lands on plays its part and comes to rest finished.
  */
 export class Ease {
+  /** True while the pull-back asks every scene for its finished figure. */
+  static whole = false;
   v: number;
   constructor(private at: number[], private rate: number, private from = at[0]) { this.v = from; }
   private aim(p: number) {
@@ -192,6 +200,7 @@ export class Ease {
     return this.at[i] + (this.at[i + 1] - this.at[i]) * (x - i);
   }
   get(m: Moment) {
+    if (Ease.whole) return this.aim(m.p);
     if (!m.active && m.p < 0.5) this.v = RM ? this.aim(m.p) : this.from;
     return this.v;
   }
@@ -211,4 +220,60 @@ export class Card {
     this.t += m.dt;
     return false;
   }
+}
+
+/* ---- Small things every act reaches for ------------------------------------- */
+
+export const SOFT = '#9AA1AE';
+export const commas = (n: number) => n.toLocaleString('en-US');
+export const wall = () => performance.now() / 1000;
+export const arc = (r: number, a: number, b: number, n = 96, x0 = 0, y0 = 0): Pt[] => Array.from({ length: n + 1 }, (_, i) => { const t = mix(a, b, i / n); return [x0 + r * Math.cos(t), y0 + r * Math.sin(t)] as Pt; });
+/** Sideways room in U, less a margin in px. */
+export const wide = (px = 24) => (V.W - 2 * px) / V.U;
+
+/** A track with a handle: a dial by touch, mouse or keys, and played by the scene until the reader takes it. */
+export class Slide {
+  q: number;
+  mine = false;
+  constructor(private box: () => { x0: number; x1: number; y: number }, private fine: number, private home: number) { this.q = home; }
+  /** Left alone it moves toward `to`, `rate` of the track a second. */
+  step(m: Moment, to: number, rate = 0.3) { if (!this.mine) this.q = RM ? to : this.q + clamp(to - this.q, -rate * m.dt, rate * m.dt); }
+  key(dir: number) { this.mine = true; this.q = clamp(this.q + dir * this.fine); }
+  grip = (): [number, number, number, number] => { const { x0, x1, y } = this.box(); return [X(x0) - 24, Y(y) - 24, (x1 - x0) * V.U + 48, 48]; };
+  drag = (phase: 'down' | 'move' | 'up', x: number) => { if (phase === 'up') return; const { x0, x1 } = this.box(); this.mine = true; this.q = clamp((x - X(x0)) / ((x1 - x0) * V.U)); };
+  free(back = true) { this.mine = false; if (back) this.q = this.home; }
+  draw(g: CanvasRenderingContext2D, ends: [string, string], on = true, color = INK.bone) {
+    const { x0, x1, y } = this.box(), py = Y(y);
+    rule(g, X(x0), py, X(x1), py, INK.dim, 2);
+    /* Under the track; beside it on a phone, where a god's plate stands below. */
+    const [out, down] = V.phone ? [14, 0] : [0, 21];
+    if (ends[0]) text(g, ends[0], X(x0) - out, py + down, { align: V.phone ? 'right' : 'left', color: SOFT });
+    if (ends[1]) text(g, ends[1], X(x1) + out, py + down, { align: V.phone ? 'left' : 'right', color: SOFT });
+    spot(g, X(mix(x0, x1, this.q)), py, on ? 11 : 7, color);
+  }
+}
+
+/** A sheet of dust: drawn once, kept, and drawn again only when its key or the stage changes. */
+export class Sheet {
+  private c = document.createElement('canvas');
+  private g = this.c.getContext('2d')!;
+  private key = '';
+  /** Paints when the key is new. `add` keeps what is there and paints on. */
+  paint(key: string, draw: (g: CanvasRenderingContext2D) => void, add = false) {
+    const w = Math.round(V.W * V.dpr), h = Math.round(V.H * V.dpr), sized = this.c.width === w && this.c.height === h;
+    if (key === this.key && sized) return;
+    if (!sized) { this.c.width = w; this.c.height = h; }
+    this.key = key;
+    this.g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    if (!add) this.g.clearRect(0, 0, V.W, V.H);
+    this.g.save(); draw(this.g); this.g.restore();
+  }
+  get size() { return `${V.W}x${V.H}x${V.dpr}`; }
+  show(g: CanvasRenderingContext2D, a = 1) { if (a <= 0 || !this.key) return; g.save(); g.globalAlpha *= a; g.drawImage(this.c, 0, 0, V.W, V.H); g.restore(); }
+}
+/** Dust: small squares, all of one ink. */
+export function dust(g: CanvasRenderingContext2D, pts: Pt[], color = INK.bone, a = 0.55, size = 1.5) {
+  g.save(); g.globalAlpha *= a; g.fillStyle = color;
+  for (const [x, y] of pts) g.fillRect(X(x) - size / 2, Y(y) - size / 2, size, size);
+  g.restore();
 }

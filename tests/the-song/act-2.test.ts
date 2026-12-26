@@ -14,7 +14,7 @@ const zeros: number[] = JSON.parse(readFileSync('src/scripts/scroll-art/song/zer
 test('every paragraph of Act II is one card, in order, word for word', () => {
   const md = readFileSync(`${SONG_DIR}/copy-act-2.md`, 'utf8');
   const want = md.slice(md.indexOf('### Movement 3'), md.indexOf('## Fact check')).split(/\n\s*\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  const got = songMovements().slice(3).flatMap((m) => m.cards.map((c) => c.html.replace(/<\/?p>/g, '').replace('&nbsp;', ' ').replace(/&amp;/g, '&')));
+  const got = songMovements().slice(3, 5).flatMap((m) => m.cards.map((c) => c.html.replace(/<\/?p>/g, '').replace('&nbsp;', ' ').replace(/&amp;/g, '&')));
   assert.equal(got.length, 54);
   got.forEach((g, i) => (i === 17 ? assert.match(g, /song-formula/) : assert.equal(g, want[i])));
 });
@@ -26,9 +26,9 @@ test('the bumpers and the entrances sit on the cards that carry their words', ()
   for (const [id, re] of says) assert.match(cards.get(id)!, re, id);
 });
 
-test('the ledger carries both acts, with every link whole', () => {
+test('the ledger carries every act, with every link whole', () => {
   const html = songLedger();
-  assert.equal(html.match(/<h2>/g)!.length, 2);
+  assert.equal(html.match(/<h2>/g)!.length, 3);
   assert.match(html, /Ars_Magna_\(Cardano_book\)"/);
   assert.ok(!/\]\(|\*\*/.test(html));
 });

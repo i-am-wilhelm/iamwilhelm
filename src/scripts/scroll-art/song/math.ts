@@ -160,7 +160,28 @@ const singers = (): Pt[] => {
 /** One turn that overshoots: r = 1 + 0.06 a / 360, a from 0 to 367.04 degrees, from the top, clockwise. */
 export const unclosed = (n = 160): Pt[] => arc((u) => { const a = 367.04 * u, r = (1 + (0.06 * a) / 360) / 1.0612, t = ((90 - a) * Math.PI) / 180; return [r * Math.cos(t), r * Math.sin(t)]; }, n);
 
-export type GodId = 'zero' | 'one' | 'heretic' | 'infinity' | 'gamma' | 'turner' | 'grower' | 'returner' | 'unbroken' | 'choir' | 'comma' | 'tempered';
+/** A number's own voice, struck once as it enters. */
+const pitched = (x: number) => ({ cents: cents(x), tones: [[hertz(x), 1]] as [number, number][] });
+/** A beam tilted 14 degrees on a three-cornered rest. */
+const balance = (): Pt[] => { const c = Math.cos(0.244), s = Math.sin(0.244); return [[-c, s + 0.25], [c, 0.25 - s], [0, 0.25], [-0.42, -0.7], [0.42, -0.7], [0, 0.25]]; };
+/** An oval, r = 0.75 / (1 + 0.5 cos a), with a small loop at its focus. */
+const orbit = (): Pt[] => fit([...arc((u) => { const a = TAU * u, r = 0.75 / (1 + 0.5 * Math.cos(a)); return [r * Math.cos(a), r * Math.sin(a)]; }), ...arc((u) => [0.12 * Math.cos(TAU * u), 0.12 * Math.sin(TAU * u)] as Pt, 32)]);
+/** One road into two into four, pen down: each stretch `sooner` times shorter, each pair `closer` times narrower. */
+const forked = (deep: number, sooner: number, closer: number): Pt[] => {
+  const go = (x: number, y: number, len: number, wide: number, n: number): Pt[] => {
+    const end: Pt = [x + len, y], out: Pt[] = [[x, y], end];
+    if (n > 1) for (const k of [1, -1]) out.push([x + len, y + k * wide], ...go(x + len, y + k * wide, len / sooner, wide / closer, n - 1).slice(1), end);
+    out.push([x, y]);
+    return out;
+  };
+  return go(0, 0, 1, 0.42, deep);
+};
+/** Omega's first sixteen digits as a square wave. */
+const digitWave = (): Pt[] => [...'0000001000000100'].flatMap((d, i) => { const y = d === '1' ? 0.45 : -0.35, x = (i / 16) * 1.5 - 1; return [[x, y], [x + 1.5 / 16, y]] as Pt[]; });
+/** Out along y = 0.12 e^(1.1 (x + 1)), and back along its mirror. */
+const horn = (): Pt[] => fit([...arc((u) => [2 * u - 1, 0.12 * Math.exp(2.2 * u)] as Pt, 40), ...arc((u) => [1 - 2 * u, -0.12 * Math.exp(2.2 * (1 - u))] as Pt, 40)]);
+
+export type GodId = 'zero' | 'one' | 'heretic' | 'infinity' | 'gamma' | 'turner' | 'grower' | 'returner' | 'unbroken' | 'circle' | 'choir' | 'comma' | 'tempered' | 'ferryman' | 'grain' | 'alpha' | 'weigher' | 'faint' | 'phi' | 'delta' | 'shrinker' | 'omega' | 'exile' | 'reader';
 export interface God {
   id: GodId;
   /** The card it enters on. */
@@ -178,6 +199,12 @@ export interface God {
   cents?: number;
   /** A god who enters as a tone: hertz and gain, struck once. */
   tones?: [number, number][];
+  /** A Warden in units has no pitch that would outlast the ruler, and enters as percussion; Omega as a rhythm. */
+  beats?: boolean;
+  /** A second plate for a god who already has a seat. */
+  second?: boolean;
+  /** Points past the end of the stroke. */
+  dots?: Pt[];
 }
 export const GODS: God[] = [
   { id: 'zero', card: 'M1.01', plate: ['0', 'Zero', 'the Hollow'], sigil: arc((u) => [Math.cos(TAU * u), Math.sin(TAU * u)]) },
@@ -191,9 +218,20 @@ export const GODS: God[] = [
   { id: 'grower', card: 'M3.10', plate: ['2.71828…', 'e', 'the Grower'], sigil: fit(arc((u) => [3 * u - 2, Math.exp(3 * u - 2)] as Pt)), rate: clickRate(Math.E), db: -14, cents: cents(Math.E) },
   { id: 'returner', card: 'M3.14', plate: ['3.14159…', 'Pi', 'the Returner'], sigil: rolled(), rate: clickRate(Math.PI), db: -14, cents: cents(Math.PI) },
   { id: 'unbroken', card: 'M4.08', plate: ['2, 3, 5, 7, 11…', 'the primes', 'the Unbroken'], sigil: three(), cents: cents(3), tones: [2, 3, 5, 7, 11].map((k) => [220 * k, 1 / k] as [number, number]) },
-  { id: 'choir', card: 'M4.14', plate: ['14.1347…', 'the zeros', 'the choir'], sigil: singers(), cents: cents(14.134725), tones: [14.134725, 21.02204, 25.010858, 30.424876, 32.935062].map((z) => [hertz(z), 0.5] as [number, number]) },
+  { id: 'circle', card: 'M4.11', second: true, plate: ['1.64493…', 'the Circle in the Count'], sigil: rolled(), cents: cents(Math.PI ** 2 / 6), tones: [[hertz(Math.PI ** 2 / 6), 1]] },
+  { id: 'choir', card: 'M4.14', second: true, plate: ['14.1347…', 'the zeros', 'the choir'], sigil: singers(), cents: cents(14.134725), tones: [14.134725, 21.02204, 25.010858, 30.424876, 32.935062].map((z) => [hertz(z), 0.5] as [number, number]) },
   { id: 'comma', card: 'M4.19', called: true, plate: ['1.01364…', 'the Comma', 'the Unclosing'], sigil: unclosed(), cents: COMMA },
   { id: 'tempered', card: 'M4.24', plate: ['1.05946…', 'the Tempered One'], sigil: arc((u) => [Math.sin(TAU * u), Math.cos(TAU * u)] as Pt, 12), cents: 100, tones: [[hertz(2 ** (1 / 12)), 1]] },
+  { id: 'ferryman', card: 'M5.06', plate: ['299,792,458 m/s', 'c', 'the Ferryman'], beats: true, sigil: fit([[-1, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) },
+  { id: 'grain', card: 'M5.10', plate: ['1.0546 × 10⁻³⁴', 'h-bar', 'the Grain'], beats: true, sigil: Array.from({ length: 8 }, (_, i) => { const y = 0.7 * Math.sin((TAU * (i + 0.5)) / 8); return [[i / 4 - 1, y], [(i + 1) / 4 - 1, y]] as Pt[]; }).flat() },
+  { id: 'alpha', card: 'M5.20', plate: ['1/137.036', 'Alpha', 'the Unexplained'], sigil: arc((u) => { const a = ((90 - 2.5587 * 137 * u) * Math.PI) / 180; return [0.95 * Math.cos(a), 0.95 * Math.sin(a)]; }, 137), ...pitched(137.035999177) },
+  { id: 'weigher', card: 'M5.22', plate: ['1836.15', 'the Weigher'], sigil: balance(), ...pitched(1836.152673426) },
+  { id: 'faint', card: 'M6.02', plate: ['6.6743 × 10⁻¹¹', 'G', 'the Faint One'], beats: true, sigil: orbit() },
+  { id: 'phi', card: 'M6.18', plate: ['1.61803…', 'Phi', 'the Self-Similar'], sigil: fit(arc((u) => { const a = 6 * Math.PI * u, r = 1.6180339887 ** (12 * (u - 1)); return [r * Math.cos(a), r * Math.sin(a)]; }, 220)), ...pitched(1.6180339887) },
+  { id: 'delta', card: 'M7.06', plate: ['4.6692…', 'Delta', 'the Gatekeeper'], sigil: fit(forked(3, 4.669202, 2.2)), ...pitched(4.669201609) },
+  { id: 'shrinker', card: 'M7.07', plate: ['2.5029…', 'the Shrinker'], sigil: fit(forked(3, 1.6, 2.502908)), ...pitched(2.502907875) },
+  { id: 'omega', card: 'M7.15', plate: ['0.0078749…', 'Omega', 'the Veiled'], beats: true, sigil: digitWave(), dots: [0.62, 0.8, 0.98].map((x) => [x, -0.35] as Pt) },
+  { id: 'exile', card: 'M7.21', plate: ['Λ', 'Lambda', 'the Exile'], beats: true, sigil: horn() },
 ];
 
 /* ---- Act II: hue from pitch ------------------------------------------- */
