@@ -22,17 +22,17 @@ export function meter(file) {
   return { I: Number(sum.match(/I:\s+(-?[\d.]+) LUFS/)[1]), TP: Number(sum.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) };
 }
 
-/** With `chord`, a shot that names a card to `hold` keeps the voices that card ended on, under everything after it. */
+/** A shot with a `hold` keeps the voices its run-up ended on, under everything after them: the roll call's chord, through the pull-back. */
 const held = (s) => {
   const full = s.log.filter(([t, m]) => m.type === 'voices' && t < 0).map(([, m]) => m.list.filter((v) => v.id.startsWith(s.hold))).reduce((a, b) => (b.length >= a.length ? b : a), []);
   return s.log.map(([t, m]) => (m.type === 'voices' && !m.list.some((v) => v.id.startsWith(s.hold)) ? [t, { ...m, list: [...m.list, ...full] }] : [t, m]));
 };
 
-export async function sound(reel, { chord = false } = {}) {
+export async function sound(reel) {
   const home = join(OUT, reel.slug), data = JSON.parse(readFileSync(join(home, 'sound.json'), 'utf8')), source = readFileSync(join(ROOT, 'dist', new URL(data.worklet, 'http://x').pathname), 'utf8');
   const total = reel.len * RATE, L = new Float32Array(total), R = new Float32Array(total);
   for (const s of data.shots) {
-    const tail = 0.12, [l, r] = play(source, s.end ? HOME : chord && s.hold ? held(s) : s.log, s.end ? -0.1 : -s.pre - 0.1, s.len + tail), at = Math.round(s.at * RATE), n = Math.round(s.len * RATE), out = tail * RATE;
+    const tail = 0.12, [l, r] = play(source, s.end ? HOME : s.hold ? held(s) : s.log, s.end ? -0.1 : -s.pre - 0.1, s.len + tail), at = Math.round(s.at * RATE), n = Math.round(s.len * RATE), out = tail * RATE;
     /* In over 4 ms, which leaves a click on the cut whole; out over the 120 ms after it. */
     for (let i = 0; i < n + out && at + i < total; i++) { const k = Math.min(1, s.at ? i / (0.004 * RATE) : 1) * (i < n ? 1 : 1 - (i - n) / out); L[at + i] += l[i] * k; R[at + i] += r[i] * k; }
   }
@@ -47,7 +47,7 @@ export async function sound(reel, { chord = false } = {}) {
     const u = new Uint8Array(o.buffer); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s);
   }, [Buffer.concat([Buffer.from(L.buffer), Buffer.from(R.buffer)]).toString('base64'), RATE, data.master, data.comp]);
   await st.close();
-  const o = new Float32Array(new Uint8Array(Buffer.from(b64, 'base64')).buffer), raw = join(home, chord ? 'raw-chord.wav' : 'raw.wav'), mix = join(home, chord ? 'mix-chord.wav' : 'mix.wav');
+  const o = new Float32Array(new Uint8Array(Buffer.from(b64, 'base64')).buffer), raw = join(home, 'raw.wav'), mix = join(home, 'mix.wav');
   writeFileSync(raw, wav(o.subarray(0, total), o.subarray(total)));
   /* One gain for the whole reel, a limiter on what is left over the ceiling, until the meter reads -14. */
   let gain = -14 - meter(raw).I, m;

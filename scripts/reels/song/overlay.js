@@ -15,7 +15,7 @@
     #reel{position:fixed;inset:0;z-index:99;pointer-events:none;color:#f3ead8;font-family:'Literata',Georgia,serif;font-variation-settings:'opsz' 18}
     #reel>*{position:absolute}
     #reel .say{left:28px;right:28px;top:624px;height:126px;font-weight:600;font-size:30px;line-height:1.27;text-wrap:balance;opacity:0}
-    #reel .say.long{font-size:24px;line-height:1.3}
+    #reel .say.long{font-size:24px;line-height:1.28}
     #reel .tag{right:20px;top:125px;height:40px;padding:0 14px;display:grid;place-items:center;font:600 16px/1 'IBM Plex Mono',monospace;color:#15130f;background:#f1eadc;border-radius:3px;opacity:0}
     #reel .ring{width:58px;height:58px;margin:-29px 0 0 -29px;left:0;top:0;border-radius:50%;border:3px solid rgba(255,255,255,.9);background:rgba(255,255,255,.2);opacity:0}
     #reel .end{inset:0;opacity:0;text-align:center}
@@ -43,7 +43,9 @@
     prompt: () => plain(page('.song-keep a').textContent),
     end: () => ['h1', '.mark', '.site'].map((s) => q(`.end ${s}`).textContent),
     set({ say, sayAt, tag, tagAt, ring, end }) {
-      const s = q('.say'); if (s.textContent !== (say ?? '')) { s.textContent = say ?? ''; s.classList.toggle('long', (say ?? '').length > 84); } s.style.opacity = sayAt;
+      /* A sentence of three words or fewer never breaks across lines, and no line ends on "I". */
+      say = (say ?? '').replace(/(?<=^|[.?!] )[^ .?!]+(?:[ \u00a0][^ .?!]+){1,2}[.?!](?= |$)/g, (x) => x.replaceAll(' ', '\u00a0')).replaceAll(' I ', ' I\u00a0');
+      const s = q('.say'); if (s.textContent !== say) { s.textContent = say; s.classList.toggle('long', say.length > 84); } s.style.opacity = sayAt;
       q('.tag').textContent = tag ?? ''; q('.tag').style.opacity = tagAt;
       const r = q('.ring'); r.style.opacity = ring ? ring.a : 0; if (ring) r.style.transform = `translate(${ring.x}px,${ring.y}px) scale(${ring.k})`;
       q('.end').style.opacity = end;
