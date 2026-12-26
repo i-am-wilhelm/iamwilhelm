@@ -138,6 +138,16 @@ hr.rule{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(42
   </div>
 </section>
 
+<!-- Interlude · Ratio, drawn -->
+<section class="scene" id="s2b">
+  <div class="stage"><canvas aria-hidden="true"></canvas><div class="panel"></div></div>
+  <div class="steps">
+    <div class="step" data-cue="star"><div class="card"><div class="hd"><span class="n">Interlude · Ratio,&nbsp;drawn</span><span class="tg c">Composed</span></div><p>A ratio can be seen as well as heard. Take the fifth, 3 to 2. Set one tone turning one way and the other turning back against it, and let the pair hold a pen. They draw a star with five points. Three plus&nbsp;two.</p><button class="hear" type="button" data-cue="star"><i class="eq"><i></i><i></i><i></i></i><b>Hear it</b><span>composed: 330 over 220 hertz. Left speaker moves the pen sideways, right speaker moves it up and&nbsp;down.</span></button></div></div>
+    <div class="step" data-cue="venus"><div class="card"><div class="hd"><span class="tg m">Measured</span></div><p>Now two planets. Venus rounds the Sun 13 times while Earth rounds it 8, a match good to within a day. So Venus laps us five times every eight years. Rule a line from one planet to the other every four days and eight years of lines make a flower with five petals. Thirteen minus&nbsp;eight.</p><button class="hear" type="button" data-cue="venus"><i class="eq"><i></i><i></i><i></i></i><b>Hear it</b><span>transposed: both years raised 33 octaves. Earth at 272 hertz, Venus at&nbsp;442.</span></button></div></div>
+    <div class="step" data-cue="venus"><div class="card"><div class="hd"><span class="tg c">Composed</span></div><p>Five, twice, by two rules. Tones turning against each other add their counts. Planets turning the same way subtract theirs. The pen and the ruled lines are this page's choice. The fives belong to the&nbsp;ratios.</p></div></div>
+  </div>
+</section>
+
 <!-- III · The octave -->
 <section class="scene" id="s3">
   <div class="stage"><canvas aria-hidden="true"></canvas><div class="panel"></div></div>
@@ -191,6 +201,7 @@ hr.rule{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(42
     <li><a href="http://classics.mit.edu/Aristotle/heavens.2.ii.html">Aristotle, On the Heavens, Book II, chapter 9: the Pythagorean harmony, reported and rejected</a></li>
     <li><a href="https://en.wikipedia.org/wiki/Harmonice_Mundi">Kepler, Harmonices Mundi (1619), Book V: the planets' intervals and the third law</a></li>
     <li><a href="https://www.aps.org/apsnews/2019/05/this-month-in-physics-history">APS News: Kepler's discovery of solar system harmonics</a></li>
+    <li><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html">NASA NSSDCA Venus Fact Sheet: sidereal years of Venus and Earth, 224.701 and 365.256 days</a></li>
     <li><a href="https://lightwavemechanics.org/">University of Science and Philosophy: Walter Russell's octave wave and periodic chart</a></li>
     <li><a href="https://aps.org/publications/apsnews/201505/physicshistory.cfm">APS News: Jansky and the discovery of cosmic radio waves, 1933</a></li>
     <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC33578">Helioseismology and the Sun's five-minute oscillation (PNAS review)</a>; Leighton, Noyes and Simon 1962, Astrophysical Journal 135</li>
@@ -204,7 +215,7 @@ hr.rule{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(42
     <li>Ohno and Ohno 1986, Immunogenetics 24: 71&ndash;78: repetitious recurrence in coding sequences and in musical composition</li>
     <li><a href="https://www.eurekalert.org/news-releases/602453">MIT 2019: Translating proteins into music, and back (Yu and Buehler, ACS Nano)</a></li>
   </ul>
-  <div class="colophon">Drawn in functions on graph paper. No images and no audio files loaded. Kepler's intervals are computed live from each planet's modern eccentricity, with orbit sizes schematic and periods compressed. The Russell wave is this page's own drawing of his count. Helix figures are the standard values for B-form DNA.</div>
+  <div class="colophon">Drawn in functions on graph paper. No images and no audio files loaded. Kepler's intervals are computed live from each planet's modern eccentricity, with orbit sizes schematic and periods compressed. The Russell wave is this page's own drawing of his count. Helix figures are the standard values for B-form DNA. In the interlude the two orbits are drawn as circles with their measured periods, and the star is the stereo signal itself, slowed 660 times.</div>
 </footer>
 
 <button class="snd-fix" id="sndFix" type="button" aria-pressed="false"><i class="eq"><i></i><i></i><i></i></i><span>Sound off</span></button>
@@ -279,6 +290,14 @@ function kepNu(e, M) { let E = M; for (let j = 0; j < 6; j++) E -= (E - e * Math
 /* true anomaly, and angular speed as a multiple of the speed at aphelion */
 function plState(i, sec) { const p = PL[i], nu = kepNu(p.e, TAU * sec / p.T + i * 1.3); return { nu, om: Math.pow((1 + p.e * Math.cos(nu)) / (1 - p.e), 2) }; }
 
+/* The interlude's star: a 330 Hz circle turning one way plus a 220 Hz circle turning the other. The
+   drawing and the sound both read this function. th = 2 pi 110 t; x is the left channel, y the right. */
+const STAR_A = 0.4, STAR_B = 0.6;                            /* 0.4 x 330 = 0.6 x 220, so the points come out sharp */
+const starXY = th => [STAR_A * Math.cos(3 * th) + STAR_B * Math.cos(2 * th), STAR_A * Math.sin(3 * th) - STAR_B * Math.sin(2 * th)];
+/* The interlude's flower: sidereal days from the NASA fact sheet, one line every 4.003 days for 8 Earth years */
+const T_E = 365.256, T_V = 224.701, A_V = 0.7233, LINES = 730, YEARS = 8;
+const earthAt = y => TAU * y, venusAt = y => TAU * y * T_E / T_V;   /* y in Earth years */
+
 const RSEQ = [0, 1, 2, 3, 4, 4, 3, 2, 1, 0], RSLOT = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10], RRAT = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2], RBEAT = 0.42, RPER = 13 * RBEAT;
 const SEQ = ['T', 'T', 'A', 'G', 'G', 'G'], COMP = { A: 'T', T: 'A', G: 'C', C: 'G' };
 const NOTE = { A: 220, C: 261.63, T: 329.63, G: 392 };      /* A, C and G play the notes that share their names. T takes E. */
@@ -351,6 +370,13 @@ const Snd = (() => {
     earth: h => kepler(h, [2]),
     inner: h => kepler(h, [0, 1]),
     six: h => kepler(h, [0, 1, 2, 3, 4, 5]),
+    star: h => {
+      const sr = ctx.sampleRate, buf = ctx.createBuffer(2, sr, sr), L = buf.getChannelData(0), R = buf.getChannelData(1);
+      for (let n = 0; n < sr; n++) { const [x, y] = starXY(TAU * 110 * n / sr); L[n] = x; R[n] = y; }
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0.16;
+      s.connect(g); g.connect(h.out); s.start(); h.nodes.push(s);
+    },
+    venus: h => { voice(h, 272.19, 'sine', 0.07); voice(h, 442.46, 'sine', 0.06); },   /* 2^33 / the sidereal year in seconds */
     russell: h => loop(h, RPER, t => RSEQ.forEach((k, i) => { ping(h, 196 * RRAT[k], t + i * RBEAT, 0.8, 0.22, 'sine'); ping(h, 392 * RRAT[k], t + i * RBEAT, 0.5, 0.05, 'sine'); })),
     jansky: h => { const g = hiss(h, 'bandpass', 900, 0.6, 0.1); lfo(h, 1 / 6, 0.075, g.gain); },
     sun: h => { [[207.4, 0.05], [216.3, 0.09], [225.1, 0.05]].forEach(([f, g]) => voice(h, f, 'sine', g)); },
@@ -522,6 +548,115 @@ scene('s2', [
     } else if (a3 > 0.4) { ctx.globalAlpha = ramp(a3, 0.4, 0.8); tag(ctx, p.n, x + side * 8, y - 10, col(p.c), al, 9.5); ctx.globalAlpha = 1; }
   });
   on(P[0], a0 > 0.4); on(P[1], a0 > 0.85); on(P[2], a1 > 0.4); on(P[3], a2 > 0.4); on(P[4], a4 > 0.4);
+});
+
+/* ---------- interlude · one ratio, drawn two ways ---------- */
+const flower = { c: document.createElement('canvas'), key: '', done: null };
+/* the ruled lines, kept on their own canvas and redrawn only when their count or their size changes */
+function flowerLines(w, h, cx, cy, R, n) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), key = [w, h, dpr, cx, cy, R, n].join();
+  if (key === flower.key) return flower.c;
+  flower.key = key;
+  const c = flower.c, W = Math.round(w * dpr), H = Math.round(h * dpr);
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(230,232,255,0.16)'; g.lineWidth = 0.6;
+  for (let j = 1; j <= n; j++) {
+    const y = j * YEARS / LINES, e = earthAt(y), v = venusAt(y);
+    g.beginPath(); g.moveTo(cx + R * Math.cos(e), cy - R * Math.sin(e)); g.lineTo(cx + R * A_V * Math.cos(v), cy - R * A_V * Math.sin(v)); g.stroke();
+  }
+  return c;
+}
+scene('s2b', [
+  '<i class="sw h"></i>z = a&middot;e<sup>i&middot;3&theta;</sup> + b&middot;e<sup>&minus;i&middot;2&theta;</sup><span class="lbl">two tones, opposite ways</span>',
+  '<i class="sw h"></i>3 + 2 = 5<span class="lbl">points</span>',
+  '<i class="sw o"></i>13 &times; 224.701 d &asymp; 8 &times; 365.256 d<span class="lbl">off by 0.9 day</span>',
+  '<i class="sw"></i>13 &minus; 8 = 5<span class="lbl">laps, and petals</span>',
+  '<i class="sw k"></i>against: add &middot; along: subtract<span class="lbl">the rule</span>'
+], 3, (ctx, w, h, k, t, P) => {
+  const a0 = k(0), a1 = k(1), a2 = k(2), wide = w >= 820;
+  /* reduced motion: both figures whole and still, whatever the scroll */
+  const d0 = reduce ? 1 : a0, d1 = reduce ? 1 : a1;
+  paper(ctx, w, h, 1);
+  let cy = focus(w, h).fy, R1, R2, cx1, cx2;
+  if (wide) {
+    /* the top stays clear of the formula panel, and the figures stand far enough apart for their type to clear the card */
+    const R = Math.min(w * 0.19, h * 0.27, 240); R1 = R2 = Math.min(R, Math.max(h * 0.2, cy - 136));
+    const off = Math.min(Math.max(1.35 * R, 291), w / 2 - R1 - 24); cx1 = w / 2 - off; cx2 = w / 2 + off;
+  } else {
+    const pad = w * 0.04, even = reduce ? 1 : a2, unit = Math.min(w, h * 0.72);
+    R1 = unit * lerp(lerp(0.29, 0.14, a1), 0.21, even); R2 = unit * lerp(lerp(0.14, 0.29, a1), 0.21, even);
+    cx1 = pad + R1; cx2 = w - pad - R2;
+    /* on a phone the block rises to sit between the formula panel and the resting card, type included */
+    const big = unit * 0.29; cy = Math.min(cy, Math.max(116 + big, h * 0.485 - 69 - big));
+  }
+  const ring = (cx, r, color) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke(); };
+  const seg = (x0, y0, x1, y1, color, lw) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke(); };
+  /* lines of type under a figure, slid clear of the screen's edge and, on a wide screen, of the card's column */
+  const fs = wide ? 10.5 : 9.6, lead = wide ? 16 : 13;
+  const keep = (cx, half) => clamp(wide ? (cx < w / 2 ? Math.min(cx, w / 2 - 187 - half) : Math.max(cx, w / 2 + 187 + half)) : cx, half + 6, w - half - 6);
+  const under = (rows, cx, R, al) => {
+    if (al <= 0) return;
+    rows.forEach(([text, a], i) => {
+      ctx.font = `${fs}px ${MONO}`; const half = ctx.measureText(text).width / 2;
+      ctx.globalAlpha = al * a; mono(ctx, text, keep(cx, half), cy + R + 24 + i * lead, NT.ink, 'center', fs);
+    });
+    ctx.globalAlpha = 1;
+  };
+
+  /* the star: two circles turning against each other hold one pen */
+  ring(cx1, R1, col('ink', 1, 0.12));
+  const n = Math.round(600 * d0);
+  if (n > 0) {
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const [x, y] = starXY(TAU * d0 * i / n); if (i) ctx.lineTo(cx1 + R1 * x, cy - R1 * y); else ctx.moveTo(cx1 + R1 * x, cy - R1 * y); }
+    ctx.strokeStyle = NT.gold; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke(); ctx.lineJoin = 'miter';
+  }
+  if (d0 >= 1) {
+    const th = reduce ? 0 : TAU * ((t / 1000) % 6) / 6, [x, y] = starXY(th);
+    const ax = cx1 + R1 * STAR_A * Math.cos(3 * th), ay = cy - R1 * STAR_A * Math.sin(3 * th), px = cx1 + R1 * x, py = cy - R1 * y;
+    seg(cx1, cy, ax, ay, col('purple', 1, 0.8), 1.2); seg(ax, ay, px, py, col('green', 1, 0.8), 1.2);
+    dot(ctx, px, py, NT.gold);
+  }
+  under(wide ? [['330 Hz against 220 Hz · 3 + 2 = 5', 1], ['drawn 660× slower than it sounds', 0.6]]
+    : [['330 Hz against 220 Hz', 1], ['3 + 2 = 5', 1], ['drawn 660× slower', 0.6], ['than it sounds', 0.6]], cx1, R1, ramp(d0, 0.3, 0.7));
+
+  /* the flower: Earth and Venus, eight years of ruled lines */
+  const at = (y, planet) => { const a = planet ? venusAt(y) : earthAt(y), r = planet ? R2 * A_V : R2; return [cx2 + r * Math.cos(a), cy - r * Math.sin(a)]; };
+  const born = ramp(d0, 0, 0.3), glow = R2 * 0.12, grad = ctx.createRadialGradient(cx2, cy, 0, cx2, cy, glow);
+  grad.addColorStop(0, 'rgba(255,217,138,.9)'); grad.addColorStop(1, 'rgba(255,217,138,0)');
+  ctx.globalAlpha = born;
+  ring(cx2, R2, col('blue', 1, 0.35)); ring(cx2, R2 * A_V, col('orange', 1, 0.35));
+  const lines = Math.floor(LINES * d1);
+  if (lines > 0) ctx.drawImage(flowerLines(w, h, cx2, cy, R2, lines), 0, 0, w, h);
+  ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(cx2, cy, glow, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx2, cy, 4.5, 0, TAU); ctx.fillStyle = '#ffe2a3'; ctx.fill();
+  /* the scroll is the calendar; once the eight years are ruled the planets go round on their own */
+  if (d1 < 1) flower.done = null; else if (flower.done === null) flower.done = t;
+  const year = YEARS * d1, now = d1 < 1 || reduce ? year : YEARS + ((t - flower.done) / 3000) % YEARS;
+  const [ex, ey] = at(now, 0), [vx, vy] = at(now, 1);
+  seg(ex, ey, vx, vy, col('gold', 1, 0.9), 1.2);
+  ctx.beginPath(); ctx.arc(ex, ey, 4, 0, TAU); ctx.fillStyle = NT.blue; ctx.fill();
+  ctx.beginPath(); ctx.arc(vx, vy, 3.6, 0, TAU); ctx.fillStyle = NT.orange; ctx.fill();
+  ctx.globalAlpha = 1;
+  /* the counter keeps the ruled years' total: no line is added after the last */
+  const cYear = `year ${year.toFixed(1)} of 8`, cVenus = `Venus ${Math.floor(year * T_E / T_V)} of 13`, cLaps = `laps ${Math.floor(year * (T_E / T_V - 1))} of 5`;
+  under(wide ? [['Venus 13 · Earth 8 · 13 − 8 = 5', 1], ...(cx2 - 187 - w / 2 > 142 ? [[`${cYear} · ${cVenus} · ${cLaps}`, 1]] : [[cYear, 1], [`${cVenus} · ${cLaps}`, 1]])]
+    : [['Venus 13 · Earth 8', 1], ['13 − 8 = 5', 1], [cYear, 1], [`${cVenus} · ${cLaps}`, 1]], cx2, R2, ramp(d1, 0, 0.15));
+
+  /* the same five, numbered in the order each figure makes them */
+  if (a2 > 0) {
+    ctx.globalAlpha = a2;
+    for (let m = 0; m < 5; m++) {
+      const a = 3 * TAU * m / 5, y = m / (T_E / T_V - 1), b = earthAt(y), out = wide ? 15 : 11;
+      tag(ctx, String(m + 1), cx1 + (R1 + out + 2) * Math.cos(a), cy - (R1 + out + 2) * Math.sin(a), NT.gold, 'center', wide ? 12 : 11);
+      dot(ctx, cx1 + R1 * Math.cos(a), cy - R1 * Math.sin(a), NT.gold);
+      const [x0, y0] = at(y, 1), [x1, y1] = at(y, 0); seg(x0, y0, x1, y1, NT.gold, 2);
+      tag(ctx, String(m + 1), Math.min(cx2 + (R2 + out) * Math.cos(b), w - 9), cy - (R2 + out) * Math.sin(b), NT.gold, 'center', wide ? 12 : 11);
+    }
+    ctx.globalAlpha = 1;
+  }
+  on(P[0], a0 > 0.4); on(P[1], a0 > 0.85); on(P[2], a1 > 0.4); on(P[3], a1 > 0.85); on(P[4], a2 > 0.4);
 });
 
 /* ---------- III · Russell's count, drawn as one wave through a center ---------- */
