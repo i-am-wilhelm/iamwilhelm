@@ -59,7 +59,7 @@ export const SEEN_SOURCES: Record<string, string> = {
   'panofsky-for-internet-people': '_incoming/art-scrollies/panofsky-for-internet-people.html',
   'root-rectangles-in-desmos': '_incoming/art-scrollies/root-rectangles-in-desmos.html',
   'the-paranoiac-critical-method-applied': '_incoming/art-scrollies/the-paranoiac-critical-method-applied.html',
-  /* Those Who Heard the Sky, Mythmaking No. 5. Filed with the Elsewhere
+  /* Those Who Heard the Sky, Mythmaking No. 4. Filed with the Elsewhere
      sources, where it arrived; outside SEEN_CHAIN. */
   'those-who-heard-the-sky': '_incoming/elsewhere/those-who-heard-the-sky.html',
   /* The Loud Sky: an approved review prototype, the companion to Those Who

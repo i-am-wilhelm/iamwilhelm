@@ -7,18 +7,12 @@
  * rest finished (Ease); from M3.20 on, what sounds is what is drawn.
  */
 import { CHORDS, E, GODS, MISS, PRIMES, RATIOS, S, TAU, WOLF, basel, blur, cents, clamp, fan, fence, gcd, handoff, harmonic, helix, hertz, hue, hues, missed, mix, mixHex, paid, partial, psi, psi0, snap, spring, turnRate, unclosed, wave, type GodId, type Pt } from './math';
-import { Card, DISPLAY, Ease, INK, RM, V, X, Y, caliper, edge, hooks, path, rule, sigil, spot, text, type Moment, type Scene } from './stage';
-import { click, db, pluck, soundOn, strike, type Voice } from './sound';
+import { Card, DISPLAY, Ease, INK, RM, SOFT, V, X, Y, arc, caliper, commas, edge, hooks, path, rule, sigil, spot, text, wall as clock, wide, type Moment, type Scene } from './stage';
+import { click, db, pluck, soundOn, type Voice } from './sound';
 import ZEROS from './zeros.json';
 
-const SOFT = '#9AA1AE';
-const commas = (n: number) => n.toLocaleString('en-US');
 const godOf = (id: GodId) => GODS.find((g) => g.id === id)!;
-const clock = () => performance.now() / 1000;
-const arc = (r: number, a: number, b: number, n = 96, x0 = 0, y0 = 0): Pt[] => Array.from({ length: n + 1 }, (_, i) => { const t = mix(a, b, i / n); return [x0 + r * Math.cos(t), y0 + r * Math.sin(t)] as Pt; });
 const HUES = { one: hue(0), gamma: hue(cents(0.5772156649)), grower: hue(cents(Math.E)), heretic: hue(600), returner: hue(cents(Math.PI)), circle: hue(cents(Math.PI ** 2 / 6)), comma: hue(23.46), tempered: hue(100) };
-/** Sideways room in U, less a margin in px. */
-const wide = (px = 24) => (V.W - 2 * px) / V.U;
 
 /* ---- 3-A  No such number ------------------------------------------------ */
 
@@ -465,7 +459,6 @@ for (let a = 1; a <= 60; a++) for (let b = 1; b <= 60; b++) (gcd(a, b) === 1 ? L
 const summed = new Ease([1, 1, 1, 1], 0.26, 0);
 const ringed = new Ease([0, 1, 1, 1], 0.7, 0);
 const lattice = new Ease([0, 0, 1, 1], 0.45, 0);
-const baselCard = new Card(3);
 const terms = (m: Moment) => Math.max(1, Math.floor(10 ** (3 * E(summed.get(m))) + 1e-6));
 const squares = (N: number): Pt[] => {
   const s = Math.min(0.62, wide(20) / harmonic(N)), y0 = -0.62, pts: Pt[] = [];
@@ -480,7 +473,7 @@ const squares = (N: number): Pt[] => {
 const board = () => (V.phone ? { h: 0.68, y: -0.14 } : { h: 0.84, y: 0 });
 const circleInCount: Scene = {
   id: '4-E', cards: ['M4.10', 'M4.12'], tag: 'proven', still: true,
-  step(m) { summed.step(m); ringed.step(m); lattice.step(m); if (baselCard.step(m) && baselCard.i === 1) strike([[hertz(Math.PI ** 2 / 6), 1]]); },
+  step(m) { summed.step(m); ringed.step(m); lattice.step(m); },
   line(m) {
     const q = lattice.get(m), a = squares(terms(m)), color = mixHex(INK.bone, HUES.circle, S(ringed.get(m)));
     if (q <= 0) return { pts: a, color };

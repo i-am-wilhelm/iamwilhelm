@@ -19,7 +19,7 @@ export const onSound = (fn: (on: boolean) => void) => { heard.add(fn); };
 
 export async function toggleSound(want = !on): Promise<void> {
   if (want === on) return;
-  sent = '';
+  sent = ''; sentTo = {};
   on = want;
   heard.forEach((fn) => fn(on));
   try {
@@ -66,11 +66,13 @@ export interface Voice {
   n?: number;
   /** Seconds to fade in. */
   tc?: number;
+  /** 0 the pure tone, 1 a band of noise at its pitch. */
+  noise?: number;
 }
-let sent = '';
+let sent = '', sentTo: Record<string, string> = {};
 /** The whole list, whenever it changes. */
 export function voices(list: Voice[]) {
-  const m = list.map((v) => ({ id: v.id, f: +v.f.toFixed(4), g: +(v.g * db(-18)).toFixed(5), mix: +(v.mix ?? 1).toFixed(3), dir: v.dir ?? 1, n: v.n ?? 1, tc: v.tc ?? 0.04 }));
+  const m = list.map((v) => ({ id: v.id, f: +v.f.toFixed(4), g: +(v.g * db(-18)).toFixed(5), mix: +(v.mix ?? 1).toFixed(3), dir: v.dir ?? 1, n: v.n ?? 1, tc: v.tc ?? 0.04, noise: v.noise ?? 0 }));
   const key = JSON.stringify(m);
   if (key !== sent && send({ type: 'voices', list: m })) sent = key;
 }
@@ -90,3 +92,22 @@ export function train(rate: number) {
 }
 /** Zero's voice: silence in 150 ms, held. */
 export const hush = (hold = 1.2) => send({ type: 'duck', hold });
+
+/** A setting that is only told when it changes. */
+function tell(m: { type: string }) { const key = JSON.stringify(m); if (key !== sentTo[m.type] && send(m)) sentTo[m.type] = key; }
+/** How far the right channel trails the left, degrees: the Turner's quarter turn, or less of it. */
+export const lag = (deg: number) => tell({ type: 'lag', deg: Math.round(deg) } as { type: string });
+/** May's rule as a tone; no dial, no sound. */
+export const population = (r: number | null) => tell({ type: 'map', r: +(r ?? 2.9).toFixed(4), gain: r === null ? 0 : db(-14) } as { type: string });
+/** The bounded sound, J tones either side; null is silence. */
+export const packetTone = (J: number | null) => tell({ type: 'packet', J: +(J ?? 0).toFixed(2), gain: J === null ? 0 : db(-15) } as { type: string });
+/** A sine under a Gaussian, `s` seconds wide. */
+export const burstOf = (f: number, s: number, g = 1, delay = 0) => { if (ctx) send({ type: 'burst', at: ctx.currentTime + 0.01 + delay, f, s, gain: g * db(-16) }); };
+/** The Wardens who wear units keep time: a click and its echo, a grain, a thump, a swell; Omega plays her digits. */
+export const beats = {
+  ferryman() { click(2000, db(-14)); click(2000, db(-20), 0.499); },
+  grain: (delay = 0) => burstOf(1760, 0.0015, 1, delay),
+  faint(delay = 0) { if (ctx) send({ type: 'thump', at: ctx.currentTime + 0.01 + delay, f: 55, gain: db(-30) }); },
+  exile() { if (ctx) send({ type: 'swell', at: ctx.currentTime + 0.01, gain: db(-24) }); },
+  omega(bits: number[]) { bits.forEach((b, i) => { if (b) beats.grain(i / 16); }); },
+};

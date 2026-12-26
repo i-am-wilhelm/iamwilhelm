@@ -64,6 +64,11 @@ const ACTS = {
     await page.evaluate(() => window.__cbuOG());
     await page.waitForTimeout(400);
   },
+  /* The Song's card is the roll call at even weights, two seconds of it,
+     with the title and the Comma's gap: drawn whole by the page's own hook. */
+  'the-song-that-cannot-close': async (page) => {
+    await page.evaluate(() => window.__songOG());
+  },
 };
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let routes = [];
