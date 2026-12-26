@@ -19,8 +19,13 @@ export const REELS = [
     n: '01', slug: 'one-line', len: 45,
     say: [
       { t: 0, to: 6, card: 'P.01', first: 'Every number' },
-      { t: 8, to: 13, card: 'P.03', first: 'A handful' },
-      { t: 15, to: 22, card: 'P.04', all: true },
+      { t: 6, to: 10, card: 'P.03', first: 'A handful' },
+      { t: 10, to: 14, card: 'M2.01', all: true },
+      { t: 14, to: 18, card: 'M3.22', first: 'Every pure wave' },
+      { t: 18, to: 23, card: 'P.04', all: true },
+      { t: 23, to: 27, card: 'M5.12', first: 'Short in time' },
+      { t: 27, to: 31, card: 'M6.07', first: 'The lines weave' },
+      { t: 31, to: 35, card: 'M7.04', first: 'Each fork' },
       { t: 35, to: 41, card: 'M4.29', all: true },
     ],
     shots: [
@@ -32,11 +37,11 @@ export const REELS = [
       { at: 10, len: 4, pre: 2.5, cues: [{ t: -2.139, card: 'M2.01', past: 0.4 }, { t: 0.4, card: 'M2.02', past: 0.495, move: 2.9 }] },
       /* The quarter turn, at the page's own pace, and the first tone. */
       { at: 14, len: 4, pre: 4, cues: [{ t: -4, card: 'M3.19' }, { t: -1.7, card: 'M3.20' }] },
-      { at: 18, len: 4, pre: 12, cues: [{ t: -12, card: 'M4.15' }, { t: -0.9, card: 'M4.16' }, { t: 0, card: 'M4.17', move: 0.3 }, { t: 3, card: 'M4.18', move: 0.4 }] },
-      { at: 22, len: 4, pre: 12, cues: [{ t: -12, card: 'M5.10' }, { t: -0.9, card: 'M5.11' }] },
-      { at: 26, len: 4, pre: 14, cues: [{ t: -14, card: 'M6.06' }, { t: -6.5, card: 'M6.08' }] },
-      { at: 30, len: 4, pre: 12, cues: [{ t: -12, card: 'M7.02' }, { t: -0.2, card: 'M7.04' }] },
-      { at: 34, len: 7, pre: 13, hold: 'chord-', cues: [{ t: -13, card: 'M7.31' }, { t: -1.3, card: 'M7.32' }] },
+      { at: 18, len: 5, pre: 12, cues: [{ t: -12, card: 'M4.15' }, { t: -0.9, card: 'M4.16' }, { t: 0, card: 'M4.17', move: 0.3 }, { t: 3, card: 'M4.18', move: 0.4 }] },
+      { at: 23, len: 4, pre: 12, cues: [{ t: -12, card: 'M5.10' }, { t: -0.9, card: 'M5.11' }] },
+      { at: 27, len: 4, pre: 14, cues: [{ t: -14, card: 'M6.06' }, { t: -6.5, card: 'M6.08' }] },
+      { at: 31, len: 4, pre: 12, cues: [{ t: -12, card: 'M7.02' }, { t: -0.2, card: 'M7.04' }] },
+      { at: 35, len: 6, pre: 13, hold: 'chord-', cues: [{ t: -13, card: 'M7.31' }, { t: -2.3, card: 'M7.32' }] },
       end(41),
     ],
   },
@@ -52,8 +57,7 @@ export const REELS = [
     say: [
       { card: 'M2.01', all: true }, { card: 'M2.02', first: 'And somebody asked' }, { card: 'M2.03', first: 'You can close in' },
       { card: 'M2.05', first: 'His name is Root Two.', n: 2 },
-      /* "The movement 2 bumper": a bumper on the page is an empty stretch of scroll and has no words. Waiting on Mike. */
-      { open: 'the movement 2 bumper has no text on the page' },
+      { card: 'M2.06', first: 'The legend says' },
     ],
   },
   {
