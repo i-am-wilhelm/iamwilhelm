@@ -194,8 +194,8 @@ export const REELS = [
       /* One, two, four, eight, sixteen, and on past the last fork, all under the thumb. */
       { at: 0, len: 20.5, pre: 12, touch: [{ dial: [[0.8, null], [4, 2.99], [5.5, 3.2], [7.8, 3.24], [9.2, 3.5], [10, 3.5], [10.8, 3.553], [11.6, 3.555], [12.1, 3.567], [14.5, 3.569], [19.5, 4]], from: 2.8, to: 4 }], cues: [{ t: -12, card: 'M6.28' }, { t: -2, card: 'M7.01' }, { t: 3.8, card: 'M7.03', move: 0.8 }, { t: 13.8, card: 'M7.04', move: 0.6 }] },
       { at: 20.5, len: 8.5, pre: 12, cues: [{ t: -12, card: 'M7.05' }, { t: -0.7, card: 'M7.06' }] },
-      /* Down the staircase an octave at a time, 880 to 55, and into hiss. */
-      { at: 29, len: 12, pre: 12, cues: [{ t: -12, card: 'M7.09' }, { t: 0.2, card: 'M7.10' }] },
+      /* Down the staircase an octave at a time, 880 to 55, and into hiss; any sooner and the page starts it over before the cut. */
+      { at: 29, len: 12, pre: 12, cues: [{ t: -12, card: 'M7.09' }, { t: 0.6, card: 'M7.10' }] },
       end(41),
     ],
   },
