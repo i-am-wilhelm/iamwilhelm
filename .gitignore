@@ -6,3 +6,4 @@ dist/
 worker/worker-configuration.d.ts
 worker/gen/
 scripts/trailer/out/
+scripts/reels/song/out/
