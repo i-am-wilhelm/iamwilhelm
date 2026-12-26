@@ -4,11 +4,10 @@
  * and numbered as in the build spec, its math in math.ts.
  */
 import { E, MISSES, S, TAU, cantorList, clamp, countAt, dot, flip, harmonic, landing, mix, pace, type Pt } from './math';
-import { INK, MONO, DISPLAY, RM, V, X, Y, edge, caliper, rule, spot, text, type Moment, type Scene } from './stage';
+import { INK, MONO, DISPLAY, RM, V, X, Y, edge, caliper, hooks, rule, spot, text, type Moment, type Scene } from './stage';
 import { click, db, train } from './sound';
 
-/** What mount.ts lends the scenes: a click's twin on screen, and the caliper's first reading (it returns in Act III). */
-export const hooks = { flash: () => {}, tick: () => {}, solid: (_dt: number) => {} };
+/** The caliper's first reading (it returns in Act III). */
 export let firstReading: { x: number; y: number; clockTime: number } | null = null;
 
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -161,7 +160,7 @@ const count: Scene = {
 
 const zoom = { extra: 0, held: 0, last: 0, edge: [] as number[] };
 /** The "+" button and the Right key: a held press carries the depth on, 400 ms a level. */
-export const holdZoom = (dir: number) => { zoom.held = dir; };
+const holdZoom = (dir: number) => { zoom.held = dir; };
 export const depth = (p: number) => { const k = Math.min(290, 6 * seg(p, 0.5, 1) + zoom.extra + 1e-9); return RM ? Math.floor(k) : k; };
 const missAt = MISSES.map(() => -9);
 const place = (s: string) => (s.length > 21 ? `${s.slice(0, 7)}…${s.slice(-12)}` : s);
@@ -193,7 +192,10 @@ const square: Scene = {
     }
     zoom.last = k;
   },
-  key(dir) { zoom.extra = Math.max(0, zoom.extra + dir * (RM ? 1 : 0.25)); },
+  dial: (m) => m.p > 0.5,
+  key(dir, _m, held) { if (!held) zoom.extra = Math.max(0, zoom.extra + dir * (RM ? 1 : 0.25)); holdZoom(dir); },
+  keyUp() { holdZoom(0); },
+  button: (m) => (m.p > 0.5 ? '+' : null),
   leave() { zoom.held = 0; zoom.extra = 0; },
   under(g, m) {
     const c = camera(m.p), y0 = V.cy;
