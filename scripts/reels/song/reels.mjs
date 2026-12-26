@@ -10,6 +10,7 @@
 //         voices that sing on under a scene the page leaves to the drone. `touch` is the thumb, and its ring: `tap` a
 //         time, on the drifting dot; `dial` and `spiral` a drag, as [time, reading] pairs, pressed at the first and
 //         let go at the last (null is wherever the dial stands).
+// cover   the second the cover frame is taken from, where half a second in would repeat another reel's.
 // One's click is 2 a second, 120 a minute, so a cut on the beat falls on a half second.
 export const FPS = 30, BEAT = 0.5, W = 540, H = 960, END = 4;
 export const PAGE = '/gallery/the-song-that-cannot-close/';
@@ -49,7 +50,7 @@ export const REELS = [
     ],
   },
   {
-    n: '02', slug: 'the-box', len: 30,
+    n: '02', slug: 'the-box', len: 30, cover: 13,
     say: [
       { t: 0, to: 5, card: 'P.01', first: 'Every number' },
       { t: 5, to: 10, card: 'P.01', first: 'Your weight.', n: 3 },

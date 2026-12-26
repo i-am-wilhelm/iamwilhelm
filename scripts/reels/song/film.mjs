@@ -1,7 +1,7 @@
 // Films a reel from the built page, frame by frame, and keeps what the page sent its sound engine.
 //   out/<slug>/frames/00000.jpg ...   one finished frame per 1/30 s, captions and all
 //   out/<slug>/sound.json             every message to the worklet, shot by shot, on the reel's clock
-//   out/<slug>-cover.png              the frame at half a second
+//   out/<slug>-cover.png              the frame at half a second, or at the reel's `cover`
 // --stills 3,12.5 writes only those moments to out/<slug>/stills/, to look before a full run.
 import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -95,7 +95,7 @@ export async function film(reel, { stills = null } = {}) {
       const t = k / (FPS * 2);
       await hand.move(t); await step(t);
       if (k < 0 || k % 2) continue;
-      const f = f0 + k / 2, cover = f === FPS / 2;
+      const f = f0 + k / 2, cover = f === Math.round((reel.cover ?? 0.5) * FPS);
       if (stills && !want.includes(f)) continue;
       const foot = await pg.evaluate((s) => { window.__reel.set(s); return window.__reel.foot(); }, layer(reel, said, shot, f / FPS, hand.ring(t)));
       if (foot > 750.5) throw new Error(`${reel.slug}: the caption at ${f / FPS} s runs to ${foot} px, under the apps' chrome (750).`);
