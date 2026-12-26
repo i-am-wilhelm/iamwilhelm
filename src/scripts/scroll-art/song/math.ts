@@ -118,6 +118,9 @@ export const hertz = (x: number) => 220 * 2 ** (cents(x) / 1200);
 /** A click signature: the voice 110 times slower. */
 export const clickRate = (x: number) => hertz(x) / 110;
 
+/** Twelve fifths against seven octaves, in cents: 23.46. */
+export const COMMA = 1200 * Math.log2(1.5 ** 12 / 2 ** 7);
+
 /* ---- The progress spiral --------------------------------------------- */
 
 export const SPIRAL_DEG = 2527.04;
@@ -137,11 +140,33 @@ function stairs(): Pt[] {
   return p.map(([x, y]) => [((x - 1) / 5) * 2 - 1, (y / top) * 1.6 - 0.8]);
 }
 
-export type GodId = 'zero' | 'one' | 'heretic' | 'infinity' | 'gamma';
+/** Points in any box, fitted to the sigil's own, -1 to 1, keeping their shape. */
+function fit(p: Pt[]): Pt[] {
+  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = 2 / Math.max(x1 - x0, y1 - y0);
+  return p.map(([x, y]) => [(x - (x0 + x1) / 2) * k, (y - (y0 + y1) / 2) * k]);
+}
+/** A circle of width 1, then its rim rolled flat into a line pi widths long. */
+const rolled = (): Pt[] => fit([...arc((u) => [0.5 * Math.sin(-TAU * u), 0.5 - 0.5 * Math.cos(TAU * u)] as Pt), [Math.PI / 2, 0], [-Math.PI / 2, 0]]);
+/** Rows of sin 2x, sin 3x and sin 5x, drawn back and forth. */
+const three = (): Pt[] => [2, 3, 5].flatMap((k, r) => arc((u) => { const x = r % 2 ? 1 - 2 * u : 2 * u - 1; return [x, 0.66 * (r - 1) + 0.24 * Math.sin(k * Math.PI * x)] as Pt; }, 80));
+/** An upright line with a small loop at each of the first five zeros' heights. */
+const singers = (): Pt[] => {
+  const p: Pt[] = [[0, -1]];
+  for (const h of [14.13, 21.02, 25.01, 30.42, 32.94]) { const y = -1 + (h / 35) * 2; p.push(...arc((u) => [0.1 - 0.1 * Math.cos(TAU * u), y + 0.1 * Math.sin(TAU * u)] as Pt, 24)); }
+  p.push([0, 1]);
+  return p;
+};
+/** One turn that overshoots: r = 1 + 0.06 a / 360, a from 0 to 367.04 degrees, from the top, clockwise. */
+export const unclosed = (n = 160): Pt[] => arc((u) => { const a = 367.04 * u, r = (1 + (0.06 * a) / 360) / 1.0612, t = ((90 - a) * Math.PI) / 180; return [r * Math.cos(t), r * Math.sin(t)]; }, n);
+
+export type GodId = 'zero' | 'one' | 'heretic' | 'infinity' | 'gamma' | 'turner' | 'grower' | 'returner' | 'unbroken' | 'choir' | 'comma' | 'tempered';
 export interface God {
   id: GodId;
   /** The card it enters on. */
   card: string;
+  /** True when the reader's own touch brings the god in, on or after that card. */
+  called?: boolean;
   /** The plate: number, name, epithet, as the approved copy names them. */
   plate: [string, string?, string?];
   sigil: Pt[];
@@ -149,12 +174,110 @@ export interface God {
   rate?: number;
   /** Click level, dB. */
   db?: number;
+  /** Where its hue stands: its voice in cents above the root. */
+  cents?: number;
+  /** A god who enters as a tone: hertz and gain, struck once. */
+  tones?: [number, number][];
 }
 export const GODS: God[] = [
   { id: 'zero', card: 'M1.01', plate: ['0', 'Zero', 'the Hollow'], sigil: arc((u) => [Math.cos(TAU * u), Math.sin(TAU * u)]) },
-  { id: 'one', card: 'M1.05', plate: ['1', 'One', 'the Step'], sigil: [[0, -1], [0, 1]], rate: clickRate(1), db: -14 },
-  { id: 'heretic', card: 'M2.05', plate: ['1.41421…', 'Root Two', 'the Heretic'], sigil: [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1], [1, 1]], rate: clickRate(Math.SQRT2), db: -14 },
+  { id: 'one', card: 'M1.05', plate: ['1', 'One', 'the Step'], sigil: [[0, -1], [0, 1]], rate: clickRate(1), db: -14, cents: 0 },
+  { id: 'heretic', card: 'M2.05', plate: ['1.41421…', 'Root Two', 'the Heretic'], sigil: [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1], [1, 1]], rate: clickRate(Math.SQRT2), db: -14, cents: 600 },
   /* Infinity has no number to fold: her click is her 110 Hz drone, 110 times slower. */
   { id: 'infinity', card: 'M2.09', plate: ['∞', 'Infinity'], sigil: arc((u) => { const a = TAU * u, d = 1 + Math.sin(a) ** 2; return [Math.cos(a) / d, (Math.sin(a) * Math.cos(a)) / d]; }), rate: 1, db: -26 },
-  { id: 'gamma', card: 'M2.11', plate: ['0.5772…', 'Gamma'], sigil: stairs(), rate: clickRate(0.5772156649), db: -14 },
+  { id: 'gamma', card: 'M2.11', plate: ['0.5772…', 'Gamma'], sigil: stairs(), rate: clickRate(0.5772156649), db: -14, cents: cents(0.5772156649) },
+  /* The Turner has no rate of her own: from here every click sounds twice, left then right. */
+  { id: 'turner', card: 'M3.05', plate: ['i', 'the Turner'], sigil: fit([[0, 0], [1, 0], ...arc((u) => [Math.cos((Math.PI / 2) * u), Math.sin((Math.PI / 2) * u)] as Pt, 40), [0, 0]]) },
+  { id: 'grower', card: 'M3.10', plate: ['2.71828…', 'e', 'the Grower'], sigil: fit(arc((u) => [3 * u - 2, Math.exp(3 * u - 2)] as Pt)), rate: clickRate(Math.E), db: -14, cents: cents(Math.E) },
+  { id: 'returner', card: 'M3.14', plate: ['3.14159…', 'Pi', 'the Returner'], sigil: rolled(), rate: clickRate(Math.PI), db: -14, cents: cents(Math.PI) },
+  { id: 'unbroken', card: 'M4.08', plate: ['2, 3, 5, 7, 11…', 'the primes', 'the Unbroken'], sigil: three(), cents: cents(3), tones: [2, 3, 5, 7, 11].map((k) => [220 * k, 1 / k] as [number, number]) },
+  { id: 'choir', card: 'M4.14', plate: ['14.1347…', 'the zeros', 'the choir'], sigil: singers(), cents: cents(14.134725), tones: [14.134725, 21.02204, 25.010858, 30.424876, 32.935062].map((z) => [hertz(z), 0.5] as [number, number]) },
+  { id: 'comma', card: 'M4.19', called: true, plate: ['1.01364…', 'the Comma', 'the Unclosing'], sigil: unclosed(), cents: COMMA },
+  { id: 'tempered', card: 'M4.24', plate: ['1.05946…', 'the Tempered One'], sigil: arc((u) => [Math.sin(TAU * u), Math.cos(TAU * u)] as Pt, 12), cents: 100, tones: [[hertz(2 ** (1 / 12)), 1]] },
 ];
+
+/* ---- Act II: hue from pitch ------------------------------------------- */
+
+const hex = (v: number[]) => `#${v.map((x) => Math.round(255 * clamp(x)).toString(16).padStart(2, '0')).join('')}`;
+/** OKLCH (0.80, 0.12, 85 + 0.3 c): the root is Gold, and the octave goes once round the wheel. */
+export function hue(c: number): string {
+  const h = ((85 + 0.3 * c) * Math.PI) / 180, a = 0.12 * Math.cos(h), b = 0.12 * Math.sin(h);
+  const l = (0.8 + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (0.8 - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (0.8 - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return hex([4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s].map((x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.max(0, x) ** (1 / 2.4) - 0.055)));
+}
+/** Several voices' hues, mixed by amplitude round the wheel. */
+export function hues(v: [number, number][]): string {
+  let x = 0, y = 0;
+  for (const [c, a] of v) { x += a * Math.cos((TAU * c) / 1200); y += a * Math.sin((TAU * c) / 1200); }
+  return hue(((Math.atan2(y, x) * 1200) / TAU + 1200) % 1200);
+}
+export function mixHex(a: string, b: string, q: number): string {
+  if (a === b || q <= 0) return a;
+  if (q >= 1) return b;
+  const p = (s: string, i: number) => parseInt(s.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+  return hex([0, 1, 2].map((i) => mix(p(a, i), p(b, i), q)));
+}
+
+/* ---- Act II: movement 3 -------------------------------------------------- */
+
+/** One coin at a hundred percent, paid n times a year. */
+export const paid = (n: number) => (1 + 1 / n) ** n;
+/** z_k = (1 + i pi / n)^k, k = 0 to n. */
+export function fan(n: number): Pt[] {
+  const p: Pt[] = [[1, 0]], s = Math.PI / n;
+  for (let k = 0; k < n; k++) { const [x, y] = p[k]; p.push([x - s * y, y + s * x]); }
+  return p;
+}
+/** Perimeters of the polygons with n sides inside and outside a circle of width 1. */
+export const fence = (n: number): [number, number] => [n * Math.sin(Math.PI / n), n * Math.tan(Math.PI / n)];
+/**
+ * The helix X = cos th, Y = sin th, Z = 0.35 th, its head at angle `th`, seen
+ * from `yaw` degrees round: down its axis a circle, from the side a wave.
+ * The tail runs away from the eye (the spec's sign would bring it through it).
+ */
+export function helix(th: number, yaw: number, R = 1, n = 640, d = 6): Pt[] {
+  const c = Math.cos((yaw * Math.PI) / 180), s = Math.sin((yaw * Math.PI) / 180);
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const back = 8 * Math.PI * (1 - i / n), a = th - back, z = -0.35 * back;
+    const deep = d / (d + R * Math.cos(a) * s - z * c);
+    return [(R * Math.cos(a) * c + (z + 4.4) * s) * deep, R * Math.sin(a) * mix(deep, 1, s * s)] as Pt;
+  });
+}
+/** Rhythm becomes pitch: a click rate climbing 110 times over in 1.5 s; and how much of it is a pure tone yet. */
+export const blur = (rate: number, t: number) => ({ f: rate * 110 ** E(t / 1.5), mix: S((t - 1) / 0.5) });
+/** One's own climb, tied to the camera: 2 a second face on, 220 at 60 degrees, a pure tone at 90. */
+export const turnRate = (yaw: number) => ({ f: 2 * 110 ** S(yaw / 60), mix: S((yaw - 60) / 30) });
+
+/* ---- Act II: movement 4 --------------------------------------------------- */
+
+export const RATIOS: [number, number, string][] = [[2, 1, 'octave'], [3, 2, 'fifth'], [4, 3, 'fourth'], [5, 4, 'third']];
+/** The ratio dial's catch: within 0.004 of a small ratio it is that ratio. */
+export function snap(r: number): { r: number; at?: [number, number, string] } {
+  const at = RATIOS.find(([p, q]) => Math.abs(r - p / q) <= 0.004);
+  return at ? { r: at[0] / at[1], at } : { r };
+}
+/** A plucked string's k-th partial: height h, plucked at b of its length. */
+export const partial = (k: number, h: number, b: number) => ((2 * h) / (k * k * Math.PI * Math.PI * b * (1 - b))) * Math.sin(k * Math.PI * b);
+
+const sieve = (n: number) => { const c = new Uint8Array(n + 1), out: number[] = []; for (let i = 2; i <= n; i++) { if (c[i]) continue; out.push(i); for (let j = i * i; j <= n; j += i) c[j] = 1; } return out; };
+export const PRIMES = sieve(1000);
+export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+/** 1 + 1/4 + ... + 1/n^2. */
+export function basel(n: number): number { let s = 0; for (let k = n; k >= 1; k--) s += 1 / (k * k); return s; }
+
+/** The smooth law under the primes. */
+export const psi0 = (x: number) => x - Math.log(TAU) - 0.5 * Math.log(1 - x ** -2);
+/** One zero's wave, to be taken from it. */
+export const wave = (x: number, g: number) => { const l = g * Math.log(x); return (2 * Math.sqrt(x) * (0.5 * Math.cos(l) + g * Math.sin(l))) / (0.25 + g * g); };
+/** The true count: every prime, and every power of it, lifts the stairs by the prime's logarithm. */
+export function psi(x: number): number { let s = 0; for (const p of PRIMES) { if (p > x) break; for (let q = p; q <= x; q *= p) s += Math.log(p); } return s; }
+
+/** The spiral of fifths' overshoot, degrees. */
+export const MISS = 7.04;
+/** The loose end `m` degrees past closed: cents, hertz and beats a second against the root. */
+export const missed = (m: number) => { const c = (COMMA * m) / MISS, f = 220 * 2 ** (c / 1200); return { cents: c, f, beats: f - 220 }; };
+/** Let go at m0, t seconds ago. */
+export const spring = (m0: number, t: number) => MISS - (MISS - m0) * Math.exp(-t / 0.18) * Math.cos(TAU * 2.5 * t);
+/** The leftover fifth after eleven pure ones: 678.49 cents. */
+export const WOLF = 220 * 2 ** ((8400 - 11 * 1200 * Math.log2(1.5)) / 1200);
+export const CHORDS = { pure: [220, 275, 330], tempered: [0, 4, 7].map((k) => 220 * 2 ** (k / 12)) };

@@ -1,7 +1,8 @@
 /**
  * The Song That Cannot Close: sound by invitation. Nothing is made until the
  * reader presses "Sound on"; the picture runs on the same clicks either way.
- * Act I has clicks only. Levels are the build spec's: master 0.25 into a
+ * Act I has clicks only; from the quarter turn (M3.20) the line is the stereo
+ * signal, and the voices a scene draws are the voices sent here. Levels are the build spec's: master 0.25 into a
  * compressor (threshold -6 dB, ratio 12, attack 3 ms, release 250 ms).
  */
 import workletUrl from './worklet.js?url&no-inline';
@@ -18,6 +19,7 @@ export const onSound = (fn: (on: boolean) => void) => { heard.add(fn); };
 
 export async function toggleSound(want = !on): Promise<void> {
   if (want === on) return;
+  sent = '';
   on = want;
   heard.forEach((fn) => fn(on));
   try {
@@ -43,12 +45,42 @@ document.addEventListener('visibilitychange', () => {
   if (ctx && on) void (document.hidden ? ctx.suspend() : ctx.resume());
 });
 
-const send = (m: object) => { if (on && ctx?.state === 'running') node?.port.postMessage(m); };
+const send = (m: object) => { if (!on || !node || ctx?.state !== 'running') return false; node.port.postMessage(m); return true; };
 
 /** One click, `delay` seconds from now: one cycle at `hz` with a 2 ms decay. */
-export function click(hz = 2000, gain = db(-14), delay = 0) {
-  if (ctx) send({ type: 'click', at: ctx.currentTime + delay, hz, gain, l: 1, r: 1 });
+export function click(hz = 2000, gain = db(-14), delay = 0, l = 1, r = 1) {
+  if (ctx) send({ type: 'click', at: ctx.currentTime + delay, hz, gain, l, r });
 }
+
+/** A voice on stage: what is heard, and what the line draws (its hue is `cents`). */
+export interface Voice {
+  id: string;
+  f: number;
+  /** Gain, on a scale where one voice alone stands at 1 (-18 dB). */
+  g: number;
+  /** 0, clicks at f a second; 1, the pure tone. */
+  mix?: number;
+  /** Which way it turns on the scope. */
+  dir?: 1 | -1;
+  /** Partials, at gains 1/k. */
+  n?: number;
+  /** Seconds to fade in. */
+  tc?: number;
+}
+let sent = '';
+/** The whole list, whenever it changes. */
+export function voices(list: Voice[]) {
+  const m = list.map((v) => ({ id: v.id, f: +v.f.toFixed(4), g: +(v.g * db(-18)).toFixed(5), mix: +(v.mix ?? 1).toFixed(3), dir: v.dir ?? 1, n: v.n ?? 1, tc: v.tc ?? 0.04 }));
+  const key = JSON.stringify(m);
+  if (key !== sent && send({ type: 'voices', list: m })) sent = key;
+}
+/** A god's voice, once. */
+export function strike(tones: [number, number][]) {
+  const k = db(-18) / Math.sqrt(tones.length);
+  if (ctx) send({ type: 'strike', at: ctx.currentTime + 0.01, tones: tones.map(([f, g]) => [f, g * (tones.length > 1 ? 2 * k : k)]) });
+}
+/** A string let go: its first partials, as heights of the whole pull. */
+export const pluck = (f: number, parts: number[]) => send({ type: 'pluck', f, parts: parts.map((a) => a * db(-12)) });
 /** The walker's pace, clicks a second; 0 stops him. */
 let lastRate = 0;
 export function train(rate: number) {

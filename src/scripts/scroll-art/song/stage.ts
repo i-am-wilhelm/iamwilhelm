@@ -6,7 +6,8 @@
  * figure and their furniture; mount.ts owns the scroll, the hand-offs, the
  * entrances and the paint.
  */
-import { clamp, type Pt } from './math';
+import { clamp, type GodId, type Pt } from './math';
+import type { Voice } from './sound';
 
 export const INK = {
   stage: '#07080B', grid: '#171B22', dim: '#5E6470', bone: '#F1EADC', gold: '#E1B75C',
@@ -30,6 +31,10 @@ export interface Fig {
   pts: Pt[];
   /** Stroke width, px (2.5). */
   w?: number;
+  /** Bone in Act I; from M3.20 the hue of its pitch. */
+  color?: string;
+  /** Stretches of the one stroke with a look of their own: from point a to point b. */
+  runs?: { a: number; b: number; color: string; alpha: number }[];
 }
 
 /** What a scene is told each frame. */
@@ -66,8 +71,23 @@ export interface Scene {
   step?(m: Moment): void;
   /** A tap on the stage, or Space. */
   tap?(m: Moment): void;
-  /** Left (-1) or Right (1), a fine step. */
-  key?(dir: number): void;
+  /** Left (-1) or Right (1), a fine step; `held` for a repeat. */
+  key?(dir: number, m: Moment, held: boolean): void;
+  /** Left and Right let go. */
+  keyUp?(): void;
+  /** True while Left and Right belong to the scene. */
+  dial?(m: Moment): boolean;
+  /** What is sounding, heard and drawn alike. */
+  voices?(m: Moment): Voice[];
+  /** The word on the stage's button, which does what a tap does. */
+  button?(m: Moment): string | null;
+  /** The part of the stage a finger can take hold of, px: x, y, w, h. */
+  grip?(m: Moment): [number, number, number, number] | null;
+  drag?(phase: 'down' | 'move' | 'up', x: number, y: number, m: Moment): void;
+  /** Where to offer sound beside a toy, px, while it is off. */
+  chip?(m: Moment): [number, number] | null;
+  /** Reduced motion: every card's own state, not only the scene's 0, half and 1. */
+  still?: boolean;
   leave?(): void;
 }
 
@@ -115,4 +135,80 @@ export function caliper(g: CanvasRenderingContext2D, x: number, y: number, half:
     g.beginPath(); g.moveTo(x + s * open, top); g.lineTo(x + s * open, foot); g.lineTo(x + s * (open + 5), foot); g.lineTo(x + s * (open + 13), top + 8); g.lineTo(x + s * (open + 13), top); g.closePath(); g.fill();
   }
   g.restore();
+}
+
+/** What mount.ts lends the scenes. */
+export const hooks = {
+  /** The line's head brightens: a click's twin on screen. */
+  flash: () => {},
+  /** One tick on the strip under the stage. */
+  tick: (_color?: string) => {},
+  /** A stretch of the strip too fast to tell apart. */
+  solid: (_dt: number, _color?: string) => {},
+  /** A click rate, run on the strip: ticks, or a solid line. Returns the phase. */
+  pace: (_id: string, _rate: number, _dt: number, _color?: string) => {},
+  /** Gods' click signatures from now: [god, seconds from now, seconds long]. */
+  signatures: (_list: [GodId, number, number][]) => {},
+  /** Zero's rest: silence, and the line dims. */
+  rest: () => {},
+  /** A god who waits for the reader's touch. */
+  enter: (_id: GodId) => {},
+};
+
+/** A sigil at (x, y) px, drawn up to q of its length, in one stroke. */
+export function sigil(g: CanvasRenderingContext2D, pts: Pt[], x: number, y: number, half: number, q = 1, color = INK.bone, a = 1) {
+  if (q <= 0 || a <= 0) return;
+  let len = 0;
+  const at = pts.map((p, i) => (len += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0));
+  g.save();
+  g.globalAlpha *= clamp(a); g.strokeStyle = color; g.lineWidth = 2.5; g.lineJoin = g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x + pts[0][0] * half, y - pts[0][1] * half);
+  for (let i = 1; i < pts.length; i++) {
+    const f = at[i] <= len * q ? 1 : (len * q - at[i - 1]) / (at[i] - at[i - 1]);
+    g.lineTo(x + (pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f) * half, y - (pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f) * half);
+    if (f < 1) break;
+  }
+  g.stroke(); g.restore();
+}
+
+/** A stroke of furniture through points in U. */
+export function path(g: CanvasRenderingContext2D, pts: Pt[], color = INK.dim, w = 1.5, a = 1) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha *= clamp(a); g.strokeStyle = color; g.lineWidth = w; g.lineJoin = g.lineCap = 'round';
+  g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.stroke(); g.restore();
+}
+
+/**
+ * A scene's own state, card by card: at[i] is where it stands when the
+ * scene's card i is at rest, at[n] where it ends. Scroll sets where it is
+ * going and `rate` (a second) how fast it gets there, so a card the reader
+ * lands on plays its part and comes to rest finished.
+ */
+export class Ease {
+  v: number;
+  constructor(private at: number[], private rate: number, private from = at[0]) { this.v = from; }
+  private aim(p: number) {
+    const n = this.at.length - 1, x = clamp(p) * n, i = Math.min(n - 1, Math.floor(x + 1e-6));
+    return this.at[i] + (this.at[i + 1] - this.at[i]) * (x - i);
+  }
+  get(m: Moment) {
+    if (!m.active && m.p < 0.5) this.v = RM ? this.aim(m.p) : this.from;
+    return this.v;
+  }
+  step(m: Moment) {
+    const to = this.aim(m.p), d = (m.rest < 0.18 ? 3 : 1) * this.rate * m.dt;
+    this.v = RM ? to : this.v + clamp(to - this.v, -d, d);
+  }
+}
+/** The scene's card at or just past its rest (0 for its first), and the seconds since the reader got there. */
+export class Card {
+  i = -1;
+  t = 0;
+  constructor(private n: number) {}
+  step(m: Moment) {
+    const i = Math.min(this.n - 1, Math.floor(m.p * this.n + 0.12));
+    if (i !== this.i || m.since < m.dt * 1.5) { this.i = i; this.t = RM ? 99 : 0; return true; }
+    this.t += m.dt;
+    return false;
+  }
 }

@@ -7,14 +7,15 @@
  * page; the canvas is decoration to a screen reader, and the cards carry
  * the essay without it.
  *
- * Acts II and III add their scenes to SCENES and their gods to GODS.
+ * Act III adds its scenes to SCENES, its gods to GODS and its plate to ACTS.
  */
-import { E, GODS, S, TAU, clamp, handoff, handoffAt, mix, spiral, type God, type Pt } from './math';
-import { INK, RM, V, X, Y, rule, spot, type Fig, type Moment, type Scene } from './stage';
-import { ACT_1, depth, holdZoom, hooks } from './act1';
-import { click, db, hush, onSound, toggleSound, train } from './sound';
+import { E, GODS, S, TAU, clamp, handoff, handoffAt, hue, mix, mixHex, spiral, type God, type GodId, type Pt } from './math';
+import { INK, RM, V, X, Y, hooks, rule, sigil, spot, type Fig, type Moment, type Scene } from './stage';
+import { ACT_1, depth } from './act1';
+import { ACT_2 } from './act2';
+import { click, db, hush, onSound, soundOn, strike, toggleSound, train, voices, type Voice } from './sound';
 
-const SCENES: Scene[] = ACT_1;
+const SCENES: Scene[] = [...ACT_1, ...ACT_2];
 const $ = <T extends HTMLElement>(q: string) => document.querySelector<T>(q)!;
 
 const stage = $('#song-stage');
@@ -22,6 +23,7 @@ const canvas = $<HTMLCanvasElement>('#song-canvas');
 const g = canvas.getContext('2d')!;
 const panel = $('#song-panel'), tag = $('#song-tag'), plate = $('#song-plate'), act = $('#song-act'), plus = $<HTMLButtonElement>('#song-plus');
 const dial = $<HTMLCanvasElement>('#song-spiral');
+const grip = $('#song-grip'), chip = $<HTMLButtonElement>('#song-chip');
 const steps = [...document.querySelectorAll<HTMLElement>('[data-card]')];
 const ids = steps.map((s) => s.dataset.card!);
 
@@ -32,7 +34,7 @@ const size = (i: number) => range[i].b - range[i].a + 1;
 let rests: number[] = [];
 
 const layer = () => { const c = document.createElement('canvas'); return { c, g: c.getContext('2d')! }; };
-const trail = layer(), glow = layer(), before = layer();
+const trail = layer(), sharp = layer(), glow = layer(), before = layer();
 
 function measure() {
   const r = stage.getBoundingClientRect();
@@ -41,7 +43,7 @@ function measure() {
   V.U = 0.45 * Math.min(V.W, V.H); V.cx = V.W / 2; V.cy = V.H * (mobile ? 0.54 : 0.5);
   V.dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2); V.N = mobile ? 1024 : 2048;
   for (const c of [canvas, trail.c, before.c]) { c.width = Math.round(V.W * V.dpr); c.height = Math.round(V.H * V.dpr); }
-  glow.c.width = Math.ceil(V.W / 4); glow.c.height = Math.ceil(V.H / 4);
+  for (const c of [sharp.c, glow.c]) { c.width = Math.ceil(V.W / 4); c.height = Math.ceil(V.H / 4); }
   dial.width = dial.height = 56 * Math.min(2, devicePixelRatio || 1);
   dialAt = -1;
   /* A card is at rest with its top 34 px under the stage, where the pager sets it. */
@@ -61,6 +63,7 @@ function progress(i: number, beat: number): number {
   const p = clamp((beat - range[i].a) / size(i));
   if (!RM) return p;
   const n = size(i), at = clamp(Math.floor(beat + 0.35) - range[i].a, 0, n - 1);
+  if (SCENES[i].still) return at / n;
   const q = n > 1 ? Math.round((2 * at) / (n - 1)) / 2 : 0;
   return SCENES[i].id === 'P-A' ? Math.min(q, 0.5) : SCENES[i].id === '2-A' ? Math.min(q, 0.6) : q;
 }
@@ -69,13 +72,21 @@ function progress(i: number, beat: number): number {
 
 let now = 0;
 /** Click times on the strip; `to` marks a stretch too fast to tell apart. */
-let strip: { t: number; to?: number; seen?: boolean }[] = [];
+let strip: { t: number; to?: number; seen?: boolean; color?: string }[] = [];
 let lit = -9, dimFrom = -9;
 /** The line's head brightens for 80 ms, never more than three times a second. */
 const flash = () => { if (now - lit > 0.34) lit = now; };
 hooks.flash = flash;
-hooks.tick = () => { strip.push({ t: now, seen: true }); flash(); };
-hooks.solid = (dt) => { const last = strip[strip.length - 1]; if (last?.to && now - last.to < 0.1) last.to = now; else strip.push({ t: now - dt, to: now, seen: true }); flash(); };
+hooks.tick = (color) => { strip.push({ t: now, seen: true, color }); flash(); };
+hooks.solid = (dt, color) => { const last = strip.findLast((e) => e.to && e.color === color); if (last && now - last.to! < 0.1) last.to = now; else strip.push({ t: now - dt, to: now, seen: true, color }); flash(); };
+const phases = new Map<string, number>();
+hooks.pace = (id, rate, dt, color) => {
+  /* Ticks under 6 px apart are a line. */
+  if (0.5 * V.W < 6 * rate) { hooks.solid(dt, color); return; }
+  let ph = (phases.get(id) ?? 0) + rate * dt;
+  while (ph >= 1) { ph -= 1; hooks.tick(color); }
+  phases.set(id, ph);
+};
 function drawStrip() {
   strip = strip.filter((e) => now - (e.to ?? e.t) < 2.1);
   const v = 0.5 * V.W, y = V.H - 7;
@@ -83,8 +94,8 @@ function drawStrip() {
     if (e.t > now) continue;
     if (!e.seen) { e.seen = true; flash(); }
     const x = V.W - (now - e.t) * v;
-    if (e.to) { g.save(); g.fillStyle = INK.bone; g.globalAlpha *= 0.75; g.fillRect(x, y - 8, V.W - (now - e.to) * v - x + 1, 8); g.restore(); }
-    else rule(g, x, y - 8, x, y, INK.bone, 2, 0.85);
+    if (e.to) { g.save(); g.fillStyle = e.color ?? INK.bone; g.globalAlpha *= 0.75; g.fillRect(x, y - 8, V.W - (now - e.to) * v - x + 1, 8); g.restore(); }
+    else rule(g, x, y - 8, x, y, e.color ?? INK.bone, 2, 0.85);
   }
 }
 
@@ -98,18 +109,35 @@ let embers: { x: number; y: number; ph: number; born: number; gold: boolean }[] 
 /** The new god's click signature for 4 s, with every god already on stage. */
 function voice(id: string) {
   const i = gods.findIndex((x) => x.id === id);
-  if (!gods[i].rate) { hush(); dimFrom = now; return; }
-  for (const x of gods.slice(0, i + 1)) {
-    if (!x.rate) continue;
-    for (let k = 0; k / x.rate < 4; k++) { click(1000 * x.rate, db(x.db!), k / x.rate); strip.push({ t: now + k / x.rate }); }
-  }
+  if (id === 'zero') { hooks.rest(); return; }
+  /* From the quarter turn on a god has a pitch, and enters as a tone; the choir sings inside the Unbroken's voice. */
+  if (i > gods.findIndex((x) => x.id === 'returner')) { if (gods[i].tones) strike(id === 'choir' ? [...gods[i].tones!, ...gods[i - 1].tones!.map(([f, a]) => [f, a / 2] as [number, number])] : gods[i].tones!); return; }
+  hooks.signatures(gods.slice(0, i + 1).map((x) => [x.id, 0, 4]));
 }
+hooks.rest = () => { hush(); dimFrom = now; };
+hooks.signatures = (list) => {
+  const doubled = beat > ids.indexOf('M3.05') - 0.1, hued = beat > ids.indexOf('M3.20') - 0.1;
+  for (const [id, from, long] of list) {
+    const x = GODS.find((y) => y.id === id)!;
+    if (!x.rate) continue;
+    for (let k = 0; k / x.rate < long; k++) {
+      const at = from + k / x.rate, hz = 1000 * x.rate, a = db(x.db!);
+      /* Once the Turner is here every click sounds twice, left then right, a quarter of its period apart. */
+      if (doubled) { click(hz, a, at, 1, 0); click(hz, a, at + 0.25 / x.rate, 0, 1); } else click(hz, a, at);
+      strip.push({ t: now + at, color: hued && x.cents !== undefined ? hue(x.cents) : undefined });
+    }
+  }
+};
+/** A god the reader's own touch brings in. */
+let called: { id: GodId; from: number } | null = null;
+hooks.enter = (id) => { called = { id, from: beat }; };
 function slot() {
   const half = Math.max(24, 0.15 * V.U);
   return V.phone ? { half, x: 20 + half, y: V.H - 24 - half } : { half, x: V.W - 34 - half, y: V.H - 30 - half };
 }
 function entrances(beat: number, dt: number) {
-  const next = gods.find((x) => beat > x.at - 0.08 && beat < x.at + 0.9) ?? null;
+  if (called && Math.abs(beat - called.from) > 0.9) called = null;
+  const next = gods.find((x) => (x.called ? called?.id === x.id : beat > x.at - 0.08 && beat < x.at + 0.9)) ?? null;
   if (next && next !== guest) {
     guest = next; since = now; leaving = 0;
     const [n, name, epithet] = next.plate, lines = [n, name ?? '', epithet ?? ''];
@@ -130,30 +158,31 @@ function drawGod(head: Pt) {
     spot(g, e.x + 0.02 * V.U * Math.sin(TAU * 0.7 * now + e.ph), e.y - 0.15 * V.U * age, 1.6, e.gold ? INK.gold : INK.dim, Math.sin((Math.PI * age) / 2.5) * (1 - leaving));
   }
   const s = slot(), q = RM ? 1 : E((now - since) / 1.4), a = 1 - leaving;
-  const pts = guest.sigil.map(([x, y]) => [s.x + x * s.half, s.y - y * s.half] as Pt);
-  let len = 0;
-  const at = pts.map((p, i) => (len += i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0));
-  g.save();
-  g.globalAlpha *= a; g.strokeStyle = INK.bone; g.lineWidth = 2.5; g.lineJoin = g.lineCap = 'round';
-  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
-  for (let i = 1; i < pts.length; i++) {
-    if (at[i] <= len * q) { g.lineTo(pts[i][0], pts[i][1]); continue; }
-    const f = (len * q - at[i - 1]) / (at[i] - at[i - 1]);
-    g.lineTo(mix(pts[i - 1][0], pts[i][0], f), mix(pts[i - 1][1], pts[i][1], f));
-    break;
-  }
-  g.stroke(); g.restore();
+  const color = guest.at > ids.indexOf('M3.20') ? hue(guest.cents ?? 0) : INK.bone, [x0, y0] = guest.sigil[0];
+  sigil(g, guest.sigil, s.x, s.y, s.half, q, color, a);
   /* The stroke comes off the head of the line, and lets go once the sigil stands. */
-  if (!RM) rule(g, X(head[0]), Y(head[1]), pts[0][0], pts[0][1], INK.bone, 1.5, 0.4 * (1 - S((now - since - 1.1) / 0.5)) * a);
+  if (!RM) rule(g, X(head[0]), Y(head[1]), s.x + x0 * s.half, s.y - y0 * s.half, color, 1.5, 0.4 * (1 - S((now - since - 1.1) / 0.5)) * a);
 }
 
 /* ---- The line ------------------------------------------------------------ */
 
-function trace(c: CanvasRenderingContext2D, pts: Pt[], k: number) {
-  c.beginPath();
-  pts.forEach(([x, y], i) => (i ? c.lineTo(X(x) * k, Y(y) * k) : c.moveTo(X(x) * k, Y(y) * k)));
-  c.lineJoin = c.lineCap = 'round'; c.strokeStyle = INK.bone;
-  c.stroke();
+function trace(c: CanvasRenderingContext2D, fig: Fig, k: number, a = 1) {
+  c.lineCap = 'round'; c.lineJoin = fig.runs ? 'bevel' : 'round';
+  for (const r of fig.runs ?? [{ a: 0, b: fig.pts.length - 1, color: fig.color ?? INK.bone, alpha: 1 }]) {
+    c.globalAlpha = a * r.alpha; c.strokeStyle = r.color;
+    c.beginPath();
+    for (let i = r.a; i <= r.b; i++) { const [x, y] = fig.pts[i]; if (i > r.a) c.lineTo(X(x) * k, Y(y) * k); else c.moveTo(X(x) * k, Y(y) * k); }
+    c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+/** A figure in a hand-off: its runs found again on the resampled stroke, and evened out as it leaves. */
+function carried(f: Fig, n: number, q: number): Fig['runs'] {
+  if (!f.runs) return undefined;
+  let len = 0;
+  const at = f.pts.map((p, i) => (len += i ? Math.hypot(p[0] - f.pts[i - 1][0], p[1] - f.pts[i - 1][1]) : 0));
+  const to = (i: number) => Math.round((at[i] / len) * (n - 1));
+  return f.runs.map((r) => ({ a: to(r.a), b: to(r.b), color: mixHex(r.color, f.color ?? INK.bone, q), alpha: mix(r.alpha, 1, q) }));
 }
 let owed = 0;
 function drawLine(fig: Fig, dt: number) {
@@ -167,15 +196,17 @@ function drawLine(fig: Fig, dt: number) {
     if (owed >= 0.2) { t.globalCompositeOperation = 'destination-out'; t.fillStyle = `rgba(0,0,0,${owed})`; t.fillRect(0, 0, trail.c.width, trail.c.height); t.globalCompositeOperation = 'source-over'; owed = 0; }
   }
   t.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
-  t.lineWidth = w; t.globalAlpha = a; trace(t, fig.pts, 1); t.globalAlpha = 1;
+  t.lineWidth = w; trace(t, fig, 1, a);
   g.drawImage(trail.c, 0, 0, V.W, V.H);
-  const b = glow.g;
-  b.clearRect(0, 0, glow.c.width, glow.c.height);
-  b.filter = 'blur(3px)'; b.lineWidth = w * 0.7; trace(b, fig.pts, 0.25); b.filter = 'none';
+  /* Drawn sharp, then blurred once: a blur for every stretch of the stroke would cost a frame. */
+  const b = glow.g, c = sharp.g;
+  c.clearRect(0, 0, sharp.c.width, sharp.c.height); b.clearRect(0, 0, glow.c.width, glow.c.height);
+  c.lineWidth = w * 0.7; trace(c, fig, 0.25);
+  b.filter = 'blur(3px)'; b.drawImage(sharp.c, 0, 0); b.filter = 'none';
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (V.night ? 0.8 : 0.55) * a; g.imageSmoothingEnabled = true;
   g.drawImage(glow.c, 0, 0, V.W, V.H); g.restore();
   const on = 1 - (now - lit) / 0.08, h = fig.pts[fig.pts.length - 1];
-  if (on > 0) { spot(g, X(h[0]), Y(h[1]), 5, INK.bone, a); spot(g, X(h[0]), Y(h[1]), 13, INK.bone, 0.3 * a); }
+  if (on > 0) { const c = fig.color ?? INK.bone; spot(g, X(h[0]), Y(h[1]), 5, c, a); spot(g, X(h[0]), Y(h[1]), 13, c, 0.3 * a); }
 }
 
 function paper(a: number) {
@@ -211,19 +242,38 @@ function drawSpiral(P: number) {
   c.fillStyle = INK.bone; c.beginPath(); c.arc(x, y, 2.6, 0, TAU); c.fill();
 }
 
-/* ---- The act plate ------------------------------------------------------------ */
+/* ---- The act plates ------------------------------------------------------------ */
 
 let plateFrom = -1;
-const KEY = 'iw:song-act-1';
-let plated = false;
-try { plated = sessionStorage.getItem(KEY) === '1'; } catch { /* no storage: the plate shows once a load */ }
+/** Each act's plate, once a visit, as its first card comes up. */
+const ACTS = [['P.01', 'Act I', 'The Count'], ['M3.01', 'Act II', 'The Song']].map(([card, n, name], i) => {
+  const key = `iw:song-act-${i + 1}`; let seen = false;
+  try { seen = sessionStorage.getItem(key) === '1'; } catch { /* no storage: the plate shows once a load */ }
+  return { at: ids.indexOf(card), lines: [n, name], key, seen };
+});
 function plates(beat: number) {
-  if (!plated && beat > -0.45 && beat < 1) { plated = true; plateFrom = now; try { sessionStorage.setItem(KEY, '1'); } catch { /* as above */ } }
+  const up = ACTS.find((x) => !x.seen && beat > x.at - 0.45 && beat < x.at + 1);
+  if (up) { up.seen = true; plateFrom = now; [...act.children].forEach((el, i) => { el.textContent = up.lines[i]; }); try { sessionStorage.setItem(up.key, '1'); } catch { /* as above */ } }
   if (plateFrom < 0) return;
   const s = now - plateFrom, o = s < 0.3 ? s / 0.3 : s < 1.5 ? 1 : 1 - (s - 1.5) / 0.3;
   act.style.visibility = s < 1.8 ? 'visible' : 'hidden';
   act.style.opacity = String(clamp(o));
   if (s >= 1.8) plateFrom = -1;
+}
+
+/* ---- What sounds ------------------------------------------------------------- */
+
+/** Infinity: her clicks climb for 8 s into a low drone at the quarter turn, held to the page's end. */
+let endless = -1;
+const DRONE = ids.indexOf('M3.20');
+function sounding(here: Moment): Voice[] {
+  const list = SCENES[active].voices?.(here) ?? [];
+  if (beat >= DRONE - 0.05) {
+    if (endless < 0) endless = now;
+    const t = now - endless;
+    list.push({ id: 'infinity', f: 110 ** E(t / 8), g: db(-12) * clamp(t / 8), mix: S((t - 5) / 3), tc: 0.6 });
+  }
+  return list;
 }
 
 /* ---- The loop ------------------------------------------------------------------- */
@@ -250,7 +300,7 @@ function frame(ms: number) {
   beat = first || RM ? want : beat + (want - beat) * (1 - Math.exp(-dt / 0.12));
   if (Math.abs(want - beat) < 0.0005) beat = want;
   plates(want);
-  if (!visible) { train(0); return; }
+  if (!visible) { train(0); voices([]); return; }
   if (!RM) clock += dt;
 
   /* Each boundary's hand-off follows the scroll one way at a time, and finishes when the reader stops: no card rests on a half-made figure. */
@@ -271,13 +321,14 @@ function frame(ms: number) {
   const A = SCENES[i], B = n ? SCENES[i + 1] : null, scene = SCENES[active];
   entrances(beat, dt);
   scene.step?.(here);
+  voices(sounding(here));
 
   if (RM) {
     const key = `${active}:${here.p}`;
     if (key !== state) { if (state) { before.g.clearRect(0, 0, before.c.width, before.c.height); before.g.drawImage(canvas, 0, 0); fadeFrom = now; } state = key; }
   }
   const fa = A.line(m), fb = B?.line(n!);
-  const fig: Fig = fb ? { pts: handoff(fa.pts, fb.pts, q, V.N), w: mix(fa.w ?? 2.5, fb.w ?? 2.5, S(q)) } : fa;
+  const fig: Fig = fb ? { pts: handoff(fa.pts, fb.pts, q, V.N), w: mix(fa.w ?? 2.5, fb.w ?? 2.5, S(q)), color: mixHex(fa.color ?? INK.bone, fb.color ?? INK.bone, S(q)), runs: q < 0.5 ? carried(fa, V.N, S(q * 2)) : carried(fb, V.N, 1 - S(q * 2 - 1)) } : fa;
   const sa = 1 - S(q * 2), sb = S(q * 2 - 1);
   g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); g.globalAlpha = 1;
   g.fillStyle = INK.stage; g.fillRect(0, 0, V.W, V.H);
@@ -295,20 +346,42 @@ function frame(ms: number) {
     const lines = scene.panel(here).join('\n'), is = typeof scene.tag === 'function' ? scene.tag(here) : scene.tag;
     if (panel.textContent !== lines) panel.textContent = lines;
     if (tag.textContent !== is) { tag.textContent = is; tag.dataset.is = is; }
-    plus.hidden = !(scene.id === '2-A' && here.p > 0.5);
+    const word = live() ? scene.button?.(here) ?? null : null;
+    plus.hidden = !word;
+    if (word && plus.textContent !== word) { plus.textContent = word; plus.classList.toggle('is-word', word !== '+'); if (word === '+') plus.setAttribute('aria-label', 'Zoom in'); else plus.removeAttribute('aria-label'); }
   }
+  /* The part a finger can take hold of never scrolls the page; the rest of the stage does. */
+  const hold = live() ? scene.grip?.(here) ?? null : null;
+  if (!gripped) { grip.hidden = !hold; if (hold) Object.assign(grip.style, { left: `${hold[0]}px`, top: `${hold[1]}px`, width: `${hold[2]}px`, height: `${hold[3]}px` }); }
+  const offer = soundOn() ? null : scene.chip?.(here) ?? null;
+  chip.hidden = !offer;
+  if (offer) Object.assign(chip.style, { left: `${Math.min(offer[0], V.W - 112)}px`, top: `${offer[1]}px` });
   cost += (performance.now() - started - cost) * 0.05;
 }
 
 /* ---- The reader's hands ------------------------------------------------------------- */
 
 const live = () => visible && beat < ids.length - 0.5;
+let gripped = false;
+/** A scene whose button comes and goes takes Space only while it shows. */
+const tappable = () => { const s = SCENES[active]; return !!s.tap && (!s.button || !!s.button(moment(active, 0))); };
 const doTap = () => { const s = SCENES[active]; if (!s.tap || !live()) return false; s.tap(moment(active, 0)); return true; };
-stage.addEventListener('click', (e) => { if (!(e.target as Element).closest('a, button')) doTap(); });
-plus.addEventListener('pointerdown', (e) => { e.preventDefault(); plus.setPointerCapture(e.pointerId); SCENES[active].key?.(1); holdZoom(1); });
-for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) plus.addEventListener(type, () => holdZoom(0));
-plus.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); SCENES[active].key?.(1); } });
-document.addEventListener('iw:key', (e) => SCENES[active].key?.((e as CustomEvent).detail.dir));
+stage.addEventListener('click', (e) => { if (!(e.target as Element).closest('a, button, #song-grip')) doTap(); });
+for (const [type, phase] of [['pointerdown', 'down'], ['pointermove', 'move'], ['pointerup', 'up'], ['pointercancel', 'up']] as const) grip.addEventListener(type, (e) => {
+  if (phase === 'down') { if (e.button) return; grip.setPointerCapture(e.pointerId); gripped = true; } else if (!gripped) return;
+  const r = stage.getBoundingClientRect();
+  SCENES[active].drag?.(phase, e.clientX - r.left - stage.clientLeft, e.clientY - r.top - stage.clientTop, moment(active, 0));
+  if (phase === 'up') gripped = false;
+});
+chip.addEventListener('click', () => void toggleSound(true));
+/** One fine step of the scene's dial. */
+const nudge = (dir: number) => { const s = SCENES[active]; s.key?.(dir, moment(active, 0), false); s.keyUp?.(); };
+/* The stage's button does what a tap does; the zoom's + is held down like the Right key. */
+plus.addEventListener('pointerdown', (e) => { const s = SCENES[active]; if (s.tap || e.button) return; e.preventDefault(); plus.setPointerCapture(e.pointerId); s.key?.(1, moment(active, 0), false); });
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) plus.addEventListener(type, () => SCENES[active].keyUp?.());
+plus.addEventListener('click', () => doTap());
+plus.addEventListener('keydown', (e) => { if (!SCENES[active].tap && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); nudge(1); } });
+document.addEventListener('iw:key', (e) => nudge((e as CustomEvent).detail.dir));
 
 /* Space, Left and Right reach the scene before the pager sees them; the pager leaves a key that has been answered. */
 addEventListener('keydown', (e) => {
@@ -316,12 +389,13 @@ addEventListener('keydown', (e) => {
   const el = e.target as Element;
   if (el.closest?.('input, textarea, select, [contenteditable]')) return;
   if (e.key === 's' || e.key === 'S') { if (!e.repeat) void toggleSound(); return; }
-  if (e.key === ' ' && !e.shiftKey && !el.closest?.('a, button') && SCENES[active].tap && live()) { e.preventDefault(); if (!e.repeat) doTap(); return; }
+  if (e.key === ' ' && !e.shiftKey && !el.closest?.('a, button') && tappable() && live()) { e.preventDefault(); if (!e.repeat) doTap(); return; }
   const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-  if (d && SCENES[active].id === '2-A' && live() && progress(active, beat) > 0.5) { e.preventDefault(); if (!e.repeat) SCENES[active].key?.(d); holdZoom(d); }
+  const s = SCENES[active], m = moment(active, 0);
+  if (d && s.dial?.(m) && live()) { e.preventDefault(); s.key?.(d, m, e.repeat); }
 }, true);
-addEventListener('keyup', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') holdZoom(0); });
-addEventListener('blur', () => holdZoom(0));
+addEventListener('keyup', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') SCENES[active].keyUp?.(); });
+addEventListener('blur', () => SCENES[active].keyUp?.());
 
 const switches = [...document.querySelectorAll<HTMLButtonElement>('[data-sound]')];
 switches.forEach((b) => b.addEventListener('click', () => void toggleSound()));
@@ -335,7 +409,7 @@ const night = () => { V.night = document.documentElement.dataset.song !== 'day';
 new MutationObserver(night).observe(document.documentElement, { attributes: true, attributeFilter: ['data-song'] });
 night();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { train(0); speed = 0; lastY = scrollY; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { train(0); voices([]); speed = 0; lastY = scrollY; } });
 new ResizeObserver(measure).observe(document.querySelector('.song-show')!);
 addEventListener('resize', measure);
 void document.fonts?.ready.then(measure);

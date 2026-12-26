@@ -3,8 +3,10 @@
  * approved copy so no line of the essay is retyped.
  *
  *   _incoming/handoff-2026-12-26-song/copy-act-1.md
- *       Act I (the prologue, movements 1 and 2) and its fact check, cut
- *       whole from the copy doc's export (SOURCES.md there). Each paragraph
+ *   _incoming/handoff-2026-12-26-song/copy-act-2.md
+ *       Act I (the prologue, movements 1 and 2) and Act II (movements 3 and
+ *       4), each with its fact check, cut whole from the copy doc's export
+ *       (SOURCES.md there). Each paragraph
  *       under a movement heading is one card, numbered as in the build spec:
  *       P.01 to P.05, then M1.01, M2.01 and on.
  *
@@ -12,7 +14,7 @@
  * sits alone on a last line. The build stops if the file is not the approved
  * one or a movement has a different number of cards from the spec.
  *
- * Acts II and III add their own file to SOURCES and their counts to CARDS.
+ * Act III adds its own file to SONG_SOURCES and its counts to CARDS.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -21,16 +23,23 @@ import { resolve } from 'node:path';
 export const SONG_DIR = '_incoming/handoff-2026-12-26-song';
 export const SONG_SOURCES = {
   'copy-act-1.md': '4960a9720866a2eacba0b2d76d0df272cbf6cb9852a90b14fbcd41f126b8295c',
+  'copy-act-2.md': '06813bd34fafe041fd42a171052f966814002a2f19a4ae8ed2d7feb09e3e3c18',
 } as const;
 
 /** Cards per movement, from the build spec ("The stage"). */
-export const CARDS: Record<string, number> = { P: 5, M1: 9, M2: 13 };
+export const CARDS: Record<string, number> = { P: 5, M1: 9, M2: 13, M3: 24, M4: 30 };
 
 /** Cards whose scroll track is 2.5 times its normal length (build spec, "Bumpers, keys and modes"). */
 export const BUMPERS: Record<string, string> = {
   'M1.01': 'zeros-silence',
   'M1.05': 'one-steps-out',
   'M2.06': 'the-flood',
+  'M3.11': 'aim-him-sideways',
+  'M3.18': 'the-formula',
+  'M3.19': 'five-gods',
+  'M3.20': 'the-quarter-turn',
+  'M4.19': 'the-comma-named',
+  'M4.29': 'so-it-moves',
 };
 
 export interface SongCard {
@@ -64,10 +73,14 @@ export function keepLastTwo(s: string): string {
   return i < 0 ? s : `${s.slice(0, i)}&nbsp;${s.slice(i + 1)}`;
 }
 
+/** The one card that is a formula, as the copy writes it, and its markup. */
+const FORMULA = '```latex\ne^{i\\pi} + 1 = 0\n```';
+const FORMULA_HTML = '<p class="song-formula"><i>e</i><sup><i>iπ</i></sup> + 1 = 0</p>';
+
 export function songMovements(): SongMovement[] {
-  const md = source('copy-act-1.md');
+  const acts = (Object.keys(SONG_SOURCES) as (keyof typeof SONG_SOURCES)[]).map(source);
   const out: SongMovement[] = [];
-  for (const chunk of md.slice(0, md.indexOf('\n## Fact check')).split(/\n### /).slice(1)) {
+  for (const chunk of acts.flatMap((md) => md.slice(0, md.indexOf('\n## Fact check')).split(/\n### /).slice(1))) {
     const [head, ...rest] = chunk.split('\n');
     const m = head.match(/^(Prologue|Movement (\d)): (.+)$/);
     if (!m) throw new Error(`song: a movement heading the reader does not know: ${head}`);
@@ -79,9 +92,9 @@ export function songMovements(): SongMovement[] {
       label: m[1],
       name: m[3],
       cards: paras.map((p, i) => {
-        if (/[*_`[\]|]|^#/.test(p)) throw new Error(`song: ${key}.${i + 1}: markup in the copy.`);
+        if (p !== FORMULA && /[*_`[\]|]|^#/.test(p)) throw new Error(`song: ${key}.${i + 1}: markup in the copy.`);
         const id = `${key}.${String(i + 1).padStart(2, '0')}`;
-        return { id, html: `<p>${keepLastTwo(esc(p))}</p>`, ...(BUMPERS[id] && { bumper: BUMPERS[id] }) };
+        return { id, html: p === FORMULA ? FORMULA_HTML : `<p>${keepLastTwo(esc(p))}</p>`, ...(BUMPERS[id] && { bumper: BUMPERS[id] }) };
       }),
     });
   }
@@ -93,16 +106,18 @@ export function songMovements(): SongMovement[] {
 function inline(s: string): string {
   let out = '';
   let at = 0;
-  for (const m of s.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) {
-    out += `${esc(s.slice(at, m.index))}<a href="${attr(m[2])}">${esc(m[1])}</a>`;
+  for (const m of s.matchAll(/\[([^\]]+)\]\((?:<(https?:\/\/[^>\s]+)>|(https?:\/\/[^)\s]+))\)/g)) {
+    out += `${esc(s.slice(at, m.index))}<a href="${attr(m[2] ?? m[3])}">${esc(m[1])}</a>`;
     at = m.index! + m[0].length;
   }
   return out + esc(s.slice(at));
 }
 
-/** The copy doc's fact check for Act I as markup: its opening line, the table and the note. */
-export function songLedger(): string {
-  const md = source('copy-act-1.md');
+/** The copy doc's fact checks as markup, act by act: the opening line, the table and the notes. */
+export const songLedger = () => (Object.keys(SONG_SOURCES) as (keyof typeof SONG_SOURCES)[]).map(ledger).join('\n');
+
+function ledger(name: keyof typeof SONG_SOURCES): string {
+  const md = source(name);
   const lines = md.slice(md.indexOf('## Fact check')).split('\n');
   const out: string[] = [];
   let rows: string[][] = [];

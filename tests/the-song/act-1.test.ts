@@ -13,7 +13,7 @@ const near = (a: number, b: number, e: number, what = '') => assert.ok(Math.abs(
 test('every paragraph of Act I is one card, in order, word for word', () => {
   const md = readFileSync(`${SONG_DIR}/copy-act-1.md`, 'utf8');
   const want = md.slice(md.indexOf('### Prologue'), md.indexOf('## Fact check')).split('\n').filter((l) => l.trim() && !l.startsWith('#'));
-  const got = songMovements().flatMap((m) => m.cards.map((c) => c.html.replace(/<\/?p>/g, '').replace('&nbsp;', ' ').replace(/&amp;/g, '&')));
+  const got = songMovements().slice(0, 3).flatMap((m) => m.cards.map((c) => c.html.replace(/<\/?p>/g, '').replace('&nbsp;', ' ').replace(/&amp;/g, '&')));
   assert.deepEqual(got, want);
   assert.equal(got.length, 27);
 });
@@ -23,11 +23,11 @@ test('bumpers and entrances sit on the cards that carry their words', () => {
   for (const id of Object.keys(BUMPERS)) assert.ok(cards.has(id), id);
   assert.match(cards.get('M1.05')!, /Out of her stepped One/);
   assert.match(cards.get('M2.06')!, /could not measure its own square/);
-  for (const g of GODS) for (const word of g.plate.slice(1)) assert.ok([...cards.values()].join(' ').toLowerCase().includes(word!.toLowerCase()) || word === 'the Hollow' || word === 'the Step', word);
+  for (const g of GODS.slice(0, 5)) for (const word of g.plate.slice(1)) assert.ok([...cards.values()].join(' ').toLowerCase().includes(word!.toLowerCase()) || word === 'the Hollow' || word === 'the Step', word);
 });
 
 test('the ledger carries all ten claims and their links', () => {
-  const html = songLedger();
+  const both = songLedger(), html = both.slice(0, both.indexOf('Fact check for Act II'));
   assert.equal(html.match(/<tr>/g)!.length, 11);
   assert.equal(html.match(/<a href="https:/g)!.length, 11);
   assert.ok(!/\]\(|\*\*/.test(html));
