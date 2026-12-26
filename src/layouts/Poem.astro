@@ -48,6 +48,8 @@ interface Props {
   published?: Date;
   /** Last substantive revision, for dateModified. Default: the piece's `updated`, else `published`. */
   modified?: Date;
+  /** True while a piece is still being built in the open: search engines are told to pass, and the head names no plain-text twin (the twin comes with the gallery entry). List its path in PRIVATE (astro.config.mjs) as well, to keep it out of the sitemap. */
+  unlisted?: boolean;
   /** Font files to preload (site-root paths). Default: the Cormorant the night pieces set. */
   preload?: string[];
 }
@@ -65,6 +67,7 @@ const {
   partOf: partOfProp,
   published: publishedProp,
   modified: modifiedProp,
+  unlisted = false,
   preload = ['/fonts/cormorant-garamond-latin-400-normal.woff2'],
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
@@ -135,7 +138,7 @@ const htmlStyle = `--night:${night};--exit:${accent}${scheme === 'light' ? ';col
     {relMeUrls.map((href) => <link rel="me" href={href} />)}
     {preload.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     {FEEDS.map((f) => <link rel="alternate" type={f.type} title={f.title} href={f.href} />)}
-    <link rel="alternate" type="text/html" title={`${title} · plain text`} href={twinUrl} />
+    {unlisted ? <meta name="robots" content="noindex" /> : <link rel="alternate" type="text/html" title={`${title} · plain text`} href={twinUrl} />}
     <slot name="head" />
 
     <meta property="og:type" content="article" />

@@ -1,0 +1,198 @@
+---
+/**
+ * The Song That Cannot Close: a concert in three acts, every picture drawn
+ * by one line of light. This is Act I, The Count: the prologue and
+ * movements 1 and 2. Acts II and III follow in their own pull requests,
+ * and until the third merges the piece has no gallery entry and no number
+ * in Mythmaking, so the page is `unlisted` (Poem.astro) and takes neither
+ * SeriesMark nor ScrollFoot, which need the entry.
+ *
+ * Built from the approved copy and build spec named in
+ * _incoming/handoff-2026-12-26-song/SOURCES.md. The cards are read from
+ * the copy at build time by src/lib/song.ts, so no line is retyped. The
+ * drawing and the sound are in src/scripts/scroll-art/song/: mount.ts (the
+ * loop), stage.ts, act1.ts (the ten scenes), math.ts (tested in
+ * tests/the-song/), sound.ts and worklet.js.
+ *
+ * The stage is pinned over the top of the screen and the cards scroll
+ * under it, so the pager sets each card down just below the stage. A
+ * bumper card carries an empty stretch after it (data-bumper, thread off)
+ * that makes its track two and a half times the usual one. The stage is
+ * dark by day and night; the page around it follows the site's Mysteries
+ * choice through html[data-song], set before the first paint.
+ */
+import Poem from '../../layouts/Poem.astro';
+import Byline from '../../components/scroll/Byline.astro';
+import MethodLink from '../../components/scroll/MethodLink.astro';
+import { songLedger, songMovements } from '../../lib/song';
+
+const TITLE = 'The Song That Cannot Close';
+const movements = songMovements();
+const ledger = songLedger();
+
+/* Before the first paint: day or night, by the site's rule (src/scripts/mode.ts). */
+const MODE = `(function(){var r=document.documentElement,d=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;function m(){var s=null;try{s=localStorage.getItem('iw:mode')}catch(e){}var n=s==='mysteries'?true:s==='day'?false:!!(d&&d.matches);r.setAttribute('data-song',n?'night':'day');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content',n?'dark':'light')}m();addEventListener('storage',function(e){if(e.key==='iw:mode')m()});if(d){try{d.addEventListener('change',m)}catch(e){d.addListener&&d.addListener(m)}}})();`;
+---
+
+<Poem
+  title={TITLE}
+  description="A handful of numbers are different. They keep their shape while everything around them moves."
+  year="2026"
+  night="#07080b"
+  accent="#a99f8b"
+  genre="Essay"
+  bodyClass="song"
+  unlisted
+  preload={['/fonts/literata-latin-opsz-normal.woff2', '/fonts/ibm-plex-mono-latin-600-normal.woff2']}
+>
+  <script is:inline slot="head" set:html={MODE} />
+  <main class="song-main">
+    <div class="song-show">
+      <div class="song-stage" id="song-stage" data-og-hide>
+        <canvas id="song-canvas" aria-hidden="true"></canvas>
+        <div class="song-read" aria-hidden="true"><pre id="song-panel"></pre><span id="song-tag"></span></div>
+        <canvas class="song-spiral" id="song-spiral" width="112" height="112" aria-hidden="true"></canvas>
+        <div class="song-plate" id="song-plate" aria-hidden="true"><b></b><span></span><i></i></div>
+        <button type="button" class="song-plus" id="song-plus" aria-label="Zoom in" hidden>+</button>
+      </div>
+      <div class="song-slot">
+        <div class="step song-head">
+          <p class="song-eyebrow"><a href="/writings/mythmaking/">Mythmaking</a> · <Byline /></p>
+          <h1>{TITLE}</h1>
+        </div>
+      </div>
+      {
+        movements.map((m) =>
+          m.cards.map((c, i) => (
+            <>
+              <div class="song-slot">
+                {c.id === 'M2.03' && <span class="song-keys" data-keys="Left and Right work the zoom" data-keys-lr="event" aria-hidden="true" />}
+                <div class="step" data-card={c.id}>
+                  {i === 0 && (
+                    <>
+                      <p class="song-eyebrow">{m.label}</p>
+                      <h2>{m.name}</h2>
+                    </>
+                  )}
+                  <Fragment set:html={c.html} />
+                  {c.id === 'P.01' && (
+                    <button type="button" class="song-sound" data-sound="card" aria-pressed="false">Sound on</button>
+                  )}
+                </div>
+              </div>
+              {c.bumper && <div class="song-bump" data-bumper data-bumper-name={c.bumper} data-bumper-thread="off" aria-hidden="true" />}
+            </>
+          )),
+        )
+      }
+    </div>
+    <footer class="song-foot">
+      <div class="song-ledger" set:html={ledger} />
+      <MethodLink />
+    </footer>
+  </main>
+  <button type="button" class="song-toggle" data-sound="toggle" aria-pressed="false" aria-label="Sound on" aria-keyshortcuts="S" title="S">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="off" d="m15.5 9.5 5 5M20.5 9.5l-5 5" /></svg>
+  </button>
+  <div class="song-act" id="song-act" aria-hidden="true"><p>Act I</p><p>The Count</p></div>
+</Poem>
+
+<style is:global>
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('/fonts/literata-latin-ext-opsz-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('/fonts/literata-latin-opsz-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* The page: the museum's wall by day, its slate in the Mysteries (src/styles/museum.css). */
+html:has(body.song){overflow-x:clip;background:#0c1016}
+html[data-song=day]:has(body.song){background:#f4eee2}
+body.song{
+  --bg:#0c1016;--ink:#f3ead8;--dim:#a99f8b;--gilt:#dcbb76;--fg:var(--ink);--foot:62svh;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;--serif:'Literata','Iowan Old Style','Palatino Linotype',Georgia,serif;--log:var(--mono);
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-weight:500;font-size:1.22rem;line-height:1.55;overflow-x:clip;color-scheme:dark
+}
+html[data-song=day] body.song{--bg:#f4eee2;--ink:#1d1b18;--dim:#625b50;--gilt:#7a5a1f;color-scheme:light}
+body.song a{color:inherit;text-underline-offset:.22em}
+body.song :focus-visible{outline:2px solid var(--gilt);outline-offset:3px}
+
+/* Poem.astro's main is a centred, padded column; this one runs edge to edge. */
+body.song main.song-main{padding:0;max-width:none;margin:0}
+body.song .song-stage{position:sticky;top:0;z-index:2;height:var(--foot);box-sizing:border-box;background:#07080b;border:1.5px solid #5e6470;border-width:0 0 1.5px;overflow:hidden;touch-action:pan-y;color:#f1eadc}
+html[data-song=day] body.song .song-stage{border-width:1.5px}
+body.song #song-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.song .poem-exit{color:#f3ead8;background:rgba(7,8,11,.72)}
+
+/* The panel and its tag, the spiral, the name plate: text over the canvas. */
+body.song .song-read{position:absolute;left:18px;bottom:22px;display:flex;align-items:flex-end;gap:10px;pointer-events:none;font:600 13px/1.5 var(--mono)}
+body.song #song-panel{margin:0;padding:.45rem .7rem;font:inherit;background:rgba(7,8,11,.7);min-height:1.5em}
+body.song #song-panel:empty{display:none}
+body.song #song-tag{padding:.12rem .5rem;border:1.5px solid #5e6470;color:#c6c9d0;background:rgba(7,8,11,.7)}
+body.song #song-tag:empty{display:none}
+body.song #song-tag[data-is=legend]{color:#d9a441;border-color:#d9a441}
+body.song .song-spiral{position:absolute;top:14px;right:18px;width:56px;height:56px;pointer-events:none}
+body.song .song-plate{--half:max(24px,calc(min(100vw,var(--foot))*.0675));position:absolute;right:calc(34px + 2*var(--half) + 20px);bottom:calc(30px + var(--half));transform:translateY(50%);display:grid;text-align:right;opacity:0;pointer-events:none;text-wrap:balance}
+body.song .song-plate b{font:600 14px/1.4 var(--mono)}
+body.song .song-plate span{font-weight:700;font-size:1.7rem;line-height:1.15}
+body.song .song-plate i{font-style:normal;font-weight:600;font-size:1rem;line-height:1.35;color:#c9c2b4}
+body.song .song-plate i:empty{display:none}
+body.song .song-plus{position:absolute;right:18px;bottom:24px;width:48px;height:48px;padding:0;font:700 26px/1 var(--mono);color:#f1eadc;background:rgba(7,8,11,.8);border:1.5px solid #5e6470;border-radius:4px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.song .song-plus:active{background:#e1b75c;border-color:#e1b75c;color:#15130f}
+body.song .song-plus[hidden]{display:none}
+
+/* One card a stop, resting just under the stage. */
+body.song .song-slot{position:relative;box-sizing:border-box;min-height:80svh;padding:34px 24px 0}
+/* The pager passes over anything under 32px tall, and one card is a single line. */
+body.song .step{min-height:4rem;max-width:38rem;margin:0 auto;text-wrap:pretty}
+body.song .step p{margin:0}
+body.song h1,body.song h2{text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+body.song h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.05;margin:.35em 0 0}
+body.song h2{font-size:1.6rem;line-height:1.15;margin:.15em 0 .6em}
+body.song .step .song-eyebrow{font:600 .8rem/1.5 var(--mono);color:var(--dim)}
+body.song .song-bump{--bh:120svh}
+body.song .song-keys{position:absolute;left:0;top:-62svh;width:1px;bottom:0;pointer-events:none}
+body.song .song-sound{margin-top:1.1rem;padding:.6rem 1.1rem;font:600 .95rem/1.2 var(--mono);color:var(--bg);background:var(--ink);border:1.5px solid var(--ink);border-radius:3px;cursor:pointer}
+body.song .song-sound[aria-pressed=true]{color:var(--ink);background:transparent}
+
+/* The sound switch: beside the pager's down button on a touch screen, over the keycaps where there is a keyboard. */
+body.song .song-toggle{position:fixed;z-index:37;right:calc(max(14px,env(safe-area-inset-right,0px)) + 54px);bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 10px);width:46px;height:46px;padding:0;display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid color-mix(in srgb,var(--ink) 34%,transparent);border-radius:3px;cursor:pointer}
+body.song .song-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.song .song-toggle[aria-pressed=true] .off,body.song .song-toggle[aria-pressed=false] .on{display:none}
+@media (hover:hover) and (pointer:fine){body.song .song-toggle{right:max(18px,env(safe-area-inset-right,0px));bottom:72px;width:34px;height:34px}body.song .song-toggle svg{width:18px;height:18px}}
+
+/* The act plate: ink on paper for one beat (mount.ts sets the opacity). */
+body.song .song-act{position:fixed;inset:0;z-index:60;display:grid;place-content:center;text-align:center;background:#efe7d6;color:#15130f;opacity:0;visibility:hidden;pointer-events:none}
+body.song .song-act p{margin:0;font:600 1.1rem/1.5 var(--mono)}
+body.song .song-act p+p{font:700 clamp(3rem,10vw,7rem)/1.05 var(--serif);letter-spacing:-.015em}
+
+/* The foot: the copy doc's fact check. */
+body.song .song-foot{max-width:46rem;margin:0 auto;padding:10vh 24px 26vh;font-size:1rem}
+body.song .song-ledger h2{margin:0 0 .8rem}
+body.song .song-ledger p{margin:0 0 1rem;text-wrap:pretty}
+body.song .song-ledger table{width:100%;border-collapse:collapse;margin:1.2rem 0 1.6rem;font-size:.92rem;line-height:1.5}
+body.song .song-ledger th,body.song .song-ledger td{text-align:left;vertical-align:top;padding:.6rem .8rem .6rem 0;border-top:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);overflow-wrap:anywhere;font-weight:500}
+body.song .song-ledger thead th{font:600 .8rem/1.5 var(--mono);color:var(--dim);border-top:0}
+
+@media (max-width:859px){
+  body.song{--foot:50svh;font-size:1.1rem}
+  body.song .song-read{left:12px;bottom:auto;top:58px;align-items:flex-start;gap:6px}
+  body.song #song-panel{padding:.25rem .5rem;line-height:1.4}
+  body.song .song-spiral{top:10px;right:12px}
+  body.song .song-plate{right:auto;left:calc(20px + 2*var(--half) + 14px);bottom:calc(24px + var(--half));text-align:left}
+  body.song .song-plate span{font-size:1.25rem}
+  body.song .song-plate i{font-size:.95rem}
+  body.song .song-plus{right:12px;bottom:18px}
+  body.song .song-slot{padding-inline:20px}
+  body.song .song-keys{top:-50svh}
+}
+@media (max-width:859px) and (max-height:720px){body.song{font-size:1rem;line-height:1.48}}
+@media (max-width:560px){
+  body.song .song-ledger table,body.song .song-ledger tbody,body.song .song-ledger tr,body.song .song-ledger td{display:block}
+  body.song .song-ledger thead{display:none}
+  body.song .song-ledger tr{border-top:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);padding:.8rem 0}
+  body.song .song-ledger td{border:0;padding:0 0 .3rem}
+  body.song .song-ledger td:first-child{font-weight:700}
+}
+</style>
+
+<script>
+  import '../../scripts/scroll-art/song/mount';
+</script>
