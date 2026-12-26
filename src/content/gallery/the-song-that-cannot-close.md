@@ -11,6 +11,7 @@ status: on-view
 plate: "#07080b"
 date: 2026-12-26T05:00:00Z
 verb: "twenty-one gods of number · you leave with your own chord"
+sign: aquarius
 series: mythmaking
 seriesNo: 5
 tags: [music, the-sky, pythagoras, with-sound, geometry, hands-on]
@@ -22,4 +23,3 @@ src/lib/song.ts so no line is retyped. The drawing and the sound are in
 src/scripts/scroll-art/song/. Mythmaking No. 5; Those Who Heard the Sky
 became No. 4 when it was hung. How long the reader stays with each god is
 counted in the tab and never sent. The plate is the stage's own black.
-TODO(owner): the zodiac `sign` is the schema default; choose one.
