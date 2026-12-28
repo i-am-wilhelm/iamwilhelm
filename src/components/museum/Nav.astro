@@ -22,7 +22,10 @@ const items = NAV.map((item) => ({ ...item, href: item.page, isCurrent: current 
 <header class="site-nav" data-nav>
   <nav class="site-nav__inner wrap" aria-label="Primary">
     <a class="site-nav__brand" href={home ? '#top' : '/'}>
-      <span class="site-nav__mono" aria-hidden="true">MW</span>
+      <span class="site-nav__mono" aria-hidden="true">
+        <img class="site-nav__mark site-nav__mark--day" src="/brand/mw-badge-day.webp" width="40" height="40" alt="" />
+        <img class="site-nav__mark site-nav__mark--night" src="/brand/mw-badge-night.webp" width="40" height="40" alt="" />
+      </span>
       <span class="site-nav__name">Michael Wilhelm</span>
     </a>
     <ul class="site-nav__list">
@@ -109,18 +112,25 @@ const items = NAV.map((item) => ({ ...item, href: item.page, isCurrent: current 
     flex: none;
     min-height: 44px;
   }
+  /* The mark: a still of the water logo, one for each light. */
   .site-nav__mono {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--gilt);
-    border-radius: 50%;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 0.82rem;
-    letter-spacing: 0.06em;
-    color: var(--gilt-ink);
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+  }
+  .site-nav__mark {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  }
+  .site-nav__mark--night,
+  :global(html[data-mode='mysteries']) .site-nav__mark--day {
+    display: none;
+  }
+  :global(html[data-mode='mysteries']) .site-nav__mark--night {
+    display: block;
   }
   .site-nav__name {
     font-family: var(--font-display);

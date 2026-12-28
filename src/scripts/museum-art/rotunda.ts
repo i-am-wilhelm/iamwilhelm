@@ -29,6 +29,7 @@ import { GLYPHS, SIGNS } from '../../components/museum/zodiac';
 import { CHART } from '../natal/chart.michael';
 import { layer, mountStage, rgba } from './stage';
 import { makeFumigation } from './fumigation';
+import { makeMwWater } from './mw-water';
 
 export const MARK_SRC = '/brand/m-mark.png', MARK_ASPECT = 729 / 572;
 export const isNight = () => document.documentElement.dataset.mode === 'mysteries';
@@ -38,6 +39,8 @@ const STONE = [238, 229, 211], GILT = '176,138,67', BRIGHT = '236,212,150', DEEP
 /* the light travels down and to the right */
 const LX = 0.58, LY = 0.81;
 const N = 24, Q = 1 + TAU / N;
+/* how far down [data-mark] the waterline runs: halfway, so the W has the M's full height */
+const LINE = 0.5;
 
 const tone = (k: number, b: number) => {
   /* k: how deep the step is (0 the rib, 3 the floor); b: -1 in shadow .. 1 lit */
@@ -245,6 +248,14 @@ export function mountRotunda(cv: HTMLCanvasElement | null) {
   };
   img.src = MARK_SRC;
 
+  /* the mark in water (./mw-water); without WebGL the drawing below stands in */
+  const water = makeMwWater(() => stage?.redraw());
+  if (water && foyer && !reduce) {
+    const at = (e: PointerEvent, k: number) => { const o = cv.getBoundingClientRect(); water.touch(e.clientX - o.left, e.clientY - o.top, k); };
+    foyer.addEventListener('pointermove', (e) => at(e, 0.55), { passive: true });
+    foyer.addEventListener('pointerdown', (e) => at(e, 1), { passive: true });
+  }
+
   const stage = mountStage(cv, (c, w, h, t) => {
     const o = cv.getBoundingClientRect(), night = isNight(), dpr = c.getTransform().a || 1;
     const box = (el: HTMLElement | null) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.height ? { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height } : null; };
@@ -268,7 +279,11 @@ export function mountRotunda(cv: HTMLCanvasElement | null) {
     /* ---- through the eye: sky, water, the letter and its other self ---- */
     c.save();
     c.beginPath(); c.arc(g.cx, g.cy, g.R0 * zoom + 2, 0, TAU); c.clip();
-    const E = g.R0 * 1.2, wl = mb ? mb.y + mb.h * 0.6 : g.cy;
+    const E = g.R0 * 1.2, wl = mb ? mb.y + mb.h * LINE : g.cy;
+    const r = g.R0 * zoom + 2, live = mb && water ? water.paint({ cx: g.cx, cy: g.cy, r, wl, cap: mb.h * LINE, night, t, dpr, still: reduce }) : null;
+    foyer?.classList.toggle('is-mw', !!live); /* the words in the eye go light over the water */
+    if (live) c.drawImage(live, g.cx - r, g.cy - r, r * 2, r * 2);
+    else {
     if (night) {
       const sky = c.createLinearGradient(0, g.cy - g.R0, 0, wl);
       sky.addColorStop(0, '#1f2f3e'); sky.addColorStop(1, '#141c26');
@@ -312,7 +327,7 @@ export function mountRotunda(cv: HTMLCanvasElement | null) {
       }
     }
     if (mb) {
-      const mh = mb.h * 0.6, mw = mh * MARK_ASPECT, x0 = g.cx - mw / 2, M = night ? marks.nightM : marks.dayM, W = night ? marks.nightW : marks.dayW;
+      const mh = mb.h * LINE, mw = mh * MARK_ASPECT, x0 = g.cx - mw / 2, M = night ? marks.nightM : marks.dayM, W = night ? marks.nightW : marks.dayW;
       if (M && W) {
         /* the other self: the letter turned over in the water, each row of it moved by the swell */
         const rh = Math.min(mh * 0.86, depth), pad = Math.ceil(mw * 0.06), rw = Math.ceil(mw + pad * 2), sh = W.height;
@@ -342,6 +357,7 @@ export function mountRotunda(cv: HTMLCanvasElement | null) {
       hl.addColorStop(0, rgba(hc, 0)); hl.addColorStop(0.12, rgba(hc, night ? 0.95 : 0.8)); hl.addColorStop(0.88, rgba(hc, night ? 0.95 : 0.8)); hl.addColorStop(1, rgba(hc, 0));
       if (night) { c.fillStyle = rgba(hc, 0.14); c.fillRect(g.cx - g.R0, wl - 4, g.R0 * 2, 8); }
       c.fillStyle = hl; c.fillRect(g.cx - g.R0, wl - 0.9, g.R0 * 2, night ? 2.2 : 1.6);
+    }
     }
     /* the rim's shadow falls into the eye on the side the light comes from */
     const rim = c.createRadialGradient(g.cx + LX * g.R0 * 0.1, g.cy + LY * g.R0 * 0.1, g.R0 * 0.86, g.cx, g.cy, g.R0 * 1.02);

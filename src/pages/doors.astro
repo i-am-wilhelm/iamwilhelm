@@ -111,10 +111,7 @@ const year = new Date().getFullYear();
         <div class="oculus" data-oculus>
           <canvas class="oculus__art" aria-hidden="true" data-oculus-art></canvas>
           <button class="oculus__eye" type="button" aria-label="Touch the water" data-oculus-eye>
-            <span class="oculus__still" aria-hidden="true">
-              <span class="oculus__m"></span>
-              <span class="oculus__w"></span>
-            </span>
+            <span class="oculus__still" aria-hidden="true"></span>
           </button>
         </div>
         <p class="post__kicker smallcaps">Ianua · the doors</p>
@@ -131,7 +128,7 @@ const year = new Date().getFullYear();
         </p>
       </section>
 
-      <div class="seam" aria-hidden="true"><span class="seam__mark"><JanusMark size={22} /></span></div>
+      <div class="seam" aria-hidden="true"><img class="seam__mark" src="/museum/janus-small.webp" width="56" height="56" alt="" /></div>
 
       <!-- The hall: what is new, then the wings, then the seals. -->
       <nav class="hall" aria-label="The doors">
@@ -438,7 +435,7 @@ const year = new Date().getFullYear();
   }
   .oculus {
     position: relative;
-    width: min(100%, 23rem);
+    width: min(100%, 27rem);
     aspect-ratio: 1;
     margin-bottom: 0.4rem;
   }
@@ -483,37 +480,16 @@ const year = new Date().getFullYear();
     outline-offset: 6px;
     border-radius: 50%;
   }
-  /* Without the canvas: a plain gilt ring with the letter and its reflection. */
+  /* Without the canvas: a still of the same mark. */
   .oculus__still {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
-    align-content: center;
-    border-radius: 50%;
-    border: 10px double var(--gilt);
-    background: radial-gradient(circle at 50% 35%, #fffdf7, var(--wall-deep));
+    background: url('/brand/mw-badge.png') center / contain no-repeat;
     transition: opacity calc(var(--beat) * 2) ease;
   }
   .oculus.is-art .oculus__still {
     opacity: 0;
   }
-  .oculus__m,
-  .oculus__w {
-    width: 42%;
-    aspect-ratio: 729 / 572;
-    -webkit-mask: url('/brand/m-mark.png') center / contain no-repeat;
-    mask: url('/brand/m-mark.png') center / contain no-repeat;
-  }
-  .oculus__m {
-    background: var(--ink);
-  }
-  .oculus__w {
-    background: linear-gradient(var(--gilt-ink), transparent 85%);
-    transform: scaleY(-1);
-    opacity: 0.8;
-  }
-
   .post__kicker {
     color: var(--gilt-ink);
     font-size: 1rem;
@@ -582,15 +558,11 @@ const year = new Date().getFullYear();
       position: absolute;
       top: 50%;
       left: 50%;
-      display: grid;
-      place-items: center;
-      width: 2.6rem;
-      height: 2.6rem;
+      width: 3.5rem;
+      height: 3.5rem;
+      max-width: none;
       translate: -50% -50%;
-      border: 1px solid var(--gilt);
-      border-radius: 50%;
-      background: var(--wall);
-      color: var(--gilt-ink);
+      filter: drop-shadow(0 1px 0 rgba(20, 12, 2, 0.6)) drop-shadow(0 2px 0 rgba(20, 12, 2, 0.45)) drop-shadow(0 7px 7px rgba(20, 12, 2, 0.35));
     }
   }
 
@@ -642,11 +614,16 @@ const year = new Date().getFullYear();
     text-decoration: none;
     overflow: hidden;
     isolation: isolate;
+    border: 22px solid transparent;
+    border-image: url('/museum/frame.webp') 60 / 22px round;
+    background-clip: border-box;
     box-shadow:
-      0 0 0 1px rgba(176, 138, 67, 0.55),
-      0 0 0 7px var(--wall-deep),
-      0 0 0 8px rgba(176, 138, 67, 0.45),
-      0 18px 36px -18px rgba(40, 28, 10, 0.55);
+      0 1px 0 #2a1a04,
+      0 2px 0 #2a1a04,
+      0 3px 0 #2a1a04,
+      0 4px 0 #2a1a04,
+      0 9px 7px rgba(20, 12, 2, 0.4),
+      0 26px 40px -10px rgba(20, 12, 2, 0.5);
     margin: 8px;
   }
   .hung__light {
@@ -806,23 +783,31 @@ const year = new Date().getFullYear();
     opacity: 1;
     transform: none;
   }
+  /* The doorway: an arch of stone, the light behind it, a leaf on a hinge.
+     Stone and leaves are renders (public/museum/), one arch for each light. */
   .door__arch {
     position: relative;
-    width: 2.6rem;
-    height: 3.5rem;
-    border: 1.5px solid var(--gilt);
-    border-bottom-width: 3px;
-    border-radius: 1.3rem 1.3rem 1px 1px;
-    perspective: 9rem;
-    background: var(--wall-deep);
+    width: 3.7rem;
+    aspect-ratio: 660 / 820;
+    perspective: 11rem;
+    filter: drop-shadow(0 1px 0 rgba(20, 12, 2, 0.6)) drop-shadow(0 2px 0 rgba(20, 12, 2, 0.45)) drop-shadow(0 7px 7px rgba(20, 12, 2, 0.35));
+  }
+  .door__arch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/museum/arch-day.webp') center / 100% 100% no-repeat;
+  }
+  :global(html[data-mode='mysteries']) .door__arch::before {
+    background-image: url('/museum/arch-night.webp');
   }
   /* At night, a line of light under each shut door. */
   .door__arch::after {
     content: '';
     position: absolute;
-    left: 3px;
-    right: 3px;
-    bottom: -1px;
+    left: 17%;
+    right: 17%;
+    bottom: 12.5%;
     height: 2px;
     background: linear-gradient(90deg, transparent, #f5d993 30%, #f5d993 70%, transparent);
     opacity: 0;
@@ -832,43 +817,20 @@ const year = new Date().getFullYear();
     opacity: 0.9;
     box-shadow: 0 0 8px 1px rgba(245, 217, 147, 0.55);
   }
-  .door__glow,
-  .door__leaf {
-    position: absolute;
-    inset: 2px;
-    border-radius: 1.1rem 1.1rem 0 0;
-  }
   .door__glow {
+    position: absolute;
+    inset: 13.6% 16.5%;
+    border-radius: 50% 50% 0 0 / 37% 37% 0 0;
     background: radial-gradient(120% 95% at 50% 100%, #fff4d2, #e9c574 42%, #a87e34 85%);
-    opacity: 0.35;
+    opacity: 0.6;
     transition: opacity 600ms var(--ease-settle);
   }
   .door__leaf {
-    transform-origin: left center;
-    background:
-      radial-gradient(circle at 80% 58%, var(--gilt) 0 1.6px, transparent 2.2px),
-      linear-gradient(90deg, color-mix(in srgb, var(--wall-shade) 70%, var(--ink) 6%), var(--wall-shade));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
-    transition: transform 650ms var(--ease-settle);
-  }
-  /* two panels on the leaf */
-  .door__leaf::before,
-  .door__leaf::after {
-    content: '';
     position: absolute;
-    left: 22%;
-    right: 22%;
-    border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  }
-  .door__leaf::before {
-    top: 22%;
-    height: 26%;
-    border-radius: 0.6rem 0.6rem 1px 1px;
-  }
-  .door__leaf::after {
-    top: 56%;
-    height: 30%;
-    border-radius: 1px;
+    inset: 11% 13.65%;
+    transform-origin: 4% center;
+    background: url('/museum/door-walnut.webp') center / 100% 100% no-repeat;
+    transition: transform 650ms var(--ease-settle);
   }
   .door:hover .door__leaf,
   .door:focus-visible .door__leaf {
@@ -932,24 +894,10 @@ const year = new Date().getFullYear();
     background: linear-gradient(90deg, rgba(212, 170, 88, 0.14), transparent 80%);
   }
   .door--gold .door__arch {
-    width: 3rem;
-    height: 4.1rem;
-    border-color: var(--gilt-ink);
-    border-width: 2px 2px 4px;
-    border-radius: 1.5rem 1.5rem 1px 1px;
-  }
-  .door--gold .door__glow,
-  .door--gold .door__leaf {
-    border-radius: 1.3rem 1.3rem 0 0;
+    width: 4.5rem;
   }
   .door--gold .door__leaf {
-    background:
-      radial-gradient(circle at 80% 58%, #fff3cf 0 1.8px, transparent 2.4px),
-      linear-gradient(100deg, #8a6a2c, #d9b970 38%, #b08a43 62%, #7a5a1f);
-  }
-  .door--gold .door__leaf::before,
-  .door--gold .door__leaf::after {
-    border-color: rgba(60, 42, 10, 0.45);
+    background-image: url('/museum/door-gold.webp');
   }
   .door--gold .door__title {
     font-size: 1.75rem;
@@ -989,22 +937,15 @@ const year = new Date().getFullYear();
   .seal__coin {
     display: grid;
     place-items: center;
-    width: 3.6rem;
-    height: 3.6rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 34% 28%, #fff3cf, #d9b970 30%, #b08a43 55%, #7a5a1f 82%, #5b431a);
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 244, 205, 0.45),
-      inset 0 0 0 4px rgba(107, 79, 28, 0.35),
-      inset 0 -4px 7px rgba(60, 42, 10, 0.45),
-      0 4px 10px -2px rgba(70, 52, 24, 0.4);
-    transition:
-      transform 500ms var(--ease-settle),
-      box-shadow 500ms var(--ease-settle);
+    width: 4.3rem;
+    height: 4.3rem;
+    background: url('/museum/seal.webp') center / 107% no-repeat;
+    filter: drop-shadow(0 1px 0 rgba(20, 12, 2, 0.6)) drop-shadow(0 2px 0 rgba(20, 12, 2, 0.45)) drop-shadow(0 7px 7px rgba(20, 12, 2, 0.35));
+    transition: transform 500ms var(--ease-settle);
   }
   .seal__coin svg {
-    width: 1.65rem;
-    height: 1.65rem;
+    width: 1.8rem;
+    height: 1.8rem;
     overflow: visible;
   }
   .seal__lit,
@@ -1020,16 +961,12 @@ const year = new Date().getFullYear();
     transform: translate(0.6px, 0.8px);
   }
   .seal__cut {
-    stroke: #3a2808;
+    stroke: #2b1b02;
+    stroke-width: 1.9;
   }
   .seal:hover .seal__coin,
   .seal:focus-visible .seal__coin {
     transform: translateY(-3px) rotate(-8deg);
-    box-shadow:
-      inset 0 0 0 2px rgba(255, 244, 205, 0.6),
-      inset 0 0 0 4px rgba(107, 79, 28, 0.35),
-      inset 0 -4px 7px rgba(60, 42, 10, 0.45),
-      0 10px 18px -6px rgba(70, 52, 24, 0.5);
   }
   .seal__label {
     margin-top: 0.2rem;
@@ -1274,15 +1211,14 @@ const year = new Date().getFullYear();
   :global(html[data-mode='mysteries']) .door--gold {
     background: linear-gradient(90deg, rgba(236, 200, 120, 0.1), transparent 80%);
   }
-  :global(html[data-mode='mysteries']) .oculus__still {
-    background: radial-gradient(circle at 50% 35%, #1f2f3e, #0c1016);
-  }
   :global(html[data-mode='mysteries']) .hung {
     box-shadow:
-      0 0 0 1px rgba(220, 187, 118, 0.6),
-      0 0 0 7px var(--wall-shade),
-      0 0 0 8px rgba(220, 187, 118, 0.4),
-      0 18px 40px -16px rgba(0, 0, 0, 0.8);
+      0 1px 0 #1a1003,
+      0 2px 0 #1a1003,
+      0 3px 0 #1a1003,
+      0 4px 0 #1a1003,
+      0 9px 7px rgba(0, 0, 0, 0.5),
+      0 26px 40px -10px rgba(0, 0, 0, 0.85);
   }
 
   @media (max-width: 520px) {
