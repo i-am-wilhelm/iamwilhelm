@@ -101,6 +101,15 @@ const gallery = defineCollection({
       /** Longer summary for feeds and meta; the epigraph stands in when absent. */
       description: z.string().optional(),
       /**
+       * The search listing's own title and description, when the piece's
+       * title and dek do not say what the page covers. They fill <title> and
+       * the meta description only: the page, its card and its share tags keep
+       * the piece's own. Read by src/lib/seen.ts, for a page whose source
+       * file carries no meta description.
+       */
+      searchTitle: z.string().max(60).optional(),
+      searchDescription: z.string().max(160).optional(),
+      /**
        * The verb line on the card: what the page is and what the reader does
        * in it, "nine steps · you draw the bow".
        */

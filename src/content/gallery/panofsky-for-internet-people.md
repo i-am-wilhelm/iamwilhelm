@@ -4,6 +4,8 @@ plateTitle: "Panofsky for Internet People"
 year: 2026
 epigraph: "Three layers in every image. You already read all of them, every day, on your phone. Here is the method, named."
 description: "Three layers in every image. You already read all of them, every day, on your phone. Here is the method, named."
+searchTitle: "Panofsky's Three Levels of Meaning, Explained with Memes"
+searchDescription: "Panofsky's iconography and iconology in plain English, using images you already see on your phone every day."
 href: "/gallery/panofsky-for-internet-people/"
 medium: "Visualized essay in four scenes; interactive page"
 order: 34

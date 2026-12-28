@@ -3,20 +3,17 @@ import sitemap from '@astrojs/sitemap';
 import twins from './src/integrations/twins';
 import search from './src/integrations/search';
 import horoskoposEngine from './src/integrations/horoskopos-engine';
+import { inSitemap, siteLastmods } from './src/lib/sitemap';
 
 // Static-first build. Interactive layers (WebGL pipeline, orchestra pit,
 // easter-egg engine) hydrate as client-side islands from src/scripts.
 // A Ghost backend can later replace the local content collections without
 // touching the page layer: swap the loaders in src/content.config.ts.
 //
-// The sitemap lists the public museum only: the archived homepage
-// (/atelier) and the lab workbench stay out, alongside their noindex tags,
-// and so do the plain-text twins (/gallery/<slug>/twin/), whose canonical
-// is the scroll page they mirror. The Horoskopos embed route (/horoskopos/embed/)
-// is a frame for other sites, not a page of this one, and stays out too, as
-// does the list the search index is built from (deleted after the build).
-const PRIVATE = ['/atelier', '/lab/', '/horoskopos/embed', '/search/records.json'];
-const isTwin = (pathname) => /\/twin\/?$/.test(pathname);
+// The sitemap lists the public museum only, with the date each piece last
+// changed: src/lib/sitemap.ts says what stays out and where the dates come
+// from.
+const lastmod = siteLastmods();
 
 export default defineConfig({
   site: 'https://iamwilhelm.com',
@@ -38,9 +35,10 @@ export default defineConfig({
     search(),
     horoskoposEngine(),
     sitemap({
-      filter: (page) => {
-        const { pathname } = new URL(page);
-        return !PRIVATE.some((p) => pathname.startsWith(p)) && !isTwin(pathname);
+      filter: (page) => inSitemap(new URL(page).pathname),
+      serialize: (item) => {
+        const changed = lastmod.get(new URL(item.url).pathname);
+        return changed ? { ...item, lastmod: changed.toISOString() } : item;
       },
     }),
   ],
