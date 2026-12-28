@@ -1,0 +1,213 @@
+---
+/**
+ * Picked, In the Original No. 8: what it costs to choose somebody, and what
+ * it takes to be chosen, told to men by a man, as an alchemy in four colors.
+ * Narcissus, Janus, Echo, Persephone, Medea and Penelope, with the Homeric
+ * Hymn to Demeter, the Odyssey and Ovid read in Greek and Latin.
+ *
+ * Every picture is a wall of 14,400 hinged doors (20,800 on a wide screen)
+ * that swing open and shut to draw it, in raw WebGL2:
+ * src/scripts/scroll-art/picked/ (doors.js the engine and the first rooms,
+ * rooms.js the rest, cards.json the copy, word for word from the approved
+ * copy doc; see _incoming/picked/SOURCES.md). The canvas is fixed and each
+ * card sticks over it for most of its stretch while the doors move, so the
+ * pager comes to rest with the card set and its picture finished
+ * (.pk-rest), and the stretch between is a bumper to the pager.
+ */
+import { getEntry } from 'astro:content';
+import Poem from '../../layouts/Poem.astro';
+import Byline from '../../components/scroll/Byline.astro';
+import MethodLink from '../../components/scroll/MethodLink.astro';
+import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
+import SeriesMark from '../../components/scroll/SeriesMark.astro';
+import data from '../../scripts/scroll-art/picked/cards.json';
+
+const ID = 'picked';
+const piece = (await getEntry('gallery', ID))!.data;
+const rooms = data.rooms as Record<string, string>;
+const PERSEUS = 'https://github.com/PerseusDL';
+const LSJ = 'https://atlas.perseus.tufts.edu/dictionaries/entry/urn:cite2:scaife-viewer:dictionary-entries.atlas_v1:';
+---
+
+<Poem
+  title={piece.title}
+  description={piece.description ?? piece.epigraph!}
+  year="2026"
+  night="#3a0a07"
+  accent="#f4b98a"
+  genre="Essay"
+  bodyClass="picked"
+  preload={['/fonts/literata-latin-opsz-normal.woff2']}
+>
+  <canvas id="pk-wall" aria-hidden="true" data-twin="A wall of thousands of small hinged doors stands behind the whole essay. As each card arrives the doors swing open and shut, and the light through them draws its picture: one open door, a phone, a boy at a pool, a city's gates, an alchemist's flask with a man in it, a meadow that cracks open, a queen, a dead branch that grows leaves, a chrysalis, a bed built around an olive tree, and at the end one open door and another that answers it."></canvas>
+  <div class="pk-bar" aria-hidden="true" data-og-hide><span id="pk-where"></span><span id="pk-count"></span></div>
+  <main>
+    {
+      data.cards.map((c, i) => (
+        <div
+          class:list={['stop', { first: i === 0 }]}
+          data-room={c.room}
+          data-name={rooms[c.room]}
+          data-id={c.id}
+          data-keys={c.id === 'J.3' ? 'Enter shuts and opens the gates' : undefined}
+          data-keys-enter={c.id === 'J.3' ? 'click:#pk-gates' : undefined}
+        >
+          <div class="card">
+            {c.tag && <p class="tag">{c.tag}</p>}
+            <Fragment set:html={c.html} />
+            {c.id === 'T' && (
+              <p class="pk-sig"><SeriesMark id={ID} /><br /><Byline before="by" /></p>
+            )}
+            {c.id === 'J.3' && <button type="button" class="act" id="pk-gates">Shut the gates</button>}
+            {c.id === '3.3' && (
+              <>
+                <form id="pk-say">
+                  <input id="pk-line" aria-label="Say something to her" placeholder="Say something to her" maxlength="80" autocomplete="off" />
+                  <button class="act">Call</button>
+                </form>
+                <output id="pk-back" for="pk-line" />
+              </>
+            )}
+          </div>
+          <span class="pk-glide" data-bumper data-bumper-thread="off" aria-hidden="true" />
+          {i > 0 && <span class="pk-rest" data-stop aria-hidden="true" />}
+        </div>
+      ))
+    }
+  </main>
+
+  <footer class="pk-foot">
+    <div class="pk-ledger">
+      <h2>Sources, in the&nbsp;original</h2>
+      <p>The tag on each card says what kind of claim it makes. <b>Text</b>: an old source or a study says it. <b>Reading</b>: my interpretation. <b>Disputed</b>: scholars argue the point. <b>Mine</b>: it happened to me, or I wrote&nbsp;it.</p>
+      <p>Greek and Latin were checked line by line against the Perseus texts. The English is&nbsp;mine.</p>
+
+      <h3><a href={`${PERSEUS}/canonical-greekLit/blob/master/data/tlg0013/tlg002/tlg0013.tlg002.perseus-grc2.xml`}>Homeric Hymn to&nbsp;Demeter</a></h3>
+      <ul>
+        <li>3: <span lang="grc">ἥρπαξεν, δῶκεν δὲ … Ζεύς</span>, he seized her, and Zeus gave&nbsp;her</li>
+        <li>5–16: the friends and the flowers; the trap for the bud-faced girl, <span lang="grc">δόλον καλυκώπιδι κούρῃ</span> (8); the hundred heads (12); <span lang="grc">καλὸν ἄθυρμα</span>&nbsp;(16)</li>
+        <li>77–87, 305–313, 441–466: the Sun’s defense of the match, the famine, and the split by thirds, sealed with Zeus’s&nbsp;nod</li>
+        <li>101, 124–132: the disguise, the pirates, <span lang="grc">ἐμῆς ἀποναίατο&nbsp;τιμῆς</span></li>
+        <li>346–369: Hermes arrives, and Hades makes his one speech; <span lang="grc">τιμὰς δὲ σχήσησθα</span>,&nbsp;366</li>
+        <li>370–374, 411–413: the leap for joy, the seed given in secret, and her account of being&nbsp;forced</li>
+        <li>425, 429: <span lang="grc">δρέπομεν</span>, then <span lang="grc">δρεπόμην</span>. The middle of this verb is ordinary Greek and the meter may have chosen it, so I call mine a&nbsp;reading.</li>
+      </ul>
+
+      <h3><a href={`${PERSEUS}/canonical-latinLit/blob/master/data/phi0959/phi006/phi0959.phi006.perseus-lat2.xml`}>Ovid,&nbsp;Metamorphoses</a></h3>
+      <ul>
+        <li>3.346–355: the seer, <i lang="la">si se non noverit</i>; sixteen; many wanted him and none touched&nbsp;him</li>
+        <li>3.356–401: Echo, Juno’s penalty, the woods, <i lang="la">sit tibi copia nostri</i> (391–392); she dries into the air&nbsp;(393–398)</li>
+        <li>3.403–406: the ones he toyed with, the prayer,&nbsp;Rhamnusia</li>
+        <li>3.415, 426, 466: the second thirst; <i lang="la">dum petit, petitur</i>; <i lang="la">inopem me copia&nbsp;fecit</i></li>
+        <li>3.487–490, 504–505, 509–510: he melts like wax; he is still staring, in the Styx; the&nbsp;flower</li>
+        <li>7.164–178, 234: Jason’s offer, Medea’s answer, nine days and nine&nbsp;nights</li>
+        <li>7.262–293: the pot, the branch, <i lang="la">fit viridis primo … gravidis oneratur olivis</i>, and Aeson forty years&nbsp;younger</li>
+        <li>7.297–349: the daughters of Pelias; name any price (306); water and herbs with no strength (327); eyes turned away&nbsp;(341–342)</li>
+      </ul>
+
+      <h3><a href={`${PERSEUS}/canonical-latinLit/blob/master/data/phi0959/phi007/phi0959.phi007.perseus-lat2.xml`}>Ovid,&nbsp;Fasti</a></h3>
+      <ul>
+        <li>1.117–126: everything shut and opened by his hand; <i lang="la">ius vertendi cardinis omne meum&nbsp;est</i></li>
+        <li>1.135–136: <i lang="la">omnis habet geminas, hinc atque hinc, ianua frontis</i>, one side to the people, one to the&nbsp;hearth</li>
+        <li>1.277–281: why the gates stand open in war and shut in peace; <i lang="la">pace fores&nbsp;obdo</i></li>
+        <li>6.101–130: the nymph, the cave, <i lang="la">hoc pretium</i>, the hinge. Many scholars think Ovid made up this story to join two goddesses, Carna and&nbsp;Cardea.</li>
+        <li>The two closings before Augustus and Homer’s <span lang="grc">ὀπίσσω</span> are cited in <a href="/gallery/before-and-behind/">Before and Behind</a>. How hard to press <span lang="grc">ὀπίσσω</span> is&nbsp;argued.</li>
+      </ul>
+
+      <h3><a href={`${PERSEUS}/canonical-greekLit/blob/master/data/tlg0012/tlg002/tlg0012.tlg002.perseus-grc2.xml`}>Homer,&nbsp;Odyssey</a></h3>
+      <ul>
+        <li>2.89, 16.245–251: three years and counting; 52, 24, 20 and 12 make 108&nbsp;suitors</li>
+        <li>5.203–220, 7.259: Calypso’s offer, his answer, the seven&nbsp;years</li>
+        <li>6.127–137, 180–185: the branch, the salt, the toast, <span lang="grc">οἶκον ἔχητον</span>. The toast’s last phrase is hard Greek and translators&nbsp;differ.</li>
+        <li>10.491–495, 11.633–637: dread Persephone, the mind she gave Tiresias, and Odysseus&nbsp;running</li>
+        <li>23.177–206, 226–228: the test, the olive tree, the tight-fitting doors, <span lang="grc">ἔμπεδα</span>, and the one maid who&nbsp;knew</li>
+      </ul>
+
+      <h3>Alchemy and&nbsp;words</h3>
+      <ul>
+        <li><a href="https://engines.egr.uh.edu/episode/964">Maria and the <i>bain-marie</i></a>, and <a href="https://en.wikipedia.org/wiki/Mary_the_Jewess">Zosimos quoting her</a>. Both sayings are attributed to her by later&nbsp;writers.</li>
+        <li><a href="https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/zosimus-panopolis">Zosimos and Theosebeia</a>: twenty-eight books, according to the&nbsp;Suda</li>
+        <li><a href="https://aras.org/node/624814">The four colors</a>: melanosis, leukosis, xanthosis,&nbsp;iosis</li>
+        <li><span lang="grc">ἰός</span> in Liddell, Scott and Jones: <a href={`${LSJ}lsj-50603`}>poison, as of serpents</a>, and <a href={`${LSJ}lsj-50604`}>rust</a>, perhaps the same word. The alchemists’ term is usually explained by the rust or the violet. Hearing venom in it is my&nbsp;reading.</li>
+        <li><a href={`${LSJ}lsj-103966`}><span lang="grc">τιμή</span></a>: the entry for “worth, value, price” cites line 132 of the&nbsp;Hymn.</li>
+        <li><a href="https://latin-dictionary.net/definition/14158/copia-copiae"><i lang="la">copia</i></a>, <a href="https://www.mcgill.ca/oss/article/history-did-you-know-general-science/its-hermetically-sealed">hermetically sealed</a>, <a href="https://merriam-webster.com/dictionary/chrysalis">chrysalis</a> and <a href="https://t3dy.github.io/AlchemyDB/entries/fixation.html">fixation</a>. Setting fixation beside Homer’s <span lang="grc">ἔμπεδον</span> is my&nbsp;reading.</li>
+      </ul>
+
+      <h3>Studies</h3>
+      <ul>
+        <li><a href="https://doi.org/10.1007/s12110-014-9202-7">Anderson and Surbey, “I Want What She’s Having,”</a> Human Nature, 2014: 123 university students rating photographs, a small&nbsp;sample</li>
+        <li><a href="https://journals.sagepub.com/doi/10.1177/1948550619866189">Pronk and Denissen, “A Rejection Mind-Set,”</a> 2020: the 27&nbsp;percent</li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/19754525/">Finkel and Eastwick,</a> Psychological Science, 2009: 350 speed&nbsp;daters</li>
+        <li><a href="https://experts.umn.edu/en/publications/romantic-relationships-matter-more-to-men-than-to-women/">Wahring, Simpson and Van Lange, “Romantic Relationships Matter More to Men than to Women,”</a> Behavioral and Brain Sciences. It covers relationships between men and women, on average. The journal ran dozens of replies, and some&nbsp;disagree.</li>
+      </ul>
+
+      <h3>Also in this&nbsp;museum</h3>
+      <ul>
+        <li><a href="/gallery/the-unseen-one/">The Unseen One Pleads His Case</a>: Hades’s poem, quoted&nbsp;twice</li>
+        <li><a href="/gallery/the-pretty-toy/">The Pretty Toy</a>: Ameinias (from Conon), the twin sister (from Pausanias), the shared flower, and <span lang="grc">νάρκη</span>, whose link to the boy’s name is probably&nbsp;unsound</li>
+        <li><a href="/gallery/before-and-behind/">Before and Behind</a>: Janus and the hinge, in&nbsp;full</li>
+        <li><a href="/gallery/pharmakon/">Pharmakon</a>: the poem under Medea’s&nbsp;name</li>
+        <li><a href="/gallery/the-caterpillar-builds-its-own-unbecoming/">The Caterpillar Builds Its Own Unbecoming</a>: the biology, and gold leading the other colors, which is that essay’s own&nbsp;reading</li>
+      </ul>
+      <MethodLink />
+    </div>
+    <ScrollFoot id={ID} />
+  </footer>
+</Poem>
+
+<script>
+  import { mount } from '../../scripts/scroll-art/picked/doors.js';
+  mount();
+</script>
+
+<style is:global>
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('/fonts/literata-latin-ext-opsz-normal.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('/fonts/literata-latin-opsz-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('/fonts/literata-greek-opsz-normal.woff2') format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Literata';font-style:normal;font-weight:200 900;font-display:swap;src:url('/fonts/literata-greek-ext-opsz-normal.woff2') format('woff2');unicode-range:U+1F00-1FFF}
+@font-face{font-family:'Literata';font-style:italic;font-weight:200 900;font-display:swap;src:url('/fonts/literata-latin-ext-opsz-italic.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Literata';font-style:italic;font-weight:200 900;font-display:swap;src:url('/fonts/literata-latin-opsz-italic.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:where(body.picked){--card:#3a0a07;--ink:#fff6e6;--soft:#f0cfae}
+html:has(body.picked){overflow-x:clip;background:#6d1710}
+body.picked{--fg:var(--ink);--dim:var(--soft);--display:Literata,Georgia,serif;--font-mono:Literata,Georgia,serif;background:#6d1710;color:var(--ink);font:500 18px/1.55 Literata,Georgia,serif;overflow-x:clip}
+#pk-wall{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* No z-index on main or the foot: with one, Chrome composites black over the fixed canvas where the foot rises over it. */
+body.picked main{position:relative;z-index:auto;max-width:none;margin:0;padding:0}
+.picked .stop{height:175svh;padding:0 16px;position:relative}
+.picked .stop.first{height:190svh}
+.picked .stop>.pk-glide{position:absolute;inset:0;height:auto;pointer-events:none}
+.picked .pk-rest{position:absolute;left:0;top:43svh;width:100%;height:100svh;pointer-events:none;visibility:hidden}
+.picked .card{position:sticky;z-index:1;top:calc(100svh - var(--h,300px) - 78px);max-width:560px;margin:0 auto;background:var(--card);color:var(--ink);padding:20px 22px 22px}
+.picked .card p{margin:0 0 .7em;text-wrap:pretty}.picked .card p:last-child{margin-bottom:0}
+.picked .card .tag{font-size:14px;font-weight:700;color:var(--soft);margin-bottom:.45em}
+.picked .card .big{font-size:27px;line-height:1.22;font-weight:700;text-wrap:balance}
+.picked .card h1,.picked .card h2{font-size:34px;line-height:1.08;font-weight:900;margin:0 0 .3em;text-wrap:balance}
+.picked .card h1{font-size:44px}
+.picked .card em{font-weight:600}
+.picked .pk-sig{font-size:15px;font-weight:600;color:var(--soft)}
+.picked .act{font:700 16px/1 Literata,Georgia,serif;border:0;border-radius:0;min-width:44px;min-height:44px;cursor:pointer;padding:0 16px;margin-top:.9em;background:var(--ink);color:var(--card)}
+.picked .act:focus-visible,.picked .card input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.picked #pk-say{display:flex;gap:8px;margin-top:.9em}
+.picked #pk-line{flex:1;min-width:0;font:500 16px Literata,Georgia,serif;padding:0 12px;min-height:44px;border:0;border-radius:0;background:var(--ink);color:#1a120c}
+.picked #pk-say .act{margin:0}
+.picked #pk-back{display:block;margin-top:.6em;font-weight:700;min-height:1.5em}
+.pk-bar{position:fixed;z-index:3;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:14px;padding:.5rem .8rem;font-size:14px;line-height:1.25;font-weight:700;pointer-events:none;color:var(--ink);background:var(--card)}
+#pk-count{font-variant-numeric:tabular-nums}
+.picked .poem-exit{font:700 14px/1.25 Literata,Georgia,serif;letter-spacing:0;text-transform:none;padding:.5rem .8rem;color:var(--ink);background:var(--card);border:0;backdrop-filter:none}
+.pk-foot{position:relative;background:#24041a;color:#fff6e6;padding:64px 16px 1px}
+.pk-ledger{max-width:44rem;margin:0 auto;font-size:16px}
+.pk-ledger h2{font-size:30px;line-height:1.1;font-weight:900;margin:0 0 .6em}
+.pk-ledger h3{font-size:19px;font-weight:700;margin:1.8em 0 .4em}
+.pk-ledger p{margin:0 0 .8em;text-wrap:pretty}
+.pk-ledger ul{margin:0;padding:0 0 0 1.1em}
+.pk-ledger li{margin:0 0 .45em;text-wrap:pretty}
+.pk-ledger a{color:#f6c792;text-underline-offset:.2em}
+[data-room=red]{--card:#3a0a07;--soft:#f4b98a}[data-room=blue]{--card:#08202f;--soft:#a9d4ea}[data-room=pool]{--card:#062c30;--soft:#f4d56a}[data-room=ianus]{--card:#33130a;--soft:#f2bb52}[data-room=styx]{--card:#130f2b;--soft:#c9b6f2}[data-room=echo]{--card:#0b2519;--soft:#b9dfb0}[data-room=work]{--card:#171d26;--soft:#f2bd62}[data-room=mead]{--card:#1b2606;--soft:#dcea8c}[data-room=black]{--card:#0d0a09;--soft:#f0a874}[data-room=time]{--card:#24050e;--soft:#f3bd74}[data-room=pharm]{--card:#141c09;--soft:#d6e783}[data-room=chrys]{--card:#fff9ea;--ink:#2c1c06;--soft:#7c4a06}[data-room=emped]{--card:#241207;--soft:#ecc57e}[data-room=echet]{--card:#24041a;--soft:#f6b77c}
+.picked [data-room]:not([data-room=chrys]){--ink:#fff6e6}
+@media(min-width:900px){.picked .stop{padding:0 5vw}.picked .card{margin:0;width:400px;top:calc(50svh - var(--h,300px)/2)}}
+@media(max-width:899px){#pk-where{display:none}.picked .poem-exit:not(.is-away)~.pk-bar{display:none}}
+/* On a phone the pager's two buttons lie side by side under the card, clear of the words. */
+@media(max-width:899px) and (hover:none){.picked nav.iw-pager .iw-pager__ud{flex-direction:row}}
+@media(max-width:420px){body.picked{font-size:17px}.picked .card{padding:16px 18px 18px}.picked .card .big{font-size:24px}}
+</style>

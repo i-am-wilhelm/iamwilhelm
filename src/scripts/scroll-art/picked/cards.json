@@ -1,0 +1,788 @@
+{
+ "rooms": {
+  "red": "The door",
+  "blue": "The phone",
+  "work": "The Work",
+  "pool": "Copia",
+  "ianus": "Interlude: Ianus",
+  "echo": "Echo",
+  "styx": "The Styx",
+  "mead": "The meadow",
+  "black": "Under the ground",
+  "time": "Timē",
+  "pharm": "Pharmakon",
+  "chrys": "Chrysallis",
+  "emped": "Empedon",
+  "echet": "Echēton"
+ },
+ "cards": [
+  {
+   "room": "red",
+   "id": "0.1",
+   "tag": "",
+   "html": "<p class=\"big\">Men want a woman who can hold the value of being picked.</p>"
+  },
+  {
+   "room": "red",
+   "id": "0.2",
+   "tag": "",
+   "html": "<p>Gentlemen, that one is ours. We rarely say it out loud, because it comes out as half a compliment and half a complaint, and somebody always hears the wrong half. Give me a few minutes and you’ll have both halves.</p>"
+  },
+  {
+   "room": "red",
+   "id": "0.3",
+   "tag": "",
+   "html": "<p>Ladies, I see you by the door. You look great. Come in, sit anywhere. A good part of this is about men behaving badly, and I’m pleased you’ll be witnesses.</p>"
+  },
+  {
+   "room": "red",
+   "id": "T",
+   "tag": "",
+   "html": "<h1>Picked</h1><p>What it costs to choose somebody, and what it takes to be chosen.</p>"
+  },
+  {
+   "room": "blue",
+   "id": "1.1",
+   "tag": "mine",
+   "html": "<p>It starts on my phone. A young woman talks to her camera for ten minutes about why women want men who have options. A man with options could stay a bachelor. Or he could pick one, she says, so when he picks you it typically means something.</p><p>Then she says the quiet part: that women like being picked because of what it means to all the other women, that the one who got picked WON.</p>"
+  },
+  {
+   "room": "blue",
+   "id": "1.2",
+   "tag": "text",
+   "html": "<p>And the research backs her, up to a point. In one study, women rated a man more desirable when he came with one or two past partners than when he came with none.</p><p>But at five, his stock fell.</p>"
+  },
+  {
+   "room": "blue",
+   "id": "1.3",
+   "tag": "reading",
+   "html": "<p>So options have a ceiling, and it is a lot lower than the group chat believes.</p>"
+  },
+  {
+   "room": "blue",
+   "id": "1.4",
+   "tag": "mine",
+   "html": "<p>I loved her honesty, and I kept chewing on what she left on the table. Everyone in their story wants to be picked, or wants to be seen getting picked. Nobody says what the pick is worth on a Tuesday, a year later, with the dishes in the sink and a growing family.</p>"
+  },
+  {
+   "room": "blue",
+   "id": "1.5",
+   "tag": "mine",
+   "html": "<p>So I took it to the people I trust with a question like that. They have been dead for two thousand years, and they were terrible at relationships, and they wrote everything down.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.0",
+   "tag": "",
+   "html": "<h2>The Work<br>ΧΗΜΕΙΑ</h2><p><em>chēmeia</em>: alchemy</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.1",
+   "tag": "mine",
+   "html": "<p>One more thing before we go see the dead people. This is a story about men needing women. I know. Stay anyway.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.2",
+   "tag": "text, disputed",
+   "html": "<p>The numbers say it before I do. A review of more than fifty studies argues that love matters more to men than it does to women. Our health gets more out of it. We’re less likely to be the one who ends it, and we take it harder when it’s over. The explanation is a little embarrassing. She tends to have other people she’s close to. He tends to have her.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.3",
+   "tag": "mine",
+   "html": "<p>So we need them. Most men find that out in an empty apartment. I’d rather we found it out here, together, with the lights on.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.4",
+   "tag": "text",
+   "html": "<p>Everybody knows one story about a rough thing becoming a fine one. Lead into gold. The people who tried it called it the Work, and the one often named as the first true alchemist in the West was a woman. Her name was Maria. She worked in Egypt, and we know about her because a man named Zosimos couldn’t stop quoting her.</p><p>If you’ve ever melted chocolate over a pot of hot water, you’ve used something that carries her name. The French still call it a <em>bain-marie</em>. Maria’s bath.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.5",
+   "tag": "text",
+   "html": "<p>One line has come down under her name, and it’s the whole recipe.</p><p class=\"big\">Join the male and the female, and you will find what you are looking for.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.6",
+   "tag": "text",
+   "html": "<p>Zosimos is said to have written twenty-eight books on making gold, and he addressed them to a woman, Theosebeia. <em>O woman</em>, he calls her. The man who wrote the manual was writing to her the entire time.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.7",
+   "tag": "text",
+   "html": "<p>The Greeks said the metal goes through four colors, in this order. Black. White. Yellow. And then one more, past gold, a deep violet red.</p><p>Keep count. We’re going through all of them.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.8",
+   "tag": "reading",
+   "html": "<p>Here is how I read the recipe. The metal is a man. The fire is whatever happens to him. The vessel is what holds while it happens. And Maria’s line calls for two. She doesn’t have a recipe for one thing alone in a room, reacting to itself.</p>"
+  },
+  {
+   "room": "work",
+   "id": "W.9",
+   "tag": "mine, to the women",
+   "html": "<p>Ladies, before you close the tab. Nobody here is asking you to be the furnace, the nurse or the rehab. You have your own fire going, and it’s yours. It happens to be the reason any of this fucking works at all. It is everything. And we all got here through a woman. I’m with you.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.0",
+   "tag": "",
+   "html": "<h2>II. Copia</h2><p><em>cōpia</em>: plenty, supply; also, access to a person</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.1",
+   "tag": "text",
+   "html": "<p>Meet the man with options. He is sixteen. Ovid gives him two lines that match like a pair of scales: so many young men and many girls wanted him, and not one of them ever touched him.</p><p>His name was Narcissus.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.2",
+   "tag": "text, reading",
+   "html": "<p>We remember a vain boy with a mirror. Ovid’s boy doesn’t even know his own face when he meets it. When he was born, his mother asked a seer whether he’d live to be old. Yes, the seer said, if he never comes to know himself. He essentially grew up into a kid with a full inbox, who answers nobody and takes the feeling for power.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.3",
+   "tag": "text",
+   "html": "<p>One of the pick-mes he had toyed with finally raised both hands to the sky. “Let him love like this, and never get what he loves.” The goddess who collects on such things heard it and found the request fair.</p><p>The Greek version is harder. There the pick-me has a name, Ameinias, and Narcissus answers him by sending a sword. He died at Narcissus’s door, pleading to Eros to settle it.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.4",
+   "tag": "text",
+   "html": "<p>So one hot day Narcissus bends down to a pool to drink. Ovid says that while he tries to quench one thirst, another one grows. He falls for the only face in the world that can’t say yes. <em>Dum petit, petitur.</em> He does the picking and he is the one picked, and there is nobody else there. Only him, for the first time in his life.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.5",
+   "tag": "text",
+   "html": "<p>There he works it out, the one thing the seer warned about, and he says the truest thing a man with options has ever said.</p><p><em>Inopem me copia fecit.</em></p><p class=\"big\">My plenty has made me poor.</p><p>Then he lays his head down in the grass by the water, and that’s the end of him. The goddess gets her irony.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.6",
+   "tag": "reading",
+   "html": "<p>Hold on to that word though, <em>copia</em>. It is the plenty in cornucopia. In Latin it also means access to someone, the right to come near. You are about to hear it again, in a girl’s mouth.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.7",
+   "tag": "text",
+   "html": "<p>Two psychologists in the Netherlands sat people down and had them swipe. From the first face to the last, the chance of a yes dropped by an average of 27 percent. The more they were offered, the less they wanted any of it.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.8",
+   "tag": "reading",
+   "html": "<p>The Greeks heard a word inside his name: νάρκη, <em>narkē</em>, numbness. It’s where we get <em>narcotic</em>. Stand at the water long enough, with enough faces coming up, and you stop feeling any of them.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.9",
+   "tag": "text, reading",
+   "html": "<p>Pausanias went to see that spring, and he thought the mirror story was silly. A boy old enough to fall in love, he says, can tell a reflection from a person. Then he passes on a version the locals told less often. Narcissus had a twin sister with the same face, and he loved her, and she died. He went to the water knowing exactly whose reflection it was, because it was the closest he could get to seeing her.</p><p>So go easy on the next man with a full inbox. He may be going through a hundred faces looking for one he lost.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.10",
+   "tag": "mine",
+   "html": "<p>Brothers, I have knelt at that pool. The water is very flattering. I came to it thirsty and I went home thirsty.</p>"
+  },
+  {
+   "room": "pool",
+   "id": "2.11",
+   "tag": "reading",
+   "html": "<p>An option is a door in a hallway. You can stand out there for years admiring how many you have. The worth of any one of them starts when you walk through it and hear the others close.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.0",
+   "tag": "",
+   "html": "<h2>Interlude. Ianvs</h2><p><em>Iānus</em>: the god of every door</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.1",
+   "tag": "mine",
+   "html": "<p>I keep bringing up doors, so I should introduce the one who owns them. He’s on my throat and on the back of my business card, and I’m still going to tell you the worst thing he ever did.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.2",
+   "tag": "text",
+   "html": "<p>You thought the boy had options. Janus has every door there is. Sky, sea, clouds, earth: “my hand shuts it”, he tells Ovid, “and my hand opens it”. Jupiter himself goes in and out on his say. The right to turn the hinge, he says, is all mine.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.3",
+   "tag": "text",
+   "html": "<p>His house in Rome was a passage with a door at each end. When the doors stood open, Rome was at war. When they were shut, Rome was at peace. In all the years before Augustus, they had only been shut twice.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.4",
+   "tag": "text, reading",
+   "html": "<p>Ovid asks him why he shuts them at all. <em>Pace fores obdo.</em> “In peacetime I bar the doors,” he says, “so that peace can’t get out.”</p><p class=\"big\">A man with every door open is a city at war.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.5",
+   "tag": "text, disputed",
+   "html": "<p>Once, he wanted somebody. She was a nymph with a line of suitors and one good trick. It’s too bright out here, she’d say. Find us a cave, and I’ll follow. The man would hurry on ahead, believing her, and she would drop back into the brush and be gone. She knew what she wanted, picked none of them, and made fools of them all with her ploys.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.6",
+   "tag": "reading",
+   "html": "<p>Homer has one word, ὀπίσσω, for what is behind your back and for what is still to come. Every one of those men was facing forward. The future was behind them, getting away.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.7",
+   "tag": "text",
+   "html": "<p>Janus has a face on that side. He played along with her game, went a bit ahead like the rest, and watched her hide. Ovid stops the story here to call her foolish. Janus took her there in the brush, forcefully, and made her into a goddess.</p><p><em>Hoc pretium.</em> Take this as the price.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.8",
+   "tag": "reading",
+   "html": "<p>He had every door in the world, and he wanted the one that only opens from the inside. He broke it, and then he offered to pay. Keep that word, <em>price</em>. It’s coming back.</p><p>What he gave her was the hinge, the very right he’d said was all his. He keeps the doors now, and she decides which ones move.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.9",
+   "tag": "text",
+   "html": "<p>Every door has two faces, he says.</p><p>One looks out at the crowd, and the other looks in at the god of the hearth.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.10",
+   "tag": "mine",
+   "html": "<p>Brothers, the man with options lives on the street side of that door. He can tell you everyone who has walked by. The pick happens on the other face, the one turned toward the fire. I know that’s the one nobody on the street or in the audience ever sees.</p>"
+  },
+  {
+   "room": "ianus",
+   "id": "J.11",
+   "tag": "text, reading",
+   "html": "<p>One more thing about shut doors. When an alchemist wanted something to change, he sealed the vessel so tight that nothing could get out, and he credited the trick to Hermes. That’s where we get <em>hermetically sealed</em>.</p><p>Leave one door open and the heat goes out through it. A man with a foot in the hallway can stay warm for years and never change at all. Shutting the other doors is how it finally gets hot enough.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.0",
+   "tag": "",
+   "html": "<h2>III. Echo</h2><p><em>resonābilis Ēchō</em>: Echo, who sounds back</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.1",
+   "tag": "text",
+   "html": "<p>Back to Narcissus. He’s facing forward too, and there is a girl in the trees behind him, Echo.</p><p>Echo used to be a talker. She would keep Juno busy with long stories while Jupiter’s side pieces got away down the mountain. When Juno caught onto her, she took it out of Echo’s mouth. From then on the girl was cursed to speak only when spoken to. And worse, she could only give back the very end of whatever somebody else had said.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.2",
+   "tag": "text",
+   "html": "<p>Then she saw Narcissus, and went warm all over, and followed him through the trees. She wanted so badly to walk up and say something sweet. But she couldn’t start. All she could do was wait for him to talk, and hand it back.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.3",
+   "tag": "reading",
+   "html": "<p>We have a rude name for this now. A pick-me loves the team you love, rolls her eyes at the girls you roll your eyes at, and never wanted a big wedding anyway. She is giving you back the end of your own sentence and hoping you like the voice.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.4",
+   "tag": "text",
+   "html": "<p>He has lost his friends in the woods, so he calls out. “Is anyone here?” <em>Here.</em> “Come!” <em>Come.</em> “Let’s meet.” And no sound ever made her happier to repeat. <em>Let’s meet.</em> She runs out of the woods with her arms already open.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.5",
+   "tag": "text",
+   "html": "<p>He jumps back, like someone who’d die if he were ever known. Hands off, he says. I’d die before I let you have me: <em>ante emoriar quam sit tibi copia nostri.</em> She is only allowed the end of the line, so this is what comes out of her:</p><p><em>Sit tibi copia nostri.</em></p><p class=\"big\">Have me. All of me.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.6",
+   "tag": "reading",
+   "html": "<p>The same four words. In his mouth they are a locked gate, and in hers they are a standing offer. That is the whole dating market in one breath of Latin, and it was written around the year 8.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.7",
+   "tag": "text",
+   "html": "<p>She hid her face in the leaves and lived in caves after that. She thinned out until her bones were stone and only the voice was left. Ovid’s last word on it is kinder than you would expect. What lives in her, he says, is a sound.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.8",
+   "tag": "mine, to the women",
+   "html": "<p>Ladies, I have no jokes about Echo. A girl who builds herself around some man’s last sentence learned it somewhere, and usually from someone who took her first words away.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.9",
+   "tag": "mine, to the men",
+   "html": "<p>Brothers, we do it too, and we call it being nice. I have laughed at the joke. I have loved the band. The woman on my phone told men to quit auditioning for someone who hasn’t shown she’s interested, and she’s right.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.10",
+   "tag": "mine",
+   "html": "<p>And when a woman agrees with everything you say, get quiet. Find out what she says when she goes first. If the only voice in the room is yours, you’ve picked yourself, and that’s the pool again. And honestly, the same goes for the boardroom, but that’s another discussion.</p>"
+  },
+  {
+   "room": "echo",
+   "id": "3.11",
+   "tag": "text, reading",
+   "html": "<p>Look at what’s left of the two of them. Her body dries out and goes off into the air until she is only a voice. He melts, Ovid says, like yellow wax near a small flame. One of them is all vapor and the other is all puddle.</p><p>Maria could have told them what was missing. There was heat, and there was no vessel. The flower that came up where he’d been is white with a yellow middle, and that’s as close to gold as he ever got.</p>"
+  },
+  {
+   "room": "styx",
+   "id": "3.12",
+   "tag": "text, reading",
+   "html": "<p>Ovid doesn’t let him rest. Down in the house of the dead, the boy goes on staring at himself in the Styx. He has ended up in the Queen’s house, wearing her flower. It was hers first.</p>"
+  },
+  {
+   "room": "mead",
+   "id": "4.0",
+   "tag": "",
+   "html": "<h2>IV. ΔΡΕΠΟΜΗΝ</h2><p><em>drepomēn</em>: I was picking</p>"
+  },
+  {
+   "room": "mead",
+   "id": "4.1",
+   "tag": "text",
+   "html": "<p>The oldest story here starts in a meadow, some five centuries before any text we still have names the boy. A girl is out with her friends among roses, crocuses, violets, irises and hyacinths. Then she sees a narcissus with a hundred heads on one root, and she reaches for it with both hands. The ground opens, and the lord of the dead takes her. Everyone knows Persephone as the girl who got taken. Keep your eye on her. Before this is over she outranks nearly everyone in it.</p>"
+  },
+  {
+   "room": "mead",
+   "id": "4.2",
+   "tag": "text, reading",
+   "html": "<p>The poet calls that flower two things, eight lines apart. First it is a δόλος, a trap. Then it is a καλὸν ἄθυρμα, a pretty toy. Gaia, the earth herself, grew it, because Zeus willed it as a favor to Hades. And the poet has already told us that the girl has a face like a flower: καλυκῶπις, bud-faced. The bait was built to look like her.</p><p>The boy and the girl make the same reach, each toward their own face. Somebody planted hers.</p>"
+  },
+  {
+   "room": "mead",
+   "id": "4.3",
+   "tag": "text",
+   "html": "<p>Near the end of the hymn she tells it to her mother in her own words. We were playing, she says, and picking lovely flowers, all of us. And then, just her: ἐγὼ δρεπόμην περὶ χάρματι.</p><p class=\"big\">I was picking, for the joy of it.</p>"
+  },
+  {
+   "room": "mead",
+   "id": "4.4",
+   "tag": "reading",
+   "html": "<p>Look at what the verb does. With her friends it is δρέπομεν, plain active. When she gets to herself it turns to the middle voice, the one Greek keeps for things you do for your own sake. That’s a purer metaphor for the inner child than any modern woo guru could ever riff up.</p><p>One breath before the earth opens, she is the one doing the picking, for her own joy, with no one else around.</p>"
+  },
+  {
+   "room": "mead",
+   "id": "4.4b",
+   "tag": "reading",
+   "html": "<p>In a whole meadow of options she picked the one that was planted. By Gaia, for Zeus, as a favor to Hades. A stupid game.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.5",
+   "tag": "text",
+   "html": "<p>Nobody asked her. The hymn says so in its third line: Hades claimed her and Zeus gave her away. ἥρπαξεν, δῶκεν. Two gods closed a deal, Gaia grew the bait, and nobody thought to mention it to the girl.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.6",
+   "tag": "text, reading",
+   "html": "<p>So whose was she to give? The hymn lets nearly everyone have a say in it except her. Zeus simply gave her because he was her father and he could. Hades claimed her because the earth swallowed her, and he’s the Underworld guy, so it kinda made sense.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.6b",
+   "tag": "text, reading",
+   "html": "<p>The Sun tells Demeter to calm down, it’s a good match, the groom rules a third of everything. Demeter answers by starving the world, which would have left Hades overrun with the dead. She makes the same ground that grew the flower grow nothing at all, until the gods start losing their honors and Hades submits.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.6c",
+   "tag": "text, reading",
+   "html": "<p>So Zeus divides her year like an estate: a third of the year below, two thirds above. He settles it with a nod, and nobody asks her this time either.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.7",
+   "tag": "mine",
+   "html": "<p>I owe the room a disclosure here. I wrote a poem in his voice, <em>The Unseen One Pleads His Case</em>, and in my version he asks. “But you I asked,” he says, and he says it on his knees. The Hades in the hymn does no such thing, but you can see how it looks in context. I wrote him the way I read him, and I stand by it, and I think you’d be correct to stand with me here.</p><p>You, I asked. Agency. A real choice. Something she could do for herself again. And he gave her more than she could have imagined on the other side of her acceptance.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.8",
+   "tag": "reading",
+   "html": "<p>That is the first rule of what a pick is worth. It takes two people picking. A pick without a yes in it is a theft with flowers.</p>"
+  },
+  {
+   "room": "black",
+   "id": "4.9",
+   "tag": "text, reading",
+   "html": "<p>That’s the first color. Black, μέλανσις. The metal has to go dark and come apart before it can be anything else, and everything worth having in this story goes under the ground first. The seed. The silver. Her.</p><p>Hades owns the dark. She is the one who walks out of it every year with the spring behind her, and the hymn calls that a great wonder, to gods and to mortals both.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.0",
+   "tag": "",
+   "html": "<h2>V. ΤΙΜΗ</h2><p><em>timē</em>: honor; worth; price</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.1",
+   "tag": "text",
+   "html": "<p>The hymn has a word for value, and it uses it on the mother and then on the daughter.</p><p>Demeter goes first. She is wandering in disguise as an old woman, and she makes up a story about pirates who carried her off. She ran, she says, so they could never sell her and “enjoy my price.” ἐμῆς τιμῆς.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.2",
+   "tag": "text",
+   "html": "<p>Two hundred and thirty-four lines later, Hades says it to Persephone. The Greeks also called him Plouton, Wealth, so he ought to know. First he tells her she will rule everything that lives and moves. Then this:</p><p>τιμὰς δὲ σχήσησθα μετ᾽ ἀθανάτοισι μεγίστας.</p><p class=\"big\">You will hold the greatest honors among the gods.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.3",
+   "tag": "reading",
+   "html": "<p>It is the same noun, <em>timē</em>. The mother runs from it and the daughter is promised it. What changes is the verb. The pirates would have <em>enjoyed</em> it. She will <em>hold</em> it.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.4",
+   "tag": "reading",
+   "html": "<p>A price is what somebody else walks away with. An honor stays in your hand. Greek had one word for both, and you had to watch who was holding it to know which one you were looking at.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.5",
+   "tag": "mine",
+   "html": "<p>So that’s my word, and I’ll stand on it. <em>Hold.</em></p><p>If a woman has to carry it across the bar and show it to another woman, she is spending it. “He picked me” is a fine thing to know, and it gets smaller every time it’s used as change. It belongs on the hearth side of the door.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.6",
+   "tag": "mine",
+   "html": "<p>You’ll know the woman who can hold it. You tell her she’s the one and it goes in. She doesn’t argue you down. She doesn’t weigh it against her cousin’s ring. By Thursday she hasn’t asked to see it again. It landed, and it stays landed, and she is a little more herself the next morning than she was the night before. That’s a woman you can pour into and spoil, and one who can nourish your children.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.7",
+   "tag": "mine",
+   "html": "<p>Here is what that line of mine is really asking for, under all the noise. A man wants to be believed, and believed in. He wants his direction acknowledged, if he even has one. He made the biggest choice he had in him, and he wants it to be safe where he put it.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.8",
+   "tag": "text",
+   "html": "<p>Now our part, brothers. Go back and look at <em>when</em> Hades says that line. It is the only speech he gets in the whole hymn, and Zeus’s messenger is standing in the room with the order to let her go.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.9",
+   "tag": "mine",
+   "html": "<p>He had her down there long enough for the whole earth to go hungry, and as far as the poem tells us, he got around to telling her what she was worth on the day she was leaving.</p><p>I’d love to tell you I’ve never stood where he’s standing.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.9b",
+   "tag": "mine",
+   "html": "<p>The day my marriage ended, I heard “This is it” ring through my head and felt my heart vaporize in my chest. The divorce was abrupt, handed to me with all the seriousness of a note passed in middle school, and it was the second most excruciating blindside of my life.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.9c",
+   "tag": "mine",
+   "html": "<p>“This is it.” And it was. I was no fool to plead. I’d need a lot more grace for myself if I hadn’t.</p><p>Hades knocked his out of the park.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.10",
+   "tag": "text, disputed",
+   "html": "<p>Persephone jumped up for joy when he finished. The text never says which half of the news did it, the honors or the ride home. Then he looked around and slipped her the pomegranate seed. She tells her mother later that he made her eat it. The hymn keeps both accounts and leaves them there.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.11",
+   "tag": "mine",
+   "html": "<p>She was worth all of it before he opened his mouth. What he owed her was the telling. A woman can’t hold your pick if you never let her know she’s been picked. Say it early. Say it while her coat is still on the hook.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.12",
+   "tag": "text",
+   "html": "<p>Now watch what she did down there. The hymn starts her as Κόρη, the Maiden, a title with no name in it. Homer calls her ἐπαινὴ Περσεφόνεια.</p><p class=\"big\">Dread Persephone.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.13",
+   "tag": "text",
+   "html": "<p>Remember the seer who warned Narcissus’s mother? His name is Tiresias. Everyone else in that house is a flitting shadow. He alone still has his mind, because Persephone gave it to him.</p><p>Odysseus goes down there to ask him the way home. You’re about to watch this man tell a goddess no to her face. But the thought that Persephone might send something up after him turns him pale, and he runs for his ship.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.14",
+   "tag": "mine",
+   "html": "<p>So here is how I treat her. When I gave Hades his poem, I had him tell her that sovereignty is “not handed down. It is found in the hand that was already holding it.” I had her speak first. I had her say what she is, <em>Queen</em>, until the whole dark hall rang with it. And I left him on his knees, because I don’t know another way to walk into her room.</p>"
+  },
+  {
+   "room": "time",
+   "id": "5.15",
+   "tag": "mine",
+   "html": "<p>That’s who I mean when I say a woman who can hold it. They baited her, took her and divided up her year, and not one of them set her worth. She was holding it the whole time. All a man can do is see it, say it early, and leave the throne to her.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.0",
+   "tag": "",
+   "html": "<h2>VI. ΦΑΡΜΑΚΟΝ</h2><p><em>pharmakon</em>: poison; cure</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.1",
+   "tag": "text",
+   "html": "<p>Now, the cook.</p><p>Medea comes from the far end of the Black Sea, and she knows every root and every venom there is. Greek has one word for what she keeps on the shelf. φάρμακον. It means the poison, and it means the cure, and the word will not tell you which one you’re holding.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.2",
+   "tag": "text",
+   "html": "<p>Her husband Jason asks her to save his dying father. Take some of my years, he says, and give them to him. She tells him to keep his years. She’ll try for something bigger. Then she goes out gathering for nine days and nine nights, and she comes home and lights a fire under a bronze pot.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.3",
+   "tag": "text",
+   "html": "<p>In go roots and seeds and black juices, frost collected under an all-night moon, the skin of a water snake. She stirs it with a dead branch off an olive tree.</p><p>The branch turns green. Then it puts out leaves. Then it is heavy with olives.</p><p>Hold on to that branch.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.4",
+   "tag": "text",
+   "html": "<p>She lets the old blood out of the old man and fills him from the pot. His white beard goes dark. The hollows in him fill in. He looks himself over, amazed, and remembers this body from forty years ago.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.5",
+   "tag": "text",
+   "html": "<p>The daughters of another old king hear about it and want the same for their father. Name your price, they tell her. Medea has a score to settle with that house, so she lets them do the cutting themselves, and not one of them can stand to look while she does it. This time the pot holds hot water and some weeds.</p><p class=\"big\">He doesn’t get up.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.6",
+   "tag": "reading",
+   "html": "<p>The same kind of fire, the same kind of pot, and daughters who did everything they were told. What was missing was her heart in it. You can buy the pot. You can name any price you like. What puts leaves back on an old branch is a woman who means it.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.7",
+   "tag": "text",
+   "html": "<p>And Jason? He was married to the woman who talked death out of his father’s house, and he left her for a better option.</p><p>You may have heard how that went.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.8",
+   "tag": "mine",
+   "html": "<p>I wrote a poem under Medea’s name. <em>Her mouth is a pharmakon</em>, it says. <em>One kiss carries both vials.</em> The venom drops the man I was, and the antidote raises the one I could not have drafted.</p><p>Here it is as a plain sentence. A woman who matters to you is going to end somebody you used to be. You need that. You won’t do it to yourself, because you like him.</p>"
+  },
+  {
+   "room": "pharm",
+   "id": "6.9",
+   "tag": "mine, to the women",
+   "html": "<p>It runs both ways, and the poem says so. <em>I am the same drug in her blood.</em> Hold me to that line. A man who only wants to be changed, and never asks what he’s doing to her, is kneeling at the pool again.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.0",
+   "tag": "",
+   "html": "<h2>VII. ΧΡΥΣΑΛΛΙΣ</h2><p><em>chrysallis</em>: the golden one; a chrysalis</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.1",
+   "tag": "text",
+   "html": "<p>The Greeks named the chrysalis after gold. χρυσαλλίς, from χρυσός. Somebody saw one hanging off a leaf with a shine on it, and that was the word that came.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.2",
+   "tag": "mine",
+   "html": "<p>I’ve written about this animal before. It spins a button of silk, hooks itself to it, and lets go with everything else. It builds a wall out of its own body. Then it takes itself apart in there. From the street it looks like nothing is happening.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.3",
+   "tag": "mine",
+   "html": "<p>I’ve been in there. 2026 cut me down to the bone. I let go of the warmth at other people’s tables, and I learned to turn some of the love toward myself.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.4",
+   "tag": "mine, to the men",
+   "html": "<p>So I’ll say this as somebody who has done it. The shell is your job, brothers. A man who climbs inside a woman to come apart leaves her holding the mess, and she had plans that day. If you need company in the dark, call a friend. Call your brother. Call somebody who does it for a living.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.5",
+   "tag": "reading",
+   "html": "<p class=\"big\">Then what does he need her for?</p><p>Look at what gets built in the dark. One cluster of cells becomes a wing. Another becomes an antenna, and its work is to read the air for her. A caterpillar has everything he needs on the leaf. He could die there, fat and undisturbed.</p><p class=\"big\">Nobody grows wings to stay on the leaf.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.6",
+   "tag": "text, reading",
+   "html": "<p>The wings come in pale as paper. That’s the second color, λεύκωσις, the whitening. Then the light, warm shades arrive ahead of the dark ones, and that’s the third, ξάνθωσις. Yellow. Gold.</p>"
+  },
+  {
+   "room": "chrys",
+   "id": "7.7",
+   "tag": "mine",
+   "html": "<p>And I mean more than wives. Every man reading this was cooked in a woman to begin with. It was the first sealed vessel any of us knew, and we came out of it soft and screaming, with everything we’ve got. Then most of us were fed, taught, corrected and forgiven by a few more of them.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.0",
+   "tag": "",
+   "html": "<h2>VIII. ΕΜΠΕΔΟΝ</h2><p><em>empedon</em>: in the ground; fixed; still there</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.1",
+   "tag": "text",
+   "html": "<p>A woman can have options too. Penelope has a hundred and eight of them. They have been in her house for more than three years, eating her food, and every one of them wants to be picked.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.2",
+   "tag": "text",
+   "html": "<p>Her husband Odysseus has an option of his own. He is on an island with a goddess who is offering to make him immortal, and Calypso would like it noted that she is better looking than the wife.</p><p>Odysseus gives the best answer any man has ever given in that much trouble. You’re right, he tells her. Next to you she’s nothing to look at. She’ll die, and you’ll never even get old.</p><p>ἀλλὰ καὶ ὣς ἐθέλω. <em>Even so, I want to go home.</em></p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.3",
+   "tag": "mine",
+   "html": "<p>He has been in Calypso’s bed for the better part of seven years when he says it, so let’s not hang his picture up. I’m only pointing at how he does it. He counts everything on the other side of the scale, out loud, to its face. Then he goes home.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.4",
+   "tag": "reading",
+   "html": "<p>That is where the weight of a pick comes from. She was worth forever to him, and we know because forever was on the table. If you picked her because it was late and she was there, she can feel how light that is.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.5",
+   "tag": "text",
+   "html": "<p>Then he gets home, and she tests him.</p><p>The woman in the video says this too: if a woman is interested, she’ll test you, to see if you’ll pick her. Penelope’s test has no other man in it. She tells the maid to go move the marriage bed out of the bedroom and make it up for him.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.6",
+   "tag": "text",
+   "html": "<p>He loses his temper, which is the right answer. That bed can’t be moved. He built it himself around a living olive tree. He cut away the crown, squared the trunk into a bedpost, and left the root in the ground. Remember the dead olive branch in Medea’s pot? This is the tree it was trying to get back to.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.7",
+   "tag": "reading",
+   "html": "<p>Our word <em>decide</em> comes from the Latin for cutting off. That bed is a decision. Every branch it could have grown is gone, and what’s left is holding up the bed.</p><p>Janus has every door there is. This man built one room, around the one thing in it that could never leave, and he hung the doors to shut tight.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.8",
+   "tag": "text",
+   "html": "<p>Her knees give out. She knew the signs, Homer says, and the signs were ἔμπεδα. Still in the ground.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.9",
+   "tag": "reading",
+   "html": "<p>For twenty years she kept something that belonged to two people and one maid. She had a hundred and eight men downstairs and she never once held it up to show them. That is what holding looks like.</p>"
+  },
+  {
+   "room": "emped",
+   "id": "8.10",
+   "tag": "reading",
+   "html": "<p>Alchemists had a word for a metal that can sit in the fire and stay what it is. They called it <em>fixed</em>. Homer had already used his own word for it, about a bed. ἔμπεδον.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.0",
+   "tag": "",
+   "html": "<h2>IX. ΕΧΗΤΟΝ</h2><p><em>echēton</em>: the two of them hold</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.1",
+   "tag": "mine, to the women",
+   "html": "<p>Ladies, you’ve been patient. This part is yours.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.2",
+   "tag": "text",
+   "html": "<p>At a speed-dating night the men usually walk and the women stay in their seats, and the women come out pickier. Two researchers ran it the other way, with the women walking from table to table. The difference disappeared.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.3",
+   "tag": "reading",
+   "html": "<p>So a good piece of being the one who picks is just being the one who stood up. Persephone was picking flowers when this story started, and she was running the place by the middle of it. Stand up.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.4",
+   "tag": "mine, to the women",
+   "html": "<p>And hold us to the same line. When you pick a man, plenty of us can’t hold it either. We ask what you see in us until you start to wonder. Or we take it to the boys and we’ve spent it by the second round.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.5",
+   "tag": "text",
+   "html": "<p>Odysseus gets one more speech. He has just washed up on a beach, naked, crusted in salt, holding a branch in front of himself, and he offers a girl he has never met the best wedding toast in Homer.</p><p>Nothing is stronger or better than this, he tells her: when two people, thinking as one, hold a house together, a man and a woman. It’s grief to their enemies and joy to their friends. And they know it best themselves.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.6",
+   "tag": "reading",
+   "html": "<p>The verb is ἔχητον. It’s the same <em>hold</em> that Hades promised, with one change. His was singular: <em>you</em> will hold, one Queen, on her own authority. This one is in the dual, the number Greek kept for exactly two.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.7",
+   "tag": "text",
+   "html": "<p>That leaves one color. You would think gold was the end of it. The Greeks went one past gold, to that deep violet red, and called the last stage ἴωσις.</p><p>Look at the word it stands on. ἰός is the rust that blooms on metal. It is also venom.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.8",
+   "tag": "mine",
+   "html": "<p>So the finest color in the whole Work shares its name with the thing that could have killed you. I think about that a lot. The day I heard “This is it” is in that color. So is every woman who ever told me the truth when I was hoping for something else. It went in as venom, and it stayed in as color.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.9",
+   "tag": "text, reading",
+   "html": "<p>Maria left one more line, and it sounds like arithmetic done at the end of a long night. <em>One becomes two, two becomes three, and out of the third comes the one as the fourth.</em></p><p>I read it like this. One is a man alone at a pool. Two is a man and a woman. Three is what starts living between them: the house, the bed, the joke nobody else gets. And out of that third thing comes one again. Only this time there are two people holding it.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.10",
+   "tag": "mine",
+   "html": "<p class=\"big\">Men want a woman who can hold the value of being picked.</p><p>I still mean it. He needs her, too, and that one is harder to say out loud. But the rest of the sentence is hers, and if I’ve been listening, it goes like this. She’d like a man who had somewhere else to be and came here on purpose, who told her early what she was worth to him, and who can hold it when she picks him back.</p>"
+  },
+  {
+   "room": "echet",
+   "id": "9.11",
+   "tag": "mine",
+   "html": "<p>So go stand at the edge of the trees, brother, and ask what the boy asked. <em>Is anyone here?</em></p><p>Then be quiet long enough to hear something you didn’t say.</p>"
+  }
+ ]
+}
