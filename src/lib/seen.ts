@@ -1380,7 +1380,9 @@ export async function seenDocument(slug: string): Promise<string> {
   const fullTitle = `${title} · ${seriesName} · ${SITE_NAME}`;
   /* The <title> gains the name where it fits inside Google's 60 characters
      (src/lib/schema.ts); a title too long for it keeps the source's own. */
-  const pageTitle = scrollyTitle(title, seriesName);
+  const listing = piece.gallery?.data;
+  if (own && listing?.searchDescription) throw new Error(`seen: ${slug}: the source file has its own meta description; searchDescription would not be used.`);
+  const pageTitle = listing?.searchTitle ?? scrollyTitle(title, seriesName);
   const modified = piece.gallery?.data.updated ?? piece.date;
   /* The Article joins the site's entity graph (src/lib/schema.ts). */
   const article = {
@@ -1427,7 +1429,7 @@ export async function seenDocument(slug: string): Promise<string> {
   ].join('\n');
   html = own
     ? swap(html, /(<meta name="description" content="[^"]*">\n)/, (m) => `${m}${head}\n`, 'the meta description', slug)
-    : swap(html, /(<title>[^<]*<\/title>\n)/, (m) => `${m}<meta name="description" content="${esc(description)}">\n${head}\n`, 'the <title>', slug);
+    : swap(html, /(<title>[^<]*<\/title>\n)/, (m) => `${m}<meta name="description" content="${esc(listing?.searchDescription ?? description)}">\n${head}\n`, 'the <title>', slug);
   if (pageTitle) html = swap(html, /<title>[^<]*<\/title>/, () => `<title>${esc(pageTitle)}</title>`, 'the <title>', slug);
 
   /* The per-page repairs go first: a page outside the chain that names
