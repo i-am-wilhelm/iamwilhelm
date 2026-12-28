@@ -236,8 +236,8 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let slugs = readdirSync(resolve(root, 'src/pages/gallery'))
   .filter((f) => f.endsWith('.astro') && f !== 'index.astro')
   .map((f) => f.replace(/\.astro$/, ''));
-/* Picked is shot on a stepped clock by its own script, scripts/reels/picked.mjs. */
-slugs = slugs.filter((s) => s !== 'picked');
+/* Picked and Out Loud are shot on a stepped clock by scripts of their own, scripts/reels/picked.mjs and out-loud.mjs. */
+slugs = slugs.filter((s) => s !== 'picked' && s !== 'out-loud');
 if (only.length) {
   const unknown = only.filter((s) => !slugs.includes(s));
   if (unknown.length) throw new Error(`No scroll page for: ${unknown.join(', ')}`);

@@ -1,0 +1,118 @@
+---
+/**
+ * Out Loud, Mythmaking No. 6: the half of Picked that talks to the room, set
+ * to a beat. Thirty-eight slides in eight parts, A B A B C A B D: the men,
+ * the ladies, the author, then all of them. A swipe picks the slide and the
+ * beat cuts to it on the next eighth note, so every cut lands; Play lets the
+ * song turn the slides itself.
+ *
+ * The pictures are Picked's wall of hinged doors, redrawn for this piece.
+ * Shut doors rattle on the first count and on the bass and show the color
+ * behind them. src/scripts/scroll-art/out-loud/: say.js the words, beat.js
+ * the score and the kit (synthesized, no samples), pics.js and wall.js the
+ * doors, main.js the player. The page keeps its own bar and keys, so it
+ * takes no pager (src/config/scroll-kit.ts).
+ */
+import { getEntry } from 'astro:content';
+import Poem from '../../layouts/Poem.astro';
+import Byline from '../../components/scroll/Byline.astro';
+import ScrollFoot from '../../components/scroll/ScrollFoot.astro';
+import SeriesMark from '../../components/scroll/SeriesMark.astro';
+import { SAY, END, FORM } from '../../scripts/scroll-art/out-loud/say.js';
+
+const ID = 'out-loud';
+const piece = (await getEntry('gallery', ID))!.data;
+const slides = [...SAY, END] as { x: number; t: string }[];
+const who: Record<string, string> = { A: 'the men', B: 'the ladies', C: 'me', D: 'both of you' };
+/** No line ends on a word by itself. */
+const nb = (s: string) => s.replace(/ (\S+)$/, '\u00a0$1');
+---
+
+<Poem
+  title={piece.title}
+  description={piece.description!}
+  year="2026"
+  night="#0a2457"
+  accent="#ff8a2b"
+  genre="Essay"
+  bodyClass="out-loud"
+  preload={['/fonts/archivo-latin-wdth-wght-normal.woff2']}
+>
+  <noscript slot="head"><style is:inline>.out-loud .ol-c{opacity:1!important}</style></noscript>
+  <canvas id="ol-wall" aria-hidden="true" data-twin="A wall of thousands of small hinged doors stands behind the words. The doors swing open to draw a picture for each line: one lit door, a hallway, a fire, a boy at a pool, a heart that comes apart and mends, a queen getting to her feet, a man on his knees, a house with a fire in it, and words the height of the screen. Doors that are shut rattle on the first count of the bar and on the bass, and show the color behind them. On the last screen the reader knocks, and if the reader then keeps quiet, a door across the wall knocks back and opens."></canvas>
+  <main>
+    <div class="ol-s A" data-i="0">
+      <div class="ol-p">
+        <h1>Out Loud</h1>
+        <p>The half of <a href="/gallery/picked/"><em>Picked</em></a> where I’m talking to you. Every swipe lands on the&nbsp;beat.</p>
+        <button id="ol-go" type="button" data-twin-skip>Play it</button><button id="ol-hush" type="button" class="alt" data-twin-skip>Read it quiet</button>
+        <p class="ol-sig"><SeriesMark id={ID} /> <Byline before="by" /></p>
+      </div>
+    </div>
+    {
+      slides.map((s, k) => (
+        <div class:list={['ol-s', FORM[s.x]]} data-i={k + 1}>
+          <div class="ol-p">
+            <p class="ol-say">{s.t.split('/').map((c) => <><span class="ol-c">{nb(c)}</span>{' '}</>)}</p>
+            {k === slides.length - 1 && <button id="ol-kn" type="button" data-twin-skip>Knock</button>}
+          </div>
+        </div>
+      ))
+    }
+  </main>
+  <nav class="ol-nav" aria-label="The song" data-og-hide data-twin-skip>
+    <button id="ol-ride" type="button" aria-pressed="false">Play</button>
+    <span id="ol-form">
+      {[...FORM].map((f, x) => <button type="button" class={`k${f}`} data-x={x} aria-label={`Part ${x + 1}, ${who[f]}`}>{f}</button>)}
+    </span>
+    <button id="ol-snd" type="button" aria-pressed="false" aria-label="Sound is off">Sound</button>
+  </nav>
+
+  <footer class="ol-foot">
+    <div class="ol-notes">
+      <p>The words come from <a href="/gallery/picked/">Picked</a>, where the Greek, the Latin and the sources&nbsp;are.</p>
+      <p>The beat is made in your browser while you read: knocks, latches, hinges and slams over an 808, with no&nbsp;samples.</p>
+    </div>
+    <ScrollFoot id={ID} />
+  </footer>
+</Poem>
+
+<script>
+  import '../../scripts/scroll-art/out-loud/main.js';
+</script>
+
+<style is:global>
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url('/fonts/archivo-latin-wdth-wght-normal.woff2') format('woff2')}
+html:has(body.out-loud){background:#0a2457;scroll-snap-type:y mandatory;overflow-x:clip}
+html.glide:has(body.out-loud){scroll-snap-type:none}
+body.out-loud{--wall:#0a2457;--fg:#fff4c8;--dim:#c9d4ee;--display:Archivo,Arial,sans-serif;--font-mono:Archivo,Arial,sans-serif;background:var(--wall);color:var(--fg);font:750 23px/1.2 Archivo,Arial,sans-serif;overflow-x:clip;transition:background .3s}
+body.out-loud[data-part=B]{--wall:#7a0f3a}body.out-loud[data-part=C]{--wall:#0d0c14}body.out-loud[data-part=D]{--wall:#1c1338}
+#ol-wall{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* No z-index on main or the foot, and a bar that is not quite opaque: with either, Chrome paints black over part of the fixed canvas. */
+body.out-loud main{position:relative;z-index:auto;max-width:none;margin:0;padding:0}
+.ol-s{height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;padding:0 12px}
+.ol-s.A{--pl:#ff8a2b;--in:#0a1c45}.ol-s.B{--pl:#ffe95c;--in:#4a0622}.ol-s.C{--pl:#f2eeff;--in:#15121f}.ol-s.D{--pl:#fff4c8;--in:#1a0d2b}
+.ol-p{position:absolute;bottom:76px;left:12px;right:44px;max-width:620px;background:var(--pl);color:var(--in);padding:16px 18px 18px;margin:0}
+.ol-s.B .ol-p{left:44px;right:12px}.ol-s.C .ol-p{left:28px;right:28px}.ol-s.D .ol-p{left:12px;right:12px}
+.ol-c{display:block;text-wrap:balance;opacity:.45}.ol-c+.ol-c{margin-top:.38em}.ol-c.on{opacity:1;animation:ol-hit .26s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ol-hit{from{transform:translateY(7px)}to{transform:none}}
+.ol-p h1{font-size:60px;line-height:.9;font-weight:900;font-stretch:112%;margin:0 0 10px}
+.ol-p p:not(.ol-say){margin:0 0 14px;font-weight:650;font-size:19px;line-height:1.3;text-wrap:pretty}
+.ol-p p.ol-sig{font-size:15px;margin:14px 0 0}
+.ol-p a{color:inherit;text-underline-offset:.15em}
+.ol-p button,.ol-nav button{font:800 17px/1 Archivo,Arial,sans-serif;border:0;border-radius:0;min-height:46px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+.ol-p button{background:var(--in);color:var(--pl);margin:0 8px 0 0}.ol-p button.alt{background:none;box-shadow:inset 0 0 0 3px var(--in);color:var(--in)}.ol-p #ol-kn{margin-top:14px;font-size:20px;min-height:54px;padding:0 26px}
+.ol-p button:focus-visible{outline:3px solid var(--in);outline-offset:3px}.ol-nav button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ol-nav{position:fixed;z-index:4;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--wall) 94%,transparent)}
+.ol-nav.is-away{visibility:hidden}
+#ol-form{display:contents}
+.ol-nav button{flex:1;min-width:0;padding:0;min-height:44px;font-size:15px;background:color-mix(in srgb,var(--k) 34%,#000);color:#fff}.ol-nav button[aria-current=true]{background:var(--k);color:#111}
+.ol-nav #ol-ride{flex:0 0 54px;background:#fff;color:#111}.ol-nav #ol-snd{flex:0 0 58px;background:#fff;color:#111}.ol-nav #ol-snd[aria-pressed=false]{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.kA{--k:#ff8a2b}.kB{--k:#ffe95c}.kC{--k:#c9bcff}.kD{--k:#37f0d2}
+.out-loud .poem-exit{font:750 14px/1.25 Archivo,Arial,sans-serif;letter-spacing:0;text-transform:none;padding:.5rem .8rem;color:#0a1c45;background:#fff4c8;border:0;backdrop-filter:none}
+.ol-foot{position:relative;scroll-snap-align:start;background:#1a0d2b;color:#fff4c8;padding:64px 16px 1px;font-size:18px;font-weight:550;line-height:1.45}
+.ol-notes{max-width:44rem;margin:0 auto}.ol-notes p{margin:0 0 .8em;text-wrap:pretty}.ol-notes a{color:#ffe95c;text-underline-offset:.2em}
+@media(min-width:900px){body.out-loud{font-size:27px}.ol-s{padding:0 6vw}.ol-s .ol-p,.ol-s.B .ol-p,.ol-s.C .ol-p,.ol-s.D .ol-p{left:6vw;right:auto;width:410px;bottom:auto;top:calc(50svh - 36px);transform:translateY(-50%)}.ol-nav{left:auto;right:24px;bottom:18px;width:560px;padding:0;background:none}.ol-p h1{font-size:82px}}
+@media(max-height:700px){body.out-loud{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.out-loud .ol-c{animation:none!important;opacity:1}}
+</style>

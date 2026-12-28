@@ -81,6 +81,23 @@ const ACTS = {
       p.step(240);
     });
   },
+  /* Out Loud's card is its title in open doors, with the shut doors above and below it lit on the bass. */
+  'out-loud': async (page) => {
+    await page.evaluate(() => {
+      const p = window.__outloud;
+      document.querySelectorAll('.ol-p, .ol-nav, .poem-exit').forEach((n) => (n.style.visibility = 'hidden'));
+      p.hold();
+      p.WALL.center = true;
+      p.go('outloud');
+      p.step(325);
+      /* The clock is stopped, so the frame is kept as a picture: the canvas would come up blank. */
+      const wall = document.getElementById('ol-wall'), shot = new Image();
+      shot.src = wall.toDataURL('image/png');
+      shot.style.cssText = 'position:fixed;inset:0;width:100%;height:100%';
+      wall.replaceWith(shot);
+      return shot.decode();
+    });
+  },
 };
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let routes = [];
