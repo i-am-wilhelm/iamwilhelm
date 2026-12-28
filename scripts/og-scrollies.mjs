@@ -69,6 +69,18 @@ const ACTS = {
   'the-song-that-cannot-close': async (page) => {
     await page.evaluate(() => window.__songOG());
   },
+  /* Picked's card is its title written in open doors across the whole wall,
+     the text card put away and the doors run to rest on the page's own clock. */
+  picked: async (page) => {
+    await page.evaluate(() => {
+      const p = window.__picked, s = document.querySelector('.stop[data-id="T"]');
+      document.querySelectorAll('.card, .pk-bar, [data-iw-pager]').forEach((n) => (n.style.display = 'none'));
+      p.hold = true;
+      p.center = 0.025;
+      scrollTo({ top: s.offsetTop - innerHeight * 0.2, behavior: 'instant' });
+      p.step(240);
+    });
+  },
 };
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 let routes = [];
