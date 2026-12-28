@@ -24,6 +24,8 @@ export const PAGER: Record<string, PagerOptions | false> = {
   'the-pit': false,
   'the-antikythera-machine': false,
   'the-snowflake-machine': false,
+  /* Out Loud: a slide to a screen, each cut landing on the beat, with its own bar and keys. */
+  'out-loud': false,
 };
 
 /**
