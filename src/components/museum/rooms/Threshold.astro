@@ -37,8 +37,7 @@
  * drawn behind the words (src/scripts/museum-art/threshold.ts): the coin in
  * an arched niche, a line of sight each way, the forum and its people at
  * the foot of the elder's side, the hearth and the lararium at the foot of
- * the youth's. The coin is struck in bronze here (the :global rules under
- * "The coin, struck").
+ * the youth's. The coin is struck in gold (../Janus.astro).
  *
  * To change where an answer leads, edit the arrays below. `id` is what the
  * page remembers, so keep it stable once it has shipped.
@@ -216,7 +215,7 @@ const wings = [
 
       <p class="thr__between">
         <span class="thr__between-k smallcaps">Neither face?</span>
-        <a class="thr__between-a" href="#now-on-view" data-door="looking" data-again="a look around">Only looking</a>
+        <a class="thr__between-a" href="#newly-hung" data-door="looking" data-again="a look around">Only looking</a>
         <a class="thr__between-a" href="#contact" data-door="michael" data-again="Michael">Looking for Michael</a>
       </p>
     </nav>
@@ -734,6 +733,10 @@ const wings = [
     /* Headroom for the arch over the niche. */
     padding-top: clamp(1.4rem, 1rem + 1.6vw, 2.6rem);
   }
+  /* The stone niche is half again as wide as the coin; this keeps it clear of the doors. */
+  .thr__coin :global(.coin__turn) {
+    width: 82%;
+  }
   .thr__between {
     grid-area: between;
     align-self: start;
@@ -857,32 +860,12 @@ const wings = [
   }
 
   /* Pointing at a door wakes the face that looks toward it. */
-  .thr:has(.thr__wing--out .door:is(:hover, :focus-visible)) :global(.janus__face--in),
-  .thr:has(.thr__wing--in .door:is(:hover, :focus-visible)) :global(.janus__face--out) {
-    opacity: 0.3;
+  .thr:has(.thr__wing--out .door:is(:hover, :focus-visible)) :global(.janus__face--out),
+  .thr:has(.thr__wing--in .door:is(:hover, :focus-visible)) :global(.janus__face--in) {
+    opacity: 1;
   }
 
   /* ---- The coin, struck: bronze in the niche, the engraving cut dark --- */
-  .thr :global(.coin__turn) {
-    color: #2c1f07;
-  }
-  .thr :global(.coin__side) {
-    background:
-      radial-gradient(circle at 34% 26%, rgba(255, 246, 214, 0.95) 0%, rgba(255, 246, 214, 0) 34%),
-      radial-gradient(circle at 50% 50%, transparent 86%, rgba(60, 40, 8, 0.55) 87%, transparent 92%),
-      radial-gradient(circle at 42% 34%, #efd595 0%, #cfa95c 42%, #9c7a34 74%, #6a4f1c 100%);
-    box-shadow:
-      0 2px 0 rgba(255, 244, 205, 0.7) inset,
-      0 -3px 6px rgba(50, 32, 6, 0.5) inset,
-      0 0 0 1px #4a3610,
-      0 26px 40px -18px #000,
-      0 0 60px -10px rgba(214, 170, 84, 0.5);
-    stroke-width: 1.5;
-    filter: drop-shadow(0 1px 0 rgba(255, 240, 200, 0.35));
-  }
-  .thr :global(.coin__rim) {
-    color: #5a4212;
-  }
   .thr :global(.coin__caption) {
     text-shadow: 0 1px 8px #000;
   }

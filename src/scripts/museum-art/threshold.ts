@@ -34,6 +34,21 @@ function paintWall(c: CanvasRenderingContext2D, w: number, h: number) {
   }
 }
 
+/* the niche, cut in stone (public/museum/niche.webp); the drawn one stands in until it lands */
+const NICHE = { img: null as HTMLImageElement | null, w: 11.6, h: 10.4, drop: 0.6, coin: 7.9 };
+function stone(c: CanvasRenderingContext2D, kx: number, ky: number, D: number, t: number, lo: number, li: number) {
+  const img = NICHE.img;
+  if (!img?.complete || !img.naturalWidth) return false;
+  const k = D / NICHE.coin, w = NICHE.w * k, h = NICHE.h * k, x = kx - w / 2, y = ky - NICHE.drop * k - h / 2;
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.75)'; c.shadowBlur = D * 0.12; c.shadowOffsetY = D * 0.05; c.drawImage(img, x, y, w, h); c.restore();
+  /* daylight on the elder's side of the stones, firelight on the youth's */
+  c.save(); c.globalCompositeOperation = 'lighter';
+  halo(c, kx - D * 0.66, ky, D * 0.5, DAY, 0.05 + lo * 0.16);
+  halo(c, kx + D * 0.66, ky, D * 0.5, FIRE, 0.07 + li * 0.18 + 0.02 * noise(t * 2.2));
+  c.restore();
+  return true;
+}
+
 /** The niche the coin hangs in: piers, imposts, an arch of stones with its keystone, a sill. */
 function niche(c: CanvasRenderingContext2D, kx: number, ky: number, D: number, t: number, lo: number, li: number) {
   const ri = D * 0.56, ro = D * 0.68, base = ky + D * 0.5 + 6, pw = ro - ri;
@@ -246,7 +261,7 @@ export function mountThreshold(dlg: HTMLElement | null) {
       sight(c, -1, kx - D * 0.62, ky - D * 0.06, kx, D, t, 0.5 + fo * 0.5 - fi * 0.2);
       sight(c, 1, kx + D * 0.62, ky - D * 0.06, w - kx, D, t, 0.5 + fi * 0.5 - fo * 0.2);
       c.globalCompositeOperation = 'source-over';
-      niche(c, kx, ky, D, t, fo, fi);
+      if (!stone(c, kx, ky, D, t, fo, fi)) niche(c, kx, ky, D, t, fo, fi);
     }
     /* the foot of the wall: whatever room is left under the doors */
     const floor = Math.max(wo ? wo.y + wo.h : 0, wi ? wi.y + wi.h : 0, bt ? bt.y + bt.h : 0);
@@ -267,6 +282,7 @@ export function mountThreshold(dlg: HTMLElement | null) {
       c.fillStyle = rgba(x < w / 2 ? DAY : FIRE, 0.12 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.7 + i))); c.fill();
     }
   }, { fps: 36 });
+  NICHE.img = new Image(); NICHE.img.onload = () => stage?.redraw(); NICHE.img.src = '/museum/niche.webp';
   const point = (e: Event) => {
     const d = (e.target as Element | null)?.closest?.('.door');
     const next = !d || e.type === 'pointerout' || e.type === 'focusout' ? 0 : d.closest('.thr__wing--out') ? -1 : 1;

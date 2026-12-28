@@ -20,6 +20,7 @@
 import { TAU, hash, reduce } from '../scroll-art/kit';
 import { layer, mountStage, rgba } from './stage';
 import { makeFumigation } from './fumigation';
+import { makeMwWater } from './mw-water';
 import { MARK_ASPECT, MARK_SRC, isNight, paintBand, tinted } from './rotunda';
 
 const LX = 0.58, LY = 0.81;
@@ -55,6 +56,11 @@ export function mountOculus(cv: HTMLCanvasElement | null, eyeBox: HTMLElement | 
   const onScroll = () => { goal = (window.scrollY / Math.max(window.innerHeight, 1)) * 0.6; };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   if (!reduce) addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  /* the mark in water (./mw-water); without WebGL the drawing below stands in */
+  const water = makeMwWater(() => stage?.redraw());
+  const at = (e: PointerEvent, k: number) => { const o = cv.getBoundingClientRect(); water?.touch(e.clientX - o.left, e.clientY - o.top, k); };
+  if (!reduce) eyeBox.addEventListener('pointermove', (e) => at(e, 0.55), { passive: true });
 
   const stage = mountStage(cv, (c, w, h, t) => {
     clock = t;
@@ -121,7 +127,10 @@ export function mountOculus(cv: HTMLCanvasElement | null, eyeBox: HTMLElement | 
     /* ---- through the eye: sky, water, the letter and its other self ---- */
     c.save();
     c.beginPath(); c.arc(cx, cy, R0, 0, TAU); c.clip();
-    const E = R0 * 1.05, wl = cy + R0 * 0.2;
+    const E = R0 * 1.05, live = water?.paint({ cx, cy, r: R0, wl: cy, cap: R0 * 0.6, night, t, dpr, still: reduce });
+    if (live) c.drawImage(live, cx - R0, cy - R0, R0 * 2, R0 * 2);
+    else {
+    const wl = cy + R0 * 0.2;
     if (night) {
       const sky = c.createLinearGradient(0, cy - R0, 0, wl);
       sky.addColorStop(0, '#1f2f3e'); sky.addColorStop(1, '#141c26');
@@ -206,6 +215,7 @@ export function mountOculus(cv: HTMLCanvasElement | null, eyeBox: HTMLElement | 
     hl.addColorStop(0, rgba(hc, 0)); hl.addColorStop(0.12, rgba(hc, night ? 0.95 : 0.8)); hl.addColorStop(0.88, rgba(hc, night ? 0.95 : 0.8)); hl.addColorStop(1, rgba(hc, 0));
     if (night) { c.fillStyle = rgba(hc, 0.14); c.fillRect(cx - R0, wl - 4, R0 * 2, 8); }
     c.fillStyle = hl; c.fillRect(cx - R0, wl - 0.9, R0 * 2, night ? 2.2 : 1.6);
+    }
     /* the rim's shadow falls into the eye on the side the light comes from */
     const rim = c.createRadialGradient(cx + LX * R0 * 0.1, cy + LY * R0 * 0.1, R0 * 0.84, cx, cy, R0 * 1.02);
     rim.addColorStop(0, rgba(night ? '0,0,0' : SHADE, 0)); rim.addColorStop(1, rgba(night ? '0,0,0' : SHADE, night ? 0.5 : 0.24));
@@ -228,6 +238,7 @@ export function mountOculus(cv: HTMLCanvasElement | null, eyeBox: HTMLElement | 
     const o = cv.getBoundingClientRect(), r = eyeBox.getBoundingClientRect();
     const cy = r.top - o.top + r.height / 2, R0 = (r.width / 2) / 1.36, wl = cy + R0 * 0.2;
     rings.push({ x: e.clientX - o.left, y: Math.max(wl + 6, e.clientY - o.top), t0: clock });
+    water?.touch(e.clientX - o.left, Math.max(cy + 8, e.clientY - o.top), 1);
     if (rings.length > 6) rings.shift();
     stir = Math.min(1.4, stir + 0.8);
   });
@@ -237,6 +248,7 @@ export function mountOculus(cv: HTMLCanvasElement | null, eyeBox: HTMLElement | 
     const o = cv.getBoundingClientRect(), r = eyeBox.getBoundingClientRect();
     const R0 = (r.width / 2) / 1.36;
     rings.push({ x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2 + R0 * 0.55, t0: clock });
+    water?.touch(r.left - o.left + r.width / 2, r.top - o.top + r.height * 0.62, 1);
     stir = Math.min(1.4, stir + 0.8);
   });
   addEventListener('iw:mode', () => stage?.redraw());

@@ -8,8 +8,7 @@
  * up, and all that shows without script.
  *
  * [data-mark] is an empty box that keeps the letter's place: the canvas
- * stands the M on a line 60% of the way down it and lays the reflection in
- * the rest. On a phone the eye ([data-eye]) holds only the mark and the
+ * stands the M on a line halfway down it and lays the W in the other half. On a phone the eye ([data-eye]) holds only the mark and the
  * headline, and the name and roles stand on the wall under the dome.
  *
  * The switch at the foot turns the museum to night (MYSTERIES_LABEL in
@@ -79,7 +78,7 @@ import { MYSTERIES_LABEL } from '../../../config/site';
 <style>
   .foyer {
     /* The letter's height: it gives way on short windows so the eye holds everything. */
-    --cap: min(11rem, 19svh);
+    --cap: min(11rem, 16.5svh);
     position: relative;
     display: grid;
     place-items: center;
@@ -123,10 +122,10 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     font-size: 1rem;
     animation: settle calc(var(--beat) * 2.4) var(--ease-settle) both;
   }
-  /* The M stands on a line 60% down this box; its reflection has the rest. */
+  /* The M stands on a line halfway down this box; the W has the other half. */
   .foyer__mark {
     width: calc(var(--cap) * 1.3);
-    height: calc(var(--cap) / 0.6);
+    height: calc(var(--cap) * 2);
   }
   .foyer__title {
     font-size: clamp(2rem, 1.1rem + 2.6vw, 3.5rem);
@@ -219,6 +218,20 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     color: var(--wall);
   }
 
+  /* The live water is dark enough by day as well that the words on it go
+     light. On a phone only the headline stands on the water. */
+  .foyer.is-mw .foyer__title,
+  .foyer.is-mw .foyer__name,
+  .foyer.is-mw .foyer__roles,
+  .foyer.is-mw .foyer__titles,
+  .foyer.is-mw .foyer__enter {
+    color: #fff8e8;
+    text-shadow: 0 1px 2px rgba(8, 22, 32, 0.75), 0 2px 14px rgba(8, 22, 32, 0.6);
+  }
+  .foyer.is-mw .foyer__sep {
+    color: #f0cf86;
+  }
+
   /* Opacity starts above zero so the headline is a paint candidate at once. */
   @keyframes settle {
     from {
@@ -274,6 +287,19 @@ import { MYSTERIES_LABEL } from '../../../config/site';
     }
     .foyer__titles .foyer__sep {
       display: none;
+    }
+    .foyer.is-mw .foyer__name,
+    .foyer.is-mw .foyer__roles,
+    .foyer.is-mw .foyer__titles,
+    .foyer.is-mw .foyer__enter {
+      color: var(--ink-soft);
+      text-shadow: none;
+    }
+    .foyer.is-mw .foyer__name {
+      color: var(--ink);
+    }
+    .foyer.is-mw .foyer__byline .foyer__sep {
+      color: var(--gilt);
     }
     .foyer__mode {
       position: relative;

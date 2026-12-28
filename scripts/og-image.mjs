@@ -1,6 +1,6 @@
 /**
- * Renders the share image (public/og.png, 1200x630) and the PNG icons
- * (public/favicon-32.png, public/apple-touch-icon.png) in the museum style
+ * Renders the share image (public/og.png, 1200x630) and the PNG icon
+ * (public/favicon-32.png) in the museum style
  * with Playwright. The zodiac ring is lifted from the built homepage, so run
  * after a build:  npm run og
  *
@@ -80,14 +80,12 @@ await page.setContent(og, { waitUntil: 'load' });
 await page.evaluate(() => document.fonts.ready);
 writeFileSync(resolve(root, 'public/og.png'), await page.screenshot({ type: 'png' }));
 
-for (const [size, file] of [
-  [32, 'favicon-32.png'],
-  [180, 'apple-touch-icon.png'],
-]) {
+// apple-touch-icon.png is the struck badge (from public/brand/mw-badge.png), so it is not drawn here.
+for (const [size, file] of [[32, 'favicon-32.png']]) {
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(icon(size), { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   writeFileSync(resolve(root, 'public', file), await page.screenshot({ type: 'png', omitBackground: true }));
 }
 await browser.close();
-console.log('Wrote public/og.png, public/favicon-32.png, public/apple-touch-icon.png');
+console.log('Wrote public/og.png, public/favicon-32.png');
